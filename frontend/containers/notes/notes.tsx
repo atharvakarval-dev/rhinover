@@ -1,0 +1,59 @@
+'use client';
+
+import React from 'react';
+
+import { Container } from '@/components/common/container';
+import { DataTable } from '@/components/common/data-table/data-table';
+import { PAGINATION_DEFAULT } from '@/constants/data-table';
+import { useList } from '@/hooks/common/useList';
+import { useNotesListApi } from '@/hooks/http-api/notes/useNotesListApi';
+
+import { columns } from './columns';
+// import { TaskCreateDrawer } from './task-create-drawer';
+// import { TaskUpdateDrawer } from './task-update-drawer';
+
+const Notes = () => {
+    const {
+      data,
+      listParams,
+      isLoading,
+      handleSearch,
+      handlePaginationChange,
+      handleRowActions,
+      handleUpdateSuccess,
+      editItemId,
+    } = useList({
+        initialParams: { skip: PAGINATION_DEFAULT.skip, take: PAGINATION_DEFAULT.take },
+        useListApi: useNotesListApi,
+    })
+
+    return (
+        <Container className="w-full h-full">
+            <DataTable
+                columns={columns}
+                pagination={{
+                    skip: listParams.skip,
+                    take: listParams.take,
+                    total: data?.total || 0,
+                    onPaginationChange: handlePaginationChange,
+                }}
+                data={data?.tasks || []}
+                loading={isLoading}
+                onAction={handleRowActions}
+                search={{
+                    enabled: true,
+                    onSearch: handleSearch,
+                    placeholder: 'Search tasks by title',
+                }}
+                tableHeaderButtons={
+                    <div className="flex">
+                      {/* <TaskCreateDrawer /> */}
+                    </div>
+                }
+            />
+            {/* <TaskUpdateDrawer id={editItemId} onUpdateSuccess={handleUpdateSuccess} /> */}
+        </Container>
+    );
+}
+
+export default Notes;

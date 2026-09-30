@@ -1,0 +1,58 @@
+import { apiEndpoints } from '@/constants/api-endpoints';
+import handleRequest from '@/services/api-service';
+
+import {
+  TaskCreateRequestType,
+  TaskCreateResponseType,
+  TasksListRequestType,
+  TasksListResponseType,
+  UpdateTaskRequestType,
+  UpdateTaskResponseType,
+  TaskDetailType,
+  TaskDeleteRequestType,
+  TaskDeleteResponseType,
+  TaskAssociationAssignRequestType,
+  TaskAssociationAssignResponseType,
+  TaskAssociationRemoveRequestType,
+  TaskAssociationRemoveResponseType
+} from './itasks-service';
+
+export const taskCreateService = (
+  body: TaskCreateRequestType
+): Promise<TaskCreateResponseType> =>
+  handleRequest<TaskCreateResponseType, TaskCreateRequestType>(
+    'post',
+    apiEndpoints.tasks,
+    body,
+  );
+
+export const tasksListService = (parameter: TasksListRequestType): Promise<TasksListResponseType> =>
+  handleRequest('get', apiEndpoints.tasks, parameter);
+
+export const fetchTaskDetailService = (id: number): Promise<TaskDetailType> =>
+  handleRequest('get', `${apiEndpoints.tasks}/${id}`);
+
+export const updateTaskService = (
+  { id, record, ...parameter }: UpdateTaskRequestType
+): Promise<UpdateTaskResponseType> =>
+  handleRequest('patch', `${apiEndpoints.tasks}/${id}`, parameter);
+
+export const taskDeleteService = ({id}: TaskDeleteRequestType): Promise<TaskDeleteResponseType> => handleRequest('delete', `${apiEndpoints.tasks}/${id}`);
+
+
+export const taskAssociationAssignService = (
+  { id, trackableId, trackableType }: TaskAssociationAssignRequestType
+): Promise<TaskAssociationAssignResponseType> =>
+  handleRequest<TaskAssociationAssignResponseType, Omit<TaskAssociationAssignRequestType, 'id'>>(
+    'post',
+    `${apiEndpoints.tasks}/${id}/associations`,
+    { trackableId,  trackableType },
+  );
+
+export const taskAssociationRemoveService = (
+  body: TaskAssociationRemoveRequestType
+): Promise<TaskAssociationRemoveResponseType> =>
+  handleRequest(
+    'delete',
+    `${apiEndpoints.tasks}/${body.id}/associations/${body.associationId}`,
+  );

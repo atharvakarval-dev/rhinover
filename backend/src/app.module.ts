@@ -1,0 +1,41 @@
+import { Module } from '@nestjs/common';
+import { ConfigModule, ConfigService } from '@nestjs/config';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { ClsModule } from 'nestjs-cls';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { AuthModule } from './modules/auth/auth.module';
+import { OrganizationModule } from './modules/organizations/organization.module';
+import { PipelineModule } from './modules/pipelines/pipeline.module';
+import { UserModule } from './modules/users/user.module';
+import { CompanyModule } from './modules/companies/company.module';
+import { ContactModule } from './modules/contacts/contact.module';
+import { DealModule } from './modules/deals/deal.module';
+import { FileModule } from './modules/files/file.module';
+import { NoteModule } from './modules/notes/note.module';
+import { getTypeOrmConfig } from './config/database.config';
+import { BaseEntitySubscriber } from './common/subscribers/base-entity.subscriber';
+import { TaskModule } from './modules/tasks/task.module';
+import { SenderDomainModule } from './modules/sender-domains/sender-domain.module';
+import { SenderEmailModule } from './modules/sender-emails/sender-email.module';
+import { EmailModule } from './modules/emails/email.module';
+import { ActivityModule } from './modules/activites/activity.module';
+import { SdkModule } from './modules/sdk/sdk.module';
+import { IntegrationsModule } from './modules/integrations/integrations.module';
+import { NotificationModule } from './modules/notifications/notification.module';
+import { DashboardModule } from './modules/dashboard/dashboard.module';
+
+@Module({
+    imports: [
+        ConfigModule.forRoot({ isGlobal: true }),
+        ClsModule.forRoot({ global: true, middleware: { mount: true } }),
+        TypeOrmModule.forRootAsync({
+            imports: [ConfigModule], inject: [ConfigService],
+            useFactory: (configService: ConfigService) => getTypeOrmConfig(configService),
+        }),
+        AuthModule, OrganizationModule, PipelineModule, UserModule, CompanyModule, ContactModule, DealModule, FileModule, TaskModule, NoteModule, SenderDomainModule, SenderEmailModule, ActivityModule, EmailModule, SdkModule, IntegrationsModule, NotificationModule, DashboardModule
+    ],
+    controllers: [AppController],
+    providers: [AppService, BaseEntitySubscriber],
+})
+export class AppModule { }

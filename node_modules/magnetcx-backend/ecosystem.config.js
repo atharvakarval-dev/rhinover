@@ -1,0 +1,22 @@
+module.exports = {
+  apps: [
+    {
+      name: 'magnetcx-backend',
+      script: 'dist/main.js',
+      exec_mode: 'cluster',
+      instances: 1,
+      autorestart: true,
+ 
+      watch_options: {
+        ignored: ['node_modules', 'test', '**/*.spec.ts', '**/*.test.ts'],
+      },
+ 
+      // 🔥 This loads all variables from .env file
+      env_file: '.env',
+ 
+      env: {
+        NODE_ENV: 'development',
+      },
+    },
+  ],
+};

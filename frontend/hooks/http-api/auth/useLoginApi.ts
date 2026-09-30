@@ -1,0 +1,10 @@
+import { loginService } from "@/services/auth-service/auth-service";
+import { LoginRequestType, LoginResponseType } from "@/services/auth-service/iauth-service";
+import { useMutation } from "@tanstack/react-query";
+
+export const useLoginApi = (onSuccess: (response: LoginResponseType) => void ) => {
+    return useMutation<LoginResponseType, Error, LoginRequestType>({
+        mutationFn: loginService,
+        onSuccess,
+    });
+}

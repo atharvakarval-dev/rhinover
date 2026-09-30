@@ -1,0 +1,34 @@
+import { useDealUpdateApi } from "@/hooks/http-api/deals/useDealUpdateApi";
+import { useFetchDealDetailApi } from "@/hooks/http-api/deals/useFetchDealDetailApi";
+import { useUsersSearchApi } from "@/hooks/http-api/users/useUsersSearchApi";
+import { useParams } from "next/navigation";
+import { useMemo, useState } from "react";
+
+export const useDealOwnerUpdate = () => {
+    const { id } = useParams();
+    const [open, setOpen] = useState(false);
+    const { data: dealDetail } = useFetchDealDetailApi(id);
+    const [searchQuery, setSearchQuery] = useState('');
+    const { mutate: handleDealUpdate } = useDealUpdateApi({ onSuccess: () => { setOpen(false) } });
+
+    const { data, isLoading: isSearching } = useUsersSearchApi({ query: searchQuery }, open);
+    
+    const usersList = useMemo(() => {
+        if(data?.users && data.users.length > 0) {
+            return data.users.map((user) => ({ value: user.id, label: `${user.firstName} ${user.lastName}` }));
+        }
+        return [];
+    }, [data]);
+
+    const selectedOwner = useMemo(() => {
+        if(!dealDetail?.owner) return [];
+        return [{ value: dealDetail?.owner.id, label: `${dealDetail?.owner.firstName} ${dealDetail?.owner.lastName}` }];
+
+    }, [dealDetail])
+
+    const handleUpdate = (values) => {
+        handleDealUpdate({ ownerId: values[0].value, id });
+    }
+
+    return { setSearchQuery, usersList, isSearching, selectedOwner, handleUpdate, open, setOpen }
+}

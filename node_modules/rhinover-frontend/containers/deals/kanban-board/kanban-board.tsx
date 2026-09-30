@@ -1,0 +1,30 @@
+'use client';
+import { DragDropContext } from '@hello-pangea/dnd';
+import React, { FC } from 'react';
+import { StagesType } from '@/services/deals/ideals-service';
+import StageDeals from './stage-deals';
+import { useDealsKanbanBoard } from '@/hooks/containers/deals/useDealsKanbanBoard';
+
+export type DealsKanbanBoardProps = {
+  pipeline: {
+    label: string;
+    value: number;
+    stages: StagesType[];
+  };
+}
+
+const KanbanBoard: FC<DealsKanbanBoardProps> = (props) => {
+  const { handleDragEnd, kanbanStageDeals, setKanbanStageDeals } = useDealsKanbanBoard(props);
+  
+  return (
+    <DragDropContext autoScrollerOptions={{ startFromPercentage: 10 }} onDragEnd={handleDragEnd}>
+      <div className="flex h-full gap-2 justify-start overflow-x-auto pb-2">
+        {kanbanStageDeals.map((stage) => (
+            <StageDeals key={stage.id} stage={stage} pipeline={props.pipeline} setKanbanStageDeals={setKanbanStageDeals}  />
+        ))}
+      </div>
+    </DragDropContext>
+  );
+};
+
+export default KanbanBoard;
