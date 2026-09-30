@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/landing/ui/accordion";
 import { Button } from "@/components/landing/ui/button";
-import { Check, CheckCircle2, ChevronRight, BarChart3, Clock, Bell, Zap, Mail, Hand, Smartphone } from "lucide-react";
+import { Check, CheckCircle2, ChevronRight, BarChart3, Clock, Bell, Zap, Mail, Hand, Smartphone, ArrowRight, Settings } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Timeline, type TimelineItem } from "@/components/landing/ui/timeline";
 import { TestimonialsSection } from "@/components/landing/ui/testimonials-3";
@@ -27,10 +27,10 @@ export const AutomationSection = () => {
         <div className="grid lg:grid-cols-2 gap-16 items-center">
           <div>
             <h2 className="text-4xl md:text-[56px] leading-[1.05] font-medium tracking-tight text-[#032125] mb-6">
-              Let your business run itself.
+              Automate the work that slows your team down.
             </h2>
             <p className="text-[18px] leading-[1.6] text-[#354d51] mb-8 max-w-lg font-medium">
-              Build powerful automations that trigger actions, update records, and notify your team exactly when they need to know.
+              Build workflows that trigger actions, update records, assign work and notify your team at exactly the right moment.
             </p>
             <Button className="rounded-full bg-[#abffae] hover:bg-[#abffae]/90 text-[#032125] px-6 py-2 shadow-[0_0_0_4px_rgba(171,255,174,0)] hover:shadow-[0_0_0_4px_rgba(171,255,174,0.3)] transition-all font-medium">
               Start automating
@@ -185,10 +185,10 @@ export const AnalyticsSection = () => {
           
           <div className="flex flex-col items-start text-left">
             <h2 className="text-4xl md:text-[56px] leading-[1.05] font-medium tracking-tight mb-6 text-[#032125]">
-              Generate complex CRM workflows with <span className="text-[#123a88]">AI</span>.
+              Turn your business process into a <span className="text-[#123a88]">workflow</span>.
             </h2>
             <p className="text-[#354d51] text-[18px] leading-[1.6] mb-8 max-w-lg">
-              Define your teams, pipeline, processes and data, and let our agents build the integrations and schemas automatically.
+              Describe what you want Rhinover to do in plain language. Rhinover turns the instruction into a structured workflow you can review, edit and activate.
             </p>
             <div className="flex items-center gap-4">
               <Button className="rounded-full bg-[#abffae] hover:bg-[#abffae]/90 text-[#032125] px-6 py-2 shadow-[0_0_0_4px_rgba(171,255,174,0)] hover:shadow-[0_0_0_4px_rgba(171,255,174,0.3)] transition-all font-medium">
@@ -307,23 +307,23 @@ export const AnalyticsSection = () => {
             </div>
           </div>
 
-          {/* Stats Footer */}
-          <div className="border-t border-[#ebebeb] bg-[#ffffff] px-[18px] py-[10px] flex gap-[22px] items-center">
-            <div>
-              <div className="text-[9px] text-[#354d51] tracking-[0.09em] mb-[3px] font-bold">WORKFLOWS</div>
-              <motion.div key={workflows} initial={{ scale: 1.05 }} animate={{ scale: 1 }} className="text-[16px] text-[#032125] font-mono font-medium">{workflows.toLocaleString()}</motion.div>
+          {/* Stats Footer -> AI Capabilities */}
+          <div className="border-t border-[#ebebeb] bg-[#ffffff] px-[24px] py-[24px] grid grid-cols-2 gap-y-4 gap-x-8">
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-[#abffae] mt-0.5 shrink-0" />
+              <span className="text-[14px] text-[#032125] font-medium">Summarize customer history</span>
             </div>
-            <div>
-              <div className="text-[9px] text-[#354d51] tracking-[0.09em] mb-[3px] font-bold">TOKENS</div>
-              <div className="text-[16px] text-[#032125] font-mono font-medium">4.2M</div>
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-[#abffae] mt-0.5 shrink-0" />
+              <span className="text-[14px] text-[#032125] font-medium">Extract info from documents</span>
             </div>
-            <div>
-              <div className="text-[9px] text-[#354d51] tracking-[0.09em] mb-[3px] font-bold">AVG LATENCY</div>
-              <div className="text-[16px] text-[#032125] font-mono font-medium">342ms</div>
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-[#abffae] mt-0.5 shrink-0" />
+              <span className="text-[14px] text-[#032125] font-medium">Draft follow-ups</span>
             </div>
-            <div className="ml-auto text-right">
-              <div className="text-[9px] text-[#354d51] tracking-[0.09em] mb-[3px] font-bold">STACK</div>
-              <div className="text-[10px] text-[#0a6de6] font-mono font-medium">Claude · Pinecone</div>
+            <div className="flex items-start gap-3">
+              <CheckCircle2 className="w-5 h-5 text-[#abffae] mt-0.5 shrink-0" />
+              <span className="text-[14px] text-[#032125] font-medium">Recommend next actions</span>
             </div>
           </div>
           </div>
@@ -399,13 +399,25 @@ export const SocialProofSection = () => {
   return (
     <section className="py-32 bg-[#fafafa] border-y border-[#ebebeb]">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <div className="text-center mb-24">
-          <p className="text-[#354d51] font-medium tracking-wider uppercase text-sm mb-4">Loved by growing teams</p>
-          <h2 className="text-4xl md:text-[56px] leading-[1.05] font-medium tracking-tight text-[#032125]">
-            Don&apos;t just take our word for it.
+        <div className="text-center mb-16 max-w-4xl mx-auto">
+          <h2 className="text-4xl md:text-[52px] leading-[1.05] font-medium tracking-tight text-[#032125]">
+            Built for businesses that don't fit the standard CRM template.
           </h2>
         </div>
-        <TestimonialsSection />
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
+          <div className="bg-white p-8 rounded-2xl border border-[#ebebeb] flex flex-col items-center justify-center">
+            <div className="text-[#0a6de6] font-semibold text-lg mb-2">Custom workflow examples</div>
+          </div>
+          <div className="bg-white p-8 rounded-2xl border border-[#ebebeb] flex flex-col items-center justify-center">
+            <div className="text-[#0a6de6] font-semibold text-lg mb-2">Real product screenshots</div>
+          </div>
+          <div className="bg-white p-8 rounded-2xl border border-[#ebebeb] flex flex-col items-center justify-center">
+            <div className="text-[#0a6de6] font-semibold text-lg mb-2">Before &rarr; After</div>
+          </div>
+          <div className="bg-white p-8 rounded-2xl border border-[#ebebeb] flex flex-col items-center justify-center">
+            <div className="text-[#0a6de6] font-semibold text-lg mb-2">Integration examples</div>
+          </div>
+        </div>
       </div>
     </section>
   );
@@ -413,26 +425,26 @@ export const SocialProofSection = () => {
 
 const defaultTiers: PricingTier[] = [
   {
-    name: "Launch",
-    description: "For small teams getting organized.",
-    price: { monthly: 29, yearly: 24 },
-    features: ["Basic Pipelines", "Contact Management", "Standard Reports", "Email Integration"],
-    ctaText: "Get Started",
+    name: "Free",
+    description: "For teams ready to move beyond spreadsheets.",
+    price: { monthly: 0, yearly: 0 },
+    features: ["Core CRM", "Leads", "Contacts", "Deals", "Tasks", "Basic pipelines", "Basic reporting"],
+    ctaText: "Start Free",
   },
   {
     name: "Growth",
     description: "For teams building a repeatable sales process.",
-    price: { monthly: 79, yearly: 64 },
-    features: ["Custom Workflows", "Advanced Automations", "Custom Dashboards", "Third-party Integrations", "Team Permissions"],
-    ctaText: "Get Started",
+    price: { monthly: 79, yearly: 79 },
+    features: ["Advanced pipelines", "Custom workflows", "Automations", "Custom dashboards", "Integrations", "Team permissions", "Advanced reporting"],
+    ctaText: "Build Your CRM",
     popular: true,
   },
   {
-    name: "Scale",
-    description: "For businesses with complex workflows.",
+    name: "Custom",
+    description: "For companies that need a CRM designed around their exact processes.",
     price: { monthly: "Custom", yearly: "Custom" },
-    features: ["Unlimited Pipelines", "Advanced API Access", "Dedicated Success Manager", "Custom Implementation", "Enterprise SLA"],
-    ctaText: "Talk to Sales",
+    features: ["Custom modules", "Custom workflows", "Custom integrations", "Data migration", "Custom dashboards", "AI-powered workflows", "Implementation", "Ongoing support"],
+    ctaText: "Build Custom",
   },
 ];
 
@@ -486,13 +498,13 @@ export const PricingSection = ({
 
 export const FAQSection = () => {
   const faqs = [
-    { q: "What makes Rhinover different from a traditional CRM?", a: "Rhinover is designed as a business operating system that adapts to your unique processes rather than forcing you into a standard template." },
-    { q: "Can Rhinover be customized for my industry?", a: "Yes, from Real Estate to Manufacturing, Rhinover allows you to build custom stages, fields, and automations specific to your industry." },
-    { q: "Can I import my existing customer data?", a: "Absolutely. We support simple CSV imports and provide direct integrations to bring your data over seamlessly." },
-    { q: "Can Rhinover integrate with my existing tools?", a: "Yes, Rhinover acts as the central hub and connects with hundreds of tools via direct integrations and API." },
-    { q: "Can I add custom workflows?", a: "Yes, our visual workflow builder lets you map out your exact business process step-by-step." },
-    { q: "How does pricing work?", a: "Pricing is based on the features you need and the size of your team, starting with a simple plan and growing as you scale." },
-    { q: "Is Rhinover suitable for small teams?", a: "Yes, the Launch plan is specifically designed for small teams who want to get organized and build a scalable foundation." },
+    { q: "What makes Rhinover different from a traditional CRM?", a: "Rhinover is designed around your business instead of forcing your business into a fixed CRM structure." },
+    { q: "Can I use Rhinover without paying for a custom CRM?", a: "Yes. Start with the ready-to-use Rhinover CRM and upgrade as your business grows." },
+    { q: "Can I customize the CRM myself?", a: "Yes. Rhinover provides configurable pipelines, fields, workflows and automation." },
+    { q: "What happens if I need something more advanced?", a: "Our custom implementation team can design and build a CRM around your exact processes." },
+    { q: "Can you migrate my existing data?", a: "Yes. Existing CRM, spreadsheet and business data can be migrated as part of a custom implementation." },
+    { q: "Can Rhinover integrate with our existing tools?", a: "Yes. Rhinover is designed to work alongside the tools your team already uses." },
+    { q: "Is Rhinover suitable for small businesses?", a: "Yes. Start with the free CRM and expand only when your business needs more." },
   ];
 
   return (
@@ -514,6 +526,81 @@ export const FAQSection = () => {
             </AccordionItem>
           ))}
         </Accordion>
+      </div>
+    </section>
+  );
+};
+
+
+
+export const TwoWaysSection = () => {
+  return (
+    <section className="py-32 bg-white font-sans relative overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-spruce-50/50 via-white to-white pointer-events-none" />
+      <div className="max-w-7xl mx-auto px-6 md:px-12 relative z-10">
+        <div className="text-center mb-20 max-w-3xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5 }}
+          >
+            <h2 className="text-4xl md:text-6xl font-medium tracking-tight text-spruce-900 mb-6">Your business.<br className="hidden md:block" /> Your choice.</h2>
+            <p className="text-xl text-spruce-mist">Not every business needs a custom CRM. That's why Rhinover gives you two ways to get started.</p>
+          </motion.div>
+        </div>
+        <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+          <motion.div
+            initial={{ opacity: 0, x: -20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.1 }}
+            whileHover={{ y: -5 }}
+            className="group bg-white border border-charcoal-100 rounded-3xl p-8 lg:p-12 shadow-sm hover:shadow-xl hover:border-spruce-200 transition-all flex flex-col relative overflow-hidden"
+          >
+            <div className="absolute top-0 right-0 w-64 h-64 bg-verdant-100/50 rounded-full blur-3xl -mr-20 -mt-20 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+            <div className="inline-flex px-4 py-1.5 bg-spruce-50 text-spruce-900 rounded-full text-sm font-semibold mb-8 w-fit tracking-wide border border-spruce-100">Use Rhinover</div>
+            <h3 className="text-3xl font-medium text-spruce-900 mb-4 tracking-tight">A powerful CRM, ready to go.</h3>
+            <p className="text-spruce-mist text-lg leading-relaxed mb-10 flex-1">
+              Start with a flexible CRM for leads, contacts, deals, tasks, pipelines, activities and automation. Configure it yourself as your business grows.
+            </p>
+            <div className="space-y-4 mb-12 flex-1">
+              {["Immediate setup", "Core CRM features", "Self-serve customization", "Free to start"].map((feature) => (
+                <div key={feature} className="flex items-center gap-3 text-spruce-700 font-medium">
+                  <CheckCircle2 className="w-5 h-5 text-verdant-400" /> {feature}
+                </div>
+              ))}
+            </div>
+            <a href="/onboarding" className="inline-flex items-center justify-center rounded-full bg-spruce-900 hover:bg-spruce-800 text-white px-8 py-5 font-medium w-full shadow-lg hover:shadow-xl hover:-translate-y-0.5 transition-all">
+              Start Free <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+            </a>
+          </motion.div>
+          <motion.div
+            initial={{ opacity: 0, x: 20 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 0.2 }}
+            whileHover={{ y: -5 }}
+            className="group bg-spruce-900 border border-spruce-800 rounded-3xl p-8 lg:p-12 shadow-2xl hover:shadow-[0_20px_50px_rgba(182,240,154,0.15)] hover:border-spruce-700 transition-all flex flex-col relative overflow-hidden"
+          >
+            <div className="absolute top-0 right-0 w-64 h-64 bg-verdant-400/20 rounded-full blur-3xl -mr-20 -mt-20 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none" />
+            <div className="inline-flex px-4 py-1.5 bg-verdant-400/10 text-verdant-300 rounded-full text-sm font-semibold mb-8 w-fit tracking-wide border border-verdant-400/20">Build with Rhinover</div>
+            <h3 className="text-3xl font-medium text-white mb-4 tracking-tight">A CRM built around your business.</h3>
+            <p className="text-spruce-200 text-lg leading-relaxed mb-10 flex-1">
+              Tell us how your business works and we'll design, configure and build Rhinover around your workflows, teams, integrations and processes.
+            </p>
+            <div className="space-y-4 mb-12 flex-1">
+              {["Custom data models", "Bespoke workflows", "Dedicated onboarding", "API & integrations built for you"].map((feature) => (
+                <div key={feature} className="flex items-center gap-3 text-spruce-200 font-medium">
+                  <Settings className="w-5 h-5 text-verdant-300" /> {feature}
+                </div>
+              ))}
+            </div>
+            <a href="/onboarding" className="inline-flex items-center justify-center rounded-full bg-verdant-300 hover:bg-verdant-400 text-spruce-900 px-8 py-5 font-medium w-full shadow-[0_0_20px_rgba(182,240,154,0.3)] hover:shadow-[0_0_30px_rgba(182,240,154,0.4)] hover:-translate-y-0.5 transition-all">
+              Build Custom <ArrowRight className="w-5 h-5 ml-2 group-hover:translate-x-1 transition-transform" />
+            </a>
+          </motion.div>
+        </div>
       </div>
     </section>
   );

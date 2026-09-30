@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Button } from "@/components/ui/button";
-import { ArrowRight, Menu, X } from "lucide-react";
+import { Button } from "./ui/button";
+import { ArrowRight, Menu, X, Sparkle } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Link from "next/link";
 import Image from "next/image";
@@ -160,25 +160,49 @@ export const Footer = () => {
 
 export const CTA = () => {
   return (
-    <section className="relative py-32 overflow-hidden bg-spruce-900 text-white">
-      {/* Subtle Background Geometric Rhino Mark */}
-      <div className="absolute right-0 top-1/2 -translate-y-1/2 opacity-5 pointer-events-none transform scale-150 translate-x-1/4">
-        <svg viewBox="0 0 24 24" fill="none" className="w-[800px] h-[800px] text-white">
-          <path d="M4 14L8 6L14 18L20 10" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
+    <section className="relative py-32 md:py-48 overflow-hidden bg-[var(--color-spruce-900,#032125)] text-white border-y border-[var(--color-spruce-700,#0b363b)] selection:bg-[var(--color-verdant-300,#abffae)] selection:text-[var(--color-spruce-900,#032125)]">
+      {/* Subtle Background Rhino Logo from the left */}
+      <div className="absolute left-0 top-1/2 -translate-y-1/2 opacity-5 pointer-events-none transform -translate-x-1/3 scale-[2.5] md:scale-[3] w-[400px] h-[400px]">
+        <Image 
+          src="/logos/logo-3.png" 
+          alt="Rhinover Background Logo" 
+          fill
+          className="object-contain"
+        />
       </div>
       
-      <div className="max-w-4xl mx-auto px-6 text-center relative z-10">
-        <h2 className="text-4xl md:text-6xl font-medium tracking-tight mb-6">Build Your CRM. Build Your Growth.</h2>
-        <p className="text-xl text-spruce-200 mb-10 max-w-2xl mx-auto">
-          Stop adapting your business to software. Build a system around the way you actually work.
+      {/* Background gradients for premium feel */}
+      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,_rgba(67,114,120,0.15),_transparent_60%)] pointer-events-none transform translate-x-1/3 -translate-y-1/3" />
+      <div className="absolute bottom-0 left-1/4 w-[800px] h-[400px] bg-[radial-gradient(ellipse_at_bottom,_rgba(171,255,174,0.05),_transparent_60%)] pointer-events-none" />
+
+      <div className="max-w-5xl mx-auto px-6 text-center relative z-10 flex flex-col items-center">
+        <div className="inline-flex items-center gap-[8px] px-[16px] py-[8px] rounded-[2px] bg-white/5 border border-white/10 text-[var(--color-verdant-300,#abffae)] text-[14px] font-[475] mb-[32px] backdrop-blur-md shadow-sm">
+          <Sparkle className="w-[16px] h-[16px]" strokeWidth={1.5} /> Ready to scale?
+        </div>
+        
+        <h2 className="text-4xl md:text-[64px] leading-[1.05] font-[475] tracking-[0.004em] mb-8 text-[var(--color-pure-white,#ffffff)]">
+          Build the system behind your growth.
+        </h2>
+        
+        <p className="text-[18px] md:text-[22px] text-[var(--color-spruce-200,#a1c2c6)] mb-12 max-w-3xl mx-auto leading-[1.4] font-[475]">
+          Start with Rhinover for free, or let us build a CRM around the exact way your business operates.
         </p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Button onClick={() => window.location.href = '/onboarding'} size="lg" className="bg-verdant-300 text-spruce-900 hover:bg-verdant-300 hover:ring-4 hover:ring-verdant-300 rounded-full px-8 text-base font-medium h-14 transition-shadow">
-            Build Your CRM &rarr;
+        
+        <div className="flex flex-col sm:flex-row gap-[16px] justify-center items-center w-full sm:w-auto">
+          <Button 
+            onClick={() => window.location.href = '/onboarding'} 
+            size="lg" 
+            className="w-full sm:w-auto bg-[var(--color-verdant-300,#abffae)] text-[var(--color-spruce-900,#032125)] hover:bg-[var(--color-verdant-300,#abffae)] hover:ring-4 hover:ring-[var(--color-verdant-300,#abffae)]/30 rounded-[2px] px-10 text-[16px] font-[500] h-[56px] transition-all shadow-[0_0_20px_rgba(171,255,174,0.2)]"
+          >
+            Build a Custom CRM <ArrowRight className="w-5 h-5 ml-2" />
           </Button>
-          <Button size="lg" variant="outline" className="border-spruce-700 text-white hover:bg-transparent hover:ring-4 hover:ring-spruce-700 rounded-full px-8 text-base font-medium h-14 bg-transparent transition-shadow">
-            See How It Works
+          <Button 
+            onClick={() => window.location.href = '/onboarding'} 
+            size="lg" 
+            variant="outline" 
+            className="w-full sm:w-auto border-[var(--color-spruce-700,#0b363b)] text-white hover:bg-white/5 hover:ring-4 hover:ring-[var(--color-spruce-700,#0b363b)]/50 rounded-[2px] px-10 text-[16px] font-[500] h-[56px] bg-[var(--color-spruce-800,#072b2f)] transition-all"
+          >
+            Start Free
           </Button>
         </div>
       </div>

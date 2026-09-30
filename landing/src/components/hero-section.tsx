@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { Button } from "@/components/ui/button";
+import { Button } from "./ui/button";
 import { motion } from "framer-motion";
 import CrowdCanvas from "./CrowdCanvas";
 import { ArrowRight, BarChart3, CheckCircle2, TrendingUp, Users } from "lucide-react";
@@ -42,7 +42,7 @@ export const Hero = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-xl md:text-2xl text-spruce-mist mb-4 font-medium"
           >
-            A CRM that adapts to the way your business works — not the other way around.
+            A CRM that works the way your business does — not the other way around.
           </motion.p>
           
           <motion.p
@@ -51,7 +51,7 @@ export const Hero = () => {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="text-lg text-spruce-mist mb-10 max-w-2xl mx-auto"
           >
-            Bring leads, customers, deals, workflows, and follow-ups into one intelligent system designed around your business.
+            Start with Rhinover's powerful CRM for free, or let us build a system around your exact workflows, teams, and tools.
           </motion.p>
           
           <motion.div
@@ -60,11 +60,11 @@ export const Hero = () => {
             transition={{ duration: 0.5, delay: 0.4 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4"
           >
-            <Button onClick={() => window.location.href = '/onboarding'} size="lg" className="bg-verdant-300 text-spruce-900 hover:bg-verdant-300 hover:ring-4 hover:ring-verdant-300 rounded-full px-8 text-base font-medium h-14 w-full sm:w-auto shadow-none transition-shadow">
-              Build Your CRM &rarr;
+            <Button onClick={() => window.location.href = '/onboarding'} size="lg" className="bg-verdant-300 text-spruce-900 hover:bg-verdant-300 hover:ring-4 hover:ring-verdant-300 rounded-[2px] px-8 text-base font-medium h-14 w-full sm:w-auto shadow-none transition-shadow">
+              Build a Custom CRM &rarr;
             </Button>
-            <Button size="lg" variant="outline" className="bg-transparent border-spruce-900 text-spruce-900 hover:bg-transparent hover:ring-4 hover:ring-white rounded-full px-8 text-base font-medium h-14 w-full sm:w-auto shadow-none transition-shadow">
-              See How It Works
+            <Button size="lg" variant="outline" className="bg-transparent border-spruce-900 text-spruce-900 hover:bg-transparent hover:ring-4 hover:ring-spruce-900/10 rounded-[2px] px-8 text-base font-medium h-14 w-full sm:w-auto shadow-none transition-shadow">
+              Start Free
             </Button>
           </motion.div>
           
@@ -72,9 +72,9 @@ export const Hero = () => {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 0.5, delay: 0.6 }}
-            className="mt-6 text-sm text-spruce-mist font-medium"
+            className="mt-6 text-sm text-spruce-mist font-medium italic"
           >
-            Set up around your workflow. No generic CRM experience required.
+            Your business is unique. Your CRM can be too.
           </motion.p>
         </div>
 

@@ -160,27 +160,26 @@ export const Footer = () => {
 
 export const CTA = () => {
   return (
-    <section className="relative py-32 overflow-hidden bg-spruce-900 text-white">
-      {/* Subtle Background Geometric Rhino Mark */}
-      <div className="absolute right-0 top-1/2 -translate-y-1/2 opacity-5 pointer-events-none transform scale-150 translate-x-1/4">
-        <svg viewBox="0 0 24 24" fill="none" className="w-[800px] h-[800px] text-white">
-          <path d="M4 14L8 6L14 18L20 10" stroke="currentColor" strokeWidth="1" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
-      </div>
-      
-      <div className="max-w-4xl mx-auto px-6 text-center relative z-10">
-        <h2 className="text-4xl md:text-6xl font-medium tracking-tight mb-6">Build Your CRM. Build Your Growth.</h2>
-        <p className="text-xl text-spruce-200 mb-10 max-w-2xl mx-auto">
-          Stop adapting your business to software. Build a system around the way you actually work.
+    <section className="py-32 bg-[#032125] text-center font-sans overflow-hidden relative">
+      <div className="absolute inset-0 bg-[#00191c] opacity-50"></div>
+      <div className="max-w-4xl mx-auto px-6 md:px-12 relative z-10">
+        <h2 className="text-5xl md:text-[64px] leading-[1.05] font-medium tracking-tight mb-8 text-[#ffffff]">
+          Build the system behind your growth.
+        </h2>
+        <p className="text-[#a1c2c6] text-xl mb-12 max-w-2xl mx-auto">
+          Start with Rhinover for free, or let us build a CRM around the way your business actually works.
         </p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center">
-          <Button onClick={() => window.location.href = '/onboarding'} size="lg" className="bg-verdant-300 text-spruce-900 hover:bg-verdant-300 hover:ring-4 hover:ring-verdant-300 rounded-full px-8 text-base font-medium h-14 transition-shadow">
-            Build Your CRM &rarr;
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
+          <Button onClick={() => window.location.href = '/onboarding'} size="lg" className="h-14 px-8 bg-[#abffae] text-[#0b363b] hover:bg-[#abffae]/90 text-lg rounded-[2px] transition-all">
+            Build a Custom CRM &rarr;
           </Button>
-          <Button size="lg" variant="outline" className="border-spruce-700 text-white hover:bg-transparent hover:ring-4 hover:ring-spruce-700 rounded-full px-8 text-base font-medium h-14 bg-transparent transition-shadow">
-            See How It Works
+          <Button size="lg" variant="outline" className="h-14 px-8 border-[#437278] text-[#ffffff] hover:bg-[#0b363b] text-lg rounded-[2px] transition-all bg-transparent">
+            Start Free
           </Button>
         </div>
+        <p className="mt-8 text-sm text-[#437278] font-medium italic">
+          The System Behind Your Growth
+        </p>
       </div>
     </section>
   );

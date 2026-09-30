@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import { motion } from 'framer-motion';
-import { cn } from '@/lib/utils'; // Assuming you have a `cn` utility from shadcn
+import { cn } from '../../lib/utils'; // Assuming you have a `cn` utility from shadcn
 
 /**
  * Type definition for a single integration item.

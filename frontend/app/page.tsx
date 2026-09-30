@@ -1,14 +1,14 @@
-import { Navbar, Footer, CTA } from "@/components/landing/layout-components";
-import { Hero } from "@/components/landing/hero-section";
+import { Navbar, Footer, CTA } from "@landing/components/layout-components";
+import { Hero } from "@landing/components/hero-section";
 import { 
   ProblemSection, ValuePropSection, ProductShowcase, 
   CustomizationSection, IndustrySection, AISection 
-} from "@/components/landing/feature-sections";
+} from "@landing/components/feature-sections";
 import { 
   HowItWorksSection, SocialProofSection, PricingSection, 
-  FAQSection, AutomationSection, AnalyticsSection 
-} from "@/components/landing/info-sections";
-import { IntegrationShowcase } from "@/components/landing/ui/integration-showcase";
+  FAQSection, AutomationSection, AnalyticsSection, TwoWaysSection
+} from "@landing/components/info-sections";
+import { IntegrationShowcase } from "@landing/components/ui/integration-showcase";
 import { SiGmail, SiNotion, SiZoom, SiStripe, SiMailchimp, SiZapier } from "react-icons/si";
 import { FaSlack, FaCalendarAlt } from "react-icons/fa";
 
@@ -29,22 +29,21 @@ export default function Home() {
       <Navbar />
       <Hero />
       <ProblemSection />
-      <ValuePropSection />
+      <TwoWaysSection />
       <ProductShowcase />
       <CustomizationSection />
-      <IndustrySection />
+      <AutomationSection />
+      <AnalyticsSection />
       <IntegrationShowcase 
-        title="Connect your ~favorite~ tools."
-        subtitle="Rhinover sits at the center of your stack, deeply integrated with the software your team already uses."
+        title="Keep the tools your team already uses."
+        subtitle="Integrations are proof that Rhinover can fit into your existing environment effortlessly."
         illustrationSrc=""
         illustrationAlt="Integrations network illustration"
         integrations={integrations}
       />
-      <AutomationSection />
-      <AnalyticsSection />
-      <AISection />
       <HowItWorksSection />
       <SocialProofSection />
+      <IndustrySection />
       <PricingSection />
       <FAQSection />
       <CTA />

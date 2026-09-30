@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   devIndicators: false,
+  experimental: {
+    externalDir: true,
+  },
 };
 
 export default nextConfig;

@@ -6,7 +6,7 @@ import {
 } from "@/components/feature-sections";
 import { 
   HowItWorksSection, SocialProofSection, PricingSection, 
-  FAQSection, AutomationSection, AnalyticsSection 
+  FAQSection, AutomationSection, AnalyticsSection, TwoWaysSection
 } from "@/components/info-sections";
 import { IntegrationShowcase } from "@/components/ui/integration-showcase";
 import { SiGmail, SiNotion, SiZoom, SiStripe, SiMailchimp, SiZapier } from "react-icons/si";
@@ -29,12 +29,13 @@ export default function Home() {
       <Navbar />
       <Hero />
       <ProblemSection />
+      <TwoWaysSection />
       <ValuePropSection />
       <ProductShowcase />
       <CustomizationSection />
       <IndustrySection />
       <IntegrationShowcase 
-        title="Connect your ~favorite~ tools."
+        title="Keep the tools your team already uses."
         subtitle="Rhinover sits at the center of your stack, deeply integrated with the software your team already uses."
         illustrationSrc=""
         illustrationAlt="Integrations network illustration"

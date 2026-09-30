@@ -8,7 +8,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 
 export default function OnboardingPage() {
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(0);
 
   // Form states
   const [formData, setFormData] = useState({
@@ -21,7 +21,7 @@ export default function OnboardingPage() {
   });
 
   const nextStep = () => setStep((s) => Math.min(s + 1, 3));
-  const prevStep = () => setStep((s) => Math.max(s - 1, 1));
+  const prevStep = () => setStep((s) => Math.max(s - 1, 0));
 
   const workflows = [
     "Sales",
@@ -69,6 +69,32 @@ export default function OnboardingPage() {
           </div>
 
           <AnimatePresence mode="wait">
+            {step === 0 && (
+              <motion.div
+                key="step0"
+                initial={{ opacity: 0, x: 20 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: -20 }}
+                className="bg-white p-8 md:p-10 rounded-2xl shadow-sm border border-charcoal-100"
+              >
+                <h2 className="text-3xl font-medium text-spruce-900 mb-2">How do you want to get started?</h2>
+                <p className="text-spruce-mist mb-8">Choose the path that works best for your business.</p>
+                
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                  <div className="bg-white border border-charcoal-100 hover:border-spruce-900 transition-colors rounded-xl p-6 flex flex-col items-start cursor-pointer group" onClick={() => { alert('Sign up for free CRM flow coming soon!'); window.location.href = '/'; }}>
+                    <h3 className="text-xl font-semibold text-spruce-900 mb-3">Use Rhinover</h3>
+                    <p className="text-spruce-mist mb-8 flex-1">Start with our ready-to-use CRM.</p>
+                    <span className="font-medium text-spruce-900 group-hover:text-verdant-400 flex items-center">Start Free <ArrowRight className="w-4 h-4 ml-1" /></span>
+                  </div>
+                  <div className="bg-spruce-900 border border-spruce-900 rounded-xl p-6 flex flex-col items-start cursor-pointer group" onClick={() => setStep(1)}>
+                    <h3 className="text-xl font-semibold text-white mb-3">Build Custom</h3>
+                    <p className="text-spruce-200 mb-8 flex-1">We'll design and build Rhinover around your exact workflow.</p>
+                    <span className="font-medium text-verdant-300 group-hover:text-white flex items-center transition-colors">Talk to Us <ArrowRight className="w-4 h-4 ml-1" /></span>
+                  </div>
+                </div>
+              </motion.div>
+            )}
+
             {step === 1 && (
               <motion.div
                 key="step1"

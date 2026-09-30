@@ -1,14 +1,14 @@
-"use client";
+﻿"use client";
 
 import React, { useState, useEffect } from "react";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { Button } from "@/components/ui/button";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion";
+import { Button } from "./ui/button";
 import { Check, CheckCircle2, ChevronRight, BarChart3, Clock, Bell, Zap, Mail, Hand, Smartphone } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Timeline, type TimelineItem } from "@/components/ui/timeline";
-import { TestimonialsSection } from "@/components/ui/testimonials-3";
-import { PricingCard, type PricingTier } from "@/components/ui/pricing-card";
-import { Tab } from "@/components/ui/pricing-tab";
+import { Timeline, type TimelineItem } from "./ui/timeline";
+import { TestimonialsSection } from "./ui/testimonials-3";
+import { PricingCard, type PricingTier } from "./ui/pricing-card";
+import { Tab } from "./ui/pricing-tab";
 
 const triggerAvatars = [
   { text: 'A', bg: 'bg-purple-500 text-white' },
@@ -117,13 +117,13 @@ export const AutomationSection = () => {
 
 const aiMessages = [
   'Received: "Build a lead qualification workflow with AI scoring..."',
-  "Chunking requirements → 847 tokens → generating schema",
+  "Chunking requirements â†’ 847 tokens â†’ generating schema",
   "Semantic search: found 3 similar CRM modules in repository",
   "Compiling UI blocks and injecting into Rhinover core (1,204 tokens)",
   "Agent inference: 3 module tools dispatched in parallel",
-  "Tool: create_data_model → 'Lead_Scoring' table deployed",
-  "Tool: map_integration → Salesforce & Stripe synced",
-  "Tool: deploy_workflow → automation 'Lead_Route' active",
+  "Tool: create_data_model â†’ 'Lead_Scoring' table deployed",
+  "Tool: map_integration â†’ Salesforce & Stripe synced",
+  "Tool: deploy_workflow â†’ automation 'Lead_Route' active",
   "Workflow complete. Custom CRM module ready in 842ms.",
   "Idle. Listening for next trigger event...",
 ];
@@ -210,11 +210,11 @@ export const AnalyticsSection = () => {
                 transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
               />
               <span className="text-[10px] text-[#354d51] tracking-[0.1em] font-mono font-bold uppercase">
-                RHINOVER AI · LIVE
+                RHINOVER AI Â· LIVE
               </span>
             </div>
             <span className="text-[10px] text-[#354d51] font-mono font-medium">
-              3 agents · 0 errors
+              3 agents Â· 0 errors
             </span>
           </div>
 
@@ -289,7 +289,7 @@ export const AnalyticsSection = () => {
           {/* Message Display */}
           <div className="border-t border-[#ebebeb] px-[18px] py-[9px] h-[52px] bg-[#fafafa]">
             <div className="flex gap-2 items-start h-full">
-              <span className="text-[#0a6de6] font-mono text-[13px] leading-[1.5] shrink-0">›</span>
+              <span className="text-[#0a6de6] font-mono text-[13px] leading-[1.5] shrink-0">â€º</span>
               <div className="relative flex-1 overflow-hidden h-full">
                 <AnimatePresence mode="wait">
                   <motion.div
@@ -323,7 +323,7 @@ export const AnalyticsSection = () => {
             </div>
             <div className="ml-auto text-right">
               <div className="text-[9px] text-[#354d51] tracking-[0.09em] mb-[3px] font-bold">STACK</div>
-              <div className="text-[10px] text-[#0a6de6] font-mono font-medium">Claude · Pinecone</div>
+              <div className="text-[10px] text-[#0a6de6] font-mono font-medium">Claude Â· Pinecone</div>
             </div>
           </div>
           </div>
@@ -514,6 +514,45 @@ export const FAQSection = () => {
             </AccordionItem>
           ))}
         </Accordion>
+      </div>
+    </section>
+  );
+};
+
+export const TwoWaysSection = () => {
+  return (
+    <section className="py-24 bg-[#fffcf6] border-y border-[#ebebeb] font-sans">
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
+        
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Option 1: Product */}
+          <div className="bg-[#fafafa] border border-[#ebebeb] p-10 rounded-[2px] hover:border-[#a1c2c6] transition-colors group flex flex-col items-start text-left">
+            <h3 className="text-3xl font-medium text-[#032125] mb-2">Use Rhinover</h3>
+            <div className="text-xl text-[#0b363b] font-medium mb-4">A CRM that's ready when you are.</div>
+            <p className="text-[#354d51] text-lg mb-8 leading-relaxed">
+              Manage leads, contacts, accounts, deals, tasks, pipelines and automation without building anything from scratch.
+            </p>
+            <div className="mt-auto">
+              <Button variant="outline" className="h-12 px-6 rounded-[2px] border-[#ebebeb] text-[#032125] group-hover:bg-[#032125] group-hover:text-white transition-all text-base">
+                Start Free &rarr;
+              </Button>
+            </div>
+          </div>
+
+          {/* Option 2: Service */}
+          <div className="bg-[#032125] border border-[#0b363b] p-10 rounded-[2px] hover:border-[#437278] transition-colors group flex flex-col items-start text-left">
+            <h3 className="text-3xl font-medium text-[#abffae] mb-2">Build with Rhinover</h3>
+            <div className="text-xl text-white font-medium mb-4">A CRM designed around your business.</div>
+            <p className="text-[#a1c2c6] text-lg mb-8 leading-relaxed">
+              We'll map your processes, configure the platform and build the workflows, integrations and modules your team actually needs.
+            </p>
+            <div className="mt-auto">
+              <Button onClick={() => window.location.href = '/onboarding'} className="h-12 px-6 rounded-[2px] bg-[#abffae] text-[#032125] hover:bg-[#abffae]/90 transition-all text-base">
+                Build a Custom CRM &rarr;
+              </Button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
   );

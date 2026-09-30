@@ -87,7 +87,6 @@ export default function FeatureBuild(props: SVGProps<SVGSVGElement>) {
 
       {/* Bottom Orb 3 (Analytics/Chart) */}
       <circle cx="290" cy="155" r="32" fill="url(#orbGrad)" stroke="#333" strokeWidth="1.5" />
-      <path d="M278 reverses" />
       <path d="M278 165 L 284 153 L 292 158 L 302 145" stroke="#fff" strokeWidth="2" fill="none" strokeLinejoin="round" strokeLinecap="round" />
       <path d="M302 145 V 151 M302 145 H 296" stroke="#fff" strokeWidth="2" fill="none" strokeLinejoin="round" strokeLinecap="round" />
 

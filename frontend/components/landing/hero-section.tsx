@@ -51,7 +51,7 @@ export const Hero = () => {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="text-lg text-spruce-mist mb-10 max-w-2xl mx-auto"
           >
-            Bring leads, customers, deals, workflows, and follow-ups into one intelligent system designed around your business.
+            Start with Rhinover's ready-to-use CRM, or have us build a system around the way your business actually works.
           </motion.p>
           
           <motion.div
@@ -64,7 +64,7 @@ export const Hero = () => {
               Build Your CRM &rarr;
             </Button>
             <Button size="lg" variant="outline" className="bg-transparent border-spruce-900 text-spruce-900 hover:bg-transparent hover:ring-4 hover:ring-white rounded-full px-8 text-base font-medium h-14 w-full sm:w-auto shadow-none transition-shadow">
-              See How It Works
+              See How It Works &rarr;
             </Button>
           </motion.div>
           
@@ -74,7 +74,7 @@ export const Hero = () => {
             transition={{ duration: 0.5, delay: 0.6 }}
             className="mt-6 text-sm text-spruce-mist font-medium"
           >
-            Set up around your workflow. No generic CRM experience required.
+            Start free. Customize when you need more.
           </motion.p>
         </div>
 
