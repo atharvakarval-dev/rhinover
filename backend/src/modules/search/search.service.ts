@@ -339,8 +339,23 @@ export class SearchService {
       .take(pageSize)
       .skip(offset)
       .getManyAndCount();
+    const tags = records.length
+      ? await this.tags.find({
+          where: {
+            organizationId: user.organizationId,
+            objectType: view.objectType,
+            recordId: In(records.map((record) => record.id)),
+          },
+        })
+      : [];
+    const recordsWithTags = records.map((record) => ({
+      ...record,
+      tags: tags
+        .filter((tag) => tag.recordId === record.id)
+        .map((tag) => tag.tag),
+    }));
     return {
-      records,
+      records: recordsWithTags,
       total,
       take: pageSize,
       skip: offset,
@@ -432,7 +447,9 @@ export class SearchService {
 
     if (dto.action === 'update') {
       if (!dto.field || dto.value === undefined) {
-        throw new BadRequestException('A supported field and value are required.');
+        throw new BadRequestException(
+          'A supported field and value are required.',
+        );
       }
       const contactFields: Record<
         string,

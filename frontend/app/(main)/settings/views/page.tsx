@@ -340,6 +340,7 @@ export default function SavedViewsPage() {
                     "ownerId",
                     "createdAt",
                     "updatedAt",
+                    "tags",
                   ]),
                 ].map((column) => (
                   <label

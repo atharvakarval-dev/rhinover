@@ -31,10 +31,16 @@ export class SavedView extends BaseEntity {
   isDefault: boolean;
 
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'organization_id', foreignKeyConstraintName: 'FK_saved_views_organization' })
+  @JoinColumn({
+    name: 'organization_id',
+    foreignKeyConstraintName: 'FK_saved_views_organization',
+  })
   organization: Organization;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'created_by', foreignKeyConstraintName: 'FK_saved_views_user' })
+  @JoinColumn({
+    name: 'created_by',
+    foreignKeyConstraintName: 'FK_saved_views_user',
+  })
   creator: User;
 }

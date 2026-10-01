@@ -30,6 +30,8 @@ describe('SearchService', () => {
   const contacts = {
     createQueryBuilder: jest.fn(() => contactBuilder),
     findOne: jest.fn(),
+    count: jest.fn(),
+    update: jest.fn(),
   };
   const companies = {
     createQueryBuilder: jest.fn(() => companyBuilder),
@@ -85,5 +87,34 @@ describe('SearchService', () => {
 
     expect(contacts.findOne).toHaveBeenCalled();
     expect(recent.upsert).not.toHaveBeenCalled();
+  });
+
+  it('rejects bulk changes when any selected record is outside the organization', async () => {
+    contacts.count.mockResolvedValue(0);
+
+    await expect(
+      service.bulkAction('contact', { ids: [900], action: 'delete' }),
+    ).rejects.toBeInstanceOf(NotFoundException);
+
+    expect(contacts.count).toHaveBeenCalled();
+    expect(tags.upsert).not.toHaveBeenCalled();
+  });
+
+  it('assigns selected records only to an active organization member', async () => {
+    contacts.count.mockResolvedValue(1);
+    contacts.update.mockResolvedValue({ affected: 1 });
+    organizationUsers.exist.mockResolvedValue(true);
+
+    await expect(
+      service.bulkAction('contact', {
+        ids: [7],
+        action: 'assign',
+        ownerId: 13,
+      }),
+    ).resolves.toEqual({ updated: 1 });
+
+    expect(organizationUsers.exist).toHaveBeenCalledWith({
+      where: { userId: 13, organizationId: 41 },
+    });
   });
 });

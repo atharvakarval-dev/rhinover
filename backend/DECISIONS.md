@@ -29,7 +29,7 @@
 
 - Added organization-scoped note metadata/mentions, task recurrence, follows, and task queues with additive migrations. Applied them to `rhinover_scratch` and the configured populated development database; the new migrations ran successfully and added no destructive data operations.
 - `rhinover_scratch` reports no TypeORM schema drift. The populated development database reports legacy differences: it has `stages.category`, nullable `users.first_name` and `users.password`, and a `deals.amount` precision that differs from entity metadata. Do not run schema synchronization or a generated migration that drops/rewrites these until each difference is reviewed for data preservation. In particular, retain the earlier decision not to model or drop `stages.category` without an explicit schema decision.
-- The global frontend lint command still exits 0 with pre-existing warnings. New timeline, record-detail integrations, and task-queue UI files pass targeted lint. The module remains open until the full requested frontend lint and populated-database drift gates are resolved.
+- The global frontend lint command exits 0 with pre-existing warnings. New timeline, record-detail integrations, and task-queue UI files pass targeted lint. The module remains open until the populated-database drift gate is resolved.
 
 ## 2026-10-02: Search and Views
 

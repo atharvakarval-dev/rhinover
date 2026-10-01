@@ -27,10 +27,16 @@ export class RecentlyViewedRecord extends BaseEntity {
   accessedAt: Date;
 
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'organization_id', foreignKeyConstraintName: 'FK_recent_views_organization' })
+  @JoinColumn({
+    name: 'organization_id',
+    foreignKeyConstraintName: 'FK_recent_views_organization',
+  })
   organization: Organization;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'user_id', foreignKeyConstraintName: 'FK_recent_views_user' })
+  @JoinColumn({
+    name: 'user_id',
+    foreignKeyConstraintName: 'FK_recent_views_user',
+  })
   user: User;
 }
