@@ -22,7 +22,7 @@ describe('ActivityController (e2e)', () => {
   const contactRepository = { exist: jest.fn() };
   const followRepository = {
     findOne: jest.fn(),
-    create: jest.fn((value) => value),
+    create: jest.fn((value: Partial<ActivityFollow>) => value),
     save: jest.fn(),
     delete: jest.fn(),
     exist: jest.fn(),

@@ -29,10 +29,16 @@ export class NoteMention extends BaseEntity {
   organization: Organization;
 
   @ManyToOne(() => Note, (note) => note.mentions, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'note_id', foreignKeyConstraintName: 'FK_note_mentions_note' })
+  @JoinColumn({
+    name: 'note_id',
+    foreignKeyConstraintName: 'FK_note_mentions_note',
+  })
   note: Note;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'user_id', foreignKeyConstraintName: 'FK_note_mentions_user' })
+  @JoinColumn({
+    name: 'user_id',
+    foreignKeyConstraintName: 'FK_note_mentions_user',
+  })
   user: User;
 }
