@@ -15,6 +15,16 @@ import { ContactService } from '../contacts/contact.service';
 import { TaskService } from './task.service';
 import { TaskAssociation } from './entities/task-association.entity';
 import { CreateAssociationDto } from './dto/create-association.dto';
+import { Deal } from '../deals/entities/deal.entity';
+import { Company } from '../companies/entities/company.entity';
+import { Contact } from '../contacts/entities/contact.entity';
+
+export type TrackableEntity = Deal | Company | Contact;
+
+interface TrackableService {
+  isValidIds(ids: number[]): Promise<boolean>;
+  findByIds(ids: number[]): Promise<TrackableEntity[]>;
+}
 
 interface Trackable {
   trackableId: number;
@@ -23,7 +33,7 @@ interface Trackable {
 
 @Injectable()
 export class TaskAssociationService {
-  private readonly serviceMap: Record<TrackableType, any>;
+  private readonly serviceMap: Record<TrackableType, TrackableService>;
 
   constructor(
     @InjectRepository(TaskAssociation)
@@ -50,21 +60,21 @@ export class TaskAssociationService {
       {} as Record<TrackableType, number[]>,
     );
 
-    const promises = Object.entries(associationGroups).map(
-      async ([trackableType, trackableIds]) => {
-        const service = this.serviceMap[trackableType];
-        if (!service)
-          throw new BadRequestException({
-            message: `Unsupported ${trackableType.toLowerCase()} associations.`,
-          });
+    const promises = Object.values(TrackableType).map(async (trackableType) => {
+      const trackableIds = associationGroups[trackableType];
+      if (!trackableIds?.length) return;
+      const service = this.serviceMap[trackableType];
+      if (!service)
+        throw new BadRequestException({
+          message: `Unsupported ${trackableType.toLowerCase()} associations.`,
+        });
 
-        const isValid = await service.isValidIds(trackableIds);
-        if (!isValid)
-          throw new BadRequestException({
-            message: `One or more ${trackableType.toLowerCase()} associations are invalid.`,
-          });
-      },
-    );
+      const isValid = await service.isValidIds(trackableIds);
+      if (!isValid)
+        throw new BadRequestException({
+          message: `One or more ${trackableType.toLowerCase()} associations are invalid.`,
+        });
+    });
     await Promise.all(promises);
   }
 
@@ -77,14 +87,16 @@ export class TaskAssociationService {
       {} as Record<TrackableType, number[]>,
     );
 
-    const promises = Object.entries(associationGroups).map(
-      ([trackableType, trackableIds]) => {
-        const service = this.serviceMap[trackableType];
-        return service
+    const promises = Object.values(TrackableType).flatMap((trackableType) => {
+      const trackableIds = associationGroups[trackableType];
+      if (!trackableIds?.length) return [];
+      const service = this.serviceMap[trackableType];
+      return [
+        service
           .findByIds(trackableIds)
-          .then((entities) => [trackableType, entities] as const);
-      },
-    );
+          .then((entities) => [trackableType, entities] as const),
+      ];
+    });
     return promises;
   }
 

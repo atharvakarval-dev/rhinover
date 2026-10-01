@@ -16,17 +16,21 @@ export function IsUniqueBy(
       constraints: [property],
       options: validationOptions,
       validator: {
-        validate(value: any[], args: ValidationArguments) {
+        validate(value: unknown, args: ValidationArguments): boolean {
           // 1. If value isn't an array, return false
           if (!Array.isArray(value)) return false;
 
-          const [relatedPropertyName] = args.constraints;
+          const [constraint] = args.constraints as unknown[];
+          const relatedPropertyName =
+            typeof constraint === 'string' ? constraint : undefined;
 
           // 2. Extract and Normalize values
-          const values = value.map((item) => {
+          const values = value.map((item: unknown) => {
             // Extract: Use optional chaining (?.) to prevent crashes on null items
             const val = relatedPropertyName
-              ? item?.[relatedPropertyName]
+              ? item !== null && typeof item === 'object'
+                ? (item as Record<string, unknown>)[relatedPropertyName]
+                : undefined
               : item;
 
             // Normalize: If it's a string, apply trim and lowercase

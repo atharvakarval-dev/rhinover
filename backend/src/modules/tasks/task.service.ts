@@ -26,6 +26,13 @@ import { ListTaskDto } from './dto/list-task.dto';
 import { UpdateTaskDto } from './dto/update-task.dto';
 import { PatchTaskDto } from './dto/patch-task.dto';
 import { ListTaskByTrackableDto } from './dto/list-task-by-trackable.dto';
+import type { TrackableEntity } from './task-association.service';
+
+type TrackablePlural = (typeof TrackableTypePluralMap)[TrackableType];
+type TaskAssociationView = TrackableEntity & { associationId?: number };
+type ResolvedAssociations = Partial<
+  Record<TrackableType, Map<number, TrackableEntity>>
+>;
 
 @Injectable()
 export class TaskService {
@@ -43,14 +50,13 @@ export class TaskService {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { associations, ...taskParams } = params;
 
-    const [_, isValidAssignedTo] = await Promise.all([
-      this.taskAssociationService.validate(associations ?? []),
+    await this.taskAssociationService.validate(associations ?? []);
+    if (
       taskParams.assignedTo &&
-        this.userService.isValidIds([taskParams.assignedTo]),
-    ]);
-
-    if (taskParams.assignedTo && !isValidAssignedTo)
+      !(await this.userService.isValidIds([taskParams.assignedTo]))
+    ) {
       throw new BadRequestException('Invalid task owner.');
+    }
 
     const task = this.taskRepository.create({
       organizationId: currentUser.organizationId,
@@ -96,27 +102,31 @@ export class TaskService {
     const taskAssociations = tasks.flatMap(
       (task) => task.taskAssociations || [],
     );
-    const taskAssociationPromises =
-      this.taskAssociationService.resolve(taskAssociations);
-    const taskAssociationResponse = await Promise.all(taskAssociationPromises);
-    const associationGroups = taskAssociationResponse.reduce(
-      (association, [trackableType, entities]) => {
-        const entitiesMap = entities.map((entity) => [entity.id, entity]);
-        association[trackableType] = Object.fromEntries(entitiesMap);
-        return association;
-      },
-      {} as Record<TrackableType, Record<number, any>>,
+    const taskAssociationResponse = await Promise.all(
+      this.taskAssociationService.resolve(taskAssociations),
     );
+    const associationGroups =
+      taskAssociationResponse.reduce<ResolvedAssociations>(
+        (groups, [trackableType, entities]) => {
+          groups[trackableType] = new Map(
+            entities.map((entity) => [entity.id, entity]),
+          );
+          return groups;
+        },
+        {},
+      );
 
     tasks.forEach((task) => {
-      const associations = {};
+      const associations: Partial<
+        Record<TrackablePlural, TaskAssociationView[]>
+      > = {};
       task.taskAssociations.forEach((association) => {
         const trackableTypePlural =
           TrackableTypePluralMap[association.trackableType];
-        associations[trackableTypePlural] ||= [];
-        associations[trackableTypePlural].push(
-          associationGroups[association.trackableType][association.trackableId],
+        const entity = associationGroups[association.trackableType]?.get(
+          association.trackableId,
         );
+        if (entity) (associations[trackableTypePlural] ||= []).push(entity);
       });
       Object.assign(task, { associations });
     });
@@ -131,25 +141,27 @@ export class TaskService {
       relations: ['taskAssociations'],
     });
     if (!task) throw new NotFoundException('Task not found.');
-    const resolved = await this.taskAssociationService.resolve(
-      task.taskAssociations || [],
+    const resolved = await Promise.all(
+      this.taskAssociationService.resolve(task.taskAssociations || []),
     );
-    const associationGroups = resolved.reduce(
+    const associationGroups = resolved.reduce<ResolvedAssociations>(
       (groups, [trackableType, entities]) => {
-        groups[trackableType] = Object.fromEntries(
+        groups[trackableType] = new Map(
           entities.map((entity) => [entity.id, entity]),
         );
         return groups;
       },
-      {} as Record<TrackableType, Record<number, any>>,
+      {},
     );
-    const associations = {} as Record<string, any[]>;
+    const associations: Partial<
+      Record<TrackablePlural, TaskAssociationView[]>
+    > = {};
     for (const association of task.taskAssociations || []) {
       const key = TrackableTypePluralMap[association.trackableType];
-      associations[key] ||= [];
-      const entity =
-        associationGroups[association.trackableType]?.[association.trackableId];
-      if (entity) associations[key].push(entity);
+      const entity = associationGroups[association.trackableType]?.get(
+        association.trackableId,
+      );
+      if (entity) (associations[key] ||= []).push(entity);
     }
     return { ...task, associations };
   }
@@ -168,14 +180,13 @@ export class TaskService {
 
     const task = await this.findOne(id);
 
-    const [_, isValidAssignedTo] = await Promise.all([
-      this.taskAssociationService.validate(associations ?? []),
+    await this.taskAssociationService.validate(associations ?? []);
+    if (
       taskParams.assignedTo &&
-        this.userService.isValidIds([taskParams.assignedTo]),
-    ]);
-
-    if (taskParams.assignedTo && !isValidAssignedTo)
+      !(await this.userService.isValidIds([taskParams.assignedTo]))
+    ) {
       throw new BadRequestException('Invalid task owner.');
+    }
 
     task.taskAssociations =
       updateTaskParams.associations?.map((association) => {
@@ -250,30 +261,35 @@ export class TaskService {
     const taskAssociations = tasks.flatMap(
       (task) => task.taskAssociations || [],
     );
-    const taskAssociationPromises =
-      this.taskAssociationService.resolve(taskAssociations);
-    const taskAssociationResponse = await Promise.all(taskAssociationPromises);
-    const associationGroups = taskAssociationResponse.reduce(
-      (association, [trackableType, entities]) => {
-        const entitiesMap = entities.map((entity) => [entity.id, entity]);
-        association[trackableType] = Object.fromEntries(entitiesMap);
-        return association;
-      },
-      {} as Record<TrackableType, Record<number, any>>,
+    const taskAssociationResponse = await Promise.all(
+      this.taskAssociationService.resolve(taskAssociations),
     );
+    const associationGroups =
+      taskAssociationResponse.reduce<ResolvedAssociations>(
+        (groups, [resolvedTrackableType, entities]) => {
+          groups[resolvedTrackableType] = new Map(
+            entities.map((entity) => [entity.id, entity]),
+          );
+          return groups;
+        },
+        {},
+      );
 
     tasks.forEach((task) => {
-      const associations = {};
+      const associations: Partial<
+        Record<TrackablePlural, TaskAssociationView[]>
+      > = {};
       task.taskAssociations.forEach((association) => {
         const trackableTypePlural =
           TrackableTypePluralMap[association.trackableType];
-        associations[trackableTypePlural] ||= [];
-        associations[trackableTypePlural].push({
-          associationId: association.id,
-          ...associationGroups[association.trackableType][
-            association.trackableId
-          ],
-        });
+        const entity = associationGroups[association.trackableType]?.get(
+          association.trackableId,
+        );
+        if (entity)
+          (associations[trackableTypePlural] ||= []).push({
+            ...entity,
+            associationId: association.id,
+          });
       });
       Object.assign(task, { associations });
     });
