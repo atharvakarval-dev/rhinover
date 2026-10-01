@@ -1,5 +1,5 @@
 [build]
-  command = "rm -f package-lock.json && npm install && turbo run build --filter rhinover-frontend"
+  command = "rm -rf node_modules frontend/node_modules package-lock.json && npm install && turbo run build --filter rhinover-frontend"
   publish = "frontend/.next"
   base = ""
 
