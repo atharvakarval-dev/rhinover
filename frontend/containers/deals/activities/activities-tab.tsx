@@ -18,7 +18,10 @@ import { Spinner } from "@/components/ui/spinner";
 import { useActivityTimelineApi } from "@/hooks/http-api/activities/useActivityTimelineApi";
 import { useActivityFollowApi } from "@/hooks/http-api/activities/useActivityFollowApi";
 import { useCreateInteractionApi } from "@/hooks/http-api/activities/useCreateInteractionApi";
-import type { TimelineKind } from "@/services/activities/timeline-types";
+import type {
+  TimelineKind,
+  TimelineRecordType,
+} from "@/services/activities/timeline-types";
 
 const interactionSchema = z.object({
   type: z.enum(["Call", "Meeting"]),
@@ -49,9 +52,17 @@ const kindIcons = {
   task: CalendarDays,
 } satisfies Record<TimelineKind, typeof Activity>;
 
-export default function ActivitiesTab() {
+interface ActivitiesTabProps {
+  trackableType?: TimelineRecordType;
+  recordId?: number;
+}
+
+export default function ActivitiesTab({
+  trackableType = "Deal",
+  recordId,
+}: ActivitiesTabProps) {
   const { id } = useParams<{ id: string }>();
-  const dealId = Number(id);
+  const trackableId = recordId ?? Number(id);
   const [types, setTypes] = useState<TimelineKind[]>([
     "activity",
     "email",
@@ -61,14 +72,14 @@ export default function ActivitiesTab() {
   const [formError, setFormError] = useState<string | null>(null);
   const timeline = useActivityTimelineApi({
     take: 25,
-    trackableType: "Deal",
-    trackableId: dealId,
+    trackableType,
+    trackableId,
     types: types.join(","),
   });
   const createInteraction = useCreateInteractionApi();
   const follow = useActivityFollowApi({
-    trackableType: "Deal",
-    trackableId: dealId,
+    trackableType,
+    trackableId,
   });
 
   async function submitInteraction(event: FormEvent<HTMLFormElement>) {
@@ -87,8 +98,8 @@ export default function ActivitiesTab() {
     createInteraction.mutate(
       {
         ...parsed.data,
-        trackableType: "Deal",
-        trackableId: dealId,
+        trackableType,
+        trackableId,
         durationSeconds: parsed.data.durationSeconds,
         ...(parsed.data.recordingUrl
           ? { recordingUrl: parsed.data.recordingUrl }
@@ -104,7 +115,10 @@ export default function ActivitiesTab() {
   const items = timeline.data?.pages.flatMap((page) => page.items) ?? [];
 
   return (
-    <section className="space-y-4" aria-label="Deal activity timeline">
+    <section
+      className="space-y-4"
+      aria-label={`${trackableType} activity timeline`}
+    >
       <Button
         type="button"
         variant="outline"

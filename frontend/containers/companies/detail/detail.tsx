@@ -3,6 +3,7 @@
 import React from "react";
 
 import { useParams } from "next/navigation";
+import ActivitiesTab from "@/containers/deals/activities/activities-tab";
 
 import { LabelValue } from "@/components/common/label-value";
 import { CustomPropertyEditor } from "@/components/common/custom-property-editor";
@@ -246,6 +247,7 @@ const CompanyDetail = () => {
         />
       </Card>
       <CustomPropertyEditor objectType="company" recordId={Number(params.id)} />
+      <ActivitiesTab trackableType="Company" recordId={Number(params.id)} />
     </div>
   );
 };
