@@ -33,7 +33,7 @@ jobs:
       - name: Create Deployment Archive
         run: |
           # Compress the repository AFTER building on GitHub, excluding massive dev folders
-          tar -czvf deploy.tar.gz . --exclude=node_modules --exclude=.git --exclude=.next --exclude=frontend
+          tar -czvf deploy.tar.gz --exclude=deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=.next --exclude=frontend .
 
       - name: Copy Archive to EC2
         uses: appleboy/scp-action@v0.1.7
