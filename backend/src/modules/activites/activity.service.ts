@@ -24,6 +24,10 @@ import { Pipeline } from '../pipelines/entities/pipeline.entity';
 import { Task } from '../tasks/entities/task.entity';
 import { User } from '../users/entities/user.entity';
 import { ActionType } from './enums/action-type.enum';
+import { InteractionType } from './enums/interaction-type.enum';
+import { CreateInteractionDto } from './dto/create-interaction.dto';
+import { TrackableType } from './enums/trackable-type.enum';
+import { BadRequestException } from '@nestjs/common';
 import { Stage } from '../pipelines/entities/stage.entity';
 
 @Injectable()
@@ -62,6 +66,41 @@ export class ActivityService {
       : this.activityRepository;
     const activity = repository.create(params);
     return await repository.save(activity);
+  }
+
+  async createInteraction(params: CreateInteractionDto) {
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const where = {
+      id: params.trackableId,
+      organizationId: currentUser.organizationId,
+    };
+    let exists = false;
+    if (params.trackableType === TrackableType.CONTACT) {
+      exists = await this.datasource.getRepository(Contact).exist({ where });
+    } else if (params.trackableType === TrackableType.COMPANY) {
+      exists = await this.datasource.getRepository(Company).exist({ where });
+    } else if (params.trackableType === TrackableType.DEAL) {
+      exists = await this.datasource.getRepository(Deal).exist({ where });
+    }
+    if (!exists) throw new BadRequestException('Invalid activity record.');
+
+    return this.create({
+      organizationId: currentUser.organizationId,
+      ownerId: currentUser.id,
+      trackableId: params.trackableId,
+      trackableType: params.trackableType,
+      action:
+        params.type === InteractionType.CALL
+          ? ActionType.CALL
+          : ActionType.MEETING,
+      parameters: {
+        subject: params.subject,
+        outcome: params.outcome,
+        durationSeconds: params.durationSeconds,
+        recordingUrl: params.recordingUrl,
+        notes: params.notes,
+      },
+    });
   }
 
   async findAll(params: ListActivityDto) {
