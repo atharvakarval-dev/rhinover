@@ -1,9 +1,10 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+﻿import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
 import { Notification } from './entities/notification.entity';
 import { Auth } from '../../common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 
 export interface CreateNotificationParams {
   organizationId: number;
@@ -40,7 +41,7 @@ export class NotificationService {
   }
 
   async findAll(params: { take: number; skip: number }) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const where = {
       organizationId: currentUser.organizationId,
       userId: currentUser.id,
@@ -62,7 +63,7 @@ export class NotificationService {
   }
 
   async markRead(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const notification = await this.notificationRepository.findOne({
       where: {
         id,
@@ -78,7 +79,7 @@ export class NotificationService {
   }
 
   async markAllRead() {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     await this.notificationRepository.update(
       {
         organizationId: currentUser.organizationId,

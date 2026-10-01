@@ -1,4 +1,4 @@
-import {
+﻿import {
   Injectable,
   NotFoundException,
   ConflictException,
@@ -10,6 +10,7 @@ import { SenderDomain } from './entities/sender-domain.entity';
 import { CreateSenderDomainDto } from './dto/create-sender-domain.dto';
 import { ListSenderDomainDto } from './dto/list-sender-domain.dto';
 import { Auth } from '../../common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 
 @Injectable()
 export class SenderDomainService {
@@ -20,7 +21,7 @@ export class SenderDomainService {
   ) {}
 
   async create(createSenderDomainParams: CreateSenderDomainDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
 
     const senderDomain = this.senderDomainRepository.create({
       organizationId: currentUser.organizationId,
@@ -45,7 +46,7 @@ export class SenderDomainService {
   }
 
   async findAll(params: ListSenderDomainDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { status, serviceProvider, query } = params.filter || {};
     const [senderDomains, total] =
       await this.senderDomainRepository.findAndCount({
@@ -63,7 +64,7 @@ export class SenderDomainService {
   }
 
   private async findById(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const senderDomain = await this.senderDomainRepository.findOne({
       where: {
         id,
@@ -77,7 +78,7 @@ export class SenderDomainService {
   }
 
   async findOne(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const senderDomain = await this.senderDomainRepository.findOne({
       where: {
         id,

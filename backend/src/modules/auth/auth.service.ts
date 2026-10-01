@@ -1,4 +1,4 @@
-import {
+﻿import {
   Injectable,
   BadRequestException,
   UnauthorizedException,
@@ -23,6 +23,7 @@ import { ResendOtpDto } from './dto/resend-otp.dto';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 import { LoginResponseDto } from './dto/login.response.dto';
 import { Auth } from 'src/common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 import { ClsService } from 'nestjs-cls';
 
 @Injectable()
@@ -137,7 +138,7 @@ export class AuthService {
   }
 
   async changePassword(params: ChangePasswordDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const user = await this.userRepository.findOne({
       where: { id: currentUser.id },
     });
@@ -276,7 +277,7 @@ export class AuthService {
   }
 
   async switchOrganization(organizationId: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const organizationUser = await this.organizationUserRepository.findOne({
       where: {
         userId: currentUser.id,

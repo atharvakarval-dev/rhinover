@@ -44,4 +44,3 @@ export interface AssignUploadedFileRequestType {
 }
 
 export type AssignUploadedFileResponseType = Response<{ id: number; originalName: string }>;
-

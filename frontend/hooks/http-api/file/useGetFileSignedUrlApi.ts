@@ -7,7 +7,7 @@ export const useGetFileSignedUrlApi = (id: number | undefined) => {
   return useQuery<FileSignedUrlResponseType, Error>({
     queryKey: ['file-signed-url', id],
     queryFn: () => {
-      if (id === undefined) throw new Error('A file id is required to request a signed URL.');
+      if (id === undefined) {throw new Error('A file id is required to request a signed URL.');}
       return getFileSignedUrl(id);
     },
     enabled: !!id,

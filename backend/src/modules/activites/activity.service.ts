@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+﻿import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Activity } from './entities/activity.entity';
 import {
@@ -11,6 +11,7 @@ import { CreateActivityDto } from './dto/create-activity.dto';
 import { ListActivityDto } from './dto/list-activity.dto';
 import { ClsService } from 'nestjs-cls';
 import { Auth } from 'src/common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 import { Company } from '../companies/entities/company.entity';
 import { Contact } from '../contacts/entities/contact.entity';
 import { Deal } from '../deals/entities/deal.entity';
@@ -59,7 +60,7 @@ export class ActivityService {
   }
 
   async findAll(params: ListActivityDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const {
       trackableId,
       trackableType,
@@ -121,7 +122,7 @@ export class ActivityService {
   }
 
   private async resolveNames(activities: Activity[]) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const nameMap: Record<string, Record<number, string>> = {};
     const activityGroups = activities.reduce(
       (

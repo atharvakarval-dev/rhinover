@@ -1,4 +1,4 @@
-import {
+﻿import {
   BadRequestException,
   Injectable,
   NotFoundException,
@@ -14,6 +14,7 @@ import {
 import { InjectRepository } from '@nestjs/typeorm';
 import { ClsService } from 'nestjs-cls';
 import { Auth } from 'src/common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 import { TrackableType } from './enums/trackable-type.enum';
 import { TrackableTypePluralMap } from './constants/trackable-type-plural-map.constant';
 import { UserService } from '../users/user.service';
@@ -39,7 +40,7 @@ export class TaskService {
   ) {}
 
   async create(params: CreateTaskDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { associations, ...taskParams } = params;
 
     const [_, isValidAssignedTo] = await Promise.all([
@@ -62,7 +63,7 @@ export class TaskService {
   }
 
   async findAll(params: ListTaskDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { query, status, assignedTo, type, priority, dueOn } =
       params.filter || {};
 
@@ -124,7 +125,7 @@ export class TaskService {
   }
 
   async findOne(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const task = await this.taskRepository.findOne({
       where: { id, organizationId: currentUser.organizationId },
       relations: ['taskAssociations'],
@@ -154,7 +155,7 @@ export class TaskService {
   }
 
   async findById(id: number): Promise<Task> {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const task = await this.taskRepository.findOne({
       where: { id, organizationId: currentUser.organizationId },
     });
@@ -226,7 +227,7 @@ export class TaskService {
     trackableType: TrackableType,
     params: ListTaskByTrackableDto,
   ) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const [tasks, total] = await this.taskRepository
       .createQueryBuilder('tasks')
       .innerJoin(

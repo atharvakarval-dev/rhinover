@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+﻿import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, ILike, In, Not, Repository } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
@@ -7,6 +7,7 @@ import { Contact } from '../contacts/entities/contact.entity';
 import { Company } from '../companies/entities/company.entity';
 import { Stage } from '../pipelines/entities/stage.entity';
 import { Auth } from '../../common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 
 @Injectable()
 export class DashboardService {
@@ -24,7 +25,7 @@ export class DashboardService {
   ) {}
 
   async getStats() {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const orgId = currentUser.organizationId;
 
     const [
@@ -57,7 +58,7 @@ export class DashboardService {
   }
 
   async getNurtureContacts() {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const contacts = await this.contactRepository.find({
       where: {
         organizationId: currentUser.organizationId,
@@ -70,7 +71,7 @@ export class DashboardService {
   }
 
   async getStaleDeals() {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 

@@ -85,4 +85,3 @@ export interface ChangePasswordRequestType {
 }
 
 export type ChangePasswordResponseType = Response<Record<string, unknown>>;
-

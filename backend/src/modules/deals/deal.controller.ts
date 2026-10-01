@@ -124,4 +124,9 @@ export class DealController {
   async remove(@Param('id', ParseIntPipe) id: number) {
     return this.dealService.remove(id);
   }
+
+  @Post(':id/restore')
+  async restore(@Param('id', ParseIntPipe) id: number) {
+    return this.dealService.restore(id);
+  }
 }

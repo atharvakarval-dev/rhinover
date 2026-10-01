@@ -81,7 +81,7 @@ export const useCompanyForm = (props: CompanyFormProps) => {
 
   const onSubmit = (values: z.infer<typeof companyCreateSchema>) => {
     const [{ value } = {}] = values.owner;
-    if (value == null) return;
+    if (value == null) {return;}
     const payload = {
       name: values.name,
       domain: values.domain,

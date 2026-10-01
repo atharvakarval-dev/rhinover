@@ -10,8 +10,8 @@ import { CompanyForm } from '@/components/forms/company-form';
 import { ROW_ACTIONS , PAGINATION_DEFAULT } from '@/constants/data-table';
 import { ROUTES } from '@/constants/routes';
 import { useList } from '@/hooks/common/useList';
-import { useCompaniesListApi } from '@/hooks/http-api/companies/useCompanyListApi';
 import { useCompanyArchiveApi } from '@/hooks/http-api/companies/useCompanyArchiveApi';
+import { useCompaniesListApi } from '@/hooks/http-api/companies/useCompanyListApi';
 
 import { columns } from './columns';
 

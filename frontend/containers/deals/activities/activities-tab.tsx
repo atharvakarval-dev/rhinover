@@ -1,9 +1,11 @@
 
 import { useParams } from 'next/navigation';
+
 import { Spinner } from '@/components/ui/spinner';
 import { useActivitiesListApi } from '@/hooks/http-api/activities/useActivitiesListApi';
-import { NoData } from '../components/no-data';
+
 import { DealActivityCard } from './deal-activity-card';
+import { NoData } from '../components/no-data';
 
 const ActivitiesTab = () => {
     const { id } = useParams<{ id: string }>();
@@ -14,9 +16,9 @@ const ActivitiesTab = () => {
         filter: { trackableId: dealId, trackableType: 'Deal' },
     });
 
-    if (isLoading) return <Spinner variant="center" />;
-    if (isError) return <NoData message="Activities could not be loaded." />;
-    if (!data?.activities.length) return <NoData message="No activities yet." />;
+    if (isLoading) {return <Spinner variant="center" />;}
+    if (isError) {return <NoData message="Activities could not be loaded." />;}
+    if (!data?.activities.length) {return <NoData message="No activities yet." />;}
 
     return (
         <div>

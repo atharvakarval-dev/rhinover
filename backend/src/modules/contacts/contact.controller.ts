@@ -124,4 +124,9 @@ export class ContactController {
   async remove(@Param('id', ParseIntPipe) id: number) {
     return this.contactService.remove(id);
   }
+
+  @Post(':id/restore')
+  async restore(@Param('id', ParseIntPipe) id: number) {
+    return this.contactService.restore(id);
+  }
 }

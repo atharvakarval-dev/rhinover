@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+﻿import { Injectable } from '@nestjs/common';
 import {
   EventSubscriber,
   EntitySubscriberInterface,
@@ -9,6 +9,7 @@ import {
 import { ClsService } from 'nestjs-cls';
 import { BaseEntity } from '../entities/base.entity';
 import { Auth } from '../enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 
 @Injectable()
 @EventSubscriber()
@@ -25,7 +26,7 @@ export class BaseEntitySubscriber implements EntitySubscriberInterface<BaseEntit
   }
 
   beforeInsert(event: InsertEvent<BaseEntity>) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     if (currentUser && event.entity) {
       event.entity.createdBy = currentUser.id;
       event.entity.updatedBy = currentUser.id;
@@ -33,7 +34,7 @@ export class BaseEntitySubscriber implements EntitySubscriberInterface<BaseEntit
   }
 
   beforeUpdate(event: UpdateEvent<BaseEntity>) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     if (currentUser && event.entity) {
       event.entity.updatedBy = currentUser.id;
     }

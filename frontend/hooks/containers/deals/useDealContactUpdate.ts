@@ -55,7 +55,7 @@ export const useDealContactUpdate = () => {
     _selectedOptions: SelectPanenlOption[],
     selectedOption?: SelectPanenlOption,
   ) => {
-    if (!selectedOption) return;
+    if (!selectedOption) {return;}
     const contactId = Number(selectedOption.value);
     const assignedContact = dealDetail?.contacts.find(
       (contact) => contact.id === contactId,

@@ -118,7 +118,7 @@ export const useDealNoteCard = (note: DealNote) => {
     _values: NoteAssociationOption[],
     data?: { action: AssociationChangeEnum; data: NoteAssociationOption },
   ) => {
-    if (!data) return;
+    if (!data) {return;}
     if(data.action === AssociationChangeEnum.selected) {
       handleNoteAssociationAssign({
         id: note.id, trackableId: data.data.id, trackableType: data.data.type, data: data.data,

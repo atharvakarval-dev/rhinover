@@ -105,7 +105,7 @@ export const useContactForm = (props: ContactFormProps) => {
 
   const onSubmit = (values: z.infer<typeof contactCreateSchema>) => {
     const [{ value } = {}] = values.owner;
-    if (value == null) return;
+    if (value == null) {return;}
     const associatedCompanyId = values.associatedCompany?.[0]?.value;
     const payload = {
       firstName: values.firstName,

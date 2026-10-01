@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ClsService } from 'nestjs-cls';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import { Auth } from '../../common/enums/auth.enum';
 import { CurrentUserContext } from '../../common/interfaces/current-user-context.interface';
 import { Company } from '../companies/entities/company.entity';
@@ -114,7 +114,25 @@ export class AssociationService {
         order: { createdAt: 'ASC' },
       }),
     ]);
-    return [...asRecord, ...asAssociated];
+    const activeAssociations = await Promise.all(
+      [...asRecord, ...asAssociated].map(async (association) => {
+        const isForward =
+          association.recordType === recordType &&
+          association.recordId === recordId;
+        const targetType = isForward
+          ? association.associatedType
+          : association.recordType;
+        const targetId = isForward
+          ? association.associatedId
+          : association.recordId;
+        return (await this.isActiveRecord(targetType, targetId, organizationId))
+          ? association
+          : null;
+      }),
+    );
+    return activeAssociations.filter(
+      (association): association is RecordAssociation => association !== null,
+    );
   }
 
   async remove(id: number) {
@@ -141,7 +159,7 @@ export class AssociationService {
       [AssociationObjectType.DEAL]: this.dealRepository,
     };
     const record = await repositories[type].findOne({
-      where: { id, organizationId },
+      where: { id, organizationId, deletedAt: IsNull() },
       select: ['id'],
     });
     if (!record) throw new NotFoundException('Record not found.');
@@ -241,6 +259,7 @@ export class AssociationService {
           contactId,
           organizationId,
         })
+        .andWhere('deleted_at IS NULL')
         .andWhere('company_id IS NULL')
         .execute();
     } else if (types.includes(AssociationObjectType.CONTACT)) {
@@ -249,9 +268,27 @@ export class AssociationService {
       const companyId =
         recordType === AssociationObjectType.COMPANY ? recordId : associatedId;
       await this.contactRepository.update(
-        { id: contactId, organizationId, companyId },
+        { id: contactId, organizationId, companyId, deletedAt: IsNull() },
         { companyId: null },
       );
     }
+  }
+
+  private async isActiveRecord(
+    type: AssociationObjectType,
+    id: number,
+    organizationId: number,
+  ): Promise<boolean> {
+    const repositories = {
+      [AssociationObjectType.CONTACT]: this.contactRepository,
+      [AssociationObjectType.COMPANY]: this.companyRepository,
+      [AssociationObjectType.DEAL]: this.dealRepository,
+    };
+    return Boolean(
+      await repositories[type].findOne({
+        where: { id, organizationId, deletedAt: IsNull() },
+        select: ['id'],
+      }),
+    );
   }
 }

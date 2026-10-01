@@ -1,4 +1,4 @@
-import {
+﻿import {
   BadRequestException,
   ConflictException,
   Injectable,
@@ -15,6 +15,7 @@ import { EmailAssociation } from './entities/email-association.entity';
 import { Email } from './entities/email.entity';
 import { EmailAssociationDto } from './dto/base-email.dto';
 import { Auth } from '../../common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 
 interface Trackable {
   trackableId: number;
@@ -90,7 +91,7 @@ export class EmailAssociationService {
   }
 
   async create(emailId: number, params: EmailAssociationDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { trackableId, trackableType } = params;
 
     const [, , existingAssociation] = await Promise.all([
@@ -115,7 +116,7 @@ export class EmailAssociationService {
   }
 
   async remove(emailId: number, associationId: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     await this.findEmailById(emailId, currentUser.organizationId);
     const result = await this.emailAssociationRepository.delete({
       id: associationId,

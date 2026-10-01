@@ -129,4 +129,9 @@ export class CompanyController {
   async remove(@Param('id', ParseIntPipe) id: number) {
     return this.companyService.remove(id);
   }
+
+  @Post(':id/restore')
+  async restore(@Param('id', ParseIntPipe) id: number) {
+    return this.companyService.restore(id);
+  }
 }

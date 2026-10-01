@@ -1,5 +1,6 @@
 import { apiEndpoints } from '@/constants/api-endpoints';
 import handleRequest from '@/services/api-service';
+
 import {
   ActivityListRequestType,
   ActivityListResponseType,

@@ -55,7 +55,7 @@ export const useDealCompanyUpdate = () => {
     _selectedOptions: SelectPanenlOption[],
     selectedOption?: SelectPanenlOption,
   ) => {
-    if (!selectedOption) return;
+    if (!selectedOption) {return;}
     const companyId = Number(selectedOption.value);
     const assignedCompany = dealDetail?.companies.find(
       (company) => company.id === companyId,

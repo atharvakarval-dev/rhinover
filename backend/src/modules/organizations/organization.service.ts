@@ -1,4 +1,4 @@
-import {
+﻿import {
   Injectable,
   NotFoundException,
   ForbiddenException,
@@ -14,6 +14,7 @@ import { OrganizationRole } from './enums/organization-role.enum';
 import { OrganizationUserService } from './organization-user.service';
 import { AuthService } from '../auth/auth.service';
 import { Auth } from '../../common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 import { DEFAULT_PIPELINE } from '../pipelines/constants/default-pipeline.constant';
 
 @Injectable()
@@ -29,7 +30,7 @@ export class OrganizationService {
   ) {}
 
   async create(orgParams: CreateOrganizationDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const defaultOrg =
       await this.organizationUserService.getDefaultOrganization(currentUser.id);
     const org = this.organizationRepository.create({
@@ -59,7 +60,7 @@ export class OrganizationService {
   }
 
   async findOne(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     if (currentUser.organizationId !== id) {
       throw new ForbiddenException(
         'You can only access your current organization.',
@@ -71,7 +72,7 @@ export class OrganizationService {
   }
 
   async update(id: number, orgParams: UpdateOrganizationDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     await this.assertOrganizationAdmin(currentUser.id, id);
     const org = await this.findOne(id);
     Object.assign(org, orgParams);
@@ -106,7 +107,7 @@ export class OrganizationService {
   }
 
   async setDefaultOrganization(organizationId: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     await this.organizationUserService.validateUserOrganizationMembership(
       currentUser.id,
       organizationId,

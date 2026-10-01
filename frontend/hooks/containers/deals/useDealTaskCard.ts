@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 
 import { format, subMinutes } from "date-fns";
 
+import { AssociationOption } from "@/components/common/association-popover/association-option";
 import { AssociationChangeEnum } from "@/constants/associations";
 import { AssociationType, TaskPriorityOptions, TaskTypeOptions } from "@/constants/tasks";
 import { selectDateValue } from "@/constants/utils";
@@ -10,11 +11,10 @@ import { useTaskAssociationAssign } from "@/hooks/http-api/tasks/useTaskAssociat
 import { useTaskAssociationRemove } from "@/hooks/http-api/tasks/useTaskAssociationRemove";
 import { useTaskUpdateApi } from "@/hooks/http-api/tasks/useTaskUpdateApi";
 import { DealTask } from "@/services/deals/ideals-service";
-import { combineDateAndTime, formatDateAndTime } from "@/utils/date";
-import { AssociationOption } from "@/components/common/association-popover/association-option";
 import { UpdateTaskRequestType } from "@/services/tasks/itasks-service";
+import { combineDateAndTime, formatDateAndTime } from "@/utils/date";
 
-type Choice<T> = { label: string; value: T; type?: string };
+interface Choice<T> { label: string; value: T; type?: string }
 
 interface FormattedTaskDetail extends Omit<DealTask, 'dueOn' | 'remindAt' | 'type' | 'priority'> {
   dueOn: Choice<Date>[];
@@ -214,7 +214,7 @@ export const useDealTaskCard = ({ task }: DealTaskCardProps) => {
     _values: AssociationOption[],
     data?: { action: AssociationChangeEnum; data: AssociationOption },
   ) => {
-    if (!data) return;
+    if (!data) {return;}
     if(data.action === AssociationChangeEnum.selected) {
       handleAssociationAssign({
         id: taskDetail.id,
@@ -267,7 +267,7 @@ export const useDealTaskCard = ({ task }: DealTaskCardProps) => {
     switch (fieldName) {
       case 'title':
       case 'note':
-        if (typeof value === 'string') payload[fieldName] = value;
+        if (typeof value === 'string') {payload[fieldName] = value;}
         break;
       case 'dueOn':
         if (dateChoice?.value instanceof Date) {
@@ -300,16 +300,16 @@ export const useDealTaskCard = ({ task }: DealTaskCardProps) => {
         }
         break;
       case 'type':
-        if (stringChoice) payload.type = stringChoice.value;
+        if (stringChoice) {payload.type = stringChoice.value;}
         break;
       case 'priority':
-        if (stringChoice) payload.priority = stringChoice.value;
+        if (stringChoice) {payload.priority = stringChoice.value;}
         break;
       case 'assignedTo':
-        if (numberChoice) payload.assignedTo = numberChoice.value;
+        if (numberChoice) {payload.assignedTo = numberChoice.value;}
         break;
       case 'status':
-        if (typeof value === 'string') payload.status = value;
+        if (typeof value === 'string') {payload.status = value;}
         break;
       default:
         break;

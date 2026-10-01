@@ -1,4 +1,4 @@
-import {
+﻿import {
   forwardRef,
   Inject,
   Injectable,
@@ -10,6 +10,7 @@ import { ClsService } from 'nestjs-cls';
 import { Note } from './entities/note.entity';
 import { CreateNoteDto } from './dto/create-note.dto';
 import { Auth } from '../../common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 import { FileService } from '../files/file.service';
 import { TrackableType as FileTrackableType } from '../files/enums/trackable-type.enum';
 import { TrackableType } from './enums/trackable-type.enum';
@@ -32,7 +33,7 @@ export class NoteService {
   ) {}
 
   async create(params: CreateNoteDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { associations, files, ...noteParams } = params;
 
     await Promise.all([
@@ -65,7 +66,7 @@ export class NoteService {
   }
 
   async findById(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const note = await this.noteRepository.findOne({
       where: { id, organizationId: currentUser.organizationId },
     });
@@ -75,7 +76,7 @@ export class NoteService {
 
   async findOne(id: number) {
     const note = await this.findById(id);
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const files = await this.fileService.findByTrackable(
       [id],
       FileTrackableType.NOTE,
@@ -85,7 +86,7 @@ export class NoteService {
   }
 
   async findAll(params: ListNoteDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const query = params.filter?.query?.trim();
     const [notes, total] = await this.noteRepository.findAndCount({
       where: {
@@ -108,7 +109,7 @@ export class NoteService {
   }
 
   async remove(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const note = await this.findById(id);
     await this.noteRepository.remove(note);
     const ownershipContext = {
@@ -121,7 +122,7 @@ export class NoteService {
   }
 
   async isValidIds(ids: number[]): Promise<boolean> {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const count = await this.noteRepository.count({
       where: {
         id: In(ids),
@@ -136,7 +137,7 @@ export class NoteService {
     trackableType: TrackableType,
     params: ListNoteByTrackableDto,
   ) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const [notes, total] = await this.noteRepository
       .createQueryBuilder('notes')
       .innerJoin(

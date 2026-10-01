@@ -4,14 +4,7 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import {
-  Between,
-  DataSource,
-  FindOptionsWhere,
-  ILike,
-  In,
-  Repository,
-} from 'typeorm';
+import { Between, DataSource, ILike, In, IsNull, Repository } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
 import { Deal } from './entities/deal.entity';
 import { Stage } from '../pipelines/entities/stage.entity';
@@ -116,6 +109,7 @@ export class DealService {
     const { query } = params.filter || {};
     const filter = {
       organizationId: currentUser.organizationId,
+      deletedAt: IsNull(),
       ...(query && { name: ILike(`%${query}%`) }),
     };
 
@@ -132,7 +126,11 @@ export class DealService {
   async findOne(id: number) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const deal = await this.dealRepository.findOne({
-      where: { id, organizationId: currentUser.organizationId },
+      where: {
+        id,
+        organizationId: currentUser.organizationId,
+        deletedAt: IsNull(),
+      },
       relations: {
         owner: true,
         pipeline: true,
@@ -159,7 +157,11 @@ export class DealService {
   async findById(id: number): Promise<Deal> {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const deal = await this.dealRepository.findOne({
-      where: { id, organizationId: currentUser.organizationId },
+      where: {
+        id,
+        organizationId: currentUser.organizationId,
+        deletedAt: IsNull(),
+      },
     });
     if (!deal) throw new NotFoundException('Deal not found.');
     return deal;
@@ -222,11 +224,29 @@ export class DealService {
     return { message: 'Deal has been archived.' };
   }
 
+  async restore(id: number) {
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const deal = await this.dealRepository.findOne({
+      where: { id, organizationId: currentUser.organizationId },
+      withDeleted: true,
+      select: ['id', 'deletedAt'],
+    });
+    if (!deal) throw new NotFoundException('Deal not found.');
+    if (deal.deletedAt) {
+      await this.dealRepository.restore({
+        id,
+        organizationId: currentUser.organizationId,
+      });
+    }
+    return { message: 'Deal has been restored.' };
+  }
+
   async findKanban(params: KanbanDealDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { query, stageId, ownerId, createdAt } = params.filter || {};
     const filter = {
       organizationId: currentUser.organizationId,
+      deletedAt: IsNull(),
       ...(query && { name: ILike(`%${query}%`) }),
       ...(stageId && { stageId }),
       ...(ownerId && { ownerId }),
@@ -266,6 +286,7 @@ export class DealService {
       where: {
         id: In(ids),
         organizationId: currentUser.organizationId,
+        deletedAt: IsNull(),
       },
     });
     return count === ids.length;
@@ -276,6 +297,7 @@ export class DealService {
     const deals = await this.dealRepository.findBy({
       id: In(ids),
       organizationId: currentUser.organizationId,
+      deletedAt: IsNull(),
     });
     return deals;
   }
@@ -324,7 +346,7 @@ export class DealService {
   }
 
   private async validateRelatedIds<
-    T extends { id: number; organizationId: number },
+    T extends { id: number; organizationId: number; deletedAt: Date | null },
   >(
     repository: Repository<T>,
     ids: number[] | undefined,
@@ -333,9 +355,14 @@ export class DealService {
   ) {
     if (ids === undefined || ids.length === 0) return;
     const uniqueIds = [...new Set(ids)];
-    const count = await repository.count({
-      where: { id: In(uniqueIds), organizationId } as FindOptionsWhere<T>,
-    });
+    const count = await repository
+      .createQueryBuilder('related')
+      .where('related.id IN (:...ids)', { ids: uniqueIds })
+      .andWhere('related.organizationId = :organizationId', {
+        organizationId,
+      })
+      .andWhere('related.deletedAt IS NULL')
+      .getCount();
     if (count !== uniqueIds.length)
       throw new BadRequestException(`One or more deal ${label}s are invalid.`);
   }

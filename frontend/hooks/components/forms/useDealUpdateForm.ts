@@ -14,7 +14,7 @@ import { useFetchDealDetailApi } from "@/hooks/http-api/deals/useFetchDealDetail
 import { DealsUpdateRequestType } from "@/services/deals/ideals-service";
 import { buildUtcDate } from "@/utils/date";
 
-type Choice<T = string> = { value: T; label: string };
+interface Choice<T = string> { value: T; label: string }
 type PipelineChoice = Choice<number> & {
   stages?: Array<{ id: number; name: string }>;
 };
@@ -252,30 +252,30 @@ export const useDealUpdateForm = (props: DealUpdateFormProps) => {
       case DEAL_FORM_FIELDS.pipeline: {
         const pipelineId = values.pipeline?.[0]?.value;
         const stageId = values.stage?.[0]?.value;
-        if (pipelineId == null || stageId == null) return;
+        if (pipelineId == null || stageId == null) {return;}
         payload = { pipelineId, stageId };
         break;
       }
       case DEAL_FORM_FIELDS.amount: {
         const currency = values.currency?.[0]?.value;
-        if (!currency || values.amount == null) return;
+        if (!currency || values.amount == null) {return;}
         payload = { amount: parseInt(values.amount, 10), currency };
         break;
       }
       case DEAL_FORM_FIELDS.dealType: {
         const dealType = values.dealType?.[0]?.value;
-        if (!dealType) return;
+        if (!dealType) {return;}
         payload = { type: dealType };
         break;
       }
       case DEAL_FORM_FIELDS.priority: {
         const priority = values.priority?.[0]?.value;
-        if (!priority) return;
+        if (!priority) {return;}
         payload = { priority };
         break;
       }
       case DEAL_FORM_FIELDS.closeDate: {
-        if (!values.closeDate) return;
+        if (!values.closeDate) {return;}
         const closeDate = buildUtcDate(values.closeDate);
         payload = { closeDate: closeDate.toISOString() };
         break;
@@ -292,7 +292,7 @@ export const useDealUpdateForm = (props: DealUpdateFormProps) => {
       }
       case DEAL_FORM_FIELDS.owner: {
         const ownerId = values.owner?.[0]?.value;
-        if (ownerId == null) return;
+        if (ownerId == null) {return;}
         payload = { ownerId };
         break;
       }

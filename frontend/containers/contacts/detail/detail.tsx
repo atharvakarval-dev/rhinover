@@ -5,7 +5,9 @@ import React from "react";
 import { useParams } from "next/navigation";
 
 import { LabelValue } from "@/components/common/label-value";
-import SearchableSelectPanel from "@/components/common/searchable-select-panel";
+import SearchableSelectPanel, {
+  SelectPanenlOption,
+} from "@/components/common/searchable-select-panel";
 import { Text } from "@/components/common/text";
 import { Card } from "@/components/ui/card";
 import { Spinner } from "@/components/ui/spinner";
@@ -23,10 +25,10 @@ const ContactDetail = () => {
   const { mutate: updateContact, isPending } = useContactUpdateApi();
 
   const handleStatusChange = (
-    values: Array<{ value: string; label: string }>,
+  values: SelectPanenlOption[],
   ) => {
     const status = values[0];
-    if (status) {
+    if (status && typeof status.value === "string") {
       updateContact({ id: Number(params.id), contactStatus: status.value });
     }
   };

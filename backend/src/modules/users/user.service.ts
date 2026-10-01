@@ -1,4 +1,4 @@
-import {
+﻿import {
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -13,6 +13,7 @@ import { ConfigService } from '@nestjs/config';
 import { User } from './entities/user.entity';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 import { Auth } from '../../common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 import { ListUserDto } from './dto/list-user.dto';
 import { UpdateUserDto } from './dto/update-user.dto';
 import { CreateUserDto } from './dto/create-user.dto';
@@ -33,7 +34,7 @@ export class UserService {
   ) {}
 
   async me(): Promise<any> {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const user = await this.usersRepository.findOne({
       where: { id: currentUser.id },
       relations: ['organizationUsers.organization'],
@@ -49,7 +50,7 @@ export class UserService {
   }
 
   async create(createUserParams: CreateUserDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     await this.assertOrganizationAdmin(
       currentUser.id,
       currentUser.organizationId,
@@ -134,7 +135,7 @@ export class UserService {
   }
 
   async search(query: string) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const queryBuilder = this.usersRepository
       .createQueryBuilder('users')
       .innerJoin('organizations_users', 'ou', 'ou.user_id = users.id')
@@ -165,7 +166,7 @@ export class UserService {
   }
 
   async findAll(params: ListUserDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { query } = params.filter || {};
     const queryBuilder = this.usersRepository
       .createQueryBuilder('users')
@@ -214,7 +215,7 @@ export class UserService {
   }
 
   async findOne(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const user = await this.usersRepository
       .createQueryBuilder('user')
       .innerJoinAndSelect(
@@ -230,7 +231,7 @@ export class UserService {
   }
 
   async update(id: number, updateUserParams: UpdateUserDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     if (id !== currentUser.id || updateUserParams.role !== undefined) {
       await this.assertOrganizationAdmin(
         currentUser.id,
@@ -271,7 +272,7 @@ export class UserService {
   }
 
   async isValidIds(ids: number[]): Promise<boolean> {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const count = await this.organizationUserRepository.count({
       where: {
         userId: In(ids),

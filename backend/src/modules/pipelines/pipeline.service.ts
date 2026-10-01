@@ -1,4 +1,4 @@
-import {
+﻿import {
   BadRequestException,
   Injectable,
   NotFoundException,
@@ -11,6 +11,7 @@ import { Stage } from './entities/stage.entity';
 import { CreatePipelineDto } from './dto/create-pipeline.dto';
 import { UpdatePipelineDto } from './dto/update-pipeline.dto';
 import { Auth } from '../../common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 import { ListPipelineDto } from './dto/list-pipeline.dto';
 import { Deal } from '../deals/entities/deal.entity';
 
@@ -28,7 +29,7 @@ export class PipelineService {
   ) {}
 
   async create(createPipelineParams: CreatePipelineDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const pipeline = this.pipelineRepository.create({
       name: createPipelineParams.name,
       organizationId: currentUser.organizationId,
@@ -41,7 +42,7 @@ export class PipelineService {
   }
 
   async search(query: string) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const pipelines = await this.pipelineRepository.find({
       where: {
         organizationId: currentUser.organizationId,
@@ -61,7 +62,7 @@ export class PipelineService {
   }
 
   async findAll(params: ListPipelineDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { query } = params.filter || {};
     const filter = {
       organizationId: currentUser.organizationId,
@@ -83,7 +84,7 @@ export class PipelineService {
   }
 
   async findOne(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const pipeline = await this.pipelineRepository.findOne({
       where: { id, organizationId: currentUser.organizationId },
       relations: ['stages'],
@@ -123,7 +124,7 @@ export class PipelineService {
   }
 
   async remove(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const pipeline = await this.findOne(id);
 
     const hasDeals = await this.dealRepository.exists({

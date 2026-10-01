@@ -3,7 +3,9 @@
 import React, { useMemo, useState } from 'react';
 
 import { Popover } from '@/components/common/popover';
-import SearchableSelectPanel from '@/components/common/searchable-select-panel';
+import SearchableSelectPanel, {
+    SelectPanenlOption,
+} from '@/components/common/searchable-select-panel';
 import { BUYING_ROLE_LIST } from '@/constants/crm';
 import { useDealContactRoleUpdateApi } from '@/hooks/http-api/deals/useDealContactRoleUpdateApi';
 
@@ -25,12 +27,12 @@ const DealContactRoleUpdate = ({ dealId, contactId, currentRole, children }: IPr
         return currentRole ? [{ value: currentRole, label: currentRole }] : [];
     }, [currentRole]);
 
-    const handleSelect = (values: Array<{ value: string; label: string }>) => {
+    const handleSelect = (values: SelectPanenlOption[]) => {
         const role = values[0];
         updateRole({
             dealId: Number(dealId),
             contactId,
-            buyingRole: role?.value || '',
+            buyingRole: typeof role?.value === 'string' ? role.value : '',
         });
     };
 

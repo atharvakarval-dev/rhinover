@@ -1,9 +1,14 @@
-import { Injectable, Logger, OnModuleInit } from '@nestjs/common';
+import {
+  Injectable,
+  Logger,
+  OnModuleDestroy,
+  OnModuleInit,
+} from '@nestjs/common';
 import * as cron from 'node-cron';
 import { DashboardService } from './dashboard.service';
 
 @Injectable()
-export class CronService implements OnModuleInit {
+export class CronService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(CronService.name);
   private readonly task = cron.schedule(
     '0 0 2 * * *',
@@ -18,6 +23,10 @@ export class CronService implements OnModuleInit {
   onModuleInit() {
     this.task.start();
     this.logger.log('Stale deals cron job started');
+  }
+
+  onModuleDestroy() {
+    this.task.stop();
   }
 
   async handleStaleDealsCron() {

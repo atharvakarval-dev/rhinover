@@ -1,6 +1,6 @@
 import { NotFoundException } from '@nestjs/common';
 import { ClsService } from 'nestjs-cls';
-import { Repository } from 'typeorm';
+import { IsNull, Repository } from 'typeorm';
 import { Company } from '../companies/entities/company.entity';
 import { Contact } from '../contacts/entities/contact.entity';
 import { Deal } from '../deals/entities/deal.entity';
@@ -65,11 +65,11 @@ describe('AssociationService', () => {
     ).rejects.toBeInstanceOf(NotFoundException);
 
     expect(contactRepository.findOne).toHaveBeenCalledWith({
-      where: { id: 12, organizationId: 7 },
+      where: { id: 12, organizationId: 7, deletedAt: IsNull() },
       select: ['id'],
     });
     expect(companyRepository.findOne).toHaveBeenCalledWith({
-      where: { id: 99, organizationId: 7 },
+      where: { id: 99, organizationId: 7, deletedAt: IsNull() },
       select: ['id'],
     });
     expect(associationRepository.save).not.toHaveBeenCalled();
@@ -83,7 +83,7 @@ describe('AssociationService', () => {
     ).rejects.toBeInstanceOf(NotFoundException);
 
     expect(contactRepository.findOne).toHaveBeenCalledWith({
-      where: { id: 99, organizationId: 7 },
+      where: { id: 99, organizationId: 7, deletedAt: IsNull() },
       select: ['id'],
     });
     expect(associationRepository.find).not.toHaveBeenCalled();
@@ -115,5 +115,67 @@ describe('AssociationService', () => {
       }),
     );
     expect(result.organizationId).toBe(7);
+  });
+
+  it('rejects deleting an association owned by another organization', async () => {
+    associationRepository.findOne.mockResolvedValue(null);
+
+    await expect(service.remove(90)).rejects.toBeInstanceOf(NotFoundException);
+
+    expect(associationRepository.findOne).toHaveBeenCalledWith({
+      where: { id: 90, organizationId: 7 },
+    });
+    expect(associationRepository.remove).not.toHaveBeenCalled();
+  });
+
+  it('returns an existing edge without inserting a duplicate', async () => {
+    const existing = {
+      id: 51,
+      organizationId: 7,
+      recordType: AssociationObjectType.CONTACT,
+      recordId: 12,
+      associatedType: AssociationObjectType.DEAL,
+      associatedId: 31,
+    } as RecordAssociation;
+    contactRepository.findOne.mockResolvedValue({ id: 12 });
+    dealRepository.findOne.mockResolvedValue({ id: 31 });
+    associationRepository.findOne.mockResolvedValue(existing);
+    dealContactRepository.findOne.mockResolvedValue({ id: 61 });
+
+    await expect(
+      service.create({
+        recordType: AssociationObjectType.DEAL,
+        recordId: 31,
+        associatedType: AssociationObjectType.CONTACT,
+        associatedId: 12,
+      }),
+    ).resolves.toBe(existing);
+
+    expect(associationRepository.save).not.toHaveBeenCalled();
+    expect(dealContactRepository.save).not.toHaveBeenCalled();
+  });
+
+  it('hides an association when the related record has been archived', async () => {
+    const association = {
+      id: 51,
+      organizationId: 7,
+      recordType: AssociationObjectType.COMPANY,
+      recordId: 21,
+      associatedType: AssociationObjectType.CONTACT,
+      associatedId: 12,
+    } as RecordAssociation;
+    companyRepository.findOne.mockResolvedValue({ id: 21 });
+    associationRepository.find
+      .mockResolvedValueOnce([association])
+      .mockResolvedValueOnce([]);
+    contactRepository.findOne.mockResolvedValue(null);
+
+    await expect(
+      service.findForRecord(AssociationObjectType.COMPANY, 21),
+    ).resolves.toEqual([]);
+    expect(contactRepository.findOne).toHaveBeenLastCalledWith({
+      where: { id: 12, organizationId: 7, deletedAt: expect.anything() },
+      select: ['id'],
+    });
   });
 });

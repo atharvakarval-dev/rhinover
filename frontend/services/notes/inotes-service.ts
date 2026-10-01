@@ -121,4 +121,3 @@ export interface NoteDeleteRequestType {
 }
 
 export type NoteDeleteResponseType = Response<Record<string, unknown>>;
-

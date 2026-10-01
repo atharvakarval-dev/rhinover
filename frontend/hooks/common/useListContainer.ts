@@ -145,7 +145,7 @@ export const useListContainer = <
    * Handle search with debouncing
    */
   const handleSearch = useCallback((value: string) => {
-    if (searchTimer.current) clearTimeout(searchTimer.current);
+    if (searchTimer.current) {clearTimeout(searchTimer.current);}
     searchTimer.current = setTimeout(() => {
       if (value) {
         const searchParams = buildSearchParams
@@ -164,7 +164,7 @@ export const useListContainer = <
   }, [buildSearchParams]);
 
   useEffect(() => () => {
-    if (searchTimer.current) clearTimeout(searchTimer.current);
+    if (searchTimer.current) {clearTimeout(searchTimer.current);}
   }, []);
 
   /**

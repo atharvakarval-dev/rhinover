@@ -5,7 +5,9 @@ import React from 'react';
 import { useParams } from 'next/navigation';
 
 import { LabelValue } from '@/components/common/label-value';
-import SearchableSelectPanel from '@/components/common/searchable-select-panel';
+import SearchableSelectPanel, {
+  SelectPanenlOption,
+} from '@/components/common/searchable-select-panel';
 import { Text } from '@/components/common/text';
 import { Card } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
@@ -19,9 +21,9 @@ const CompanyDetail = () => {
     const { data, isLoading } = useCompanyDetail();
     const { mutate: updateCompany, isPending } = useCompanyUpdateApi();
 
-    const handleOwnerChange = (values: Array<{ value: string; label: string }>) => {
+    const handleOwnerChange = (values: SelectPanenlOption[]) => {
         const owner = values[0];
-        if (owner) {
+        if (owner && (typeof owner.value === 'string' || typeof owner.value === 'number')) {
             updateCompany({ id: Number(params.id), ownerId: Number(owner.value) });
         }
     };
@@ -81,7 +83,9 @@ const CompanyDetail = () => {
                                     selected={selectedStatus}
                                     onSelectionChange={(vals) => {
                                         const v = vals[0];
-                                        if (v) {updateCompany({ id: Number(params.id), accountStatus: v.value });}
+                                        if (typeof v?.value === 'string') {
+                                            updateCompany({ id: Number(params.id), accountStatus: v.value });
+                                        }
                                     }}
                                     cardLayout={false}
                                 />
@@ -95,7 +99,9 @@ const CompanyDetail = () => {
                                     selected={selectedTier}
                                     onSelectionChange={(vals) => {
                                         const v = vals[0];
-                                        if (v) {updateCompany({ id: Number(params.id), accountTier: v.value });}
+                                        if (typeof v?.value === 'string') {
+                                            updateCompany({ id: Number(params.id), accountTier: v.value });
+                                        }
                                     }}
                                     cardLayout={false}
                                 />
@@ -109,7 +115,9 @@ const CompanyDetail = () => {
                                     selected={selectedSegment}
                                     onSelectionChange={(vals) => {
                                         const v = vals[0];
-                                        if (v) {updateCompany({ id: Number(params.id), targetSegment: v.value });}
+                                        if (typeof v?.value === 'string') {
+                                            updateCompany({ id: Number(params.id), targetSegment: v.value });
+                                        }
                                     }}
                                     cardLayout={false}
                                 />

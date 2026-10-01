@@ -20,4 +20,4 @@ export interface RecordAssociationType {
 
 export type CreateRecordAssociationResponseType = RecordAssociationType;
 export type ListRecordAssociationsResponseType = RecordAssociationType[];
-export type RemoveRecordAssociationResponseType = { id: number };
+export interface RemoveRecordAssociationResponseType { id: number }

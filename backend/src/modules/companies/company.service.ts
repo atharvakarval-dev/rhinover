@@ -1,16 +1,17 @@
-import {
+﻿import {
   BadRequestException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ILike, In, Repository } from 'typeorm';
+import { ILike, In, IsNull, Repository } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
 import { Company } from './entities/company.entity';
 import { Deal } from '../deals/entities/deal.entity';
 import { CreateCompanyDto } from './dto/create-company.dto';
 import { UpdateCompanyDto } from './dto/update-company.dto';
 import { Auth } from '../../common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 import { ListCompanyDto } from './dto/list-company.dto';
 import { SearchCompanyDto } from './dto/search-company.dto';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
@@ -28,7 +29,7 @@ export class CompanyService {
   ) {}
 
   async create(createCompanyParams: CreateCompanyDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     await this.validateOwner(
       createCompanyParams.ownerId,
       currentUser.organizationId,
@@ -41,10 +42,11 @@ export class CompanyService {
   }
 
   async search(params: SearchCompanyDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { query } = params.filter || {};
     const filter = {
       organizationId: currentUser.organizationId,
+      deletedAt: IsNull(),
       ...(query && { name: ILike(`%${query}%`) }),
     };
     const [companies, total] = await this.companyRepository.findAndCount({
@@ -58,10 +60,11 @@ export class CompanyService {
   }
 
   async findAll(params: ListCompanyDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { query, ownerId } = params.filter || {};
     const filter = {
       organizationId: currentUser.organizationId,
+      deletedAt: IsNull(),
       ...(query && { name: ILike(`%${query}%`) }),
       ...(ownerId && { ownerId }),
     };
@@ -76,11 +79,12 @@ export class CompanyService {
   }
 
   async findOne(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const company = await this.companyRepository.findOne({
       where: {
         id,
         organizationId: currentUser.organizationId,
+        deletedAt: IsNull(),
       },
       relations: ['owner'],
     });
@@ -89,9 +93,13 @@ export class CompanyService {
   }
 
   async findById(id: number): Promise<Company> {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const company = await this.companyRepository.findOne({
-      where: { id, organizationId: currentUser.organizationId },
+      where: {
+        id,
+        organizationId: currentUser.organizationId,
+        deletedAt: IsNull(),
+      },
     });
     if (!company) throw new NotFoundException('Company not found.');
     return company;
@@ -100,7 +108,7 @@ export class CompanyService {
   async update(id: number, updateCompanyParams: UpdateCompanyDto) {
     const company = await this.findById(id);
     if (updateCompanyParams.ownerId !== undefined) {
-      const currentUser = this.cls.get(Auth.CURRENT_USER);
+      const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
       await this.validateOwner(
         updateCompanyParams.ownerId,
         currentUser.organizationId,
@@ -117,6 +125,23 @@ export class CompanyService {
     return { message: 'Company has been archived.' };
   }
 
+  async restore(id: number) {
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const company = await this.companyRepository.findOne({
+      where: { id, organizationId: currentUser.organizationId },
+      withDeleted: true,
+      select: ['id', 'deletedAt'],
+    });
+    if (!company) throw new NotFoundException('Company not found.');
+    if (company.deletedAt) {
+      await this.companyRepository.restore({
+        id,
+        organizationId: currentUser.organizationId,
+      });
+    }
+    return { message: 'Company has been restored.' };
+  }
+
   private async validateOwner(
     ownerId: number | undefined,
     organizationId: number,
@@ -129,35 +154,38 @@ export class CompanyService {
   }
 
   async isValidIds(ids: number[]): Promise<boolean> {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const count = await this.companyRepository.count({
       where: {
         id: In(ids),
         organizationId: currentUser.organizationId,
+        deletedAt: IsNull(),
       },
     });
     return count === ids.length;
   }
 
   async findByIds(ids: number[]): Promise<Company[]> {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const companies = await this.companyRepository.findBy({
       id: In(ids),
       organizationId: currentUser.organizationId,
+      deletedAt: IsNull(),
     });
     return companies;
   }
 
   async getAccountRollup(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const companyWithContacts = await this.companyRepository
       .createQueryBuilder('company')
       .leftJoinAndSelect(
         'company.contacts',
         'contact',
-        'contact.organizationId = company.organizationId',
+        'contact.organizationId = company.organizationId AND contact.deletedAt IS NULL',
       )
       .where('company.id = :id', { id })
+      .andWhere('company.deletedAt IS NULL')
       .andWhere('company.organizationId = :orgId', {
         orgId: currentUser.organizationId,
       })
@@ -193,6 +221,7 @@ export class CompanyService {
       .innerJoin('deal.dealCompanies', 'dealCompany')
       .leftJoinAndSelect('deal.stage', 'stage')
       .where('dealCompany.companyId = :companyId', { companyId: id })
+      .andWhere('deal.deletedAt IS NULL')
       .andWhere('deal.organizationId = :orgId', {
         orgId: currentUser.organizationId,
       })

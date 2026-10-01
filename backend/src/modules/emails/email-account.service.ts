@@ -1,4 +1,4 @@
-import {
+﻿import {
   BadRequestException,
   Injectable,
   NotFoundException,
@@ -15,6 +15,7 @@ import { promises as dns } from 'dns';
 import * as nodemailer from 'nodemailer';
 import { ImapFlow } from 'imapflow';
 import { Auth } from 'src/common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 import { EmailAccount } from './entities/email-account.entity';
 import { EmailProvider } from './enums/email-provider.enum';
 import { RegisterSmtpAccountDto } from './dto/register-smtp-account.dto';
@@ -44,7 +45,7 @@ export class EmailAccountService {
   ) {}
 
   async provider(email: string) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const detectedProvider = await this.resolveProvider(email);
     const state = this.jwtService.sign(
       {
@@ -126,7 +127,7 @@ export class EmailAccountService {
   }
 
   async registerSmtpAccount(params: RegisterSmtpAccountDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
 
     await Promise.all([
       this.verifySmtpConnection(params),
@@ -181,7 +182,7 @@ export class EmailAccountService {
   }
 
   async findAll() {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const [accounts, total] = await this.emailAccountRepository.findAndCount({
       where: {
         userId: currentUser.id,
@@ -193,7 +194,7 @@ export class EmailAccountService {
   }
 
   async findById(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const account = await this.emailAccountRepository.findOne({
       where: { id, organizationId: currentUser.organizationId },
     });

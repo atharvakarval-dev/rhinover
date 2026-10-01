@@ -93,4 +93,3 @@ export type UpdateUserResponseType = Response<Record<string, unknown>>;
 export interface UserDetailRequestType {
   id: string | undefined;
 }
-

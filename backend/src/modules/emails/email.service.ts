@@ -1,4 +1,4 @@
-import {
+﻿import {
   BadRequestException,
   Injectable,
   NotFoundException,
@@ -9,6 +9,7 @@ import { Repository, FindOptionsWhere } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
 import { google } from 'googleapis';
 import { Auth } from 'src/common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 import { EmailAccount } from './entities/email-account.entity';
 import { Email } from './entities/email.entity';
 import { EmailRecipient } from './entities/email-recipient.entity';
@@ -46,7 +47,7 @@ export class EmailService {
   ) {}
 
   async create(params: SendEmailDto, files: UploadedFileDto[] = []) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { associations, ...emailParams } = params;
 
     const where: FindOptionsWhere<EmailAccount> = {
@@ -109,7 +110,7 @@ export class EmailService {
     trackableType: TrackableType,
     params: ListEmailByTrackableDto,
   ) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const [emails, total] = await this.emailRepository
       .createQueryBuilder('emails')
       .innerJoin(
@@ -171,7 +172,7 @@ export class EmailService {
   }
 
   async downloadAttachment(emailId: number, attachmentId: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
 
     const email = await this.emailRepository.findOne({
       where: { id: emailId, organizationId: currentUser.organizationId },
@@ -383,7 +384,7 @@ export class EmailService {
     associations?: EmailAssociationDto[],
     attachmentMeta?: { filename: string; size: number; contentType?: string }[],
   ) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const recipientList = [
       ...params.to.map((email) => ({
         recipientEmail: email,
@@ -425,7 +426,7 @@ export class EmailService {
   }
 
   async trackClick(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const email = await this.emailRepository.findOne({
       where: { id, organizationId: currentUser.organizationId },
     });

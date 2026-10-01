@@ -61,7 +61,7 @@ export const useList = <
         const handleRowActions = useCallback(
             (data: TRowData, action: ROW_ACTIONS) => {
               const actionHandled = onRowAction?.(data, action);
-              if (actionHandled) return;
+              if (actionHandled) {return;}
               switch (action) {
                 case ROW_ACTIONS.EDIT:
                   setEditItemId((data as any).id);

@@ -46,7 +46,7 @@ export const useDealOwnerUpdate = () => {
   }, [dealDetail]);
 
   const handleUpdate = (values: Array<{ value: number }>) => {
-    if (!values[0]) return;
+    if (!values[0]) {return;}
     handleDealUpdate({ ownerId: values[0].value, id });
   };
 

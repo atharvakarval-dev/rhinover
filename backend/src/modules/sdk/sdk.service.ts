@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+﻿import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
@@ -12,6 +12,7 @@ import { OrganizationUser } from '../organizations/entities/organization-user.en
 import { SdkApiKey } from './entities/sdk-api-key.entity';
 import { SubmitDealDto } from './dto/sdk-deal.dto';
 import { Auth } from '../../common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 
 const DEFAULT_FLOW = [
   {
@@ -54,7 +55,7 @@ export class SdkService {
   ) {}
 
   async generateApiKey(pipelineId?: number) {
-    const { id: userId, organizationId } = this.cls.get(Auth.CURRENT_USER);
+    const { id: userId, organizationId } = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const apiKey = `msk_${userId}_${organizationId}_${randomBytes(16).toString('hex')}`;
     const record = this.sdkApiKeyRepository.create({
       apiKey,
@@ -112,7 +113,7 @@ export class SdkService {
       }
 
       const deal = manager.create(Deal, {
-        name: `${submitDealParams.firstName} — ${(submitDealParams.requirement || '').slice(0, 60)}`,
+        name: `${submitDealParams.firstName} â€” ${(submitDealParams.requirement || '').slice(0, 60)}`,
         organizationId,
         pipelineId: pipeline.id,
         stageId: firstStage.id,

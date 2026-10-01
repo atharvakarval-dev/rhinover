@@ -11,13 +11,13 @@ import { LabelValue } from '@/components/common/label-value';
 import { TabLinks } from '@/components/common/tab-links';
 import { Text } from '@/components/common/text';
 import DealUpdateForm from "@/components/forms/deal-update-form";
-import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
 import { DEAL_DETAIL_TABS, DEAL_FORM_FIELDS } from '@/constants/deals';
+import { ROUTES } from '@/constants/routes';
 import { useDealDetail } from '@/hooks/containers/deals/useDealDetail';
 import { useDealArchiveApi } from '@/hooks/http-api/deals/useDealArchiveApi';
-import { ROUTES } from '@/constants/routes';
 import { formatAmount } from '@/utils/currency';
 import { formatDateAndTime } from '@/utils/date';
 

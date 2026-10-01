@@ -10,8 +10,8 @@ import { ContactForm } from '@/components/forms/contact-form';
 import { ROW_ACTIONS , PAGINATION_DEFAULT } from '@/constants/data-table';
 import { ROUTES } from '@/constants/routes';
 import { useList } from '@/hooks/common/useList';
-import { useContactsListApi } from '@/hooks/http-api/contacts/useContactsListApi';
 import { useContactArchiveApi } from '@/hooks/http-api/contacts/useContactArchiveApi';
+import { useContactsListApi } from '@/hooks/http-api/contacts/useContactsListApi';
 
 import { columns } from './columns';
 

@@ -1,4 +1,4 @@
-import {
+﻿import {
   BadRequestException,
   forwardRef,
   Inject,
@@ -21,6 +21,7 @@ import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'crypto';
 import { UploadUrlDto } from './dto/upload-url.dto';
 import { Auth } from '../../common/enums/auth.enum';
+import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 import { getS3Client, getS3Bucket } from '../../config/aws-s3.config';
 import { TrackableType } from './enums/trackable-type.enum';
 import { File } from './entities/file.entity';
@@ -56,7 +57,7 @@ export class FileService {
   }
 
   async create(params: CreateFileDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
 
     await Promise.all([
       this.validateTrackable(params.trackableId, params.trackableType),
@@ -82,7 +83,7 @@ export class FileService {
   }
 
   async uploadUrl(params: UploadUrlDto) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { originalName } = params;
 
     const folderName = this.getOrganizationFolderName(
@@ -103,7 +104,7 @@ export class FileService {
   }
 
   async getSignedUrl(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const file = await this.findById(id);
 
     const folderName = this.getOrganizationFolderName(
@@ -143,7 +144,7 @@ export class FileService {
   }
 
   async findById(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const file = await this.fileRepository.findOne({
       where: { id, organizationId: currentUser.organizationId },
     });
@@ -152,7 +153,7 @@ export class FileService {
   }
 
   async remove(id: number) {
-    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const file = await this.findById(id);
     await this.fileRepository.remove(file);
     await this.removeFilesFromS3([file], currentUser.organizationId);

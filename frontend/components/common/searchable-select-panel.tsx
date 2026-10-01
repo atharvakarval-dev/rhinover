@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState, useRef } from 'react';
+
 import { Check } from 'lucide-react';
 
 import { Icon } from '@/components/common/icon';
@@ -10,7 +11,7 @@ import { cn } from '@/lib/utils';
 import { TagList } from './tag-list';
 
 export interface SelectPanenlOption {
-  value: string | number | boolean | Date;
+  value: string | number | boolean | Date | null;
   label: string;
   [key: string]: unknown;
 }
@@ -48,10 +49,10 @@ const SearchableSelectPanel = ({ selected = [], options = [], mode = 'single', c
     }, [options, searchText])
 
     const handleScroll = () => {
-      if (scrollTimer.current) clearTimeout(scrollTimer.current);
+      if (scrollTimer.current) {clearTimeout(scrollTimer.current);}
       scrollTimer.current = setTimeout(() => {
         const container = scrollContainerRef.current;
-        if (!container || !props.onLoadMore) return;
+        if (!container || !props.onLoadMore) {return;}
 
         const { scrollTop, scrollHeight, clientHeight } = container;
         const scrollThreshold = 10; // Trigger when 10px from bottom
@@ -64,7 +65,7 @@ const SearchableSelectPanel = ({ selected = [], options = [], mode = 'single', c
 
     const handleSearch = (value: string) => {
         if(props.onSearch) {
-            if (searchTimer.current) clearTimeout(searchTimer.current);
+            if (searchTimer.current) {clearTimeout(searchTimer.current);}
             searchTimer.current = setTimeout(() => props.onSearch?.(value), 500);
         } else {
             setSearchText(value);
@@ -72,8 +73,8 @@ const SearchableSelectPanel = ({ selected = [], options = [], mode = 'single', c
     }
 
     useEffect(() => () => {
-      if (scrollTimer.current) clearTimeout(scrollTimer.current);
-      if (searchTimer.current) clearTimeout(searchTimer.current);
+      if (scrollTimer.current) {clearTimeout(scrollTimer.current);}
+      if (searchTimer.current) {clearTimeout(searchTimer.current);}
     }, []);
 
     const handleSelectionChange = (option: SelectPanenlOption) => {

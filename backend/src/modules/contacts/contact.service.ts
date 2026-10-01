@@ -4,7 +4,7 @@ import {
   ConflictException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, In, Repository } from 'typeorm';
+import { DataSource, In, IsNull, Repository } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
 import { Contact } from './entities/contact.entity';
 import { CreateContactDto } from './dto/create-contact.dto';
@@ -43,6 +43,7 @@ export class ContactService {
       where: {
         email: createContactParams.email,
         organizationId: currentUser.organizationId,
+        deletedAt: IsNull(),
       },
     });
     if (existing) throw new ConflictException('Email already exists.');
@@ -74,6 +75,7 @@ export class ContactService {
       .where('contacts.organizationId = :organizationId', {
         organizationId: currentUser.organizationId,
       })
+      .andWhere('contacts.deletedAt IS NULL')
       .orderBy('contacts.firstName', 'ASC')
       .take(params.take)
       .skip(params.skip);
@@ -104,6 +106,7 @@ export class ContactService {
       .where('contacts.organizationId = :organizationId', {
         organizationId: currentUser.organizationId,
       })
+      .andWhere('contacts.deletedAt IS NULL')
       .leftJoinAndSelect('contacts.owner', 'owner')
       .orderBy('contacts.createdAt', 'DESC')
       .take(params.take)
@@ -137,6 +140,7 @@ export class ContactService {
       where: {
         id,
         organizationId: currentUser.organizationId,
+        deletedAt: IsNull(),
       },
       relations: ['owner'],
     });
@@ -147,7 +151,11 @@ export class ContactService {
   async findById(id: number): Promise<Contact> {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const contact = await this.contactRepository.findOne({
-      where: { id, organizationId: currentUser.organizationId },
+      where: {
+        id,
+        organizationId: currentUser.organizationId,
+        deletedAt: IsNull(),
+      },
     });
     if (!contact) throw new NotFoundException('Contact not found.');
     return contact;
@@ -169,6 +177,7 @@ export class ContactService {
         where: {
           email: updateContactParams.email,
           organizationId: contact.organizationId,
+          deletedAt: IsNull(),
         },
       });
       if (existing && existing.id !== id)
@@ -206,6 +215,23 @@ export class ContactService {
     return { message: 'Contact has been archived.' };
   }
 
+  async restore(id: number) {
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const contact = await this.contactRepository.findOne({
+      where: { id, organizationId: currentUser.organizationId },
+      withDeleted: true,
+      select: ['id', 'deletedAt'],
+    });
+    if (!contact) throw new NotFoundException('Contact not found.');
+    if (contact.deletedAt) {
+      await this.contactRepository.restore({
+        id,
+        organizationId: currentUser.organizationId,
+      });
+    }
+    return { message: 'Contact has been restored.' };
+  }
+
   private async validateReferences(
     ownerId: number | undefined,
     companyId: number | undefined,
@@ -233,6 +259,7 @@ export class ContactService {
       where: {
         id: In(ids),
         organizationId: currentUser.organizationId,
+        deletedAt: IsNull(),
       },
     });
     return count === ids.length;
@@ -243,6 +270,7 @@ export class ContactService {
     const contacts = await this.contactRepository.findBy({
       id: In(ids),
       organizationId: currentUser.organizationId,
+      deletedAt: IsNull(),
     });
     return contacts;
   }
