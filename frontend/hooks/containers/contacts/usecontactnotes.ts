@@ -1,29 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { useParams } from 'next/navigation';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { PAGINATION_DEFAULT } from '@/constants/data-table';
 import { useContactNotesApi } from "@/hooks/http-api/contacts/useContactNotesApi";
 import { useNoteDeleteApi } from '@/hooks/http-api/notes/useNoteDeleteApi';
+import { DealNote, DealNotesListResponseType } from '@/services/deals/ideals-service';
 
 export const useContactNotes = () => {
-  const params: any = useParams();
+  const params = useParams<{ id: string }>();
+  const queryClient = useQueryClient();
   const [apiParams, setApiParams] = useState({
-    id: params.id, take: 100, skip: PAGINATION_DEFAULT.skip
+    id: Number(params.id), take: 100, skip: PAGINATION_DEFAULT.skip
   })
-  const [notes, setNotes] = useState([]);
 
   const { data, isLoading } = useContactNotesApi(apiParams);
   const { mutate: deleteNote } = useNoteDeleteApi((params) => {
-    const noteList = notes.filter((note) => note.id !== params.id);
-    setNotes(noteList);
+    queryClient.setQueryData<DealNotesListResponseType>(['contact-notes-list', apiParams], (current) =>
+      current ? { ...current, notes: current.notes.filter((note: DealNote) => note.id !== params.id) } : current,
+    );
   });
-
-  useEffect(() => {
-    if(data?.notes) {
-      setNotes(data.notes);
-    }
-  }, [data, isLoading])
+  const notes = data?.notes ?? [];
 
   const handleLoadMore = () => {
     setApiParams((prev) => {

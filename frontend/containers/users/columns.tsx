@@ -74,10 +74,10 @@ export const columns: ColumnDef<UserDetailType>[] = [
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" >
-            <DropdownMenuItem onClick={() => table.options.meta?.onAction(row.original, ROW_ACTIONS.EDIT) }>
+            <DropdownMenuItem onClick={() => table.options.meta?.onAction?.(row.original, ROW_ACTIONS.EDIT) }>
               <Icon icon={Pencil}  />Edit
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => table.options.meta?.onAction(row.original, ROW_ACTIONS.DELETE) }>
+            <DropdownMenuItem onClick={() => table.options.meta?.onAction?.(row.original, ROW_ACTIONS.DELETE) }>
               <Icon icon={Trash2} />Delete
             </DropdownMenuItem>
           </DropdownMenuContent>

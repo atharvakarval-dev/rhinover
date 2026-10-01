@@ -13,17 +13,8 @@ export const useDealsKanbanBoard = (props: DealsKanbanBoardProps) => {
 
   useEffect(() => {
     if(props.pipeline.stages) {
-      setStageDeals((prev) => {
-        let stageDiff = false;
-        if(prev.length !== props.pipeline.stages.length) {stageDiff = true;}
-        if(!stageDiff) {
-          props.pipeline.stages.forEach((nstage) => {
-            const pstage = prev.some((stage) => stage.id === nstage.id)
-            if(!pstage) {stageDiff = true;}
-          })
-        }
-        return stageDiff ? props.pipeline.stages : prev;
-      });
+      const timer = window.setTimeout(() => setStageDeals(props.pipeline.stages), 0);
+      return () => window.clearTimeout(timer);
     }
   }, [props.pipeline.stages]);
 

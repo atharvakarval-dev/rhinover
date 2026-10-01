@@ -3,7 +3,14 @@ import React from "react";
 import { Text } from "@/components/common/text";
 import { cn } from "@/lib/utils";
 
-export const Association = ({ label, count, active = false, onClick }) => {
+interface AssociationProps {
+  label: string;
+  count: number;
+  active?: boolean;
+  onClick: () => void;
+}
+
+export const Association = ({ label, count, active = false, onClick }: AssociationProps) => {
   return (
     <div
       onClick={onClick}

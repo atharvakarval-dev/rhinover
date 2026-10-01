@@ -9,7 +9,7 @@ export const useOrganisationRegisterApi = (onSuccess: (response: OrganisationReg
     return useMutation<OrganisationRegisterResponseType, Error, OrganisationRegisterRequestType>({
         mutationFn: createOrganizationService,
         onSuccess: (response) => {
-            queryClient.invalidateQueries({ queryKey: ['user-details'] });
+            queryClient.invalidateQueries({ queryKey: ['current-user-details'] });
             queryClient.invalidateQueries({ queryKey: ['pipelines-search-list'] });
             onSuccess(response);
         },

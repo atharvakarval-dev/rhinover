@@ -87,7 +87,7 @@ export const usePipelineDetail = () => {
         if (pipelineDetail?.stages) {
             setStages([...pipelineDetail.stages]);
         }
-    }, [pipelineDetail?.stages, setStages]);
+    }, [pipelineDetail, setStages]);
 
     // Save all stage changes (names, probability, and order)
     const handleSaveStages = useCallback(() => {
@@ -110,8 +110,11 @@ export const usePipelineDetail = () => {
     // Sync stages with pipeline detail data (only on initial load)
     useEffect(() => {
         if (!pipelineDetail?.stages) {return;}
-        setStages([...pipelineDetail.stages]);
-        setPipelineName(pipelineDetail.name);
+        const timer = window.setTimeout(() => {
+            setStages([...pipelineDetail.stages]);
+            setPipelineName(pipelineDetail.name);
+        }, 0);
+        return () => window.clearTimeout(timer);
     }, [pipelineDetail, pipelineEdit]);
 
     return {

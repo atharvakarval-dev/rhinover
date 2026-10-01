@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import z from "zod";
@@ -18,18 +16,11 @@ const organisationFormSchema = z.object({
 
 export const useCurrentUserSetupForm = () => {
     const { data: userData, isLoading } = useCurrentUserDetailsApi();
-    const [setupPending, setSetupPending] = useState(false);
-
-    useEffect(() => {
-      if(!isLoading && userData?.organizations?.length === 0) {
-        setSetupPending(true);
-      }
-    }, [userData, isLoading]);
+    const setupPending = !isLoading && userData?.organizations?.length === 0;
 
     const {mutate: handleOrganisationRegistration, isPending} = useOrganisationRegisterApi((response) => {
         if(response?.token) {
             setAuthToken(response.token);
-            setSetupPending(false);
         }
     });
 
@@ -48,5 +39,5 @@ export const useCurrentUserSetupForm = () => {
       handleOrganisationRegistration(values);
     }
 
-    return { form, onSubmit, setupPending, setSetupPending, isPending };
+    return { form, onSubmit, setupPending, isPending };
 }

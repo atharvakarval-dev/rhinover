@@ -26,7 +26,7 @@ export const noteUpdateService = (
 export const noteAssociationAssignService = (
   { id, trackableId, trackableType }: NoteAssociationAssignRequestType
 ): Promise<NoteAssociationAssignResponseType> =>
-  handleRequest<NoteAssociationAssignResponseType, Omit<NoteAssociationAssignRequestType, 'id'>>(
+  handleRequest<NoteAssociationAssignResponseType, Pick<NoteAssociationAssignRequestType, 'trackableId' | 'trackableType'>>(
     'post',
     `${apiEndpoints.notes}/${id}/associations`,
     { trackableId,  trackableType },

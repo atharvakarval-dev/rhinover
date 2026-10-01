@@ -51,7 +51,10 @@ const Tasks = () => {
                     </div>
                 }
             />
-            <TaskUpdateDrawer id={editItemId} onUpdateSuccess={handleUpdateSuccess} />
+            <TaskUpdateDrawer
+                id={typeof editItemId === 'number' ? editItemId : 0}
+                onUpdateSuccess={handleUpdateSuccess}
+            />
         </Container>
     );
 }

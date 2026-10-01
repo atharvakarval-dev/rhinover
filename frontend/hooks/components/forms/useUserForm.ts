@@ -36,7 +36,9 @@ export const useUserForm = (props: UserFormProps) => {
         defaultValues: formDefaultValues,
     });
 
-    const { data: userDetail } = useUserDetailApi({ id: props.id });
+    const { data: userDetail } = useUserDetailApi({
+        id: props.id === undefined ? undefined : String(props.id),
+    });
 
     const { mutate: createUser, isPending } = useUserCreateApi(() => {
         setOpen(false);
@@ -54,7 +56,6 @@ export const useUserForm = (props: UserFormProps) => {
 
     useEffect(() => {
         if(userDetail?.id) {
-            setOpen(true);
             const activeStatus = UserStatusList.find((status) => status.value === userDetail.isActive);
             form.reset({
                 firstName: userDetail.firstName,
@@ -91,5 +92,5 @@ export const useUserForm = (props: UserFormProps) => {
         if(props.onClose) {props.onClose();}
     }
 
-    return { open, setOpen, onSubmit, form, isPending, isUpdating, handleClose }
+    return { open: open || Boolean(userDetail?.id), setOpen, onSubmit, form, isPending, isUpdating, handleClose }
 }

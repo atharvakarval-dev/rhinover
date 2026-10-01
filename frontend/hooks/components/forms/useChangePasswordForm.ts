@@ -28,17 +28,15 @@ export const useChangePasswordForm = (toggleMoal: () => void) => {
         },
     });
 
-    const { mutate: handleChangePassword, isPending } = useChangePasswordApi(() => {
-        handleFormClose();
-    });
-
-    const onSubmit = (values: z.infer<typeof changePasswordSchema>) => {
-        handleChangePassword({ password: values.password, newPassword: values.newPassword });
-    }
-
     const handleFormClose = () => {
         form.reset({});
         toggleMoal();
+    }
+
+    const { mutate: handleChangePassword, isPending } = useChangePasswordApi(handleFormClose);
+
+    const onSubmit = (values: z.infer<typeof changePasswordSchema>) => {
+        handleChangePassword({ password: values.password, newPassword: values.newPassword });
     }
 
     return {onSubmit, form, isPending, handleFormClose};

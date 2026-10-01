@@ -1,6 +1,16 @@
 ﻿import { Response } from '@/config/http-api/http-api.d';
 import { AssociationType } from '@/constants/tasks';
 
+export interface NoteAssociationOption {
+  id: number;
+  associationId?: number;
+  type: AssociationType;
+  name?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+}
+
 interface NoteAssociationType {
     trackableId: number;
     trackableType: AssociationType;
@@ -91,6 +101,7 @@ export interface NoteAssociationAssignRequestType {
   id: number;
   trackableId: number;
   trackableType: AssociationType;
+  data: NoteAssociationOption;
 }
 
 export type NoteAssociationAssignResponseType = Response<{
@@ -100,6 +111,7 @@ export type NoteAssociationAssignResponseType = Response<{
 export interface NoteAssociationRemoveRequestType {
   noteId: number;
   associationId: number;
+  data: NoteAssociationOption;
 }
 
 export type NoteAssociationRemoveResponseType = Response<Record<string, unknown>>;

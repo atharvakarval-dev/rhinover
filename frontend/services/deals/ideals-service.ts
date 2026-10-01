@@ -217,22 +217,19 @@ export interface DealNotesRequestParams {
   skip: number;
 }
 
+export interface AssociationRecord {
+  id: number;
+  associationId?: number;
+  name?: string;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+}
+
 export interface Association {
-  deals?: Array<{
-    id: number;
-    name: string;
-  }>;
-
-  contacts?: Array<{
-    id: number;
-    firstName: string;
-    lastName: string;
-  }>;
-
-  companies?: Array<{
-    id: number;
-    name: string;
-  }>;
+  deals?: AssociationRecord[];
+  contacts?: AssociationRecord[];
+  companies?: AssociationRecord[];
 }
 
 export interface DealNote {

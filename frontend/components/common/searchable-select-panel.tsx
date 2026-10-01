@@ -1,6 +1,4 @@
-import React, { useMemo, useState, useRef, useCallback } from 'react';
-
-import { debounce } from "lodash";
+import React, { useEffect, useMemo, useState, useRef } from 'react';
 import { Check } from 'lucide-react';
 
 import { Icon } from '@/components/common/icon';
@@ -12,9 +10,9 @@ import { cn } from '@/lib/utils';
 import { TagList } from './tag-list';
 
 export interface SelectPanenlOption {
-  value: any;
+  value: string | number | boolean | Date;
   label: string;
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export interface SearchableSelectPanelProps {
@@ -39,6 +37,8 @@ const SearchableSelectPanel = ({ selected = [], options = [], mode = 'single', c
     const [searchText, setSearchText] = useState('');
     const [allVisibleTags, setAllVisibleTags] = useState(false);
     const scrollContainerRef = useRef<HTMLDivElement>(null);
+    const scrollTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
     const selectOptions = useMemo(() => {
         if(!searchText) {
@@ -47,37 +47,34 @@ const SearchableSelectPanel = ({ selected = [], options = [], mode = 'single', c
         return options.filter((option) => option.label.toLocaleLowerCase().includes(searchText));
     }, [options, searchText])
 
-    const handleScroll = useCallback(() => {
-      if(props.onLoadMore) {
-        debounceScroll();
-      }
-    }, []);
-
-    // eslint-disable-next-line react-hooks/use-memo
-    const debounceScroll = useCallback(debounce(() => {
+    const handleScroll = () => {
+      if (scrollTimer.current) clearTimeout(scrollTimer.current);
+      scrollTimer.current = setTimeout(() => {
         const container = scrollContainerRef.current;
-        if (!container) {return;}
+        if (!container || !props.onLoadMore) return;
 
         const { scrollTop, scrollHeight, clientHeight } = container;
         const scrollThreshold = 10; // Trigger when 10px from bottom
 
-        if (props.onLoadMore && scrollHeight - scrollTop - clientHeight <= scrollThreshold) {
+        if (scrollHeight - scrollTop - clientHeight <= scrollThreshold) {
             props.onLoadMore();
         }
-    }, 1000), [props, scrollContainerRef]);
+      }, 250);
+    };
 
     const handleSearch = (value: string) => {
         if(props.onSearch) {
-            debounceSearchText(value);
+            if (searchTimer.current) clearTimeout(searchTimer.current);
+            searchTimer.current = setTimeout(() => props.onSearch?.(value), 500);
         } else {
             setSearchText(value);
         }
     }
 
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    const debounceSearchText = useCallback(debounce((value: string) => {
-        if(props.onSearch) {props.onSearch(value);}
-    }, 1000), [])
+    useEffect(() => () => {
+      if (scrollTimer.current) clearTimeout(scrollTimer.current);
+      if (searchTimer.current) clearTimeout(searchTimer.current);
+    }, []);
 
     const handleSelectionChange = (option: SelectPanenlOption) => {
         if(mode === 'single') {
@@ -120,7 +117,7 @@ const SearchableSelectPanel = ({ selected = [], options = [], mode = 'single', c
                     ;
                     return (
                         <div
-                            key={option.value}
+                            key={String(option.value)}
                             className={cn(
                                 "py-2 flex items-center justify-between pl-1 hover:bg-primary/10 hover:cursor-pointer",
                                 isSelected && 'bg-primary/10'

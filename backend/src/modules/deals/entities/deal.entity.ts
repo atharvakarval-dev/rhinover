@@ -50,7 +50,7 @@ export class Deal extends BaseEntity {
   @Column({ nullable: true })
   currency: string;
 
-  @Column({ type: 'decimal', scale: 2, nullable: true })
+  @Column({ type: 'decimal', precision: 19, scale: 2, nullable: true })
   amount: number;
 
   @Column({ name: 'close_date', type: 'date', nullable: true })

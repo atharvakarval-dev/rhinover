@@ -1,22 +1,23 @@
 import { useRef, useState } from "react";
 
+import { FileUploadProps } from "@/components/common/form/input-fields/form-file-upload";
 import { useGetFileUploadUrlApi } from "@/hooks/http-api/file/useGetFileUploadUrlApi";
-import { GetFileUploadURLResponseType } from "@/services/file/ifile-service";
+import { FileUploadRequestType } from "@/services/file/ifile-service";
 
-export const useFormFileUpload = () => {
-  const fileInputRef = useRef(null);
-  const [files, setFiles] = useState([]);
+export const useFormFileUpload = (_props: FileUploadProps) => {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<FileUploadRequestType[]>([]);
 
   const { mutate: getFileUploadUrl } = useGetFileUploadUrlApi((
-    response: GetFileUploadURLResponseType, variables
+    response, variables
   ) => {
     setFiles((prev) => {
       return [...prev, { file: variables.file, ...response }]
     });
   });
 
-  const handleFileSelect = (files = []) => {
-    files.forEach((fileObj: File) => getFileUploadUrl({ file: fileObj }));
+  const handleFileSelect = (files: File[] = []) => {
+    files.forEach((fileObj) => getFileUploadUrl({ file: fileObj }));
   }
 
   const handleFileInputClick = () => {

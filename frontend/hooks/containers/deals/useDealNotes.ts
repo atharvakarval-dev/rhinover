@@ -1,39 +1,27 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { useParams } from 'next/navigation';
-// import { uniqBy } from "lodash";
 
 import { PAGINATION_DEFAULT } from '@/constants/data-table';
 import { useDealNotesApi } from "@/hooks/http-api/deals/useDealNotesApi";
 import { useNoteDeleteApi } from '@/hooks/http-api/notes/useNoteDeleteApi';
-import { DealNote } from '@/services/deals/ideals-service';
+import { DealNotesListResponseType } from '@/services/deals/ideals-service';
 
 export const useDealNotes = () => {
   const params: any = useParams();
   const [apiParams, setApiParams] = useState({
     id: params.id, take: 100, skip: PAGINATION_DEFAULT.skip
   })
-  const [notes, setNotes] = useState<DealNote[]>([]);
+  const queryClient = useQueryClient();
 
   const { data, isLoading } = useDealNotesApi(apiParams);
   const { mutate: deleteNote } = useNoteDeleteApi((params) => {
-    const noteList = notes.filter((note) => note.id !== params.id);
-    setNotes(noteList);
+    queryClient.setQueryData(['notes-list', apiParams], (current: DealNotesListResponseType | undefined) =>
+      current ? { ...current, notes: current.notes.filter((note) => note.id !== params.id) } : current,
+    );
   });
-
-  useEffect(() => {
-    if(data?.notes) {
-      setNotes(data.notes);
-      // setNotes((prev) => {
-      //   if(isLoading) {
-      //     return data.notes;
-      //   } else {
-      //     const list = uniqBy([...prev, ...data.notes], "id");
-      //     return list;
-      //   }
-      // });
-    }
-  }, [data, isLoading])
+  const notes = data?.notes ?? [];
 
   const handleLoadMore = () => {
     setApiParams((prev) => {

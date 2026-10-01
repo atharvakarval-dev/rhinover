@@ -1,7 +1,6 @@
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { UseQueryResult } from "@tanstack/react-query";
-import { debounce } from "lodash";
 
 import { PAGINATION_DEFAULT, ROW_ACTIONS } from "@/constants/data-table";
 
@@ -115,6 +114,7 @@ export const useListContainer = <
     take: PAGINATION_DEFAULT.take,
     ...initialParams,
   } as TListParams);
+  const searchTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Fetch list data
   const { data, isLoading } = useListApi(listParams);
@@ -144,8 +144,9 @@ export const useListContainer = <
   /**
    * Handle search with debouncing
    */
-  const handleSearch = useCallback(
-    debounce((value: string) => {
+  const handleSearch = useCallback((value: string) => {
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+    searchTimer.current = setTimeout(() => {
       if (value) {
         const searchParams = buildSearchParams
           ? buildSearchParams(value)
@@ -159,9 +160,12 @@ export const useListContainer = <
           filter: undefined,
         } as TListParams));
       }
-    }, 500),
-    [buildSearchParams]
-  );
+    }, 500);
+  }, [buildSearchParams]);
+
+  useEffect(() => () => {
+    if (searchTimer.current) clearTimeout(searchTimer.current);
+  }, []);
 
   /**
    * Handle pagination changes

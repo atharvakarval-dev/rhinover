@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useParams } from "next/navigation";
@@ -13,7 +13,13 @@ import { useNoteUpdateApi } from "@/hooks/http-api/notes/useNoteUpdateApi";
 
 const noteCreateSchema = z.object({
   note: z.string().min(1, 'Note is required'),
-  associations: z.array(z.object({ id: z.number(), type: z.enum(AssociationType) })).min(1, 'Minimum 1 association is required'),
+  associations: z.array(z.object({
+    id: z.number(),
+    type: z.enum(AssociationType),
+    name: z.string().optional(),
+    firstName: z.string().optional(),
+    lastName: z.string().optional(),
+  })).min(1, 'Minimum 1 association is required'),
   uploadedFiles: z.array(
     z.object({
       uuidName: z.string(),
@@ -36,24 +42,23 @@ export const useNoteCreateForm = (props: NoteFormProps) => {
 
   const { data: dealDetail } = useFetchDealDetailApi(params.id);
 
-  const { mutate: handleNoteCreate, isPending } = useNoteCreateApi(() => {
-    // setOpen(false);
-    handleClose();
-  });
-
-  const { mutate: handleNoteUpdate, isPending: isUpdating } = useNoteUpdateApi(() => {
-    // setOpen(false);
-    handleClose();
-  });
-
   const form = useForm<z.infer<typeof noteCreateSchema>>({
     resolver: zodResolver(noteCreateSchema),
     defaultValues,
   });
 
+  const handleClose = useCallback(() => {
+    props.onSuccess?.();
+    setOpen(false);
+    form.reset(defaultValues);
+  }, [form, props.onSuccess]);
+
+  const { mutate: handleNoteCreate, isPending } = useNoteCreateApi(handleClose);
+  const { mutate: handleNoteUpdate, isPending: isUpdating } = useNoteUpdateApi(handleClose);
+
   useEffect(() => {
     if(props.note) {
-      const associations = [];
+      const associations: z.infer<typeof noteCreateSchema>['associations'] = [];
       if(props.note?.associations?.deals) {
         props.note?.associations?.deals.forEach((
           deal
@@ -86,7 +91,6 @@ export const useNoteCreateForm = (props: NoteFormProps) => {
       }
       form.setValue("note", props.note?.note || '');
       form.setValue("associations", associations);
-      setOpen(true);
     }
   }, [props.note, form]);
 
@@ -120,15 +124,7 @@ export const useNoteCreateForm = (props: NoteFormProps) => {
     // }
   }
 
-  const handleClose = () => {
-    if(props.onSuccess) {
-      props.onSuccess()
-    };
-    setOpen(false);
-    form.reset(defaultValues);
-  }
-
   return {
-    onSubmit, open, setOpen, form, isPending, params, dealDetail, handleClose
+    onSubmit, open: open || Boolean(props.note), setOpen, form, isPending, params, dealDetail, handleClose
   };
 }

@@ -49,7 +49,7 @@ export const AutomationSection = () => {
                 <div>
                   <div className="text-[#354d51] text-[12px] font-bold tracking-widest uppercase mb-1.5">Text to Workflow</div>
                   <div className="text-[#032125] text-[16px] font-medium leading-[1.5]">
-                    "Create a workflow that detects high-intent leads and routes them to the enterprise team."
+                    &quot;Create a workflow that detects high-intent leads and routes them to the enterprise team.&quot;
                   </div>
                 </div>
               </div>
@@ -402,7 +402,7 @@ export const SocialProofSection = () => {
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <div className="text-center mb-16 max-w-4xl mx-auto">
           <h2 className="text-4xl md:text-[52px] leading-[1.05] font-medium tracking-tight text-[#032125]">
-            Built for businesses that don't fit the standard CRM template.
+            Built for businesses that don&apos;t fit the standard CRM template.
           </h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 text-center">
@@ -545,7 +545,7 @@ export const TwoWaysSection = () => {
             transition={{ duration: 0.5 }}
           >
             <h2 className="text-4xl md:text-6xl font-medium tracking-tight text-spruce-900 mb-6">Your business.<br className="hidden md:block" /> Your choice.</h2>
-            <p className="text-xl text-spruce-mist">Not every business needs a custom CRM. That's why Rhinover gives you two ways to get started.</p>
+            <p className="text-xl text-spruce-mist">Not every business needs a custom CRM. That&apos;s why Rhinover gives you two ways to get started.</p>
           </motion.div>
         </div>
         <div className="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
@@ -586,7 +586,7 @@ export const TwoWaysSection = () => {
             <div className="inline-flex px-4 py-1.5 bg-verdant-400/10 text-verdant-300 rounded-full text-sm font-semibold mb-8 w-fit tracking-wide border border-verdant-400/20">Build with Rhinover</div>
             <h3 className="text-3xl font-medium text-white mb-4 tracking-tight">A CRM built around your business.</h3>
             <p className="text-spruce-200 text-lg leading-relaxed mb-10 flex-1">
-              Tell us how your business works and we'll design, configure and build Rhinover around your workflows, teams, integrations and processes.
+              Tell us how your business works and we&apos;ll design, configure and build Rhinover around your workflows, teams, integrations and processes.
             </p>
             <div className="space-y-4 mb-12 flex-1">
               {["Custom data models", "Bespoke workflows", "Dedicated onboarding", "API & integrations built for you"].map((feature) => (

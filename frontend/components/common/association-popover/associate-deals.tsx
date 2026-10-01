@@ -6,20 +6,14 @@ import { useDealSearchApi } from "@/hooks/http-api/deals/useDealSearchApi";
 
 import { TextInputSearch } from "../text-input-search";
 import { AssociateTo } from "./associate-to";
+import { AssociationOption } from "./association-option";
 
-interface AssociateContactsProps {
-  selected: Array<{
-    id: number;
-    firstName: string;
-    lastName: string;
-    type: AssociationType;
-  }>;
-  onSelect: (
-    data: { id: number, firstName: string, lasttName: string, type: AssociationType }
-  ) => void;
+interface AssociateDealsProps {
+  selected: AssociationOption[];
+  onSelect: (data: AssociationOption) => void;
 }
 
-export const AssociateDeals = ({ selected = [], onSelect }: AssociateContactsProps) => {
+export const AssociateDeals = ({ selected = [], onSelect }: AssociateDealsProps) => {
   const [searchQuery, setSearchQuery] = useState('');
 
   const { data, isLoading: isSearching } = useDealSearchApi({
@@ -54,7 +48,7 @@ export const AssociateDeals = ({ selected = [], onSelect }: AssociateContactsPro
             key={deal.id}
             onClick={() => onSelect({...deal, type: AssociationType.DEAL})}
             selected={isSelected}
-            label={deal.name}
+            label={deal.name ?? ''}
           />
         )})}
       </div>

@@ -44,7 +44,7 @@ export const FormFileUpload = ({ name = "uploadedFiles", form, defaultFiles }: F
               className="hidden"
               multiple
               onChange={(e) => {
-                handleFileSelect(Array.from(e.target.files))
+                handleFileSelect(Array.from(e.target.files ?? []))
               }}
             />
           </div>

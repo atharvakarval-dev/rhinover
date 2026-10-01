@@ -1,27 +1,22 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 
 import { Text } from "@/components/common/text";
 import { cn } from '@/lib/utils';
 
 interface TabsProps {
   tabs: Array<{
-    value: any;
+    value: string | number;
     label: string
   }>
-  activeTab?: any;
+  activeTab?: string | number;
   className?: string;
-  onTabChange: (tabId: any) => void
+  onTabChange: (tabId: string | number) => void
 }
 
 export const Tab = (props: TabsProps) => {
-    const [active, setActive] = useState(props.activeTab);
+    const active = props.activeTab ?? props.tabs[0]?.value;
 
-    useEffect(() => {
-        setActive(props.activeTab);
-    }, [props.activeTab]);
-
-    const handleTabChange = (tabId: any) => {
-        setActive(tabId);
+    const handleTabChange = (tabId: string | number) => {
         props.onTabChange(tabId);
     }
 

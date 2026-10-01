@@ -1,5 +1,6 @@
 ﻿import { Response } from '@/config/http-api/http-api.d';
 import { AssociationType, TaskType, TaskPriority } from '@/constants/tasks';
+import { AssociationRecord } from '@/services/deals/ideals-service';
 
 interface TaskAssociationDto {
     trackableId: number;
@@ -32,22 +33,6 @@ export interface TasksListRequestType {
   filter?: FilterType;
 }
 
-interface DealAssociation {
-  id: number;
-  name: string;
-}
-
-interface ContactAssociation {
-  id: number;
-  firstName: string;
-  lastName: string;
-}
-
-interface ComapanyAssociation {
-  id: number;
-  name: string;
-}
-
 export interface TaskDetailType {
   id: number;
   title: string;
@@ -57,9 +42,9 @@ export interface TaskDetailType {
   reminder?: number;
   note?: string;
   associations: {
-    deals?: DealAssociation[];
-    contacts?: ContactAssociation[];
-    companies?: ComapanyAssociation[];
+    deals?: AssociationRecord[];
+    contacts?: AssociationRecord[];
+    companies?: AssociationRecord[];
   };
   createdAt: string;
   updatedAt: string;
@@ -81,8 +66,7 @@ export interface UpdateTaskRequestType {
   reminder?: number;
   note?: string;
   assignedTo?: number;
-  isCompleted?: boolean;
-  record?: any;
+  status?: string;
 }
 
 export type UpdateTaskResponseType = Response<Record<string, unknown>>;

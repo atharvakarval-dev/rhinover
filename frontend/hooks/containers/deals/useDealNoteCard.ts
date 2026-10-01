@@ -10,6 +10,7 @@ import { useNoteAssociationRemove } from "@/hooks/http-api/notes/useNoteAssociat
 import { useNoteUpdateApi } from "@/hooks/http-api/notes/useNoteUpdateApi";
 import { DealNote } from "@/services/deals/ideals-service";
 import { RemoveUploadedFileRequestType, UploadedFile } from "@/services/file/ifile-service";
+import { NoteAssociationOption } from "@/services/notes/inotes-service";
 
 export const useDealNoteCard = (note: DealNote) => {
   const [files, setFiles] = useState(note.files);
@@ -18,6 +19,7 @@ export const useDealNoteCard = (note: DealNote) => {
   const [noteText, setNoteText] = useState(note.note);
   const [noteSavedText, setNoteSavedText] = useState(note.note);
   const [associations, setAssociations] = useState(note.associations);
+  const [uploadError, setUploadError] = useState<string | null>(null);
 
   const { mutate: handleNoteUpdate } = useNoteUpdateApi(() => {
     setNoteSavedText(noteText);
@@ -29,20 +31,22 @@ export const useDealNoteCard = (note: DealNote) => {
     const record = { ...data, associationId: response.id };
     switch (data.type) {
       case AssociationType.DEAL:
-        setAssociations({
-          ...associations,
-          deals: [...(associations.deals || []), record]
-        });
+        setAssociations((current) => ({
+          ...current,
+          deals: [...(current.deals || []), record],
+        }));
         break;
       case AssociationType.COMPANY:
-        setAssociations({
-          ...associations, companies: [...(associations.companies || []), record]
-        });
+        setAssociations((current) => ({
+          ...current,
+          companies: [...(current.companies || []), record],
+        }));
         break;
       case AssociationType.CONTACT:
-        setAssociations({
-          ...associations, contacts: [...(associations.contacts|| []), record]
-        });
+        setAssociations((current) => ({
+          ...current,
+          contacts: [...(current.contacts || []), record],
+        }));
         break;
       default:
         break;
@@ -52,22 +56,19 @@ export const useDealNoteCard = (note: DealNote) => {
   const { mutate: handleNoteAssociationRemove } = useNoteAssociationRemove(({ associationId, data }) => {
     switch (data.type) {
       case AssociationType.DEAL:
-        const deals = associations.deals?.filter(
+        setAssociations((current) => ({ ...current, deals: current.deals?.filter(
           (deal) => deal.associationId !== associationId
-        );
-        setAssociations({ ...associations, deals });
+        ) }));
         break;
       case AssociationType.COMPANY:
-        const companies = associations.companies?.filter(
+        setAssociations((current) => ({ ...current, companies: current.companies?.filter(
           (company) => company.associationId !== associationId
-        );
-        setAssociations({...associations, companies});
+        ) }));
         break;
       case AssociationType.CONTACT:
-        const contacts = associations.contacts?.filter(
+        setAssociations((current) => ({ ...current, contacts: current.contacts?.filter(
           (contact) => contact.associationId !== associationId
-        );
-        setAssociations({ ...associations, contacts });
+        ) }));
         break;
       default:
         break;
@@ -81,8 +82,8 @@ export const useDealNoteCard = (note: DealNote) => {
     setFiles(fileList);
   });
 
-  const noteAssociations = useMemo(() => {
-    let associationList = []
+  const noteAssociations = useMemo<NoteAssociationOption[]>(() => {
+    let associationList: NoteAssociationOption[] = [];
     associations.contacts?.forEach((contact) => {
       associationList = [...associationList, {...contact, type: AssociationType.CONTACT}];
     })
@@ -96,6 +97,7 @@ export const useDealNoteCard = (note: DealNote) => {
   }, [associations]);
 
   const handleUploadedFile = async (uploadedFiles: UploadedFile[]) => {
+    setUploadError(null);
     try {
       const fileAssign = uploadedFiles.map((fileObj) => {
         const payload = {
@@ -107,10 +109,16 @@ export const useDealNoteCard = (note: DealNote) => {
       })
       const response = await Promise.all(fileAssign);
       setFiles([...files, ...response])
-    } catch (error) {}
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : 'Unable to upload attachment.');
+    }
   }
 
-  const handleAssociationChange = (_values, data) => {
+  const handleAssociationChange = (
+    _values: NoteAssociationOption[],
+    data?: { action: AssociationChangeEnum; data: NoteAssociationOption },
+  ) => {
+    if (!data) return;
     if(data.action === AssociationChangeEnum.selected) {
       handleNoteAssociationAssign({
         id: note.id, trackableId: data.data.id, trackableType: data.data.type, data: data.data,
@@ -137,9 +145,13 @@ export const useDealNoteCard = (note: DealNote) => {
           break;
       }
 
-      handleNoteAssociationRemove({
-        noteId: note.id, associationId: association?.associationId, data: data.data
-      });
+      if (association?.associationId) {
+        handleNoteAssociationRemove({
+          noteId: note.id,
+          associationId: association.associationId,
+          data: data.data,
+        });
+      }
     }
   }
 
@@ -178,5 +190,6 @@ export const useDealNoteCard = (note: DealNote) => {
     handleNoteCancel,
     handleNoteSave,
     noteSavedText,
+    uploadError,
   };
 }

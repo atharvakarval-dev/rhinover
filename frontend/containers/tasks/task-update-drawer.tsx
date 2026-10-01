@@ -3,7 +3,7 @@ import { TaskForm } from "@/components/forms/task-form";
 
 interface TaskUpdatProps {
   id: number;
-  onUpdateSuccess?: () => void;
+  onUpdateSuccess: () => void;
 }
 
 export const TaskUpdateDrawer = (props: TaskUpdatProps) => {

@@ -6,18 +6,11 @@ import { useContactSearchApi } from "@/hooks/http-api/contacts/useContactSearchA
 
 import { TextInputSearch } from "../text-input-search";
 import { AssociateTo } from "./associate-to";
+import { AssociationOption } from "./association-option";
 
 interface AssociateContactsProps {
-  selected: Array<{
-    id: number;
-    firstName: string;
-    lastName?: string;
-    email: string;
-    type: AssociationType;
-  }>;
-  onSelect: (
-    data: { id: number, firstName: string, lastName?: string, type: AssociationType }
-  ) => void;
+  selected: AssociationOption[];
+  onSelect: (data: AssociationOption) => void;
 }
 
 export const AssociateContacts = ({ selected = [], onSelect }: AssociateContactsProps) => {

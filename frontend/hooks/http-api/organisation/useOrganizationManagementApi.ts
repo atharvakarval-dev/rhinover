@@ -4,19 +4,21 @@ import {
   createOrganizationService,
   updateOrganizationService,
   setDefaultOrganizationService,
-  CreateOrganizationRequest,
   UpdateOrganizationRequest,
-  CreateOrganizationResponseType,
   UpdateOrganizationResponseType,
   SetDefaultOrganizationResponseType
 } from '@/services/organisation-service/organisation-service';
+import {
+  OrganisationRegisterRequestType,
+  OrganisationRegisterResponseType,
+} from '@/services/organisation-service/iorganisation-service';
 
 export const useCreateOrganizationApi = (
-  onSuccess?: (response: CreateOrganizationResponseType) => void
+  onSuccess?: (response: OrganisationRegisterResponseType) => void
 ) => {
   const queryClient = useQueryClient();
 
-  return useMutation<CreateOrganizationResponseType, Error, CreateOrganizationRequest>({
+  return useMutation<OrganisationRegisterResponseType, Error, OrganisationRegisterRequestType>({
     mutationFn: createOrganizationService,
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ['userOrganisations'] });

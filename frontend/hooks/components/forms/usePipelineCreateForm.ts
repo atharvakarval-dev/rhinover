@@ -45,7 +45,9 @@ export const usePipelineCreateForm = () => {
     // Drag and drop setup
     const [stagesList, stages, setStages] = useDragAndDrop<HTMLDivElement, any>(fields, {
         onDragend: (data) => {
-            swap(data.state.initialIndex, data.state.targetIndex);
+            if ('initialIndex' in data.state && 'targetIndex' in data.state) {
+                swap(data.state.initialIndex, data.state.targetIndex);
+            }
 
         }
     });

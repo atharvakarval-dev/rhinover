@@ -5,14 +5,14 @@ import { useFileUploadApi } from "@/hooks/http-api/file/useFileUpload";
 import { useGetFileUploadUrlApi } from "@/hooks/http-api/file/useGetFileUploadUrlApi";
 
 export const useFileUpload = (props: FileUploadProps) => {
-  const fileInputRef = useRef(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setUploading] = useState(false);
 
   const { mutateAsync: getFileUploadUrl } = useGetFileUploadUrlApi(() => {});
 
   const { mutateAsync: handleFileUpload } = useFileUploadApi(() => {}, () => {});
 
-  const handleFileSelect = async (files = []) => {
+  const handleFileSelect = async (files: File[] = []) => {
     try {
       setUploading(true);
      const urlPromise = files.map(async(fileObj: File) => {

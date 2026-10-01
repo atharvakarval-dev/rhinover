@@ -53,7 +53,7 @@ export const Hero = () => {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="text-lg text-spruce-mist mb-10 max-w-2xl mx-auto"
           >
-            Start with Rhinover's ready-to-use CRM, or have us build a system around the way your business actually works.
+            Start with Rhinover&apos;s ready-to-use CRM, or have us build a system around the way your business actually works.
           </motion.p>
 
           <motion.div

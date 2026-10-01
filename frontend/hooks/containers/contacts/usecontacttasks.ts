@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { useParams } from 'next/navigation';
 
@@ -6,19 +6,13 @@ import { PAGINATION_DEFAULT } from '@/constants/data-table';
 import { useContactTasksApi } from "@/hooks/http-api/contacts/useContactTasksApi";
 
 export const useContactTasks = () => {
-  const params: any = useParams();
+  const params = useParams<{ id: string }>();
   const [apiParams, setApiParams] = useState({
-    id: params.id, take: 100, skip: PAGINATION_DEFAULT.skip
+    id: Number(params.id), take: 100, skip: PAGINATION_DEFAULT.skip
   })
-  const [tasks, setTasks] = useState([]);
 
   const { data, isLoading } = useContactTasksApi(apiParams);
-
-  useEffect(() => {
-    if(data?.tasks) {
-      setTasks(data.tasks);
-    }
-  }, [data, isLoading])
+  const tasks = data?.tasks ?? [];
 
   const handleLoadMore = () => {
     setApiParams((prev) => {

@@ -6,14 +6,11 @@ import { useCompanySearchApi } from "@/hooks/http-api/companies/useCompanySearch
 
 import { TextInputSearch } from "../text-input-search";
 import { AssociateTo } from "./associate-to";
+import { AssociationOption } from "./association-option";
 
 interface AssociateCompaniesProps {
-  onSelect: (data: { id: number, name: string, type: AssociationType }) => void;
-  selected: Array<{
-    id: number;
-    name: string;
-    type: AssociationType
-  }>
+  onSelect: (data: AssociationOption) => void;
+  selected: AssociationOption[];
 }
 
 export const AssociateCompanies = ({ onSelect, selected = [] }: AssociateCompaniesProps) => {
@@ -51,7 +48,7 @@ export const AssociateCompanies = ({ onSelect, selected = [] }: AssociateCompani
               key={company.id}
               onClick={() => onSelect({...company, type: AssociationType.COMPANY})}
               selected={isSelected}
-              label={company.name}
+              label={company.name ?? ''}
             />);
         })}
       </div>

@@ -18,11 +18,10 @@ import { formatDateAndTime } from '@/utils/date';
 
 interface DealNoteCardProps {
   note: DealNote;
-  onClick: () => void;
   onDelete: (id: number) => void;
 }
 
-export const DealNoteCard = ({ note, onClick, onDelete }: DealNoteCardProps) => {
+export const DealNoteCard = ({ note, onDelete }: DealNoteCardProps) => {
   const {
     handleFileRemove,
     files,
@@ -38,10 +37,11 @@ export const DealNoteCard = ({ note, onClick, onDelete }: DealNoteCardProps) => 
     handleNoteSave,
     noteSavedText,
     handleAssociationChange,
+    uploadError,
   } = useDealNoteCard(note);
 
   return (
-    <Card className='mb-2' onClick={onClick}>
+    <Card className='mb-2'>
       <div className='flex'>
         <Icon
           onClick={handleNoteOpen}
@@ -108,6 +108,7 @@ export const DealNoteCard = ({ note, onClick, onDelete }: DealNoteCardProps) => 
                   </div>
                 </div>
               </div>
+              {uploadError && <Text color="danger" variant="caption">{uploadError}</Text>}
             </div>
           )}
         </div>

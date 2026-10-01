@@ -151,7 +151,7 @@ export const DealTaskCard = (props: DealTaskCardProps) => {
                         <SelectPopover
                           label="Time"
                           value={taskDetail.dueOnTime}
-                          options={generateTimeSlots(taskDetail.dueOn)}
+                          options={generateTimeSlots(taskDetail.dueOn[0].value)}
                           onChange={(value) => {
                             handleFieldValueChange('dueOnTime', value)
                           }}
@@ -177,7 +177,7 @@ export const DealTaskCard = (props: DealTaskCardProps) => {
                             <SelectPopover
                               label="Time"
                               value={taskDetail.reminderTime || []}
-                              options={generateTimeSlots(taskDetail.reminderDate[0].value)}
+                              options={generateTimeSlots(new Date(taskDetail.reminderDate[0].value))}
                               onChange={(value) => {
                                 handleFieldValueChange('reminderTime', value)
                               }}

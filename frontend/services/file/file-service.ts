@@ -26,7 +26,7 @@ export const uploadFileService = async (
     'Content-Type': file.type
   },
   onUploadProgress: (e) => {
-    const percent = Math.round((e.loaded * 100) / e.total);
+    const percent = e.total ? Math.round((e.loaded * 100) / e.total) : 0;
     onUploadProgress(percent, uuidName);
   },
 })

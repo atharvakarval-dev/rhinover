@@ -11,6 +11,20 @@ import { useTaskAssociationRemove } from "@/hooks/http-api/tasks/useTaskAssociat
 import { useTaskUpdateApi } from "@/hooks/http-api/tasks/useTaskUpdateApi";
 import { DealTask } from "@/services/deals/ideals-service";
 import { combineDateAndTime, formatDateAndTime } from "@/utils/date";
+import { AssociationOption } from "@/components/common/association-popover/association-option";
+import { UpdateTaskRequestType } from "@/services/tasks/itasks-service";
+
+type Choice<T> = { label: string; value: T; type?: string };
+
+interface FormattedTaskDetail extends Omit<DealTask, 'dueOn' | 'remindAt' | 'type' | 'priority'> {
+  dueOn: Choice<Date>[];
+  dueOnTime: Choice<string>[];
+  type: Choice<string>[];
+  priority: Choice<string>[];
+  assignedTo: Choice<number>[];
+  reminderDate: Choice<Date | number | string>[];
+  reminderTime: Choice<string>[];
+}
 
 const formatTaskDetail = (taskData: DealTask) => {
     const dueOnTime = [{
@@ -23,7 +37,7 @@ const formatTaskDetail = (taskData: DealTask) => {
     }];
 
     const taskType = TaskTypeOptions.find((typeOption) => typeOption.value === taskData.type);
-    let type = [];
+    let type: Choice<string>[] = [];
     if(taskType) {
       type = [{
         label: taskType.label,
@@ -34,7 +48,7 @@ const formatTaskDetail = (taskData: DealTask) => {
     const taskPriority = TaskPriorityOptions.find(
       (typePriority) => typePriority.value === taskData.priority
     );
-    let priority = [];
+    let priority: Choice<string>[] = [];
     if(taskPriority) {
       priority = [{
         label: taskPriority.label,
@@ -42,15 +56,15 @@ const formatTaskDetail = (taskData: DealTask) => {
       }];
     }
 
-    let assignedTo = [];
+    let assignedTo: Choice<number>[] = [];
     if(taskData.assignee) {
       assignedTo = [{
         value: taskData.assignee.id,
         label: `${taskData.assignee.firstName} ${taskData.assignee.lastName}`
       }]
     }
-    let reminderDate = [];
-    let reminderTime = [];
+    let reminderDate: Choice<Date | number | string>[] = [];
+    let reminderTime: Choice<string>[] = [];
 
     if(taskData.remindAt) {
       reminderDate = [{
@@ -72,52 +86,61 @@ const formatTaskDetail = (taskData: DealTask) => {
 
 export const useDealTaskCard = ({ task }: DealTaskCardProps) => {
   const [open, setOpen] = useState(false);
-  const [taskDetail, setTaskDetail] = useState(() => {
+  const [taskDetail, setTaskDetail] = useState<FormattedTaskDetail>(() => {
     return formatTaskDetail(task);
   });
   const [editableFields, setEditableFields] = useState<Array<string>>([]);
   const [textInputValues, setTextInputValues] = useState({ title: task.title, note: task.note });
 
   const taskAssociations = useMemo(() => {
-    let associationList: any = [];
+    const associationList: AssociationOption[] = [];
     taskDetail.associations.contacts?.forEach((contact) => {
-      associationList = [...associationList, {...contact, type: AssociationType.CONTACT}];
+      associationList.push({ ...contact, type: AssociationType.CONTACT });
     })
     taskDetail.associations.deals?.forEach((deal) => {
-      associationList = [...associationList, {...deal, type: AssociationType.DEAL}];
+      associationList.push({ ...deal, type: AssociationType.DEAL });
     })
     taskDetail.associations.companies?.forEach((company) => {
-      associationList = [...associationList, {...company, type: AssociationType.COMPANY}];
+      associationList.push({ ...company, type: AssociationType.COMPANY });
     })
     return associationList;
   }, [taskDetail.associations]);
 
   const { mutateAsync: handleTaskUpdate } = useTaskUpdateApi((params) => {
     if(params.dueOn) {
+      const dueOnDate = new Date(params.dueOn);
       const dueOnTime = [{
-        label: format(params.dueOn, 'hh:mm a'),
-        value: format(params.dueOn, 'HH:mm'),
+        label: format(dueOnDate, 'hh:mm a'),
+        value: format(dueOnDate, 'HH:mm'),
       }];
       const dueOn = [{
-        label: formatDateAndTime(params.dueOn),
-        value: params.dueOn,
+        label: formatDateAndTime(dueOnDate),
+        value: dueOnDate,
       }];
       setTaskDetail((prev) => ({ ...prev, dueOn, dueOnTime }))
 
     } else if (params.remindAt) {
+      const remindAtDate = new Date(params.remindAt);
       const reminderDate = [{
-        label: formatDateAndTime(params.remindAt),
-        value: params.remindAt,
+        label: formatDateAndTime(remindAtDate),
+        value: remindAtDate,
         type: selectDateValue,
       }];
       const reminderTime = [{
-        label: format(params.remindAt, 'hh:mm a'),
-        value: format(params.remindAt, 'HH:mm'),
+        label: format(remindAtDate, 'hh:mm a'),
+        value: format(remindAtDate, 'HH:mm'),
       }];
       setTaskDetail((prev) => ({ ...prev, reminderDate, reminderTime }));
 
     } else {
-      setTaskDetail((prev) => ({ ...prev, ...params.record }))
+      setTaskDetail((prev) => ({
+        ...prev,
+        ...(params.title !== undefined ? { title: params.title } : {}),
+        ...(params.note !== undefined ? { note: params.note } : {}),
+        ...(params.type !== undefined ? { type: [{ label: params.type, value: params.type }] } : {}),
+        ...(params.priority !== undefined ? { priority: [{ label: params.priority, value: params.priority }] } : {}),
+        ...(params.status !== undefined ? { status: params.status } : {}),
+      }));
     }
     setEditableFields([]);
   });
@@ -187,7 +210,11 @@ export const useDealTaskCard = ({ task }: DealTaskCardProps) => {
     }
   })
 
-  const handleAssociationChange = (_values, data) => {
+  const handleAssociationChange = (
+    _values: AssociationOption[],
+    data?: { action: AssociationChangeEnum; data: AssociationOption },
+  ) => {
+    if (!data) return;
     if(data.action === AssociationChangeEnum.selected) {
       handleAssociationAssign({
         id: taskDetail.id,
@@ -217,9 +244,13 @@ export const useDealTaskCard = ({ task }: DealTaskCardProps) => {
           break;
       }
 
-      handleAssociationRemove({
-        id: taskDetail.id, associationId: association?.associationId, data: data.data
-      });
+      if (association?.associationId !== undefined) {
+        handleAssociationRemove({
+          id: taskDetail.id,
+          associationId: association.associationId,
+          data: data.data,
+        });
+      }
     }
   }
 
@@ -228,44 +259,62 @@ export const useDealTaskCard = ({ task }: DealTaskCardProps) => {
     setEditableFields([]);
   }
 
-  const handleFieldValueChange = async (fieldName: string, value: any) => {
-    const payload: any = {};
+  const handleFieldValueChange = async (fieldName: string, value: unknown) => {
+    const payload: UpdateTaskRequestType = { id: task.id };
+    const dateChoice = Array.isArray(value) ? value[0] as Choice<Date | number | string> | undefined : undefined;
+    const stringChoice = Array.isArray(value) ? value[0] as Choice<string> | undefined : undefined;
+    const numberChoice = Array.isArray(value) ? value[0] as Choice<number> | undefined : undefined;
     switch (fieldName) {
       case 'title':
       case 'note':
-        payload[fieldName] = value;
+        if (typeof value === 'string') payload[fieldName] = value;
         break;
       case 'dueOn':
-        payload.dueOn = combineDateAndTime(value[0].value, taskDetail.dueOnTime[0]?.value);
+        if (dateChoice?.value instanceof Date) {
+          payload.dueOn = combineDateAndTime(
+            dateChoice.value,
+            taskDetail.dueOnTime[0]?.value,
+          ).toISOString();
+        }
         break;
       case 'dueOnTime':
-        payload.dueOn = combineDateAndTime(taskDetail.dueOn[0]?.value, value[0].value);
+        if (stringChoice) {
+          payload.dueOn = combineDateAndTime(
+            taskDetail.dueOn[0]?.value,
+            stringChoice.value,
+          ).toISOString();
+        }
         break;
       case 'reminderDate':
-        if(value[0].type === selectDateValue) {
+        if (dateChoice?.type === selectDateValue && dateChoice.value instanceof Date) {
           payload.remindAt = taskDetail.reminderTime[0]?.value
-            ? combineDateAndTime(value[0].value, taskDetail.reminderTime[0]?.value)
-            : value[0].value;
-        } else {
-          payload.remindAt = subMinutes(taskDetail.dueOn[0]?.value, value[0].value);
+            ? combineDateAndTime(dateChoice.value, taskDetail.reminderTime[0]?.value).toISOString()
+            : dateChoice.value.toISOString();
+        } else if (typeof dateChoice?.value === 'number') {
+          payload.remindAt = subMinutes(taskDetail.dueOn[0]?.value, dateChoice.value).toISOString();
         }
         break;
       case 'reminderTime':
-        payload.remindAt = combineDateAndTime(taskDetail.reminderDate[0]?.value, value[0].value);
+        if (stringChoice && taskDetail.reminderDate[0]?.value instanceof Date) {
+          payload.remindAt = combineDateAndTime(taskDetail.reminderDate[0].value, stringChoice.value).toISOString();
+        }
         break;
       case 'type':
-        payload.type = value[0].value;
+        if (stringChoice) payload.type = stringChoice.value;
         break;
       case 'priority':
-        payload.priority = value[0].value;
+        if (stringChoice) payload.priority = stringChoice.value;
         break;
       case 'assignedTo':
-        payload.assignedTo = value[0].value;
+        if (numberChoice) payload.assignedTo = numberChoice.value;
+        break;
+      case 'status':
+        if (typeof value === 'string') payload.status = value;
         break;
       default:
         break;
     }
-    await handleTaskUpdate({ id: task.id, record: { [fieldName]: value }, ...payload });
+    await handleTaskUpdate(payload);
   }
 
   const handleFieldEdit = (fieldName: string) => {

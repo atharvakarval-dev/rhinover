@@ -54,13 +54,13 @@ export const TaskForm = (props: TaskFormProps) => {
               mode="single"
               className="mr-4"
               required
-              minDate={subDays(new Date(), 1)}
+              minDate={subDays(new Date(), 1).toISOString()}
               options={dueOnDateOptions}
             />
           </div>
           <div className='flex-1'>
             <FormSelectPopover
-              options={generateTimeSlots(form.getValues('dueOn')[0]?.value)}
+              options={generateTimeSlots(new Date(form.getValues('dueOn')[0]?.value ?? new Date()))}
               form={form}
               name="dueOnTime"
               label="Time"
@@ -78,15 +78,18 @@ export const TaskForm = (props: TaskFormProps) => {
               label="Send Reminder"
               placeholder="No Reminder"
               mode="single"
-              maxDate={form.getValues('dueOn')[0]?.value}
-              minDate={subDays(new Date(), 1)}
+              maxDate={(() => {
+                const value = form.getValues('dueOn')[0]?.value;
+                return value ? new Date(value).toISOString() : undefined;
+              })()}
+              minDate={subDays(new Date(), 1).toISOString()}
               options={ReminderOptions}
             />
           </div>
           {reminder[0]?.type === selectDateValue ? (
             <div className="flex-1">
               <FormSelectPopover
-                options={generateTimeSlots(form.getValues('reminder')[0]?.value)}
+                options={generateTimeSlots(new Date(form.getValues('reminder')[0]?.value ?? new Date()))}
                 form={form}
                 name="reminderTime"
                 label="Time"

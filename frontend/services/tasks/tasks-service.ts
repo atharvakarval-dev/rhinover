@@ -33,7 +33,7 @@ export const fetchTaskDetailService = (id: number): Promise<TaskDetailType> =>
   handleRequest('get', `${apiEndpoints.tasks}/${id}`);
 
 export const updateTaskService = (
-  { id, record, ...parameter }: UpdateTaskRequestType
+  { id, ...parameter }: UpdateTaskRequestType
 ): Promise<UpdateTaskResponseType> =>
   handleRequest('patch', `${apiEndpoints.tasks}/${id}`, parameter);
 
@@ -42,7 +42,7 @@ export const taskDeleteService = ({id}: TaskDeleteRequestType): Promise<TaskDele
 export const taskAssociationAssignService = (
   { id, trackableId, trackableType }: TaskAssociationAssignRequestType
 ): Promise<TaskAssociationAssignResponseType> =>
-  handleRequest<TaskAssociationAssignResponseType, Omit<TaskAssociationAssignRequestType, 'id'>>(
+  handleRequest<TaskAssociationAssignResponseType, Pick<TaskAssociationAssignRequestType, 'trackableId' | 'trackableType'>>(
     'post',
     `${apiEndpoints.tasks}/${id}/associations`,
     { trackableId,  trackableType },

@@ -24,7 +24,13 @@ const taskCreateSchema = z.object({
   reminderTime: z.array(z.object({ label: z.string(), value: z.string() })),
   note: z.string().optional(),
   assignedTo: z.array(z.object({ label: z.string(), value: z.number() })),
-  associations: z.array(z.object({ id: z.number(), type: z.enum(AssociationType) })).min(1, 'Minimum 1 association is required')
+  associations: z.array(z.object({
+    id: z.number(),
+    type: z.enum(AssociationType),
+    name: z.string().optional(),
+    firstName: z.string().optional(),
+    lastName: z.string().optional(),
+  })).min(1, 'Minimum 1 association is required')
 }).superRefine(({ dueOn, dueOnTime, reminder, reminderTime }, ctx) => {
 
   if(!dueOn[0]?.value || !reminder[0]?.value || reminder[0]?.value === selectDateValue) {

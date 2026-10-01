@@ -14,8 +14,9 @@ export const useAuthLayout = () => {
         if(authToken) {
             router.replace(ROUTES.DEALS.url);
         } else {
-            setLoading(false);
+            const timer = window.setTimeout(() => setLoading(false), 0);
+            return () => window.clearTimeout(timer);
         }
-    }, []);
+    }, [router]);
     return { isLoading };
 }

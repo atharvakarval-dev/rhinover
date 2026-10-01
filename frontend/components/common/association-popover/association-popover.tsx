@@ -14,14 +14,9 @@ import { AssociateCompanies } from "./associate-companies";
 import { AssociateContacts } from "./associate-contacts";
 import { AssociateDeals } from "./associate-deals";
 import { Association } from "./association";
+import { AssociationOption } from "./association-option";
 
-interface AssociationProps {
-  id: number;
-  name?: string;
-  firstName?: string;
-  lastName?: string;
-  type: AssociationType;
-}
+type AssociationProps = AssociationOption;
 
 export interface AssociationPopoverProps {
   onChange: (
