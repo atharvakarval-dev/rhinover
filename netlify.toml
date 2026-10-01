@@ -1,0 +1,12 @@
+[build]
+  command = "turbo run build --filter rhinover-frontend"
+  publish = "frontend/.next"
+  base = ""
+
+[build.environment]
+  NODE_VERSION = "20"
+  NPM_FLAGS = "--no-audit --no-fund"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"

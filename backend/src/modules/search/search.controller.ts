@@ -13,6 +13,7 @@ import {
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { SaveViewDto } from './dto/save-view.dto';
 import { SearchService } from './search.service';
+import { BulkActionDto } from './dto/bulk-action.dto';
 
 @Controller('search')
 @UseGuards(JwtAuthGuard)
@@ -64,5 +65,13 @@ export class SearchController {
   @Delete('views/:id')
   deleteView(@Param('id', ParseIntPipe) id: number) {
     return this.service.deleteView(id);
+  }
+
+  @Post('bulk/:objectType')
+  bulkAction(
+    @Param('objectType') objectType: string,
+    @Body() dto: BulkActionDto,
+  ) {
+    return this.service.bulkAction(objectType, dto);
   }
 }

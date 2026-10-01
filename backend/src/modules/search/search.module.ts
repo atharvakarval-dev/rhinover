@@ -6,6 +6,7 @@ import { Deal } from '../deals/entities/deal.entity';
 import { RecentlyViewedRecord } from './entities/recently-viewed.entity';
 import { SavedView } from './entities/saved-view.entity';
 import { RecordTag } from './entities/record-tag.entity';
+import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 import { SearchController } from './search.controller';
 import { SearchService } from './search.service';
 
@@ -18,6 +19,7 @@ import { SearchService } from './search.service';
       SavedView,
       RecentlyViewedRecord,
       RecordTag,
+      OrganizationUser,
     ]),
   ],
   controllers: [SearchController],

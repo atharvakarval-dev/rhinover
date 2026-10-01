@@ -5,7 +5,7 @@ import {
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ClsService } from 'nestjs-cls';
-import { IsNull, Repository } from 'typeorm';
+import { In, IsNull, QueryDeepPartialEntity, Repository } from 'typeorm';
 import { Auth } from '../../common/enums/auth.enum';
 import { CurrentUserContext } from '../../common/interfaces/current-user-context.interface';
 import { Company } from '../companies/entities/company.entity';
@@ -14,6 +14,9 @@ import { Deal } from '../deals/entities/deal.entity';
 import { SavedView } from './entities/saved-view.entity';
 import { RecentlyViewedRecord } from './entities/recently-viewed.entity';
 import { SaveViewDto } from './dto/save-view.dto';
+import { BulkActionDto } from './dto/bulk-action.dto';
+import { RecordTag } from './entities/record-tag.entity';
+import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 
 interface ViewFilterRule {
   field: string;
@@ -35,6 +38,10 @@ export class SearchService {
     @InjectRepository(SavedView) private readonly views: Repository<SavedView>,
     @InjectRepository(RecentlyViewedRecord)
     private readonly recent: Repository<RecentlyViewedRecord>,
+    @InjectRepository(RecordTag)
+    private readonly tags: Repository<RecordTag>,
+    @InjectRepository(OrganizationUser)
+    private readonly organizationUsers: Repository<OrganizationUser>,
     private readonly cls: ClsService,
   ) {}
 
@@ -384,6 +391,132 @@ export class SearchService {
     });
     if (!result.affected) throw new NotFoundException('Saved view not found.');
     return { deleted: true };
+  }
+
+  async bulkAction(objectType: string, dto: BulkActionDto) {
+    const user = this.user();
+    if (!['contact', 'company', 'deal'].includes(objectType)) {
+      throw new BadRequestException('Unsupported record type.');
+    }
+    const ids = [...new Set(dto.ids)];
+    const where = {
+      id: In(ids),
+      organizationId: user.organizationId,
+      deletedAt: IsNull(),
+    };
+    const repository =
+      objectType === 'contact'
+        ? this.contacts
+        : objectType === 'company'
+          ? this.companies
+          : this.deals;
+    const count = await repository.count({ where: where as never });
+    if (count !== ids.length) {
+      throw new NotFoundException('One or more records were not found.');
+    }
+
+    if (dto.action === 'assign') {
+      if (!dto.ownerId) throw new BadRequestException('An owner is required.');
+      const membership = await this.organizationUsers.exist({
+        where: { userId: dto.ownerId, organizationId: user.organizationId },
+      });
+      if (!membership) {
+        throw new BadRequestException('Owner is not in this organization.');
+      }
+      const result = await repository.update(
+        where as never,
+        { ownerId: dto.ownerId } as never,
+      );
+      return { updated: result.affected ?? 0 };
+    }
+
+    if (dto.action === 'update') {
+      if (!dto.field || dto.value === undefined) {
+        throw new BadRequestException('A supported field and value are required.');
+      }
+      const contactFields: Record<
+        string,
+        (value: string) => QueryDeepPartialEntity<Contact>
+      > = {
+        contactStatus: (value) => ({ contactStatus: value }),
+        jobTitle: (value) => ({ jobTitle: value }),
+        department: (value) => ({ department: value }),
+        city: (value) => ({ city: value }),
+        state: (value) => ({ state: value }),
+        country: (value) => ({ country: value }),
+      };
+      const companyFields: Record<
+        string,
+        (value: string) => QueryDeepPartialEntity<Company>
+      > = {
+        industry: (value) => ({ industry: value }),
+        accountTier: (value) => ({ accountTier: value }),
+        accountStatus: (value) => ({ accountStatus: value }),
+        targetSegment: (value) => ({ targetSegment: value }),
+      };
+      const dealFields: Record<
+        string,
+        (value: string) => QueryDeepPartialEntity<Deal>
+      > = {
+        priority: (value) => ({ priority: value }),
+        type: (value) => ({ type: value }),
+        nextStep: (value) => ({ nextStep: value }),
+      };
+      const result =
+        objectType === 'contact'
+          ? await this.contacts.update(
+              where,
+              contactFields[dto.field]?.(dto.value) ??
+                this.rejectUnsupportedField(),
+            )
+          : objectType === 'company'
+            ? await this.companies.update(
+                where,
+                companyFields[dto.field]?.(dto.value) ??
+                  this.rejectUnsupportedField(),
+              )
+            : await this.deals.update(
+                where,
+                dealFields[dto.field]?.(dto.value) ??
+                  this.rejectUnsupportedField(),
+              );
+      return { updated: result.affected ?? 0 };
+    }
+
+    if (dto.action === 'delete') {
+      const result = await repository.softDelete({
+        id: In(ids),
+        organizationId: user.organizationId,
+      } as never);
+      return { deleted: result.affected ?? 0 };
+    }
+
+    if (!dto.tag?.trim()) throw new BadRequestException('A tag is required.');
+    const tag = dto.tag.trim();
+    if (dto.tagOperation === 'remove') {
+      const result = await this.tags.delete({
+        organizationId: user.organizationId,
+        objectType,
+        recordId: In(ids),
+        tag,
+      });
+      return { updated: result.affected ?? 0 };
+    }
+    await this.tags.upsert(
+      ids.map((recordId) => ({
+        organizationId: user.organizationId,
+        objectType,
+        recordId,
+        tag,
+        createdBy: user.id,
+      })),
+      ['organizationId', 'objectType', 'recordId', 'tag'],
+    );
+    return { updated: ids.length };
+  }
+
+  private rejectUnsupportedField(): never {
+    throw new BadRequestException('This field cannot be changed in bulk.');
   }
 
   private user() {
