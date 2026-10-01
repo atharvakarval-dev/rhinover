@@ -15,6 +15,7 @@ import { Email } from '../src/modules/emails/entities/email.entity';
 import { Contact } from '../src/modules/contacts/entities/contact.entity';
 import { Company } from '../src/modules/companies/entities/company.entity';
 import { Deal } from '../src/modules/deals/entities/deal.entity';
+import { ActivityFollow } from '../src/modules/activites/entities/activity-follow.entity';
 
 describe('ActivityController (e2e)', () => {
   let app: INestApplication<App>;
@@ -40,6 +41,7 @@ describe('ActivityController (e2e)', () => {
           useValue: { exist: jest.fn() },
         },
         { provide: getRepositoryToken(Deal), useValue: { exist: jest.fn() } },
+        { provide: getRepositoryToken(ActivityFollow), useValue: {} },
         {
           provide: ClsService,
           useValue: { get: () => ({ id: 5, organizationId: 7 }) },

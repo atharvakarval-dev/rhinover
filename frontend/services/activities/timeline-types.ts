@@ -38,3 +38,10 @@ export interface InteractionRequest {
 }
 
 export type InteractionResponse = Response<Record<string, unknown>>;
+
+export interface ActivityFollowRequest {
+  trackableType: TimelineRecordType;
+  trackableId: number;
+}
+
+export type ActivityFollowResponse = Response<{ isFollowing: boolean }>;

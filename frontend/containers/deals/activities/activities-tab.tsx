@@ -16,6 +16,7 @@ import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useActivityTimelineApi } from "@/hooks/http-api/activities/useActivityTimelineApi";
+import { useActivityFollowApi } from "@/hooks/http-api/activities/useActivityFollowApi";
 import { useCreateInteractionApi } from "@/hooks/http-api/activities/useCreateInteractionApi";
 import type { TimelineKind } from "@/services/activities/timeline-types";
 
@@ -65,6 +66,10 @@ export default function ActivitiesTab() {
     types: types.join(","),
   });
   const createInteraction = useCreateInteractionApi();
+  const follow = useActivityFollowApi({
+    trackableType: "Deal",
+    trackableId: dealId,
+  });
 
   async function submitInteraction(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -100,6 +105,18 @@ export default function ActivitiesTab() {
 
   return (
     <section className="space-y-4" aria-label="Deal activity timeline">
+      <Button
+        type="button"
+        variant="outline"
+        onClick={() =>
+          follow.update.mutate({
+            follow: follow.data?.isFollowing !== true,
+          })
+        }
+        disabled={follow.isLoading || follow.update.isPending}
+      >
+        {follow.data?.isFollowing ? "Unfollow record" : "Follow record"}
+      </Button>
       <form
         onSubmit={submitInteraction}
         className="grid gap-3 rounded-md border p-4 sm:grid-cols-2"

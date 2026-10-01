@@ -4,6 +4,8 @@ import handleRequest from "@/services/api-service";
 import type {
   InteractionRequest,
   InteractionResponse,
+  ActivityFollowRequest,
+  ActivityFollowResponse,
   TimelineRequest,
   TimelineResponse,
 } from "./timeline-types";
@@ -23,5 +25,32 @@ export const activityTimelineService = (
   handleRequest<TimelineResponse, TimelineRequest>(
     "get",
     `${apiEndpoints.activities}/timeline`,
+    params,
+  );
+
+export const activityFollowStatusService = (
+  params: ActivityFollowRequest,
+): Promise<ActivityFollowResponse> =>
+  handleRequest<ActivityFollowResponse, ActivityFollowRequest>(
+    "get",
+    `${apiEndpoints.activities}/follows/status`,
+    params,
+  );
+
+export const followActivityService = (
+  params: ActivityFollowRequest,
+): Promise<ActivityFollowResponse> =>
+  handleRequest<ActivityFollowResponse, ActivityFollowRequest>(
+    "post",
+    `${apiEndpoints.activities}/follows`,
+    params,
+  );
+
+export const unfollowActivityService = (
+  params: ActivityFollowRequest,
+): Promise<ActivityFollowResponse> =>
+  handleRequest<ActivityFollowResponse, ActivityFollowRequest>(
+    "delete",
+    `${apiEndpoints.activities}/follows`,
     params,
   );
