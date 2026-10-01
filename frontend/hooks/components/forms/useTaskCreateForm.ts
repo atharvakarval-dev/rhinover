@@ -83,9 +83,8 @@ const taskCreateSchema = z
         code: "custom",
         message: "Select activity time",
         path: ["dueOnTime"],
-});
+      });
 
-export type TaskFormValues = z.infer<typeof taskCreateSchema>;
       return;
     }
 
@@ -136,6 +135,8 @@ export type TaskFormValues = z.infer<typeof taskCreateSchema>;
     }
   });
 
+export type TaskFormValues = z.infer<typeof taskCreateSchema>;
+
 const defaultValues = {
   title: "",
   type: [],
@@ -147,7 +148,7 @@ const defaultValues = {
   note: "",
   assignedTo: [],
   associations: [],
-  recurrenceRule: "",
+  recurrenceRule: "" as const,
   recurrenceUntil: "",
 };
 
@@ -171,7 +172,7 @@ export const useTaskCreateForm = (props: TaskFormProps) => {
     setOpen(false);
   });
 
-  const form = useForm<TaskFormValues>({
+  const form = useForm<TaskFormValues, unknown, TaskFormValues>({
     resolver: zodResolver(taskCreateSchema),
     defaultValues,
   });

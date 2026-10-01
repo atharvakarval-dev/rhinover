@@ -1,4 +1,12 @@
-import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { ActivityService } from './activity.service';
 import { ListActivityDto } from './dto/list-activity.dto';
 import { plainToInstance } from 'class-transformer';
@@ -7,6 +15,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { ActivityTimelineService } from './activity-timeline.service';
 import { ListTimelineDto } from './dto/list-timeline.dto';
 import { CreateInteractionDto } from './dto/create-interaction.dto';
+import { RecordFollowDto } from './dto/record-follow.dto';
 
 @Controller('activities')
 @UseGuards(JwtAuthGuard)
@@ -19,6 +28,21 @@ export class ActivityController {
   @Get('timeline')
   timeline(@Query() params: ListTimelineDto): Promise<unknown> {
     return this.activityTimelineService.list(params);
+  }
+
+  @Get('follows/status')
+  followStatus(@Query() params: RecordFollowDto) {
+    return this.activityTimelineService.getFollowStatus(params);
+  }
+
+  @Post('follows')
+  follow(@Body() body: RecordFollowDto) {
+    return this.activityTimelineService.follow(body);
+  }
+
+  @Delete('follows')
+  unfollow(@Query() params: RecordFollowDto) {
+    return this.activityTimelineService.unfollow(params);
   }
 
   @Post('interactions')

@@ -17,6 +17,8 @@ import { Email } from '../emails/entities/email.entity';
 import { Contact } from '../contacts/entities/contact.entity';
 import { Company } from '../companies/entities/company.entity';
 import { Deal } from '../deals/entities/deal.entity';
+import { ActivityFollow } from './entities/activity-follow.entity';
+import { RecordFollowDto } from './dto/record-follow.dto';
 
 const TIMELINE_KINDS = ['activity', 'email', 'note', 'task'] as const;
 type TimelineKind = (typeof TIMELINE_KINDS)[number];
@@ -54,6 +56,8 @@ export class ActivityTimelineService {
     private readonly companyRepository: Repository<Company>,
     @InjectRepository(Deal)
     private readonly dealRepository: Repository<Deal>,
+    @InjectRepository(ActivityFollow)
+    private readonly followRepository: Repository<ActivityFollow>,
     private readonly cls: ClsService,
   ) {}
 
@@ -91,8 +95,52 @@ export class ActivityTimelineService {
     };
   }
 
+  async follow(params: RecordFollowDto) {
+    const user = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    await this.assertTargetExists(params, user.organizationId);
+    const where = {
+      organizationId: user.organizationId,
+      userId: user.id,
+      trackableType: params.trackableType,
+      trackableId: params.trackableId,
+    };
+    const existing = await this.followRepository.findOne({ where });
+    if (!existing) {
+      await this.followRepository.save(
+        this.followRepository.create({ ...where, createdBy: user.id }),
+      );
+    }
+    return { isFollowing: true };
+  }
+
+  async unfollow(params: RecordFollowDto) {
+    const user = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    await this.assertTargetExists(params, user.organizationId);
+    await this.followRepository.delete({
+      organizationId: user.organizationId,
+      userId: user.id,
+      trackableType: params.trackableType,
+      trackableId: params.trackableId,
+    });
+    return { isFollowing: false };
+  }
+
+  async getFollowStatus(params: RecordFollowDto) {
+    const user = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    await this.assertTargetExists(params, user.organizationId);
+    const isFollowing = await this.followRepository.exist({
+      where: {
+        organizationId: user.organizationId,
+        userId: user.id,
+        trackableType: params.trackableType,
+        trackableId: params.trackableId,
+      },
+    });
+    return { isFollowing };
+  }
+
   private async assertTargetExists(
-    params: ListTimelineDto,
+    params: Pick<ListTimelineDto, 'trackableId' | 'trackableType'>,
     organizationId: number,
   ): Promise<void> {
     const target = { id: params.trackableId, organizationId };

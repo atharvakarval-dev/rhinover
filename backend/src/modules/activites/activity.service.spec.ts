@@ -54,7 +54,9 @@ describe('ActivityService', () => {
     expect(savedValues).toHaveLength(1);
     const saved = savedValues[0];
     expect(isRecord(saved)).toBe(true);
-    if (!isRecord(saved) || !isRecord(saved.parameters)) return;
+    if (!isRecord(saved) || !isRecord(saved.parameters)) {
+      throw new Error('Expected the call activity payload to be an object.');
+    }
     expect(saved.organizationId).toBe(12);
     expect(saved.ownerId).toBe(6);
     expect(saved.trackableId).toBe(44);

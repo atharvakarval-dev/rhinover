@@ -10,11 +10,13 @@ import { Email } from '../emails/entities/email.entity';
 import { Contact } from '../contacts/entities/contact.entity';
 import { Company } from '../companies/entities/company.entity';
 import { Deal } from '../deals/entities/deal.entity';
+import { ActivityFollow } from './entities/activity-follow.entity';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([
       Activity,
+      ActivityFollow,
       Note,
       Task,
       Email,

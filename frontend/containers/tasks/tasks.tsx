@@ -19,6 +19,7 @@ const Tasks = () => {
     listParams,
     isLoading,
     handleSearch,
+    handleFilterApply,
     handlePaginationChange,
     handleRowActions,
     handleUpdateSuccess,
