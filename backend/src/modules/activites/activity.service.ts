@@ -5,6 +5,8 @@ import {
   DataSource,
   EntityManager,
   FindOptionsWhere,
+  EntityTarget,
+  ObjectLiteral,
   Repository,
 } from 'typeorm';
 import { CreateActivityDto } from './dto/create-activity.dto';
@@ -26,7 +28,10 @@ import { Stage } from '../pipelines/entities/stage.entity';
 
 @Injectable()
 export class ActivityService {
-  private readonly entityNameConfig: Record<string, any>;
+  private readonly entityNameConfig: Record<
+    string,
+    { entity: EntityTarget<ObjectLiteral>; nameFields: string[] }
+  >;
 
   constructor(
     @InjectRepository(Activity)
@@ -110,7 +115,7 @@ export class ActivityService {
     const recipientName =
       nameMap[recipientType]?.[recipientId] || recipientType;
 
-    const messageTemplates = {
+    const messageTemplates: Record<string, Record<string, string>> = {
       [Deal.name]: {
         [ActionType.CREATE]: `${ownerName} created a new deal`,
         [ActionType.UPDATE]: `${ownerName} updated the deal`,
@@ -145,11 +150,11 @@ export class ActivityService {
       const repository = this.datasource.getRepository(entityConfig.entity);
       const query = repository
         .createQueryBuilder('record')
-        .select([
-          'record.id',
-          ...entityConfig.nameFields.map((field) => `record.${field}`),
-        ])
-        .where('record.id IN (:...ids)', { ids });
+        .select('record.id', 'recordId');
+      for (const field of entityConfig.nameFields) {
+        query.addSelect(`record.${field}`, field);
+      }
+      query.where('record.id IN (:...ids)', { ids });
 
       if (entityConfig.entity === Stage) {
         query
@@ -173,19 +178,25 @@ export class ActivityService {
         });
       }
 
-      const records = await query.getMany();
+      const records = await query.getRawMany<Record<string, unknown>>();
 
       nameMap[type] = {};
       records.forEach((record) => {
         const name = entityConfig.nameFields
-          .map((field) => record[field] ?? '')
+          .map((field) => displayNamePart(record[field]))
           .join(' ')
           .trim();
-        nameMap[type][record.id] = name;
+        nameMap[type][Number(record.recordId)] = name;
       });
     });
     await Promise.all(promises);
 
     return nameMap;
   }
+}
+
+function displayNamePart(value: unknown): string {
+  return typeof value === 'string' || typeof value === 'number'
+    ? String(value)
+    : '';
 }

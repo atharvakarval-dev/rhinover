@@ -16,6 +16,7 @@ import {
   DeleteObjectCommand,
   HeadObjectCommand,
   GetObjectCommand,
+  S3ServiceException,
 } from '@aws-sdk/client-s3';
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 import { randomUUID } from 'crypto';
@@ -39,7 +40,9 @@ interface OwnershipContext {
 export class FileService {
   private s3Client: S3Client;
   private bucket: string;
-  private readonly serviceMap: Record<TrackableType, any>;
+  private readonly serviceMap: Partial<
+    Record<TrackableType, Pick<NoteService, 'isValidIds'>>
+  >;
 
   constructor(
     private readonly cls: ClsService,
@@ -178,9 +181,12 @@ export class FileService {
           Key: key,
         });
         await this.s3Client.send(s3HeadObjectCommand);
-      } catch (error) {
-        const statusCode = error?.$metadata?.httpStatusCode;
-        const errorName = error?.name;
+      } catch (error: unknown) {
+        const statusCode =
+          error instanceof S3ServiceException
+            ? error.$metadata.httpStatusCode
+            : undefined;
+        const errorName = error instanceof Error ? error.name : undefined;
 
         if (statusCode === 404 || errorName === 'NotFound') {
           throw new BadRequestException({

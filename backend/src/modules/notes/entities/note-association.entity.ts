@@ -1,6 +1,7 @@
 import { Entity, Column, ManyToOne, JoinColumn, Unique, Index } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
 import { Note } from './note.entity';
+import { TrackableType } from '../enums/trackable-type.enum';
 
 @Entity('note_associations')
 @Unique('uq_note_associations_note_id_trackable_id_trackable_type', [
@@ -20,8 +21,8 @@ export class NoteAssociation extends BaseEntity {
   @Column({ name: 'trackable_id' })
   trackableId: number;
 
-  @Column({ name: 'trackable_type' })
-  trackableType: string;
+  @Column({ name: 'trackable_type', type: 'varchar' })
+  trackableType: TrackableType;
 
   @ManyToOne(() => Note, (note) => note.noteAssociations, {
     onDelete: 'CASCADE',

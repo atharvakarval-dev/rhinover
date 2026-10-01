@@ -19,6 +19,10 @@ import { PatchNoteDto } from './dto/patch-note.dto';
 import { ListNoteByTrackableDto } from './dto/list-note-by-trackable';
 import { TrackableTypePluralMap } from './constants/trackable-type-plural-map.constant';
 import { ListNoteDto } from './dto/list-note.dto';
+import { Contact } from '../contacts/entities/contact.entity';
+import { Company } from '../companies/entities/company.entity';
+import { Deal } from '../deals/entities/deal.entity';
+import { File as CrmFile } from '../files/entities/file.entity';
 
 @Injectable()
 export class NoteService {
@@ -165,11 +169,18 @@ export class NoteService {
 
     const associationGroups = noteAssociationResponse.reduce(
       (association, [trackableType, entities]) => {
-        const entitiesMap = entities.map((entity) => [entity.id, entity]);
-        association[trackableType] = Object.fromEntries(entitiesMap);
+        const entitiesMap = entities.reduce<
+          Record<number, Contact | Company | Deal>
+        >((entityMap, entity) => {
+          entityMap[entity.id] = entity;
+          return entityMap;
+        }, {});
+        association[trackableType] = entitiesMap;
         return association;
       },
-      {} as Record<TrackableType, Record<number, any>>,
+      {} as Partial<
+        Record<TrackableType, Record<number, Contact | Company | Deal>>
+      >,
     );
 
     const noteIds = notes.map((note) => note.id);
@@ -185,18 +196,21 @@ export class NoteService {
         noteFiles[file.trackableId].push(file);
         return noteFiles;
       },
-      {} as Record<number, any[]>,
+      {} as Record<number, CrmFile[]>,
     );
 
     notes.forEach((note) => {
-      const associations = {};
+      const associations: Record<
+        string,
+        Array<{ associationId: number } & Partial<Contact | Company | Deal>>
+      > = {};
       note.noteAssociations.forEach((association) => {
         const trackableTypePlural =
           TrackableTypePluralMap[association.trackableType];
         associations[trackableTypePlural] ||= [];
         associations[trackableTypePlural].push({
           associationId: association.id,
-          ...associationGroups[association.trackableType][
+          ...associationGroups[association.trackableType]?.[
             association.trackableId
           ],
         });

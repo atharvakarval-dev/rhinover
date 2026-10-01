@@ -13,12 +13,12 @@ import { ActionType } from '../enums/action-type.enum';
 import { RecipientType } from '../enums/recipient-type.enum';
 
 class FilterDto {
-  @ValidateIf((filterObject) => filterObject.trackableType)
+  @ValidateIf((filterObject: FilterDto) => Boolean(filterObject.trackableType))
   @IsInt()
   @Type(() => Number)
   trackableId?: number;
 
-  @ValidateIf((filterObject) => filterObject.trackableId)
+  @ValidateIf((filterObject: FilterDto) => Boolean(filterObject.trackableId))
   @IsEnum(TrackableType)
   trackableType?: TrackableType;
 
@@ -31,12 +31,12 @@ class FilterDto {
   @Type(() => Number)
   ownerId?: number;
 
-  @ValidateIf((filterObject) => filterObject.recipientType)
+  @ValidateIf((filterObject: FilterDto) => Boolean(filterObject.recipientType))
   @IsInt()
   @Type(() => Number)
   recipientId?: number;
 
-  @ValidateIf((filterObject) => filterObject.recipientId)
+  @ValidateIf((filterObject: FilterDto) => Boolean(filterObject.recipientId))
   @IsEnum(RecipientType)
   recipientType?: RecipientType;
 }

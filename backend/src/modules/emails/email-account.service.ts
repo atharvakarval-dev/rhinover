@@ -32,6 +32,25 @@ import {
 } from './constants/email-oauth.constant';
 import { EMAIL_ACCOUNT_CONSTANTS } from './constants/email-account.constant';
 
+interface OAuthStatePayload {
+  userId: number;
+  organizationId: number;
+}
+
+interface OAuthTokens {
+  access_token: string;
+  refresh_token?: string;
+  expires_in?: number;
+}
+
+interface OAuthProfile {
+  email?: string;
+  mail?: string;
+  userPrincipalName?: string;
+  name?: string;
+  displayName?: string;
+}
+
 @Injectable()
 export class EmailAccountService {
   private readonly refreshPromises = new Map<number, Promise<string>>();
@@ -245,7 +264,7 @@ export class EmailAccountService {
   ) {
     const webAppUrl = this.configService.get<string>('WEB_APP_URL');
 
-    const payload = this.jwtService.verify(params.state);
+    const payload = this.jwtService.verify<OAuthStatePayload>(params.state);
     if (!payload?.userId)
       throw new BadRequestException('User ID missing from OAuth state.');
 
@@ -312,7 +331,10 @@ export class EmailAccountService {
     await this.emailAccountRepository.save(account);
   }
 
-  private async exchangeOAuthCode(provider: EmailProvider, code: string) {
+  private async exchangeOAuthCode(
+    provider: EmailProvider,
+    code: string,
+  ): Promise<OAuthTokens> {
     const isGmail = provider === EmailProvider.GMAIL;
     const { clientId, clientSecret, tokenUrl } = this.getOAuthConfig(provider);
 
@@ -334,10 +356,13 @@ export class EmailAccountService {
       );
     }
 
-    return response.json();
+    return parseOAuthTokens(await response.json());
   }
 
-  private async fetchUserProfile(provider: EmailProvider, accessToken: string) {
+  private async fetchUserProfile(
+    provider: EmailProvider,
+    accessToken: string,
+  ): Promise<OAuthProfile> {
     const url =
       provider === EmailProvider.GMAIL
         ? GOOGLE_OAUTH.USER_INFO_URL
@@ -352,10 +377,10 @@ export class EmailAccountService {
       );
     }
 
-    return response.json();
+    return parseOAuthProfile(await response.json());
   }
 
-  private async performTokenRefresh(account: EmailAccount) {
+  private async performTokenRefresh(account: EmailAccount): Promise<string> {
     if (!account.refreshToken) {
       throw new BadRequestException(
         'OAuth refresh token missing. Please reconnect your email account.',
@@ -402,7 +427,7 @@ export class EmailAccountService {
       );
     }
 
-    const tokens = await response.json();
+    const tokens = parseOAuthTokens(await response.json());
     Object.assign(account, {
       accessToken: encrypt(tokens.access_token, encryptionKey),
       refreshToken: tokens.refresh_token
@@ -511,9 +536,9 @@ export class EmailAccountService {
 
     try {
       await transporter.verify();
-    } catch (err) {
+    } catch (err: unknown) {
       throw new BadRequestException(
-        `SMTP connection failed: ${err?.message || 'Please check your settings.'}`,
+        `SMTP connection failed: ${errorMessage(err)}`,
       );
     } finally {
       transporter.close();
@@ -541,12 +566,59 @@ export class EmailAccountService {
     try {
       await imap.connect();
       await imap.logout();
-    } catch (err) {
+    } catch (err: unknown) {
       throw new BadRequestException(
-        `IMAP connection failed: ${err?.message || 'Please check your settings.'}`,
+        `IMAP connection failed: ${errorMessage(err)}`,
       );
     } finally {
       imap.close();
     }
   }
+}
+
+function parseOAuthTokens(value: unknown): OAuthTokens {
+  if (
+    typeof value !== 'object' ||
+    value === null ||
+    !('access_token' in value) ||
+    typeof value.access_token !== 'string'
+  ) {
+    throw new ServiceUnavailableException(
+      'OAuth provider returned invalid tokens.',
+    );
+  }
+  const tokens = value as Record<string, unknown>;
+  return {
+    access_token: tokens.access_token as string,
+    ...(typeof tokens.refresh_token === 'string'
+      ? { refresh_token: tokens.refresh_token }
+      : {}),
+    ...(typeof tokens.expires_in === 'number'
+      ? { expires_in: tokens.expires_in }
+      : {}),
+  };
+}
+
+function parseOAuthProfile(value: unknown): OAuthProfile {
+  if (typeof value !== 'object' || value === null) {
+    throw new ServiceUnavailableException(
+      'OAuth provider returned an invalid profile.',
+    );
+  }
+  const profile = value as Record<string, unknown>;
+  return {
+    ...(typeof profile.email === 'string' ? { email: profile.email } : {}),
+    ...(typeof profile.mail === 'string' ? { mail: profile.mail } : {}),
+    ...(typeof profile.userPrincipalName === 'string'
+      ? { userPrincipalName: profile.userPrincipalName }
+      : {}),
+    ...(typeof profile.name === 'string' ? { name: profile.name } : {}),
+    ...(typeof profile.displayName === 'string'
+      ? { displayName: profile.displayName }
+      : {}),
+  };
+}
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : 'Please check your settings.';
 }

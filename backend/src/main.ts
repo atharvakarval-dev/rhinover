@@ -1,5 +1,6 @@
 import { ClassSerializerInterceptor, ValidationPipe } from '@nestjs/common';
 import { NestFactory, Reflector } from '@nestjs/core';
+import type { Express } from 'express';
 import { AppModule } from './app.module';
 import * as qs from 'qs';
 
@@ -8,7 +9,7 @@ async function bootstrap() {
     rawBody: true, // required for Calendly webhook HMAC signature verification
   });
   const httpAdapter = app.getHttpAdapter();
-  const instance = httpAdapter.getInstance();
+  const instance = httpAdapter.getInstance() as Express;
 
   //* enable cors //
   app.enableCors({
@@ -48,4 +49,4 @@ async function bootstrap() {
 
   await app.listen(process.env.PORT ?? 3000);
 }
-bootstrap();
+void bootstrap();

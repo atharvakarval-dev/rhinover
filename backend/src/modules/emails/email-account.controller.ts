@@ -6,7 +6,6 @@ import {
   Query,
   Param,
   UseGuards,
-  HttpCode,
   Redirect,
 } from '@nestjs/common';
 import { Public } from '../../common/decorators/public.decorator';

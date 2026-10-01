@@ -13,8 +13,18 @@ interface IProps {
 }
 
 export const PipelineCreateForm = (props: IProps) => {
-  const { form, onSubmit, open, setOpen, isPending, fields, append, remove, stagesList, handleClose } =
-    usePipelineCreateForm();
+  const {
+    form,
+    onSubmit,
+    open,
+    setOpen,
+    isPending,
+    fields,
+    append,
+    remove,
+    stagesList,
+    handleClose,
+  } = usePipelineCreateForm();
 
   return (
     <Drawer open={open} onClose={handleClose} direction="right">

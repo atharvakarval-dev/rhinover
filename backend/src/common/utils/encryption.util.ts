@@ -76,7 +76,7 @@ export function decrypt(
     decrypted = Buffer.concat([decrypted, decipher.final()]);
 
     return decrypted.toString('utf8');
-  } catch (error) {
+  } catch {
     return text;
   }
 }

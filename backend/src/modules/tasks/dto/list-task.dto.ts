@@ -13,17 +13,24 @@ import { Priority } from '../enums/priority.enum';
 import { Type as TaskType } from '../enums/type.enum';
 import { Status } from '../enums/status.enum';
 import { IsValidRange } from 'src/common/decorators/is-valid-range.decorator';
+import { TransformFnParams } from 'class-transformer';
 
 @IsValidRange('min', 'max')
 class DueOnFilterDto {
   @IsOptional()
   @IsDateString()
-  @Transform(({ value }) => (value === '' ? null : value))
+  @Transform(({ value }: TransformFnParams) => {
+    const normalizedValue: unknown = value;
+    return normalizedValue === '' ? null : normalizedValue;
+  })
   min?: Date;
 
   @IsOptional()
   @IsDateString()
-  @Transform(({ value }) => (value === '' ? null : value))
+  @Transform(({ value }: TransformFnParams) => {
+    const normalizedValue: unknown = value;
+    return normalizedValue === '' ? null : normalizedValue;
+  })
   max?: Date;
 }
 

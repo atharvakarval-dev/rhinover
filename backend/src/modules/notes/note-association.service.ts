@@ -15,15 +15,25 @@ import { CreateAssociationDto } from './dto/create-association.dto';
 import { NoteService } from './note.service';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { Contact } from '../contacts/entities/contact.entity';
+import { Company } from '../companies/entities/company.entity';
+import { Deal } from '../deals/entities/deal.entity';
 
 interface Trackable {
   trackableId: number;
   trackableType: TrackableType;
 }
 
+type TrackableEntity = Contact | Company | Deal;
+
+interface TrackableRecordService {
+  isValidIds(ids: number[]): Promise<boolean>;
+  findByIds(ids: number[]): Promise<TrackableEntity[]>;
+}
+
 @Injectable()
 export class NoteAssociationService {
-  private readonly serviceMap: Record<TrackableType, any>;
+  private readonly serviceMap: Record<TrackableType, TrackableRecordService>;
 
   constructor(
     @InjectRepository(NoteAssociation)
@@ -42,49 +52,47 @@ export class NoteAssociationService {
   }
 
   async validate(associations: Trackable[]): Promise<void> {
-    const associationGroups = associations.reduce(
-      (association, { trackableId, trackableType }) => {
-        (association[trackableType] ||= []).push(trackableId);
-        return association;
-      },
-      {} as Record<TrackableType, number[]>,
-    );
+    const associationGroups: Partial<Record<TrackableType, number[]>> = {};
+    for (const { trackableId, trackableType } of associations) {
+      const group = associationGroups[trackableType] ?? [];
+      group.push(trackableId);
+      associationGroups[trackableType] = group;
+    }
 
-    const promises = Object.entries(associationGroups).map(
-      async ([trackableType, trackableIds]) => {
-        const service = this.serviceMap[trackableType];
-        if (!service)
-          throw new BadRequestException({
-            message: `Unsupported ${trackableType.toLowerCase()} associations.`,
-          });
+    const promises = (
+      Object.entries(associationGroups) as [TrackableType, number[]][]
+    ).map(async ([trackableType, trackableIds]) => {
+      const service = this.serviceMap[trackableType];
+      if (!service)
+        throw new BadRequestException({
+          message: `Unsupported ${trackableType.toLowerCase()} associations.`,
+        });
 
-        const isValid = await service.isValidIds(trackableIds);
-        if (!isValid)
-          throw new BadRequestException({
-            message: `One or more ${trackableType.toLowerCase()} associations are invalid.`,
-          });
-      },
-    );
+      const isValid = await service.isValidIds(trackableIds);
+      if (!isValid)
+        throw new BadRequestException({
+          message: `One or more ${trackableType.toLowerCase()} associations are invalid.`,
+        });
+    });
     await Promise.all(promises);
   }
 
   resolve(associations: NoteAssociation[]) {
-    const associationGroups = associations.reduce(
-      (association, { trackableId, trackableType }) => {
-        (association[trackableType] ||= []).push(trackableId);
-        return association;
-      },
-      {} as Record<TrackableType, number[]>,
-    );
+    const associationGroups: Partial<Record<TrackableType, number[]>> = {};
+    for (const { trackableId, trackableType } of associations) {
+      const group = associationGroups[trackableType] ?? [];
+      group.push(trackableId);
+      associationGroups[trackableType] = group;
+    }
 
-    const promises = Object.entries(associationGroups).map(
-      ([trackableType, trackableIds]) => {
-        const service = this.serviceMap[trackableType];
-        return service
-          .findByIds(trackableIds)
-          .then((entities) => [trackableType, entities] as const);
-      },
-    );
+    const promises = (
+      Object.entries(associationGroups) as [TrackableType, number[]][]
+    ).map(([trackableType, trackableIds]) => {
+      const service = this.serviceMap[trackableType];
+      return service
+        .findByIds(trackableIds)
+        .then((entities) => [trackableType, entities] as const);
+    });
     return promises;
   }
 

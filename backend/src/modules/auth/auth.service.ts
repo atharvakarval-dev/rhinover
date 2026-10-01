@@ -174,7 +174,7 @@ export class AuthService {
             <br/>
             MagnetCX Team
         `;
-    this.emailService.sendEmail(
+    void this.emailService.sendEmail(
       user.email,
       'MagnetCX - OTP for Resetting Your Password',
       body,
@@ -269,7 +269,7 @@ export class AuthService {
             `;
     }
 
-    this.emailService.sendEmail(user.email, subject, body);
+    void this.emailService.sendEmail(user.email, subject, body);
 
     return {
       message: 'OTP has been resent successfully. Please check your email.',

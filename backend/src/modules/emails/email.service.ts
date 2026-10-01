@@ -312,7 +312,7 @@ export class EmailService {
       }
 
       const data = (await response.json()) as unknown;
-      const values =
+      const values: unknown[] =
         isRecord(data) && Array.isArray(data.value) ? data.value : [];
       const attachment = values[attachmentIndex];
 
@@ -375,7 +375,7 @@ export class EmailService {
     if (!searchResponse.ok) return messageId;
 
     const searchData = (await searchResponse.json()) as unknown;
-    const values =
+    const values: unknown[] =
       isRecord(searchData) && Array.isArray(searchData.value)
         ? searchData.value
         : [];

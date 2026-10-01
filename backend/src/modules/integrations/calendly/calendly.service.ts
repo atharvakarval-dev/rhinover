@@ -240,15 +240,7 @@ export class CalendlyService {
 
     // questions_and_responses may be an array [{question, answer}] (v2)
     // or a plain object keyed by question (legacy handling).
-    const responses: Array<{ question: string; answer?: string }> =
-      Array.isArray(root?.questions_and_responses)
-        ? root.questions_and_responses
-        : Object.entries(root?.questions_and_responses || {}).map(
-            ([question, answer]) => ({
-              question,
-              answer: typeof answer === 'string' ? answer : undefined,
-            }),
-          );
+    const responses = parseQuestionResponses(root?.questions_and_responses);
     const companyAnswer =
       responses.find((r) => /company/i.test(r.question || ''))?.answer || '';
     const meetingName: string =
@@ -424,7 +416,7 @@ export class CalendlyService {
       // A booked meeting upgrades a brand-new lead's status.
       if (
         !contact.contactStatus ||
-        contact.contactStatus === ContactStatus.NEW
+        contact.contactStatus === String(ContactStatus.NEW)
       ) {
         contact.contactStatus = ContactStatus.INTRO_SCHEDULED;
       }
@@ -464,7 +456,9 @@ export class CalendlyService {
       order: { sequenceNo: 'ASC' },
     });
     const introStage =
-      stages.find((stage) => stage.name === DealStageName.INTRO_SCHEDULED) ||
+      stages.find(
+        (stage) => stage.name === String(DealStageName.INTRO_SCHEDULED),
+      ) ||
       stages[0] ||
       null;
     if (!introStage) {
@@ -519,4 +513,31 @@ export class CalendlyService {
     if (!label) return null;
     return label.charAt(0).toUpperCase() + label.slice(1);
   }
+}
+
+function parseQuestionResponses(
+  value: unknown,
+): Array<{ question: string; answer?: string }> {
+  if (Array.isArray(value)) {
+    const entries: unknown[] = value;
+    const responses: Array<{ question: string; answer?: string }> = [];
+    for (const entry of entries) {
+      if (!isRecord(entry) || typeof entry.question !== 'string') continue;
+      responses.push({
+        question: entry.question,
+        ...(typeof entry.answer === 'string' ? { answer: entry.answer } : {}),
+      });
+    }
+    return responses;
+  }
+
+  if (!isRecord(value)) return [];
+
+  return Object.entries(value).flatMap(([question, answer]) =>
+    typeof answer === 'string' ? [{ question, answer }] : [],
+  );
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

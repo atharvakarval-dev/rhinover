@@ -14,6 +14,11 @@ import { SubmitDealDto } from './dto/sdk-deal.dto';
 import { Auth } from '../../common/enums/auth.enum';
 import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 
+interface SdkTenantContext {
+  organizationId: number;
+  pipelineId?: number;
+}
+
 const DEFAULT_FLOW = [
   {
     key: 'firstName',
@@ -68,12 +73,14 @@ export class SdkService {
     return { apiKey };
   }
 
-  async getConfig() {
+  getConfig() {
     return { flow: DEFAULT_FLOW };
   }
 
   async submitDeal(submitDealParams: SubmitDealDto) {
-    const { organizationId, pipelineId } = this.cls.get(Auth.SDK_TENANT);
+    const { organizationId, pipelineId } = this.cls.get<SdkTenantContext>(
+      Auth.SDK_TENANT,
+    );
     const pipeline = await this.pipelineRepository.findOne({
       where: pipelineId
         ? { id: pipelineId, organizationId }

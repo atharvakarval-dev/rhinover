@@ -44,7 +44,8 @@ export const Hero = () => {
             transition={{ duration: 0.5, delay: 0.2 }}
             className="text-xl md:text-2xl text-spruce-mist mb-4 font-medium"
           >
-            A CRM that adapts to the way your business works — not the other way around.
+            A CRM that adapts to the way your business works — not the other way
+            around.
           </motion.p>
 
           <motion.p
@@ -53,7 +54,8 @@ export const Hero = () => {
             transition={{ duration: 0.5, delay: 0.3 }}
             className="text-lg text-spruce-mist mb-10 max-w-2xl mx-auto"
           >
-            Start with Rhinover&apos;s ready-to-use CRM, or have us build a system around the way your business actually works.
+            Start with Rhinover&apos;s ready-to-use CRM, or have us build a
+            system around the way your business actually works.
           </motion.p>
 
           <motion.div
@@ -62,10 +64,18 @@ export const Hero = () => {
             transition={{ duration: 0.5, delay: 0.4 }}
             className="flex flex-col sm:flex-row items-center justify-center gap-4"
           >
-            <Button onClick={() => window.location.href = '/onboarding'} size="lg" className="bg-verdant-300 text-spruce-900 hover:bg-verdant-300 hover:ring-4 hover:ring-verdant-300 rounded-full px-8 text-base font-medium h-14 w-full sm:w-auto shadow-none transition-shadow">
+            <Button
+              onClick={() => (window.location.href = "/onboarding")}
+              size="lg"
+              className="bg-verdant-300 text-spruce-900 hover:bg-verdant-300 hover:ring-4 hover:ring-verdant-300 rounded-full px-8 text-base font-medium h-14 w-full sm:w-auto shadow-none transition-shadow"
+            >
               Build Your CRM &rarr;
             </Button>
-            <Button size="lg" variant="outline" className="bg-transparent border-spruce-900 text-spruce-900 hover:bg-transparent hover:ring-4 hover:ring-white rounded-full px-8 text-base font-medium h-14 w-full sm:w-auto shadow-none transition-shadow">
+            <Button
+              size="lg"
+              variant="outline"
+              className="bg-transparent border-spruce-900 text-spruce-900 hover:bg-transparent hover:ring-4 hover:ring-white rounded-full px-8 text-base font-medium h-14 w-full sm:w-auto shadow-none transition-shadow"
+            >
               See How It Works &rarr;
             </Button>
           </motion.div>

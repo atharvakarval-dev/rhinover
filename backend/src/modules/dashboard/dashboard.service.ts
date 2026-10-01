@@ -1,6 +1,6 @@
 ﻿import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, ILike, In, Not, Repository } from 'typeorm';
+import { DataSource, In, Not, Repository } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
 import { Deal } from '../deals/entities/deal.entity';
 import { Contact } from '../contacts/entities/contact.entity';
@@ -141,7 +141,7 @@ export class DashboardService {
           : '1 = 1',
         { closedStageIds },
       )
-      .getRawOne();
+      .getRawOne<{ total: string | number | null }>();
     return Number(result?.total || 0);
   }
 

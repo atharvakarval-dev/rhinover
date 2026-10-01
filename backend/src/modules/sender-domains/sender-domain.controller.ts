@@ -5,7 +5,6 @@ import {
   Get,
   Param,
   UseGuards,
-  Put,
   Delete,
   ParseIntPipe,
   Query,

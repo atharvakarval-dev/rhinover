@@ -3,8 +3,8 @@ import { normalizeDomain, validateDomain } from '../utils/sender-domain.util';
 
 @Injectable()
 export class NormalizeDomainPipe implements PipeTransform {
-  transform(requestBody: any) {
-    if (requestBody?.domain && typeof requestBody.domain === 'string') {
+  transform(requestBody: unknown): unknown {
+    if (isDomainRecord(requestBody) && typeof requestBody.domain === 'string') {
       const normalized = normalizeDomain(requestBody.domain);
       const error = validateDomain(normalized);
 
@@ -19,4 +19,10 @@ export class NormalizeDomainPipe implements PipeTransform {
     }
     return requestBody;
   }
+}
+
+function isDomainRecord(value: unknown): value is Record<string, unknown> & {
+  domain?: unknown;
+} {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

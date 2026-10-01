@@ -31,7 +31,7 @@ export class UserController {
 
   @Get('me')
   async getCurrentUser() {
-    const user = await this.usersService.me();
+    const user: unknown = await this.usersService.me();
     return plainToInstance(GetCurrentUserResponseDto, user);
   }
 

@@ -19,6 +19,7 @@ import { UpdateOrganizationResponseDto } from './dto/update-organization.respons
 import { GetMyOrganizationsResponseDto } from './dto/get-my-organizations.response.dto';
 import { OrganizationResponseDto } from './dto/organization.response.dto';
 import { SetDefaultResponseDto } from './dto/set-default.response.dto';
+import { CurrentUserContext } from '../../common/interfaces/current-user-context.interface';
 
 @Controller('organizations')
 @UseGuards(JwtAuthGuard)
@@ -32,7 +33,7 @@ export class OrganizationController {
   }
 
   @Get('me')
-  async getMyOrganizations(@Request() req) {
+  async getMyOrganizations(@Request() req: { user: CurrentUserContext }) {
     const organizations =
       await this.organizationService.getOrganizationsByUserId(req.user.id);
     return plainToInstance(GetMyOrganizationsResponseDto, { organizations });

@@ -52,9 +52,11 @@ export class EmailSenderService {
         attachments,
         references,
       );
-    } catch (error) {
+    } catch (error: unknown) {
+      const details = errorDetails(error);
+      const metadata = isRecord(details.$metadata) ? details.$metadata : {};
       const code =
-        error?.code || error?.$metadata?.httpStatusCode || error?.statusCode;
+        details.code || metadata.httpStatusCode || details.statusCode;
       const isAuthError =
         error instanceof UnauthorizedException || code === 401;
 
@@ -138,11 +140,12 @@ export class EmailSenderService {
         (header) => header.name?.toLowerCase() === 'message-id',
       );
       return messageIdHeader?.value || gmailId;
-    } catch (error) {
+    } catch (error: unknown) {
+      const details = errorDetails(error);
       if (
-        error?.code === 401 ||
-        error?.status === 401 ||
-        error?.response?.status === 401
+        details.code === 401 ||
+        details.status === 401 ||
+        (isRecord(details.response) && details.response.status === 401)
       ) {
         throw new UnauthorizedException('Authentication failed with Gmail.');
       }
@@ -179,7 +182,7 @@ export class EmailSenderService {
       },
     );
 
-    const draftData = await createResponse.json();
+    const draftData = parseMicrosoftDraft(await createResponse.json());
 
     if (!draftData?.id) {
       throw new ServiceUnavailableException('Failed to create draft message.');
@@ -234,8 +237,8 @@ export class EmailSenderService {
       }
 
       return response;
-    } catch (error) {
-      if (error?.name === 'AbortError') {
+    } catch (error: unknown) {
+      if (error instanceof Error && error.name === 'AbortError') {
         throw new ServiceUnavailableException(
           'Microsoft Graph request timed out. Please try again.',
         );
@@ -276,9 +279,11 @@ export class EmailSenderService {
     };
 
     try {
-      const info = await transporter.sendMail(mailOptions);
-      return info.messageId || '';
-    } catch (error) {
+      const info: unknown = await transporter.sendMail(mailOptions);
+      return isRecord(info) && typeof info.messageId === 'string'
+        ? info.messageId
+        : '';
+    } catch {
       throw new ServiceUnavailableException(
         'Unable to send email via SMTP at the moment. Please try again.',
       );
@@ -359,4 +364,36 @@ export class EmailSenderService {
   private toArray(value: string | string[] | undefined): string[] {
     return Array.isArray(value) ? value : value ? [value] : [];
   }
+}
+
+interface MicrosoftDraft {
+  id: string;
+  internetMessageId?: string;
+}
+
+function parseMicrosoftDraft(value: unknown): MicrosoftDraft {
+  if (
+    !isRecord(value) ||
+    typeof value.id !== 'string' ||
+    (value.internetMessageId !== undefined &&
+      typeof value.internetMessageId !== 'string')
+  ) {
+    throw new ServiceUnavailableException(
+      'Microsoft returned an invalid draft.',
+    );
+  }
+  return {
+    id: value.id,
+    ...(typeof value.internetMessageId === 'string'
+      ? { internetMessageId: value.internetMessageId }
+      : {}),
+  };
+}
+
+function errorDetails(value: unknown): Record<string, unknown> {
+  return isRecord(value) ? value : {};
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

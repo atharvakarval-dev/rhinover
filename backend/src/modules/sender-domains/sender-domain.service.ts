@@ -33,7 +33,7 @@ export class SenderDomainService {
     } catch (error) {
       if (
         error instanceof QueryFailedError &&
-        (error as any).code === '23505'
+        hasDatabaseCode(error, '23505')
       ) {
         throw new ConflictException('Sender domain already exists.');
       }
@@ -98,4 +98,13 @@ export class SenderDomainService {
     await this.senderDomainRepository.remove(senderDomain);
     return { message: 'Sender domain has been removed successfully.' };
   }
+}
+
+function hasDatabaseCode(error: unknown, code: string): boolean {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    error.code === code
+  );
 }

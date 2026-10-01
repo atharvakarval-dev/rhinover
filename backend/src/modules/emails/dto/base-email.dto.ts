@@ -3,7 +3,6 @@ import {
   IsNotEmpty,
   IsString,
   IsOptional,
-  IsIn,
   IsArray,
   ValidateNested,
   IsInt,

@@ -87,7 +87,10 @@ export class OrganizationService {
     const membership = await this.organizationUserRepository.findOne({
       where: { userId, organizationId },
     });
-    if (!membership || membership.role !== OrganizationRole.ADMIN) {
+    if (
+      !membership ||
+      String(membership.role) !== String(OrganizationRole.ADMIN)
+    ) {
       throw new ForbiddenException(
         'Organization administrator permission is required.',
       );

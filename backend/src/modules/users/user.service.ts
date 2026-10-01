@@ -125,7 +125,7 @@ export class UserService {
             <br/>
             MagnetCX Team
         `;
-    this.emailService.sendEmail(
+    void this.emailService.sendEmail(
       createUserParams.email,
       "MagnetCX - Access granted to your organization's workspace",
       body,
@@ -264,7 +264,10 @@ export class UserService {
     const membership = await this.organizationUserRepository.findOne({
       where: { userId, organizationId },
     });
-    if (!membership || membership.role !== OrganizationRole.ADMIN) {
+    if (
+      !membership ||
+      String(membership.role) !== String(OrganizationRole.ADMIN)
+    ) {
       throw new ForbiddenException(
         'Organization administrator permission is required.',
       );

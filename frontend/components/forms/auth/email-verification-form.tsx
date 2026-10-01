@@ -1,10 +1,10 @@
-'use client';
+"use client";
 
 import { FormContainer } from "@/components/common/form";
-import FormPasswordInputField from '@/components/common/form/input-fields/form-password-input';
+import FormPasswordInputField from "@/components/common/form/input-fields/form-password-input";
 import { Text } from "@/components/common/text";
-import { Button } from '@/components/ui/button';
-import { useEmailVerification } from '@/hooks/components/forms/auth/useEmailVerification';
+import { Button } from "@/components/ui/button";
+import { useEmailVerification } from "@/hooks/components/forms/auth/useEmailVerification";
 
 export interface EmailVerificationProps {
   onSuccess: () => void;
@@ -12,7 +12,8 @@ export interface EmailVerificationProps {
 }
 
 const EmailVerificationForm = (props: EmailVerificationProps) => {
-  const { form, onSubmit, isPending, onResendOtp, formatTime, secondsLeft } = useEmailVerification(props);
+  const { form, onSubmit, isPending, onResendOtp, formatTime, secondsLeft } =
+    useEmailVerification(props);
 
   return (
     <FormContainer
@@ -32,11 +33,20 @@ const EmailVerificationForm = (props: EmailVerificationProps) => {
         required
       />
       <div className="flex items-center justify-end mt-4 text-muted-foreground">
-          {
-            secondsLeft > 0 ?
-              <Text variant="caption">OTP will expire in {formatTime(secondsLeft)}</Text>
-              : <Text onClick={() => onResendOtp()} className="cursor-pointer" color="primary" variant="caption">Resend OTP</Text>
-          }
+        {secondsLeft > 0 ? (
+          <Text variant="caption">
+            OTP will expire in {formatTime(secondsLeft)}
+          </Text>
+        ) : (
+          <Text
+            onClick={() => onResendOtp()}
+            className="cursor-pointer"
+            color="primary"
+            variant="caption"
+          >
+            Resend OTP
+          </Text>
+        )}
       </div>
     </FormContainer>
   );

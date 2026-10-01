@@ -30,8 +30,8 @@ export class SdkController {
   @Public()
   @Get('config')
   @UseGuards(SdkApiKeyGuard)
-  async getConfig() {
-    const config = await this.sdkService.getConfig();
+  getConfig() {
+    const config = this.sdkService.getConfig();
     return plainToInstance(GetConfigResponseDto, config);
   }
 

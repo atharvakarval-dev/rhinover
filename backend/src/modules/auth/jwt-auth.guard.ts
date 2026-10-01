@@ -4,6 +4,7 @@ import { AuthGuard } from '@nestjs/passport';
 import { ClsService } from 'nestjs-cls';
 import { Auth } from '../../common/enums/auth.enum';
 import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator';
+import { CurrentUserContext } from '../../common/interfaces/current-user-context.interface';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
@@ -25,12 +26,29 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     return super.canActivate(context);
   }
 
-  handleRequest(err: any, user: any, info: any, context: ExecutionContext) {
-    if (user)
+  handleRequest<TUser = CurrentUserContext>(
+    err: unknown,
+    user: unknown,
+    info: unknown,
+    context: ExecutionContext,
+  ): TUser {
+    if (isCurrentUserContext(user)) {
       this.cls.set(Auth.CURRENT_USER, {
         id: user.id,
         organizationId: user.organizationId,
       });
+    }
     return super.handleRequest(err, user, info, context);
   }
+}
+
+function isCurrentUserContext(value: unknown): value is CurrentUserContext {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'id' in value &&
+    typeof value.id === 'number' &&
+    'organizationId' in value &&
+    typeof value.organizationId === 'number'
+  );
 }
