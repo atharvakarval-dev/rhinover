@@ -41,6 +41,12 @@ export class TaskController {
     return plainToInstance(ListTaskResponseDto, listResponse);
   }
 
+  @Get('my')
+  async findMine(@Query() params: ListTaskDto) {
+    const listResponse = await this.taskService.findMine(params);
+    return plainToInstance(ListTaskResponseDto, listResponse);
+  }
+
   @Get(':id')
   async findOne(@Param('id', ParseIntPipe) id: number) {
     const task = await this.taskService.findOne(id);

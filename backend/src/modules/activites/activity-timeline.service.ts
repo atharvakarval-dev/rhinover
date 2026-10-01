@@ -134,7 +134,7 @@ export class ActivityTimelineService {
       kind: 'activity',
       occurredAt: row.createdAt,
       title: row.action,
-      description: row.action,
+      description: describeActivity(row.action, row.parameters),
       actor: row.owner
         ? {
             id: row.owner.id,
@@ -160,6 +160,7 @@ export class ActivityTimelineService {
         'association.trackableId = :trackableId AND association.trackableType = :trackableType',
         params,
       )
+      .leftJoinAndSelect('note.mentions', 'mention')
       .leftJoinAndSelect('note.createdByUser', 'actor')
       .where('note.organizationId = :organizationId', { organizationId });
     applyCursor(query, 'note', 'note', cursor);
@@ -174,6 +175,11 @@ export class ActivityTimelineService {
       occurredAt: row.createdAt,
       title: 'Note',
       description: row.note,
+      metadata: {
+        isPinned: row.isPinned,
+        tags: row.tags,
+        mentions: row.mentions?.map(({ userId }) => userId) ?? [],
+      },
       actor: row.createdByUser
         ? {
             id: row.createdByUser.id,
@@ -346,4 +352,18 @@ function compareItems(left: TimelineItem, right: TimelineItem): number {
   const kindDifference = left.kind.localeCompare(right.kind);
   if (kindDifference !== 0) return kindDifference;
   return Number(right.id.split(':')[1]) - Number(left.id.split(':')[1]);
+}
+
+function describeActivity(
+  action: string,
+  parameters: Record<string, unknown>,
+): string {
+  const details = [
+    typeof parameters.outcome === 'string' ? parameters.outcome : undefined,
+    typeof parameters.durationSeconds === 'number'
+      ? `${Math.floor(parameters.durationSeconds / 60)} min`
+      : undefined,
+    typeof parameters.notes === 'string' ? parameters.notes : undefined,
+  ].filter((value): value is string => Boolean(value));
+  return details.length ? details.join(' / ') : action;
 }

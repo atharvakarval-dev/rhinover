@@ -32,12 +32,30 @@ const noteCreateSchema = z.object({
       contentType: z.string(),
     }),
   ),
+  isPinned: z.boolean(),
+  tagsText: z.string(),
+  mentionsText: z
+    .string()
+    .refine(
+      (value) =>
+        value.trim() === "" ||
+        value
+          .split(",")
+          .every(
+            (part) =>
+              Number.isInteger(Number(part.trim())) && Number(part.trim()) > 0,
+          ),
+      "Mentioned user IDs must be positive numbers separated by commas.",
+    ),
 });
 
 const defaultValues = {
   note: "",
   associations: [],
   uploadedFiles: [],
+  isPinned: false,
+  tagsText: "",
+  mentionsText: "",
 };
 
 export const useNoteCreateForm = (props: NoteFormProps) => {
@@ -94,6 +112,12 @@ export const useNoteCreateForm = (props: NoteFormProps) => {
       }
       form.setValue("note", props.note?.note || "");
       form.setValue("associations", associations);
+      form.setValue("isPinned", props.note.isPinned ?? false);
+      form.setValue("tagsText", props.note.tags?.join(", ") ?? "");
+      form.setValue(
+        "mentionsText",
+        props.note.mentionUserIds?.join(", ") ?? "",
+      );
     }
   }, [props.note, form]);
 
@@ -118,6 +142,14 @@ export const useNoteCreateForm = (props: NoteFormProps) => {
     const payload = {
       associations,
       note: values.note,
+      isPinned: values.isPinned,
+      tags: values.tagsText
+        .split(",")
+        .map((tag) => tag.trim())
+        .filter(Boolean),
+      mentions: values.mentionsText.trim()
+        ? values.mentionsText.split(",").map((id) => Number(id.trim()))
+        : [],
       ...(values.uploadedFiles.length > 0 && { files: values.uploadedFiles }),
     };
 

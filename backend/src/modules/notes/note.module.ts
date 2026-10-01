@@ -10,14 +10,19 @@ import { DealModule } from '../deals/deal.module';
 import { ContactModule } from '../contacts/contact.module';
 import { CompanyModule } from '../companies/company.module';
 import { NoteAssociationController } from './note-association.controller';
+import { NoteMention } from './entities/note-mention.entity';
+import { UserModule } from '../users/user.module';
+import { NotificationModule } from '../notifications/notification.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Note, NoteAssociation]),
+    TypeOrmModule.forFeature([Note, NoteAssociation, NoteMention]),
     FileModule,
     DealModule,
     ContactModule,
     forwardRef(() => CompanyModule),
+    UserModule,
+    NotificationModule,
   ],
   controllers: [NoteController, NoteAssociationController],
   providers: [NoteService, NoteAssociationService],

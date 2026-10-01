@@ -1,10 +1,10 @@
-﻿import { Response } from '@/config/http-api/http-api.d';
-import { AssociationType, TaskType, TaskPriority } from '@/constants/tasks';
-import { AssociationRecord } from '@/services/deals/ideals-service';
+﻿import { Response } from "@/config/http-api/http-api.d";
+import { AssociationType, TaskType, TaskPriority } from "@/constants/tasks";
+import { AssociationRecord } from "@/services/deals/ideals-service";
 
 interface TaskAssociationDto {
-    trackableId: number;
-    trackableType: AssociationType;
+  trackableId: number;
+  trackableType: AssociationType;
 }
 
 export interface TaskCreateRequestType {
@@ -16,6 +16,8 @@ export interface TaskCreateRequestType {
   note?: string;
   assignedTo?: number;
   associations?: TaskAssociationDto[];
+  recurrenceRule?: "Daily" | "Weekly" | "Monthly";
+  recurrenceUntil?: string;
 }
 
 export type TaskCreateResponseType = Response<Record<string, unknown>>;
@@ -25,6 +27,7 @@ export interface FilterType {
   type?: TaskType;
   priority?: TaskPriority;
   assignedTo?: number;
+  mine?: boolean;
 }
 
 export interface TasksListRequestType {
@@ -49,6 +52,8 @@ export interface TaskDetailType {
   createdAt: string;
   updatedAt: string;
   status: string;
+  recurrenceRule?: "Daily" | "Weekly" | "Monthly" | null;
+  recurrenceUntil?: string | null;
 }
 
 export type TasksListResponseType = Response<{
@@ -67,6 +72,8 @@ export interface UpdateTaskRequestType {
   note?: string;
   assignedTo?: number;
   status?: string;
+  recurrenceRule?: "Daily" | "Weekly" | "Monthly" | null;
+  recurrenceUntil?: string | null;
 }
 
 export type UpdateTaskResponseType = Response<Record<string, unknown>>;
@@ -85,7 +92,13 @@ export interface TaskAssociationAssignRequestType {
   id: number;
   trackableId: number;
   trackableType: AssociationType;
-  data: { id: number; type: AssociationType; name?: string; firstName?: string; lastName?: string };
+  data: {
+    id: number;
+    type: AssociationType;
+    name?: string;
+    firstName?: string;
+    lastName?: string;
+  };
 }
 
 export type TaskAssociationAssignResponseType = Response<{
@@ -95,7 +108,15 @@ export type TaskAssociationAssignResponseType = Response<{
 export interface TaskAssociationRemoveRequestType {
   id: number;
   associationId: number;
-  data: { id: number; type: AssociationType; name?: string; firstName?: string; lastName?: string };
+  data: {
+    id: number;
+    type: AssociationType;
+    name?: string;
+    firstName?: string;
+    lastName?: string;
+  };
 }
 
-export type TaskAssociationRemoveResponseType = Response<Record<string, unknown>>;
+export type TaskAssociationRemoveResponseType = Response<
+  Record<string, unknown>
+>;

@@ -69,6 +69,12 @@ class TaskDto {
   priority: string;
 
   @Expose()
+  recurrenceRule: string | null;
+
+  @Expose()
+  recurrenceUntil: Date | null;
+
+  @Expose()
   dueOn: Date;
 
   @Expose()

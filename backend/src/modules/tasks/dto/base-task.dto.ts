@@ -13,6 +13,7 @@ import { Type as TaskType } from '../enums/type.enum';
 import { Priority } from '../enums/priority.enum';
 import { Type } from 'class-transformer';
 import { TrackableType } from '../enums/trackable-type.enum';
+import { RecurrenceRule } from '../enums/recurrence-rule.enum';
 
 export class TaskAssociationDto {
   @IsInt()
@@ -49,6 +50,14 @@ export class BaseTaskDto {
   @IsDateString()
   @IsOptional()
   remindAt?: Date;
+
+  @IsEnum(RecurrenceRule)
+  @IsOptional()
+  recurrenceRule?: RecurrenceRule;
+
+  @IsDateString()
+  @IsOptional()
+  recurrenceUntil?: Date;
 
   @IsString()
   @IsOptional()

@@ -11,11 +11,16 @@ import {
 } from 'typeorm';
 import { TaskAssociation } from './task-association.entity';
 import { Status } from '../enums/status.enum';
+import { RecurrenceRule } from '../enums/recurrence-rule.enum';
 
 @Entity('tasks')
 @Index('idx_tasks_organization_id', ['organizationId'])
 @Index('idx_tasks_remind_at', ['remindAt'])
 @Index('idx_tasks_status', ['status'])
+@Index('idx_tasks_organization_id_recurrence_rule', [
+  'organizationId',
+  'recurrenceRule',
+])
 export class Task extends BaseEntity {
   @Column({ name: 'organization_id' })
   organizationId: number;
@@ -37,6 +42,17 @@ export class Task extends BaseEntity {
 
   @Column({ name: 'remind_at', nullable: true })
   remindAt: Date;
+
+  @Column({
+    name: 'recurrence_rule',
+    type: 'varchar',
+    length: 16,
+    nullable: true,
+  })
+  recurrenceRule: RecurrenceRule | null;
+
+  @Column({ name: 'recurrence_until', type: 'date', nullable: true })
+  recurrenceUntil: Date | null;
 
   @Column({ type: 'text', nullable: true })
   note: string;

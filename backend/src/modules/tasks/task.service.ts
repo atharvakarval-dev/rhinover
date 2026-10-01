@@ -27,6 +27,8 @@ import { UpdateTaskDto } from './dto/update-task.dto';
 import { PatchTaskDto } from './dto/patch-task.dto';
 import { ListTaskByTrackableDto } from './dto/list-task-by-trackable.dto';
 import type { TrackableEntity } from './task-association.service';
+import { Status } from './enums/status.enum';
+import { RecurrenceRule } from './enums/recurrence-rule.enum';
 
 type TrackablePlural = (typeof TrackableTypePluralMap)[TrackableType];
 type TaskAssociationView = TrackableEntity & { associationId?: number };
@@ -134,6 +136,14 @@ export class TaskService {
     return { tasks, total };
   }
 
+  async findMine(params: ListTaskDto) {
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    return this.findAll({
+      ...params,
+      filter: { ...params.filter, assignedTo: currentUser.id },
+    });
+  }
+
   async findOne(id: number) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const task = await this.taskRepository.findOne({
@@ -170,6 +180,7 @@ export class TaskService {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const task = await this.taskRepository.findOne({
       where: { id, organizationId: currentUser.organizationId },
+      relations: ['taskAssociations'],
     });
     if (!task) throw new NotFoundException('Task not found.');
     return task;
@@ -208,6 +219,8 @@ export class TaskService {
 
   async patch(id: number, taskParams: PatchTaskDto) {
     const task = await this.findById(id);
+    const previousStatus = task.status;
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
 
     if (taskParams.assignedTo) {
       const isValidAssignedTo = await this.userService.isValidIds([
@@ -219,6 +232,46 @@ export class TaskService {
 
     Object.assign(task, taskParams);
     await this.taskRepository.save(task);
+
+    if (
+      String(previousStatus) !== String(Status.COMPLETED) &&
+      String(task.status) === String(Status.COMPLETED) &&
+      task.recurrenceRule
+    ) {
+      const nextDueOn = getNextDueDate(task.dueOn, task.recurrenceRule);
+      if (
+        !task.recurrenceUntil ||
+        nextDueOn.getTime() <= new Date(task.recurrenceUntil).getTime()
+      ) {
+        const nextTask = this.taskRepository.create({
+          organizationId: currentUser.organizationId,
+          createdBy: currentUser.id,
+          title: task.title,
+          type: task.type,
+          priority: task.priority,
+          assignedTo: task.assignedTo,
+          dueOn: nextDueOn,
+          remindAt: task.remindAt
+            ? shiftDate(
+                task.remindAt,
+                nextDueOn.getTime() - task.dueOn.getTime(),
+              )
+            : undefined,
+          recurrenceRule: task.recurrenceRule,
+          recurrenceUntil: task.recurrenceUntil,
+          note: task.note,
+          status: Status.PENDING,
+          taskAssociations: (task.taskAssociations ?? []).map(
+            ({ trackableId, trackableType }) =>
+              this.taskAssociationRepository.create({
+                trackableId,
+                trackableType,
+              }),
+          ),
+        });
+        await this.taskRepository.save(nextTask);
+      }
+    }
 
     return { message: 'Task updated successfully.' };
   }
@@ -296,4 +349,26 @@ export class TaskService {
 
     return { tasks, total };
   }
+}
+
+function getNextDueDate(date: Date, rule: RecurrenceRule): Date {
+  const nextDate = new Date(date);
+  if (rule === RecurrenceRule.DAILY) nextDate.setDate(nextDate.getDate() + 1);
+  if (rule === RecurrenceRule.WEEKLY) nextDate.setDate(nextDate.getDate() + 7);
+  if (rule === RecurrenceRule.MONTHLY) {
+    const dayOfMonth = nextDate.getDate();
+    nextDate.setDate(1);
+    nextDate.setMonth(nextDate.getMonth() + 1);
+    const finalDayOfMonth = new Date(
+      nextDate.getFullYear(),
+      nextDate.getMonth() + 1,
+      0,
+    ).getDate();
+    nextDate.setDate(Math.min(dayOfMonth, finalDayOfMonth));
+  }
+  return nextDate;
+}
+
+function shiftDate(date: Date, difference: number): Date {
+  return new Date(date.getTime() + difference);
 }

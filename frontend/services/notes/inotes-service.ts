@@ -1,5 +1,5 @@
-﻿import { Response } from '@/config/http-api/http-api.d';
-import { AssociationType } from '@/constants/tasks';
+﻿import { Response } from "@/config/http-api/http-api.d";
+import { AssociationType } from "@/constants/tasks";
 
 export interface NoteAssociationOption {
   id: number;
@@ -12,19 +12,22 @@ export interface NoteAssociationOption {
 }
 
 interface NoteAssociationType {
-    trackableId: number;
-    trackableType: AssociationType;
+  trackableId: number;
+  trackableType: AssociationType;
 }
 
 export interface NoteCreateRequestType {
   note: string;
   associations?: NoteAssociationType[];
+  isPinned?: boolean;
+  tags?: string[];
+  mentions?: number[];
   files?: Array<{
     uuidName: string;
     originalName: string;
     size: number;
     contentType: string;
-  }>
+  }>;
 }
 
 export type NoteCreateResponseType = Response<Record<string, unknown>>;
@@ -58,6 +61,9 @@ interface ComapanyAssociation {
 export interface NoteDetailType {
   id: number;
   note?: string;
+  isPinned?: boolean;
+  tags?: string[];
+  mentionUserIds?: number[];
   associations: {
     deals?: DealAssociation[];
     contacts?: ContactAssociation[];
@@ -82,13 +88,16 @@ export type NotesListResponseType = Response<{
 export interface NoteUpdateRequestType {
   id: number;
   note?: string;
+  isPinned?: boolean;
+  tags?: string[];
+  mentions?: number[];
   associations?: NoteAssociationType[];
   files?: Array<{
     uuidName: string;
     originalName: string;
     size: number;
     contentType: string;
-  }>
+  }>;
 }
 
 export type NoteUpdateResponseType = Response<Record<string, unknown>>;
@@ -114,7 +123,9 @@ export interface NoteAssociationRemoveRequestType {
   data: NoteAssociationOption;
 }
 
-export type NoteAssociationRemoveResponseType = Response<Record<string, unknown>>;
+export type NoteAssociationRemoveResponseType = Response<
+  Record<string, unknown>
+>;
 
 export interface NoteDeleteRequestType {
   id: number;

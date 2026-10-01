@@ -7,6 +7,9 @@ import {
   IsEnum,
   IsPositive,
   IsInt,
+  IsBoolean,
+  ArrayMaxSize,
+  MaxLength,
 } from 'class-validator';
 import { Type } from 'class-transformer';
 import { TrackableType } from '../enums/trackable-type.enum';
@@ -26,6 +29,24 @@ export class BaseNoteDto {
   @IsString()
   @IsNotEmpty()
   note: string;
+
+  @IsOptional()
+  @IsBoolean()
+  isPinned?: boolean;
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(20)
+  @IsString({ each: true })
+  @MaxLength(48, { each: true })
+  tags?: string[];
+
+  @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(25)
+  @IsInt({ each: true })
+  @IsPositive({ each: true })
+  mentions?: number[];
 
   @IsOptional()
   @IsArray()

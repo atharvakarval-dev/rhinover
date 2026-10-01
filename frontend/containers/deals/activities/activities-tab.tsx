@@ -7,6 +7,7 @@ import {
   CalendarDays,
   Mail,
   MessageSquareText,
+  Pin,
   Phone,
 } from "lucide-react";
 import { useParams } from "next/navigation";
@@ -217,7 +218,16 @@ export default function ActivitiesTab() {
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h3 className="font-medium">{item.title}</h3>
+                    <h3 className="flex items-center gap-2 font-medium">
+                      {item.title}
+                      {item.kind === "note" &&
+                        item.metadata?.isPinned === true && (
+                          <Pin
+                            aria-label="Pinned note"
+                            className="size-3 text-primary"
+                          />
+                        )}
+                    </h3>
                     <time
                       className="text-xs text-muted-foreground"
                       dateTime={item.occurredAt}
@@ -230,6 +240,23 @@ export default function ActivitiesTab() {
                       {item.description}
                     </p>
                   )}
+                  {item.kind === "note" &&
+                    Array.isArray(item.metadata?.tags) && (
+                      <div className="mt-2 flex flex-wrap gap-1">
+                        {item.metadata.tags
+                          .filter(
+                            (tag): tag is string => typeof tag === "string",
+                          )
+                          .map((tag) => (
+                            <span
+                              key={`${item.id}-${tag}`}
+                              className="rounded-full bg-muted px-2 py-0.5 text-xs"
+                            >
+                              {tag}
+                            </span>
+                          ))}
+                      </div>
+                    )}
                   {item.actor && (
                     <p className="mt-1 text-xs text-muted-foreground">
                       {item.actor.firstName} {item.actor.lastName}
