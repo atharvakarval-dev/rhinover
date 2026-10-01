@@ -7,37 +7,38 @@ import { useCurrentUserDetailsApi } from "@/hooks/http-api/users/useCurrentUserD
 import { setAuthToken } from "@/store/local-storage";
 
 const organisationFormSchema = z.object({
-  name: z.string().min(1, 'Name is required'),
-  phoneNumber: z.string().min(1, 'Phone number is required'),
-  website: z.string().min(1, 'Website is required'),
-  industry: z.string().min(1, 'Industry is required'),
-  teamSize: z.string().min(1, 'Team size is required'),
+  name: z.string().min(1, "Name is required"),
+  phoneNumber: z.string().min(1, "Phone number is required"),
+  website: z.string().min(1, "Website is required"),
+  industry: z.string().min(1, "Industry is required"),
+  teamSize: z.string().min(1, "Team size is required"),
 });
 
 export const useCurrentUserSetupForm = () => {
-    const { data: userData, isLoading } = useCurrentUserDetailsApi();
-    const setupPending = !isLoading && userData?.organizations?.length === 0;
+  const { data: userData, isLoading } = useCurrentUserDetailsApi();
+  const setupPending = !isLoading && userData?.organizations?.length === 0;
 
-    const {mutate: handleOrganisationRegistration, isPending} = useOrganisationRegisterApi((response) => {
-        if(response?.token) {
-            setAuthToken(response.token);
-        }
+  const { mutate: handleOrganisationRegistration, isPending } =
+    useOrganisationRegisterApi((response) => {
+      if (response?.token) {
+        setAuthToken(response.token);
+      }
     });
 
-    const form = useForm<z.infer<typeof organisationFormSchema>>({
+  const form = useForm<z.infer<typeof organisationFormSchema>>({
     resolver: zodResolver(organisationFormSchema),
     defaultValues: {
-        name: '',
-        phoneNumber: '',
-        website: '',
-        industry: '',
-        teamSize: '',
+      name: "",
+      phoneNumber: "",
+      website: "",
+      industry: "",
+      teamSize: "",
     },
-    });
+  });
 
-    const onSubmit = (values: z.infer<typeof organisationFormSchema>) => {
-      handleOrganisationRegistration(values);
-    }
+  const onSubmit = (values: z.infer<typeof organisationFormSchema>) => {
+    handleOrganisationRegistration(values);
+  };
 
-    return { form, onSubmit, setupPending, isPending };
-}
+  return { form, onSubmit, setupPending, isPending };
+};

@@ -1,18 +1,18 @@
-import { ColumnDef } from "@tanstack/react-table"
-import { Pencil, MoreHorizontal, Eye, Trash2 } from "lucide-react"
+import { ColumnDef } from "@tanstack/react-table";
+import { Pencil, MoreHorizontal, Eye, Trash2 } from "lucide-react";
 
-import { DataTableColumnHeader } from "@/components/common/data-table/column-header"
-import { Icon } from "@/components/common/icon"
-import { Button } from "@/components/ui/button"
+import { DataTableColumnHeader } from "@/components/common/data-table/column-header";
+import { Icon } from "@/components/common/icon";
+import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { ROW_ACTIONS } from "@/constants/data-table"
-import { ContactDetailType } from "@/services/contacts/icontacts-service"
-import { formatDateAndTime } from "@/utils/date"
+} from "@/components/ui/dropdown-menu";
+import { ROW_ACTIONS } from "@/constants/data-table";
+import { ContactDetailType } from "@/services/contacts/icontacts-service";
+import { formatDateAndTime } from "@/utils/date";
 
 export const columns: ColumnDef<ContactDetailType>[] = [
   {
@@ -21,7 +21,7 @@ export const columns: ColumnDef<ContactDetailType>[] = [
       <DataTableColumnHeader column={column} title="Name" />
     ),
     cell: ({ row }) => {
-        return `${row.original.firstName} ${row.original.lastName}`;
+      return `${row.original.firstName} ${row.original.lastName}`;
     },
     enableSorting: false,
   },
@@ -29,57 +29,58 @@ export const columns: ColumnDef<ContactDetailType>[] = [
     accessorKey: "email",
     header: "Email",
     cell: ({ row }) => {
-        return row.getValue("email");
+      return row.getValue("email");
     },
   },
   {
     accessorKey: "contactNumber",
     header: "Contact Number",
     cell: ({ row }) => {
-        return row.getValue("contactNumber");
+      return row.getValue("contactNumber");
     },
   },
   {
     accessorKey: "company",
     header: "Company",
     cell: ({ row }) => {
-        return row.getValue("company") || '-';
+      return row.getValue("company") || "-";
     },
   },
   {
     accessorKey: "jobTitle",
     header: "Job Title",
     cell: ({ row }) => {
-        return row.getValue("jobTitle") || '-';
+      return row.getValue("jobTitle") || "-";
     },
   },
   {
     accessorKey: "owner",
     header: "Owner",
     cell: ({ row }) => {
-        const owner = row.getValue("owner") as { firstName: string; lastName: string } | undefined;
-        return owner ? `${owner.firstName} ${owner.lastName}` : '-';
+      const owner = row.getValue("owner") as
+        { firstName: string; lastName: string } | undefined;
+      return owner ? `${owner.firstName} ${owner.lastName}` : "-";
     },
   },
   {
     accessorKey: "originalSource",
     header: "Original Source",
     cell: ({ row }) => {
-        return row.getValue("originalSource") || '-';
+      return row.getValue("originalSource") || "-";
     },
   },
   {
     accessorKey: "marketingTouchCount",
     header: "Marketing Touches",
     cell: ({ row }) => {
-        return row.getValue("marketingTouchCount") || '0';
+      return row.getValue("marketingTouchCount") || "0";
     },
   },
   {
     accessorKey: "createdAt",
     header: "Created At",
     cell: ({ row }) => {
-        return formatDateAndTime(row.getValue("createdAt"));
+      return formatDateAndTime(row.getValue("createdAt"));
     },
   },
   {
@@ -94,18 +95,33 @@ export const columns: ColumnDef<ContactDetailType>[] = [
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => table.options.meta?.onAction?.(row.original, ROW_ACTIONS.VIEW)}>
-              <Icon icon={Eye} />View
+            <DropdownMenuItem
+              onClick={() =>
+                table.options.meta?.onAction?.(row.original, ROW_ACTIONS.VIEW)
+              }
+            >
+              <Icon icon={Eye} />
+              View
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => table.options.meta?.onAction?.(row.original, ROW_ACTIONS.EDIT)}>
-              <Icon icon={Pencil} />Edit
+            <DropdownMenuItem
+              onClick={() =>
+                table.options.meta?.onAction?.(row.original, ROW_ACTIONS.EDIT)
+              }
+            >
+              <Icon icon={Pencil} />
+              Edit
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => table.options.meta?.onAction?.(row.original, ROW_ACTIONS.DELETE)}>
-              <Icon icon={Trash2} />Archive
+            <DropdownMenuItem
+              onClick={() =>
+                table.options.meta?.onAction?.(row.original, ROW_ACTIONS.DELETE)
+              }
+            >
+              <Icon icon={Trash2} />
+              Archive
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
-      )
+      );
     },
   },
-]
+];

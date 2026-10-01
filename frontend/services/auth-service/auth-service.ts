@@ -1,75 +1,91 @@
-import { apiEndpoints } from '@/constants/api-endpoints';
-import handleRequest from '@/services/api-service';
-import { ChangePasswordRequestType, ChangePasswordResponseType, ForgotPasswordRequestType, ForgotPasswordResponseType, LoginRequestType, LoginResponseType, RegisterRequestType, RegisterResponseType, ResendEmailVerificationOtpRequestType, ResendEmailVerificationOtpResponseType, ResendOtpRequestType, ResendOtpResponseType, ResetPasswordRequestType, ResetPasswordResponseType, VerifyEmailRequestType, VerifyEmailResponseType } from '@/services/auth-service/iauth-service';
+import { apiEndpoints } from "@/constants/api-endpoints";
+import handleRequest from "@/services/api-service";
+import {
+  ChangePasswordRequestType,
+  ChangePasswordResponseType,
+  ForgotPasswordRequestType,
+  ForgotPasswordResponseType,
+  LoginRequestType,
+  LoginResponseType,
+  RegisterRequestType,
+  RegisterResponseType,
+  ResendEmailVerificationOtpRequestType,
+  ResendEmailVerificationOtpResponseType,
+  ResendOtpRequestType,
+  ResendOtpResponseType,
+  ResetPasswordRequestType,
+  ResetPasswordResponseType,
+  VerifyEmailRequestType,
+  VerifyEmailResponseType,
+} from "@/services/auth-service/iauth-service";
 
 export const registerService = async (
-  body: RegisterRequestType
+  body: RegisterRequestType,
 ): Promise<RegisterResponseType> =>
   await handleRequest<RegisterResponseType, RegisterRequestType>(
-    'post',
+    "post",
     apiEndpoints.register,
     body,
   );
 
 export const loginService = async (
-  body: LoginRequestType
+  body: LoginRequestType,
 ): Promise<LoginResponseType> =>
   await handleRequest<LoginResponseType, LoginRequestType>(
-    'post',
+    "post",
     apiEndpoints.login,
     body,
   );
 
 export const verifyEmailService = async (
-  body: VerifyEmailRequestType
+  body: VerifyEmailRequestType,
 ): Promise<VerifyEmailResponseType> =>
   await handleRequest<VerifyEmailResponseType, VerifyEmailRequestType>(
-    'post',
+    "post",
     apiEndpoints.verifyEmail,
     body,
   );
 
 export const resendEmailVerificationOtpService = async (
-  body: ResendEmailVerificationOtpRequestType
+  body: ResendEmailVerificationOtpRequestType,
 ): Promise<ResendEmailVerificationOtpResponseType> =>
-  await handleRequest<ResendEmailVerificationOtpResponseType, ResendEmailVerificationOtpRequestType>(
-    'post',
-    apiEndpoints.resendOTP,
-    body,
-  );
+  await handleRequest<
+    ResendEmailVerificationOtpResponseType,
+    ResendEmailVerificationOtpRequestType
+  >("post", apiEndpoints.resendOTP, body);
 
 export const resendOtpService = async (
-  body: ResendOtpRequestType
+  body: ResendOtpRequestType,
 ): Promise<ResendOtpResponseType> =>
   await handleRequest<ResendOtpResponseType, ResendOtpRequestType>(
-    'post',
+    "post",
     apiEndpoints.resendOTP,
     body,
   );
 
 export const forgotPasswordService = async (
-  body: ForgotPasswordRequestType
+  body: ForgotPasswordRequestType,
 ): Promise<ForgotPasswordResponseType> =>
   await handleRequest<ForgotPasswordResponseType, ForgotPasswordRequestType>(
-    'post',
+    "post",
     apiEndpoints.forgotPassword,
     body,
   );
 
 export const resetPasswordService = async (
-  body: ResetPasswordRequestType
+  body: ResetPasswordRequestType,
 ): Promise<ResetPasswordResponseType> =>
   await handleRequest<ResetPasswordResponseType, ResetPasswordRequestType>(
-    'post',
+    "post",
     apiEndpoints.resetPassword,
     body,
   );
 
 export const changePasswordService = async (
-  body: ChangePasswordRequestType
+  body: ChangePasswordRequestType,
 ): Promise<ChangePasswordResponseType> =>
   await handleRequest<ChangePasswordResponseType, ChangePasswordRequestType>(
-    'post',
+    "post",
     apiEndpoints.changePassword,
     body,
   );

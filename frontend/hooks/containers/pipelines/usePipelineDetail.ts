@@ -1,138 +1,175 @@
-import { useEffect, useCallback, useMemo, useState } from 'react';
+import { useEffect, useCallback, useMemo, useState } from "react";
 
 import { useDragAndDrop } from "@formkit/drag-and-drop/react";
-import { useParams } from 'next/navigation'
+import { useParams } from "next/navigation";
 
 import { usePipelineDetailApi } from "@/hooks/http-api/pipelines/usePipelineDetailApi";
-import { usePipelineUpdateApi } from '@/hooks/http-api/pipelines/usePipelineUpdateApi';
-import { StageType } from '@/services/pipelines/ipipelines-service';
+import { usePipelineUpdateApi } from "@/hooks/http-api/pipelines/usePipelineUpdateApi";
+import { StageType } from "@/services/pipelines/ipipelines-service";
 
 export const usePipelineDetail = () => {
-    const params: any = useParams();
-    const [pipelineName, setPipelineName] = useState('');
-    const [pipelineEdit, setPipelineEdit] = useState(false);
+  const params: any = useParams();
+  const [pipelineName, setPipelineName] = useState("");
+  const [pipelineEdit, setPipelineEdit] = useState(false);
 
-    const { data: pipelineDetail, isLoading, refetch: refetchPipelineDetail } = usePipelineDetailApi({ id: params.id });
+  const {
+    data: pipelineDetail,
+    isLoading,
+    refetch: refetchPipelineDetail,
+  } = usePipelineDetailApi({ id: params.id });
 
-    const { mutate: handlePipelineUpdate, isPending } = usePipelineUpdateApi(async (data) => {
-        refetchPipelineDetail();
-        setPipelineEdit(false);
+  const { mutate: handlePipelineUpdate, isPending } = usePipelineUpdateApi(
+    async (data) => {
+      refetchPipelineDetail();
+      setPipelineEdit(false);
+    },
+  );
+
+  const [stagesList, stages, setStages] = useDragAndDrop<
+    HTMLTableSectionElement,
+    StageType
+  >(pipelineDetail?.stages || [], {
+    dragHandle: ".drag-handle",
+    onDragend: () => {},
+  });
+
+  // Handle stage name change
+  const handleStageNameChange = useCallback(
+    (position: number, newName: string) => {
+      setStages(
+        stages.map((stage, index) =>
+          index === position ? { ...stage, name: newName } : stage,
+        ),
+      );
+    },
+    [stages, setStages],
+  );
+
+  // Handle stage probability change
+  const handleStageProbabilityChange = useCallback(
+    (position: number, newProbability: string) => {
+      setStages(
+        stages.map((stage, index) =>
+          index === position
+            ? { ...stage, probability: parseInt(newProbability) }
+            : stage,
+        ),
+      );
+    },
+    [stages, setStages],
+  );
+
+  // Check if there are any changes
+  const hasChanges = useMemo(() => {
+    if (pipelineDetail?.stages.length !== stages.length) {
+      return true;
+    }
+
+    if (pipelineName !== pipelineDetail.name) {
+      return true;
+    }
+
+    // Check if order changed
+    const orderChanged = stages.some((stage, index) => {
+      const originalStage = pipelineDetail.stages?.[index];
+      return originalStage?.id !== stage.id;
     });
 
-    const [stagesList, stages, setStages] = useDragAndDrop<HTMLTableSectionElement, StageType>(pipelineDetail?.stages || [], {
-        dragHandle: '.drag-handle',
-        onDragend: () => {}
+    if (orderChanged) {
+      return true;
+    }
+
+    // Check if names or probabilities changed
+    const dataChanged = stages.some((stage) => {
+      const originalStage = pipelineDetail.stages?.find(
+        (s) => s.id === stage.id,
+      );
+      return (
+        originalStage?.name !== stage.name ||
+        originalStage?.probability !== stage.probability
+      );
     });
 
-    // Handle stage name change
-    const handleStageNameChange = useCallback((position: number, newName: string) => {
-        setStages(stages.map((stage, index) =>
-            index === position ? { ...stage, name: newName } : stage
-        ));
-    }, [stages, setStages]);
+    return dataChanged;
+  }, [stages, pipelineName, pipelineDetail?.stages]);
 
-    // Handle stage probability change
-    const handleStageProbabilityChange = useCallback((position: number, newProbability: string) => {
-        setStages(stages.map((stage, index) =>
-            index === position ? { ...stage, probability: parseInt(newProbability) } : stage
-        ));
-    }, [stages, setStages]);
-
-    // Check if there are any changes
-    const hasChanges = useMemo(() => {
-
-        if(pipelineDetail?.stages.length !== stages.length) {return true;}
-
-        if(pipelineName !== pipelineDetail.name) {return true;}
-
-        // Check if order changed
-        const orderChanged = stages.some((stage, index) => {
-            const originalStage = pipelineDetail.stages?.[index];
-            return originalStage?.id !== stage.id;
-        });
-
-        if (orderChanged) {return true;}
-
-        // Check if names or probabilities changed
-        const dataChanged = stages.some((stage) => {
-            const originalStage = pipelineDetail.stages?.find(s => s.id === stage.id);
-            return (
-                originalStage?.name !== stage.name ||
-                originalStage?.probability !== stage.probability
-            );
-        });
-
-        return dataChanged;
-    }, [stages, pipelineName, pipelineDetail?.stages]);
-
-    // Add new stage
-    const handleAddStage = useCallback(() => {
-        const newStage: StageType = {
-            name: '',
-            probability: stages[0]?.probability ?? 0,
-            sequenceNo: stages.length + 1
-        };
-        setStages([...stages, newStage]);
-    }, [stages, setStages]);
-
-    // Remove stage
-    const handleRemoveStage = useCallback((position: number) => {
-        if (stages.length <= 1) {return;} // Prevent removing the last stage
-        const filteredStages = stages.filter((_stage, index) => index !== position);
-        setStages(filteredStages);
-    }, [stages, setStages]);
-
-    // Cancel/Reset changes
-    const handleCancelChanges = useCallback(() => {
-        if (pipelineDetail?.stages) {
-            setStages([...pipelineDetail.stages]);
-        }
-    }, [pipelineDetail, setStages]);
-
-    // Save all stage changes (names, probability, and order)
-    const handleSaveStages = useCallback(() => {
-        const updatedStages = stages.map((stage, index) => ({
-            id: stage.id,
-            name: stage.name,
-            probability: stage.probability,
-            sequenceNo: index + 1
-        }));
-
-        const payload = {
-            id: params.id,
-            name: pipelineName,
-            stages: updatedStages,
-        }
-
-        handlePipelineUpdate(payload);
-    }, [stages, params.id, pipelineName, handlePipelineUpdate]);
-
-    // Sync stages with pipeline detail data (only on initial load)
-    useEffect(() => {
-        if (!pipelineDetail?.stages) {return;}
-        const timer = window.setTimeout(() => {
-            setStages([...pipelineDetail.stages]);
-            setPipelineName(pipelineDetail.name);
-        }, 0);
-        return () => window.clearTimeout(timer);
-    }, [pipelineDetail, pipelineEdit]);
-
-    return {
-        pipelineDetail,
-        isLoading,
-        stages,
-        stagesList,
-        pipelineEdit,
-        setPipelineEdit,
-        handleStageNameChange,
-        handleStageProbabilityChange,
-        handleAddStage,
-        handleRemoveStage,
-        handleSaveStages,
-        handleCancelChanges,
-        hasChanges,
-        isPending,
-        pipelineName,
-        setPipelineName,
+  // Add new stage
+  const handleAddStage = useCallback(() => {
+    const newStage: StageType = {
+      name: "",
+      probability: stages[0]?.probability ?? 0,
+      sequenceNo: stages.length + 1,
     };
-}
+    setStages([...stages, newStage]);
+  }, [stages, setStages]);
+
+  // Remove stage
+  const handleRemoveStage = useCallback(
+    (position: number) => {
+      if (stages.length <= 1) {
+        return;
+      } // Prevent removing the last stage
+      const filteredStages = stages.filter(
+        (_stage, index) => index !== position,
+      );
+      setStages(filteredStages);
+    },
+    [stages, setStages],
+  );
+
+  // Cancel/Reset changes
+  const handleCancelChanges = useCallback(() => {
+    if (pipelineDetail?.stages) {
+      setStages([...pipelineDetail.stages]);
+    }
+  }, [pipelineDetail, setStages]);
+
+  // Save all stage changes (names, probability, and order)
+  const handleSaveStages = useCallback(() => {
+    const updatedStages = stages.map((stage, index) => ({
+      id: stage.id,
+      name: stage.name,
+      probability: stage.probability,
+      sequenceNo: index + 1,
+    }));
+
+    const payload = {
+      id: params.id,
+      name: pipelineName,
+      stages: updatedStages,
+    };
+
+    handlePipelineUpdate(payload);
+  }, [stages, params.id, pipelineName, handlePipelineUpdate]);
+
+  // Sync stages with pipeline detail data (only on initial load)
+  useEffect(() => {
+    if (!pipelineDetail?.stages) {
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setStages([...pipelineDetail.stages]);
+      setPipelineName(pipelineDetail.name);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [pipelineDetail, pipelineEdit]);
+
+  return {
+    pipelineDetail,
+    isLoading,
+    stages,
+    stagesList,
+    pipelineEdit,
+    setPipelineEdit,
+    handleStageNameChange,
+    handleStageProbabilityChange,
+    handleAddStage,
+    handleRemoveStage,
+    handleSaveStages,
+    handleCancelChanges,
+    hasChanges,
+    isPending,
+    pipelineName,
+    setPipelineName,
+  };
+};

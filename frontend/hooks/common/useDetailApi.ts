@@ -1,4 +1,8 @@
-import { useQuery, useQueryClient, UseQueryResult } from "@tanstack/react-query";
+import {
+  useQuery,
+  useQueryClient,
+  UseQueryResult,
+} from "@tanstack/react-query";
 
 /**
  * Configuration for detail API hook
@@ -42,8 +46,11 @@ export type DetailApiResult<TResponse> = UseQueryResult<TResponse, Error> & {
  * };
  * ```
  */
-export const useDetailApi = <TResponse, TParams extends { id?: string | number | undefined }>(
-  config: UseDetailApiConfig<TResponse, TParams>
+export const useDetailApi = <
+  TResponse,
+  TParams extends { id?: string | number | undefined },
+>(
+  config: UseDetailApiConfig<TResponse, TParams>,
 ): DetailApiResult<TResponse> => {
   const { queryKey, fetchService, params, enabled } = config;
   const queryClient = useQueryClient();
@@ -85,12 +92,13 @@ export const useDetailApi = <TResponse, TParams extends { id?: string | number |
  * const { data, isLoading, clearCache } = useContactDetailApi({ id: contactId });
  * ```
  */
-export const createDetailApiHook = <TResponse, TParams extends { id?: string | number | undefined }>(
-  baseConfig: {
-    queryKey: string;
-    fetchService: (params: TParams) => Promise<TResponse>;
-  }
-) => {
+export const createDetailApiHook = <
+  TResponse,
+  TParams extends { id?: string | number | undefined },
+>(baseConfig: {
+  queryKey: string;
+  fetchService: (params: TParams) => Promise<TResponse>;
+}) => {
   return (params: TParams, enabled?: boolean): DetailApiResult<TResponse> => {
     return useDetailApi({
       ...baseConfig,

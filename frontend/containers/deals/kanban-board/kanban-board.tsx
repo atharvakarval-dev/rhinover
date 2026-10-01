@@ -1,12 +1,12 @@
-'use client';
-import React, { FC } from 'react';
+"use client";
+import React, { FC } from "react";
 
-import { DragDropContext } from '@hello-pangea/dnd';
+import { DragDropContext } from "@hello-pangea/dnd";
 
-import { useDealsKanbanBoard } from '@/hooks/containers/deals/useDealsKanbanBoard';
-import { StagesType } from '@/services/deals/ideals-service';
+import { useDealsKanbanBoard } from "@/hooks/containers/deals/useDealsKanbanBoard";
+import { StagesType } from "@/services/deals/ideals-service";
 
-import StageDeals from './stage-deals';
+import StageDeals from "./stage-deals";
 
 export interface DealsKanbanBoardProps {
   pipeline: {
@@ -17,13 +17,22 @@ export interface DealsKanbanBoardProps {
 }
 
 const KanbanBoard: FC<DealsKanbanBoardProps> = (props) => {
-  const { handleDragEnd, kanbanStageDeals, setKanbanStageDeals } = useDealsKanbanBoard(props);
+  const { handleDragEnd, kanbanStageDeals, setKanbanStageDeals } =
+    useDealsKanbanBoard(props);
 
   return (
-    <DragDropContext autoScrollerOptions={{ startFromPercentage: 10 }} onDragEnd={handleDragEnd}>
+    <DragDropContext
+      autoScrollerOptions={{ startFromPercentage: 10 }}
+      onDragEnd={handleDragEnd}
+    >
       <div className="flex h-full gap-2 justify-start overflow-x-auto pb-2">
         {kanbanStageDeals.map((stage) => (
-            <StageDeals key={stage.id} stage={stage} pipeline={props.pipeline} setKanbanStageDeals={setKanbanStageDeals}  />
+          <StageDeals
+            key={stage.id}
+            stage={stage}
+            pipeline={props.pipeline}
+            setKanbanStageDeals={setKanbanStageDeals}
+          />
         ))}
       </div>
     </DragDropContext>

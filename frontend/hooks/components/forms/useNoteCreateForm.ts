@@ -12,29 +12,33 @@ import { useNoteCreateApi } from "@/hooks/http-api/notes/useNoteCreateApi";
 import { useNoteUpdateApi } from "@/hooks/http-api/notes/useNoteUpdateApi";
 
 const noteCreateSchema = z.object({
-  note: z.string().min(1, 'Note is required'),
-  associations: z.array(z.object({
-    id: z.number(),
-    type: z.enum(AssociationType),
-    name: z.string().optional(),
-    firstName: z.string().optional(),
-    lastName: z.string().optional(),
-  })).min(1, 'Minimum 1 association is required'),
+  note: z.string().min(1, "Note is required"),
+  associations: z
+    .array(
+      z.object({
+        id: z.number(),
+        type: z.enum(AssociationType),
+        name: z.string().optional(),
+        firstName: z.string().optional(),
+        lastName: z.string().optional(),
+      }),
+    )
+    .min(1, "Minimum 1 association is required"),
   uploadedFiles: z.array(
     z.object({
       uuidName: z.string(),
       originalName: z.string(),
       size: z.number(),
       contentType: z.string(),
-    })
+    }),
   ),
-})
+});
 
 const defaultValues = {
-  note: '',
+  note: "",
   associations: [],
   uploadedFiles: [],
-}
+};
 
 export const useNoteCreateForm = (props: NoteFormProps) => {
   const [open, setOpen] = useState(false);
@@ -54,65 +58,71 @@ export const useNoteCreateForm = (props: NoteFormProps) => {
   }, [form, props.onSuccess]);
 
   const { mutate: handleNoteCreate, isPending } = useNoteCreateApi(handleClose);
-  const { mutate: handleNoteUpdate, isPending: isUpdating } = useNoteUpdateApi(handleClose);
+  const { mutate: handleNoteUpdate, isPending: isUpdating } =
+    useNoteUpdateApi(handleClose);
 
   useEffect(() => {
-    if(props.note) {
-      const associations: z.infer<typeof noteCreateSchema>['associations'] = [];
-      if(props.note?.associations?.deals) {
-        props.note?.associations?.deals.forEach((
-          deal
-        ) => {
-          associations.push({ id: deal.id, name: deal.name, type: AssociationType.DEAL  })
-        })
+    if (props.note) {
+      const associations: z.infer<typeof noteCreateSchema>["associations"] = [];
+      if (props.note?.associations?.deals) {
+        props.note?.associations?.deals.forEach((deal) => {
+          associations.push({
+            id: deal.id,
+            name: deal.name,
+            type: AssociationType.DEAL,
+          });
+        });
       }
-      if(props.note?.associations?.contacts) {
-        props.note?.associations?.contacts.forEach((
-          contact
-        ) => {
+      if (props.note?.associations?.contacts) {
+        props.note?.associations?.contacts.forEach((contact) => {
           associations.push({
             id: contact.id,
             firstName: contact.firstName,
             lastName: contact.lastName,
             type: AssociationType.CONTACT,
-          })
-        })
+          });
+        });
       }
-      if(props.note?.associations?.companies) {
-        props.note?.associations?.companies.forEach((
-          company
-        ) => {
+      if (props.note?.associations?.companies) {
+        props.note?.associations?.companies.forEach((company) => {
           associations.push({
             id: company.id,
             name: company.name,
             type: AssociationType.COMPANY,
-          })
-        })
+          });
+        });
       }
-      form.setValue("note", props.note?.note || '');
+      form.setValue("note", props.note?.note || "");
       form.setValue("associations", associations);
     }
   }, [props.note, form]);
 
   useEffect(() => {
-    if(!props.note && open && dealDetail?.id) {
-      form.setValue('associations', [{ id: dealDetail.id, name: dealDetail.name, type: AssociationType.DEAL }])
+    if (!props.note && open && dealDetail?.id) {
+      form.setValue("associations", [
+        {
+          id: dealDetail.id,
+          name: dealDetail.name,
+          type: AssociationType.DEAL,
+        },
+      ]);
     }
   }, [dealDetail, form, props.note, open]);
 
   const onSubmit = (values: z.infer<typeof noteCreateSchema>) => {
-    const associations = values.associations.map(
-      (association) => ({ trackableId: association.id, trackableType: association.type })
-    );
+    const associations = values.associations.map((association) => ({
+      trackableId: association.id,
+      trackableType: association.type,
+    }));
 
     const payload = {
       associations,
       note: values.note,
-      ...(values.uploadedFiles.length > 0 && { files: values.uploadedFiles })
-    }
+      ...(values.uploadedFiles.length > 0 && { files: values.uploadedFiles }),
+    };
 
-    if(props.note) {
-      handleNoteUpdate({...payload, id: props.note.id})
+    if (props.note) {
+      handleNoteUpdate({ ...payload, id: props.note.id });
     } else {
       handleNoteCreate(payload);
     }
@@ -122,9 +132,16 @@ export const useNoteCreateForm = (props: NoteFormProps) => {
     // } else {
     //   handleNoteCreate(payload);
     // }
-  }
+  };
 
   return {
-    onSubmit, open: open || Boolean(props.note), setOpen, form, isPending, params, dealDetail, handleClose
+    onSubmit,
+    open: open || Boolean(props.note),
+    setOpen,
+    form,
+    isPending,
+    params,
+    dealDetail,
+    handleClose,
   };
-}
+};
