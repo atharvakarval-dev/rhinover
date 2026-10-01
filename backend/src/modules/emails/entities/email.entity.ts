@@ -46,10 +46,10 @@ export class Email extends BaseEntity {
   @Column({ name: 'body_json', type: 'jsonb', default: '{}' })
   bodyJson: Record<string, unknown>;
 
-  @Column({ default: EmailStatus.DRAFT })
+  @Column({ type: 'varchar', default: EmailStatus.DRAFT })
   status: EmailStatus;
 
-  @Column({ default: EmailDirection.OUTBOUND })
+  @Column({ type: 'varchar', default: EmailDirection.OUTBOUND })
   direction: EmailDirection;
 
   @Column({ name: 'sent_at', nullable: true })

@@ -64,7 +64,9 @@ export class EmailService {
       userId: currentUser.id,
       ...(emailParams.accountId && { id: emailParams.accountId }),
       ...(emailParams.fromEmail && { email: emailParams.fromEmail }),
-      ...(emailParams.provider && { provider: emailParams.provider }),
+      ...(emailParams.provider && {
+        provider: emailParams.provider as EmailProvider,
+      }),
     };
 
     const emailAccount = await this.emailAccountRepository.findOne({ where });

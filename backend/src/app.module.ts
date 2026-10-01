@@ -25,6 +25,7 @@ import { IntegrationsModule } from './modules/integrations/integrations.module';
 import { NotificationModule } from './modules/notifications/notification.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { AssociationModule } from './modules/associations/association.module';
+import { CustomPropertyModule } from './modules/custom-properties/custom-property.module';
 
 @Module({
   imports: [
@@ -55,6 +56,7 @@ import { AssociationModule } from './modules/associations/association.module';
     NotificationModule,
     DashboardModule,
     AssociationModule,
+    CustomPropertyModule,
   ],
   controllers: [AppController],
   providers: [AppService, BaseEntitySubscriber],

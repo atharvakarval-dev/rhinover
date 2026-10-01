@@ -29,7 +29,7 @@ export class EmailAccount extends BaseEntity {
   @Column({ nullable: true })
   name: string;
 
-  @Column()
+  @Column({ type: 'varchar' })
   provider: EmailProvider;
 
   @Column({ name: 'access_token', type: 'text', nullable: true })

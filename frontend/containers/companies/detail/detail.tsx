@@ -5,6 +5,7 @@ import React from 'react';
 import { useParams } from 'next/navigation';
 
 import { LabelValue } from '@/components/common/label-value';
+import { CustomPropertyEditor } from '@/components/common/custom-property-editor';
 import SearchableSelectPanel, {
   SelectPanenlOption,
 } from '@/components/common/searchable-select-panel';
@@ -147,6 +148,7 @@ const CompanyDetail = () => {
                 </div>
                 <LabelValue label='Created On' value={data.createdAt ? formatDateAndTime(data.createdAt) : '--'} className='mb-2' />
             </Card>
+            <CustomPropertyEditor objectType="company" recordId={Number(params.id)} />
         </div>
     );
 };

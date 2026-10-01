@@ -10,7 +10,8 @@ import {
   Users,
   BookCheck,
   LayoutDashboard,
-  UsersRound
+  UsersRound,
+  Settings2,
 } from "lucide-react"
 
 import { NavMain } from "@/components/side-panel/nav-main"
@@ -68,6 +69,11 @@ const data = {
       title: "Nurture Queue",
       url: ROUTES.NURTURE_QUEUE.url,
       icon: UsersRound,
+    },
+    {
+      title: "Custom properties",
+      url: "/settings/properties",
+      icon: Settings2,
     },
   ],
 }

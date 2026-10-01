@@ -21,7 +21,7 @@ export class TaskAssociation extends BaseEntity {
   @Column({ name: 'trackable_id' })
   trackableId: number;
 
-  @Column({ name: 'trackable_type' })
+  @Column({ name: 'trackable_type', type: 'varchar' })
   trackableType: TrackableType;
 
   @ManyToOne(() => Task, (task) => task.taskAssociations, {
