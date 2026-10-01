@@ -3,10 +3,9 @@
 import React from "react";
 
 import { useParams } from "next/navigation";
-import ActivitiesTab from "@/containers/deals/activities/activities-tab";
 
-import { LabelValue } from "@/components/common/label-value";
 import { CustomPropertyEditor } from "@/components/common/custom-property-editor";
+import { LabelValue } from "@/components/common/label-value";
 import SearchableSelectPanel, {
   SelectPanenlOption,
 } from "@/components/common/searchable-select-panel";
@@ -17,14 +16,15 @@ import {
   CONTACT_STATUS_LIST,
   CONTACT_STATUS_BADGE_CLASS,
 } from "@/constants/crm";
+import ActivitiesTab from "@/containers/deals/activities/activities-tab";
 import { useContactDetail } from "@/hooks/containers/contacts/useContactDetail";
 import { useContactUpdateApi } from "@/hooks/http-api/contacts/useContactUpdateApi";
 import { formatDateAndTime } from "@/utils/date";
 
 const ContactDetail = () => {
-  const params: any = useParams();
+  const params = useParams<{ id: string }>();
   const { data, isLoading } = useContactDetail();
-  const { mutate: updateContact, isPending } = useContactUpdateApi();
+  const { mutate: updateContact } = useContactUpdateApi();
 
   const handleStatusChange = (
   values: SelectPanenlOption[],

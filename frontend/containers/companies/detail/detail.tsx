@@ -3,10 +3,9 @@
 import React from "react";
 
 import { useParams } from "next/navigation";
-import ActivitiesTab from "@/containers/deals/activities/activities-tab";
 
-import { LabelValue } from "@/components/common/label-value";
 import { CustomPropertyEditor } from "@/components/common/custom-property-editor";
+import { LabelValue } from "@/components/common/label-value";
 import SearchableSelectPanel, {
   SelectPanenlOption,
 } from "@/components/common/searchable-select-panel";
@@ -18,14 +17,15 @@ import {
   ACCOUNT_TIER_LIST,
   TARGET_SEGMENT_LIST,
 } from "@/constants/crm";
+import ActivitiesTab from "@/containers/deals/activities/activities-tab";
 import { useCompanyDetail } from "@/hooks/containers/companies/useCompanyDetail";
 import { useCompanyUpdateApi } from "@/hooks/http-api/companies/useCompanyUpdateApi";
 import { formatDateAndTime } from "@/utils/date";
 
 const CompanyDetail = () => {
-  const params: any = useParams();
+  const params = useParams<{ id: string }>();
   const { data, isLoading } = useCompanyDetail();
-  const { mutate: updateCompany, isPending } = useCompanyUpdateApi();
+  const { mutate: updateCompany } = useCompanyUpdateApi();
 
   const handleOwnerChange = (values: SelectPanenlOption[]) => {
     const owner = values[0];

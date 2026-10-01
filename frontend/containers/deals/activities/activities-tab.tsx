@@ -15,8 +15,8 @@ import { z } from "zod";
 
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { useActivityTimelineApi } from "@/hooks/http-api/activities/useActivityTimelineApi";
 import { useActivityFollowApi } from "@/hooks/http-api/activities/useActivityFollowApi";
+import { useActivityTimelineApi } from "@/hooks/http-api/activities/useActivityTimelineApi";
 import { useCreateInteractionApi } from "@/hooks/http-api/activities/useCreateInteractionApi";
 import type {
   TimelineKind,
