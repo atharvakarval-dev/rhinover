@@ -7,7 +7,7 @@
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, FindOptionsWhere } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
-import { google } from 'googleapis';
+import { gmail_v1, google } from 'googleapis';
 import { Auth } from 'src/common/enums/auth.enum';
 import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 import { EmailAccount } from './entities/email-account.entity';
@@ -28,6 +28,16 @@ import { RecipientType } from './enums/recipient-type.enum';
 import { TrackableType } from './enums/trackable-type.enum';
 import { TrackableTypePluralMap } from './constants/trackable-type-plural-map.constant';
 import { EMAIL_ACCOUNT_CONSTANTS } from './constants/email-account.constant';
+import { Deal } from '../deals/entities/deal.entity';
+import { Company } from '../companies/entities/company.entity';
+import { Contact } from '../contacts/entities/contact.entity';
+
+type TrackableEntity = Deal | Company | Contact;
+type TrackablePlural = (typeof TrackableTypePluralMap)[TrackableType];
+type EmailAssociationView = TrackableEntity & { associationId: number };
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
 
 @Injectable()
 export class EmailService {
@@ -140,27 +150,30 @@ export class EmailService {
       emailAssociationPromises,
     );
 
-    const associationGroups = emailAssociationResponse.reduce(
-      (association, [trackableType, entities]) => {
-        const entitiesMap = entities.map((entity) => [entity.id, entity]);
-        association[trackableType] = Object.fromEntries(entitiesMap);
-        return association;
-      },
-      {} as Record<TrackableType, Record<number, any>>,
-    );
+    const associationGroups = emailAssociationResponse.reduce<
+      Partial<Record<TrackableType, Map<number, TrackableEntity>>>
+    >((groups, [trackableType, entities]) => {
+      groups[trackableType] = new Map(
+        entities.map((entity) => [entity.id, entity]),
+      );
+      return groups;
+    }, {});
 
     emails.forEach((email) => {
-      const associations = {};
+      const associations: Partial<
+        Record<TrackablePlural, EmailAssociationView[]>
+      > = {};
       email.emailAssociations.forEach((association) => {
         const trackableTypePlural =
           TrackableTypePluralMap[association.trackableType];
-        associations[trackableTypePlural] ||= [];
-        associations[trackableTypePlural].push({
-          associationId: association.id,
-          ...associationGroups[association.trackableType][
-            association.trackableId
-          ],
-        });
+        const entity = associationGroups[association.trackableType]?.get(
+          association.trackableId,
+        );
+        if (entity)
+          (associations[trackableTypePlural] ||= []).push({
+            ...entity,
+            associationId: association.id,
+          });
       });
       Object.assign(email, {
         associations,
@@ -296,10 +309,12 @@ export class EmailService {
         );
       }
 
-      const data = await response.json();
-      const attachment = data.value?.[attachmentIndex];
+      const data = (await response.json()) as unknown;
+      const values =
+        isRecord(data) && Array.isArray(data.value) ? data.value : [];
+      const attachment = values[attachmentIndex];
 
-      if (!attachment?.contentBytes)
+      if (!isRecord(attachment) || typeof attachment.contentBytes !== 'string')
         throw new NotFoundException(
           'Attachment not found in the email provider.',
         );
@@ -311,7 +326,7 @@ export class EmailService {
         error instanceof ServiceUnavailableException
       )
         throw error;
-      if (error?.name === 'AbortError')
+      if (error instanceof Error && error.name === 'AbortError')
         throw new ServiceUnavailableException(
           'Microsoft Graph request timed out. Please try again.',
         );
@@ -324,7 +339,7 @@ export class EmailService {
   }
 
   private async resolveGmailMessageId(
-    gmail: any,
+    gmail: gmail_v1.Gmail,
     messageId: string,
   ): Promise<string> {
     if (!messageId.startsWith('<') || !messageId.endsWith('>'))
@@ -357,17 +372,31 @@ export class EmailService {
     );
     if (!searchResponse.ok) return messageId;
 
-    const searchData = await searchResponse.json();
-    return searchData.value?.[0]?.id ?? messageId;
+    const searchData = (await searchResponse.json()) as unknown;
+    const values =
+      isRecord(searchData) && Array.isArray(searchData.value)
+        ? searchData.value
+        : [];
+    const firstResult = values[0];
+    return isRecord(firstResult) && typeof firstResult.id === 'string'
+      ? firstResult.id
+      : messageId;
   }
 
-  private findGmailAttachmentByIndex(payload: any, index: number): any {
-    const attachments = [];
+  private findGmailAttachmentByIndex(
+    payload: gmail_v1.Schema$MessagePart | null | undefined,
+    index: number,
+  ): gmail_v1.Schema$MessagePart | null {
+    const attachments: gmail_v1.Schema$MessagePart[] = [];
     this.collectGmailAttachments(payload, attachments);
     return attachments[index] || null;
   }
 
-  private collectGmailAttachments(payload: any, attachments: any[]): void {
+  private collectGmailAttachments(
+    payload: gmail_v1.Schema$MessagePart | null | undefined,
+    attachments: gmail_v1.Schema$MessagePart[],
+  ): void {
+    if (!payload) return;
     if (payload.filename && payload.body?.attachmentId) {
       attachments.push(payload);
     }

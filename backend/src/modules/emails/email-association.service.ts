@@ -16,6 +16,16 @@ import { Email } from './entities/email.entity';
 import { EmailAssociationDto } from './dto/base-email.dto';
 import { Auth } from '../../common/enums/auth.enum';
 import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
+import { Deal } from '../deals/entities/deal.entity';
+import { Company } from '../companies/entities/company.entity';
+import { Contact } from '../contacts/entities/contact.entity';
+
+type TrackableEntity = Deal | Company | Contact;
+
+interface TrackableService {
+  isValidIds(ids: number[]): Promise<boolean>;
+  findByIds(ids: number[]): Promise<TrackableEntity[]>;
+}
 
 interface Trackable {
   trackableId: number;
@@ -24,7 +34,7 @@ interface Trackable {
 
 @Injectable()
 export class EmailAssociationService {
-  private readonly serviceMap: Record<TrackableType, any>;
+  private readonly serviceMap: Record<TrackableType, TrackableService>;
 
   constructor(
     @InjectRepository(EmailAssociation)
@@ -44,49 +54,45 @@ export class EmailAssociationService {
   }
 
   async validate(associations: Trackable[]): Promise<void> {
-    const associationGroups = associations.reduce(
-      (association, { trackableId, trackableType }) => {
-        (association[trackableType] ||= []).push(trackableId);
-        return association;
-      },
-      {} as Record<TrackableType, number[]>,
-    );
+    const associationGroups: Partial<Record<TrackableType, number[]>> = {};
+    for (const { trackableId, trackableType } of associations) {
+      (associationGroups[trackableType] ||= []).push(trackableId);
+    }
 
-    const promises = Object.entries(associationGroups).map(
-      async ([trackableType, trackableIds]) => {
-        const service = this.serviceMap[trackableType];
-        if (!service)
-          throw new BadRequestException(
-            `Unsupported ${trackableType.toLowerCase()} associations.`,
-          );
+    const promises = Object.values(TrackableType).map(async (trackableType) => {
+      const trackableIds = associationGroups[trackableType];
+      if (!trackableIds?.length) return;
+      const service = this.serviceMap[trackableType];
+      if (!service)
+        throw new BadRequestException(
+          `Unsupported ${trackableType.toLowerCase()} associations.`,
+        );
 
-        const isValid = await service.isValidIds(trackableIds);
-        if (!isValid)
-          throw new BadRequestException(
-            `One or more ${trackableType.toLowerCase()} associations are invalid.`,
-          );
-      },
-    );
+      const isValid = await service.isValidIds(trackableIds);
+      if (!isValid)
+        throw new BadRequestException(
+          `One or more ${trackableType.toLowerCase()} associations are invalid.`,
+        );
+    });
     await Promise.all(promises);
   }
 
   resolve(associations: EmailAssociation[]) {
-    const associationGroups = associations.reduce(
-      (association, { trackableId, trackableType }) => {
-        (association[trackableType] ||= []).push(trackableId);
-        return association;
-      },
-      {} as Record<TrackableType, number[]>,
-    );
+    const associationGroups: Partial<Record<TrackableType, number[]>> = {};
+    for (const { trackableId, trackableType } of associations) {
+      (associationGroups[trackableType] ||= []).push(trackableId);
+    }
 
-    const promises = Object.entries(associationGroups).map(
-      ([trackableType, trackableIds]) => {
-        const service = this.serviceMap[trackableType];
-        return service
+    const promises = Object.values(TrackableType).flatMap((trackableType) => {
+      const trackableIds = associationGroups[trackableType];
+      if (!trackableIds?.length) return [];
+      const service = this.serviceMap[trackableType];
+      return [
+        service
           .findByIds(trackableIds)
-          .then((entities) => [trackableType, entities] as const);
-      },
-    );
+          .then((entities) => [trackableType, entities] as const),
+      ];
+    });
     return promises;
   }
 

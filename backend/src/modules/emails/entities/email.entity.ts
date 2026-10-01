@@ -47,10 +47,10 @@ export class Email extends BaseEntity {
   bodyJson: Record<string, unknown>;
 
   @Column({ default: EmailStatus.DRAFT })
-  status: string;
+  status: EmailStatus;
 
   @Column({ default: EmailDirection.OUTBOUND })
-  direction: string;
+  direction: EmailDirection;
 
   @Column({ name: 'sent_at', nullable: true })
   sentAt: Date;

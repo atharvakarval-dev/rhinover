@@ -1,6 +1,7 @@
 import { Entity, Column, ManyToOne, JoinColumn, Unique, Index } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
 import { Email } from './email.entity';
+import { TrackableType } from '../enums/trackable-type.enum';
 
 @Entity('email_associations')
 @Unique('uq_email_associations_email_id_trackable_id_trackable_type', [
@@ -21,7 +22,7 @@ export class EmailAssociation extends BaseEntity {
   trackableId: number;
 
   @Column({ name: 'trackable_type' })
-  trackableType: string;
+  trackableType: TrackableType;
 
   @ManyToOne(() => Email, (email) => email.emailAssociations, {
     onDelete: 'CASCADE',

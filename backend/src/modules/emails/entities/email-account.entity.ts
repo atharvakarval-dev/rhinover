@@ -10,6 +10,7 @@ import { BaseEntity } from '../../../common/entities/base.entity';
 import { User } from '../../users/entities/user.entity';
 import { Organization } from '../../organizations/entities/organization.entity';
 import { Email } from './email.entity';
+import { EmailProvider } from '../enums/email-provider.enum';
 
 @Entity('email_accounts')
 @Index('idx_email_accounts_organization_id', ['organizationId'])
@@ -29,7 +30,7 @@ export class EmailAccount extends BaseEntity {
   name: string;
 
   @Column()
-  provider: string;
+  provider: EmailProvider;
 
   @Column({ name: 'access_token', type: 'text', nullable: true })
   accessToken: string;
