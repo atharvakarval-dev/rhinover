@@ -30,3 +30,10 @@
 - Added organization-scoped note metadata/mentions, task recurrence, follows, and task queues with additive migrations. Applied them to `rhinover_scratch` and the configured populated development database; the new migrations ran successfully and added no destructive data operations.
 - `rhinover_scratch` reports no TypeORM schema drift. The populated development database reports legacy differences: it has `stages.category`, nullable `users.first_name` and `users.password`, and a `deals.amount` precision that differs from entity metadata. Do not run schema synchronization or a generated migration that drops/rewrites these until each difference is reviewed for data preservation. In particular, retain the earlier decision not to model or drop `stages.category` without an explicit schema decision.
 - The global frontend lint command still exits 0 with pre-existing warnings. New timeline, record-detail integrations, and task-queue UI files pass targeted lint. The module remains open until the full requested frontend lint and populated-database drift gates are resolved.
+
+## 2026-10-02: Search and Views
+
+- Global search, saved views, and recently viewed records are scoped to the active organization; recent records are also scoped to the active user. Shared views are visible only within their organization, and only the creator can edit or delete a view.
+- Saved view filter fields and operators are resolved through an object-specific allowlist before SQL is constructed. Filter values remain query parameters; pagination is capped at 100 rows.
+- `DB_SSL` now controls PostgreSQL SSL negotiation. SSL stays enabled by default. Set `DB_SSL=false` only for local PostgreSQL servers that do not support SSL; this was required to apply migrations to the local scratch and development databases.
+- `AddSearchViews1790890244000` is applied to scratch and the populated development database. Scratch schema logging reports no drift. Populated development retains the four pre-existing differences listed above; do not synchronize these until reviewed for existing data preservation.

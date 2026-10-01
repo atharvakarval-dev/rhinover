@@ -13,7 +13,7 @@
 
 ## Next
 
-Continue with Phase 2 Module 2, Search and Views, after the Activity Timeline's remaining shared frontend lint warnings are cleared. Keep the ticket timeline adapter for Module 13, when the ticket object exists.
+Continue with Phase 2 Module 3, Lists and Segments. Keep the ticket timeline adapter for Module 13, when the ticket object exists. The populated development database still has four legacy schema differences documented in DECISIONS.md; do not auto-synchronize them.
 
 ## Phase 2, Module 1: Activity timeline (in progress)
 
@@ -23,9 +23,18 @@ Continue with Phase 2 Module 2, Search and Views, after the Activity Timeline's 
 - Extended recurring tasks, completion-based next-task creation, and a My Tasks endpoint/view. Existing task priority and reminder fields remain available.
 - Added organization-scoped task queues with create/list, ordered task membership, add/remove, and a task-page queue manager. Queue and task lookups are checked against the active organization.
 - Added migrations `AddActivityTimelineNoteFields1790890242353` and `AddTaskQueues1790890243000`. Both apply on `rhinover_scratch`; migration discovery reports them applied, and TypeORM schema logging reports no drift.
-- Current backend gates: build, lint, 5 unit suites / 12 tests, and 5 e2e suites / 14 tests with `--detectOpenHandles` pass. Frontend production build and `tsc --noEmit` pass. The full frontend lint command exits 0 but still prints existing warnings across shared components and screens; the new timeline, contact/company integrations, and task queue UI pass targeted lint.
+- Current backend gates: build, lint, 6 unit suites / 14 tests, and 5 e2e suites / 14 tests with `--detectOpenHandles` pass. Frontend production build, `tsc --noEmit`, and full lint exit 0. Full lint retains two existing warnings in the shared data table and searchable select.
 - Applied both additive migrations to the configured populated development database and to `rhinover_scratch`; migration discovery shows all four migrations applied on both. `rhinover_scratch` reports no schema drift. The populated database still reports four pre-existing differences: `stages.category` would be dropped, `users.first_name` and `users.password` would become non-null, and `deals.amount` would change precision. Do not auto-apply these synchronization changes; the `stages.category` decision is recorded below.
-- Still outstanding: clear repository-wide frontend lint warnings and resolve the populated database's legacy schema drift without changing existing data; add ticket rows when Module 13 introduces tickets. Module 1 remains open until the required final gates are green.
+- Still outstanding: resolve the populated database's four legacy schema differences without changing existing data; add ticket rows when Module 13 introduces tickets. Module 1 remains open until the final database drift gate is resolved.
+
+## Phase 2, Module 2: Search and views (in progress)
+
+- Added tenant-scoped global search for contacts, companies, and deals. Search results omit archived records and use bounded result counts.
+- Added a Ctrl/Cmd+K palette for CRM records, workspace settings, actions, and recent records. Contact, company, and deal detail visits are recorded per user and tenant.
+- Added saved view APIs and UI for private/shared/default views, nested AND/OR conditions, draggable columns, server-side filtering/sorting/pagination, and CSV export of selected or current-page rows.
+- Added additive migration `AddSearchViews1790890244000`, applied to `rhinover_scratch` and the populated development database. Scratch migration discovery lists all five migrations applied; scratch schema logging reports no drift.
+- Added service tests for tenant-scoped search and rejecting recently viewed records outside the active organization. Backend build/lint and unit tests pass; frontend build, type check, and lint pass.
+- Still outstanding: primary list page integration for saved views/column selection, bulk assign/update/tag/delete/sequence actions, and application-wide server-side sort controls. These will be extended with later module object types and action APIs.
 
 ## Phase 2, Module 1: Custom properties (in progress)
 
@@ -36,12 +45,12 @@ Continue with Phase 2 Module 2, Search and Views, after the Activity Timeline's 
 - Added service and controller e2e coverage, including a cross-tenant record lookup check.
 - Backend build, all unit tests (3 suites / 8 tests), and all e2e tests (4 suites / 9 tests with `--detectOpenHandles`) pass. The frontend production build and type-check pass; the full frontend lint exits 0 with existing project warnings.
 - Applied the migration to `rhinover_scratch`, confirmed migration discovery shows it applied, verified migration generation reports no schema changes, and confirmed the backend boots with synchronization disabled.
-- Still outstanding for this module: property edit/archive, dynamic list columns and filters, import mapping integration, and a development seed. Full backend lint remains red with existing project issues (207 errors, 17 warnings); the new custom property files pass targeted lint.
+- Still outstanding for this module: property edit/archive, dynamic list columns and filters, import mapping integration, and a development seed. Full backend lint now exits 0; full frontend lint exits 0 with two existing shared-component warnings.
 
 ## Phase 2 module tracker
 
 1. Activity timeline — in progress (see above)
-2. Search and views — not started
+2. Search and views — in progress (see above)
 3. Lists and segments — not started
 4. Import/export and data quality — not started
 5. RBAC deepening — not started

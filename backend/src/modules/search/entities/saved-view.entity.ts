@@ -1,5 +1,7 @@
-import { Column, Entity, Index } from 'typeorm';
+import { Column, Entity, Index, JoinColumn, ManyToOne } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
+import { Organization } from '../../organizations/entities/organization.entity';
+import { User } from '../../users/entities/user.entity';
 
 @Entity('saved_views')
 @Index('idx_saved_views_org_owner', ['organizationId', 'createdBy'])
@@ -13,13 +15,13 @@ export class SavedView extends BaseEntity {
   @Column({ name: 'object_type', length: 30 })
   objectType: string;
 
-  @Column({ type: 'jsonb', default: () => "'{}'::jsonb" })
+  @Column({ type: 'jsonb', default: {} })
   filters: Record<string, unknown>;
 
-  @Column({ type: 'jsonb', default: () => "'[]'::jsonb" })
+  @Column({ type: 'jsonb', default: [] })
   columns: string[];
 
-  @Column({ type: 'jsonb', default: () => "'[]'::jsonb" })
+  @Column({ type: 'jsonb', default: [] })
   sort: Array<{ field: string; direction: 'ASC' | 'DESC' }>;
 
   @Column({ length: 20, default: 'private' })
@@ -27,4 +29,12 @@ export class SavedView extends BaseEntity {
 
   @Column({ name: 'is_default', default: false })
   isDefault: boolean;
+
+  @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'organization_id', foreignKeyConstraintName: 'FK_saved_views_organization' })
+  organization: Organization;
+
+  @ManyToOne(() => User, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'created_by', foreignKeyConstraintName: 'FK_saved_views_user' })
+  creator: User;
 }
