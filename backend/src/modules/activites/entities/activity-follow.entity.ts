@@ -30,10 +30,16 @@ export class ActivityFollow extends BaseEntity {
   trackableId: number;
 
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'organization_id' })
+  @JoinColumn({
+    name: 'organization_id',
+    foreignKeyConstraintName: 'FK_activity_follows_organization',
+  })
   organization: Organization;
 
   @ManyToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({ name: 'user_id' })
+  @JoinColumn({
+    name: 'user_id',
+    foreignKeyConstraintName: 'FK_activity_follows_user',
+  })
   user: User;
 }
