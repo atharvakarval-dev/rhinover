@@ -181,7 +181,10 @@ export class ActivityTimelineService {
       id: `activity:${row.id}`,
       kind: 'activity',
       occurredAt: row.createdAt,
-      title: row.action,
+      title:
+        typeof row.parameters.subject === 'string' && row.parameters.subject
+          ? row.parameters.subject
+          : row.action,
       description: describeActivity(row.action, row.parameters),
       actor: row.owner
         ? {

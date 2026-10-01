@@ -20,6 +20,13 @@ import { ActivityFollow } from '../src/modules/activites/entities/activity-follo
 describe('ActivityController (e2e)', () => {
   let app: INestApplication<App>;
   const contactRepository = { exist: jest.fn() };
+  const followRepository = {
+    findOne: jest.fn(),
+    create: jest.fn((value) => value),
+    save: jest.fn(),
+    delete: jest.fn(),
+    exist: jest.fn(),
+  };
   const interactionService = { createInteraction: jest.fn() };
 
   beforeAll(async () => {
@@ -41,7 +48,10 @@ describe('ActivityController (e2e)', () => {
           useValue: { exist: jest.fn() },
         },
         { provide: getRepositoryToken(Deal), useValue: { exist: jest.fn() } },
-        { provide: getRepositoryToken(ActivityFollow), useValue: {} },
+        {
+          provide: getRepositoryToken(ActivityFollow),
+          useValue: followRepository,
+        },
         {
           provide: ClsService,
           useValue: { get: () => ({ id: 5, organizationId: 7 }) },
@@ -68,6 +78,8 @@ describe('ActivityController (e2e)', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     contactRepository.exist.mockResolvedValue(false);
+    followRepository.findOne.mockResolvedValue(null);
+    followRepository.exist.mockResolvedValue(false);
   });
 
   it('blocks timeline reads for a record outside the active organization', async () => {
@@ -92,5 +104,44 @@ describe('ActivityController (e2e)', () => {
       .send({ type: 'Call', trackableId: 3 })
       .expect(400);
     expect(interactionService.createInteraction).not.toHaveBeenCalled();
+  });
+
+  it('creates and removes an organization-scoped record follow', async () => {
+    contactRepository.exist.mockResolvedValue(true);
+    followRepository.findOne.mockResolvedValue(null);
+
+    await request(app.getHttpServer())
+      .post('/activities/follows')
+      .send({ trackableType: 'Contact', trackableId: 13 })
+      .expect(201)
+      .expect({ isFollowing: true });
+
+    expect(followRepository.save).toHaveBeenCalledWith({
+      organizationId: 7,
+      userId: 5,
+      trackableType: 'Contact',
+      trackableId: 13,
+      createdBy: 5,
+    });
+
+    await request(app.getHttpServer())
+      .delete('/activities/follows?trackableType=Contact&trackableId=13')
+      .expect(200)
+      .expect({ isFollowing: false });
+    expect(followRepository.delete).toHaveBeenCalledWith({
+      organizationId: 7,
+      userId: 5,
+      trackableType: 'Contact',
+      trackableId: 13,
+    });
+  });
+
+  it('does not create a follow for a record outside the active organization', async () => {
+    await request(app.getHttpServer())
+      .post('/activities/follows')
+      .send({ trackableType: 'Contact', trackableId: 99 })
+      .expect(404);
+
+    expect(followRepository.save).not.toHaveBeenCalled();
   });
 });
