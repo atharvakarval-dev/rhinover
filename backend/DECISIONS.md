@@ -24,3 +24,9 @@
 - The email provider filter received a type cast to its existing enum after the backend build exposed a pre-existing DTO/entity mismatch.
 - Explicit `varchar` column types were added to existing enum-backed email and task association properties after full app boot/e2e uncovered PostgreSQL metadata inference failures. The existing migrations already define these columns as varchar.
 - Full e2e now passes (including the app boot test) against `rhinover_scratch`. Full backend lint still fails on existing code outside the custom property module; the new backend module and e2e test pass targeted lint.
+
+## 2026-10-02: Activity Timeline additive migrations
+
+- Added organization-scoped note metadata/mentions, task recurrence, follows, and task queues with additive migrations. Applied them to `rhinover_scratch` and the configured populated development database; the new migrations ran successfully and added no destructive data operations.
+- `rhinover_scratch` reports no TypeORM schema drift. The populated development database reports legacy differences: it has `stages.category`, nullable `users.first_name` and `users.password`, and a `deals.amount` precision that differs from entity metadata. Do not run schema synchronization or a generated migration that drops/rewrites these until each difference is reviewed for data preservation. In particular, retain the earlier decision not to model or drop `stages.category` without an explicit schema decision.
+- The global frontend lint command still exits 0 with pre-existing warnings. New timeline, record-detail integrations, and task-queue UI files pass targeted lint. The module remains open until the full requested frontend lint and populated-database drift gates are resolved.

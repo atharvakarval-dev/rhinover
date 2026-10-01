@@ -9,6 +9,7 @@ import importPlugin from "eslint-plugin-import";
 import jsxA11y from "eslint-plugin-jsx-a11y";
 import react from "eslint-plugin-react";
 import reactHooks from "eslint-plugin-react-hooks";
+import nextPlugin from "@next/eslint-plugin-next";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
@@ -64,6 +65,7 @@ const eslintConfig = [
     // PLUGINS
     // ============================================================
     plugins: {
+      "@next/next": nextPlugin,
       "@typescript-eslint": tseslint, // TypeScript-specific rules
       "unused-imports": unusedImports, // Detect and remove unused imports
       import: importPlugin, // Import/export organization rules
