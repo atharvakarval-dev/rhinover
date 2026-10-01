@@ -34,7 +34,7 @@ export const useFileUpload = (props: FileUploadProps) => {
 
       setUploading(false);
       props.onChange(uploadedFile);
-    } catch (error) {
+    } catch {
       setUploading(false);
     }
   }

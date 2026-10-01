@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 
-import SearchableSelectPanel, { SearchableSelectPanelProps } from '@/components/common/searchable-select-panel';
+import SearchableSelectPanel, { SearchableSelectPanelProps , SelectPanenlOption } from '@/components/common/searchable-select-panel';
 import { Text } from '@/components/common/text';
 import {
   Popover,
@@ -9,17 +9,11 @@ import {
 } from "@/components/ui/popover";
 import { useSearchableUserSelect } from '@/hooks/components/common/useSearchableUserSelect';
 
-interface SelectOption {
-  value: any;
-  label: string;
-  [key: string]: any;
-}
-
 interface SelectUserPopoverProps extends Omit<
   SearchableSelectPanelProps, 'selected' | 'onSelectionChange' | 'options' | 'mode' | 'onSearch'
 > {
-  selected: Array<SelectOption>;
-  onSelectionChange: (selected: SelectOption[]) => void;
+  selected: SelectPanenlOption[];
+  onSelectionChange: (selected: SelectPanenlOption[]) => void;
   label?: string;
   trigger?: React.ReactNode;
   required?: boolean;

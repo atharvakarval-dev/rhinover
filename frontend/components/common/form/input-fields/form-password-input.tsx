@@ -20,14 +20,12 @@ interface IProps extends Omit<
   form: FieldValues;
   label: string;
   name: string;
-  withRulesInfo?: boolean;
 }
 
 const FormPasswordInputField: React.FC<IProps> = ({
   form,
   label,
   name,
-  withRulesInfo,
   ...props
 }) => {
   const [showPassword, setShowPassword] = useState(false);

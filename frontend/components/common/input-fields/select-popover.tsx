@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
 
-import SearchableSelectPanel, { SearchableSelectPanelProps } from '@/components/common/searchable-select-panel';
+import SearchableSelectPanel, {
+  SearchableSelectPanelProps,
+  SelectPanenlOption,
+} from '@/components/common/searchable-select-panel';
 import { Text } from '@/components/common/text';
 import {
   Popover,
@@ -8,19 +11,19 @@ import {
   PopoverTrigger
 } from "@/components/ui/popover";
 
-interface SelectPopoverProps extends Omit<SearchableSelectPanelProps, 'selected' | 'onSelectionChange'> {
+interface SelectPopoverProps<T extends SelectPanenlOption> extends Omit<SearchableSelectPanelProps, 'selected' | 'onSelectionChange'> {
   label?: string;
-  value: any;
+  value: T[];
   required?: boolean;
   panelClassName?: string;
-  onChange: (value: any) => void;
+  onChange: (value: T[]) => void;
   trigger?: React.ReactNode;
 }
 
-export const SelectPopover = (
+export const SelectPopover = <T extends SelectPanenlOption>(
   {
     label, required, placeholder, className, panelClassName, value, onChange, trigger, ...props
-  }: SelectPopoverProps
+  }: SelectPopoverProps<T>
 ) => {
   const [open, setOpen] = useState(false);
 
@@ -53,7 +56,7 @@ export const SelectPopover = (
             selected={value || []}
             onSelectionChange={(value) => {
               setOpen(false);
-              onChange(value);
+              onChange(value as T[]);
             }}
           />
         </PopoverContent>

@@ -55,6 +55,8 @@ export function DataTable<TData, TValue>({
   tableHeaderButtons = null,
   onAction,
 }: DataTableProps<TData, TValue>) {
+  "use no memo";
+
   const table = useReactTable({
     data,
     columns,

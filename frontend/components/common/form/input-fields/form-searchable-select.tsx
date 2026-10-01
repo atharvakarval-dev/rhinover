@@ -3,7 +3,10 @@ import * as React from 'react';
 import { FieldValues } from 'react-hook-form';
 
 import { FormControl, FormField, FormItem, FormMessage } from '@/components/common/form';
-import { SearchableSelect, SearchableSelectProps } from '@/components/common/searchable-select';
+import {
+  SearchableSelect,
+  SearchableSelectProps,
+} from '@/components/common/searchable-select';
 import { Text } from '@/components/common/text';
 
 interface IProps extends Omit<SearchableSelectProps, 'selected' | 'onSelectionChange'> {
@@ -11,8 +14,8 @@ interface IProps extends Omit<SearchableSelectProps, 'selected' | 'onSelectionCh
   label: string;
   name: string;
   required?: boolean;
-  component?: React.ComponentType<any>;
-  [key: string]: any;
+  component?: React.ElementType;
+  [key: string]: unknown;
 }
 
 export const FormSearchableSelect: React.FC<IProps> = ({

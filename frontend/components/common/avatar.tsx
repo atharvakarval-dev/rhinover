@@ -1,5 +1,7 @@
 import React from "react";
 
+import Image from "next/image";
+
 import { Text } from "@/components/common/text";
 import { cn } from "@/lib/utils";
 
@@ -26,9 +28,12 @@ export const Avatar: React.FC<{
 
     if (src) {
       return (
-        <img
+        <Image
           src={src}
           alt={name}
+          width={40}
+          height={40}
+          unoptimized
           className={cn("rounded-full object-cover", sizes[size], className)}
         />
       );

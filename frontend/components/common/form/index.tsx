@@ -123,12 +123,12 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
-interface FormContainerType<T extends FieldValues = FieldValues>
-  extends React.HTMLAttributes<HTMLDivElement> {
+interface FormContainerType<T extends FieldValues = FieldValues> {
   methods: UseFormReturn<T>;
   children: React.ReactNode;
   onSubmit: () => void;
   footer: React.ReactNode;
+  className?: string;
 }
 
 const FormContainer = <T extends FieldValues = FieldValues> ({
@@ -137,11 +137,10 @@ const FormContainer = <T extends FieldValues = FieldValues> ({
   className,
   onSubmit,
   footer,
-  ...divProps
 }: FormContainerType<T>) => {
   return (
     <FormProvider {...methods}>
-      <form onSubmit={onSubmit} noValidate>
+      <form className={className} onSubmit={onSubmit} noValidate>
         <div>
           {children}
         </div>

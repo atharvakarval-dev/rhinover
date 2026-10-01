@@ -12,9 +12,8 @@ import { TextInputSearch } from "../text-input-search";
 import { OptionsList } from "./options-list";
 
 export interface SelectOption {
-  value: any;
+  value: string | number | boolean | Date | null;
   label: string;
-  [key: string]: any;
 }
 
 export interface SearchableSelectProps {

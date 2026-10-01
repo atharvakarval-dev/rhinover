@@ -3,6 +3,7 @@
 import * as React from 'react';
 
 import { motion } from 'framer-motion';
+import Image from 'next/image';
 
 import { cn } from '@/lib/utils'; // Assuming you have a `cn` utility from shadcn
 
@@ -106,9 +107,12 @@ export const IntegrationShowcase = React.forwardRef<
           </div>
           <div className="flex items-center justify-center lg:justify-center">
             {illustrationSrc && (
-              <img
+              <Image
                 src={illustrationSrc}
                 alt={illustrationAlt}
+                width={256}
+                height={192}
+                unoptimized
                 className="w-64 h-auto object-contain"
               />
             )}
@@ -129,9 +133,12 @@ export const IntegrationShowcase = React.forwardRef<
                 {item.icon ? (
                   item.icon
                 ) : item.iconSrc ? (
-                  <img
+                  <Image
                     src={item.iconSrc}
                     alt={`${item.name} logo`}
+                    width={48}
+                    height={48}
+                    unoptimized
                     className="h-full w-full object-contain"
                   />
                 ) : (

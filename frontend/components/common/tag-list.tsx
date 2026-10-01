@@ -54,7 +54,9 @@ export const TagList: React.FC<TagListProps> = ({
               className="h-4 w-4 hover:text-primary/70 hover:bg-primary/20 transition-colors p-0"
               onClick={(e) => {
                 e.stopPropagation();
-                onRemoveTag && onRemoveTag(option);
+                if (onRemoveTag) {
+                  onRemoveTag(option);
+                }
               }}
             >
               <div className='w-full flex justify-center'>

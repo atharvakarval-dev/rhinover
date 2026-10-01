@@ -1,8 +1,7 @@
 import React, { useMemo, useState } from "react";
 
 import { X, FilterIcon } from "lucide-react";
-import { useForm } from "react-hook-form";
-import { z } from "zod";
+import { FieldValues, useForm } from "react-hook-form";
 
 import { FormContainer } from "@/components/common/form";
 import { FormDatePicker } from "@/components/common/form/input-fields/form-date-picker";
@@ -29,7 +28,7 @@ export interface FilterProps {
 
 type IProps = React.ComponentPropsWithoutRef<typeof Drawer> & {
   filters: FieldConfig[];
-  onApply: (values: any) => void;
+  onApply: (values: FieldValues) => void;
   className?: string;
   title?: string;
   triggerLabel?: string;
@@ -47,18 +46,18 @@ export const FilterDrawer = ({
   const [open, setOpen] = useState(false);
 
   const defaultValues = useMemo(() => {
-    const valuesObj: any = {};
+    const valuesObj: FieldValues = {};
     filters.forEach((filter) => {
       valuesObj[filter.name] = "";
     });
     return valuesObj;
   }, [filters]);
 
-  const form = useForm<z.infer<typeof defaultValues>>({
+  const form = useForm<FieldValues>({
     defaultValues,
   });
 
-  const onSubmit = (values: any) => {
+  const onSubmit = (values: FieldValues) => {
     onApply(values);
     setOpen(false);
   };
@@ -91,7 +90,7 @@ export const FilterDrawer = ({
             size="sm"
             className="cursor-pointer"
             color="primaryForeground"
-            onClick={(e) => {
+            onClick={() => {
               setOpen(false);
             }}
           />
@@ -124,7 +123,7 @@ export const FilterDrawer = ({
                 options: filter.options,
                 ...filter.props,
               };
-              let fieldComponent: any = null;
+              let fieldComponent: React.ReactNode = null;
               switch (filter.type) {
                 case "text":
                   fieldComponent = (
@@ -155,6 +154,7 @@ export const FilterDrawer = ({
               }
               return fieldComponent;
             })}
+            {children}
           </FormContainer>
         </div>
       </DrawerContent>

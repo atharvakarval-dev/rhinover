@@ -45,7 +45,7 @@ export const Upload = (
       uploadStartedRef.current = true;
       handleFileUpload(uploadFile)
     }
-  }, []);
+  }, [handleFileUpload, uploadFile, value]);
 
   return (
     <div className="flex items-center p-1 border-1 rounded mr-2 mt-2">

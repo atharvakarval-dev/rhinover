@@ -13,7 +13,7 @@ import { TagList } from './tag-list';
 export interface SelectPanenlOption {
   value: string | number | boolean | Date | null;
   label: string;
-  [key: string]: unknown;
+  type?: string;
 }
 
 export interface SearchableSelectPanelProps {

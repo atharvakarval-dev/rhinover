@@ -18,10 +18,10 @@ export interface FileUploadProps {
   onChange: (value: UploadedFile[]) => void;
 }
 
-export const FileUpload = (props: FileUploadProps) => {
+export const FileUpload = ({ onChange }: FileUploadProps) => {
   const {
     handleFileSelect, handleFileInputClick, fileInputRef, isUploading
-  } = useFileUpload(props);
+  } = useFileUpload({ onChange });
 
   return (
     <div className="flex items-center cursor-pointer" onClick={handleFileInputClick}>

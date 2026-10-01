@@ -1,4 +1,4 @@
-import React, { useState, forwardRef, useCallback } from 'react';
+import React, { useEffect, useMemo, useState, forwardRef } from 'react';
 
 import { debounce } from "lodash";
 import { SearchIcon, X, Loader2 } from 'lucide-react';
@@ -26,9 +26,15 @@ export const TextInputSearch = forwardRef<HTMLInputElement, SearchInputProps>((
     handleSearch(e);
   }
 
-  const handleSearch = useCallback(debounce((e: React.ChangeEvent<HTMLInputElement>) => {
-    onChange?.(e);
-  }, debounceMs), [onChange]);
+  const handleSearch = useMemo(
+    () =>
+      debounce((event: React.ChangeEvent<HTMLInputElement>) => {
+        onChange?.(event);
+      }, debounceMs),
+    [debounceMs, onChange],
+  );
+
+  useEffect(() => () => handleSearch.cancel(), [handleSearch]);
 
   const handleClear = () => {
     setInputValue('');

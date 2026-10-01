@@ -3,7 +3,10 @@ import React, { useState } from 'react';
 import { X } from 'lucide-react';
 
 import { Icon } from '@/components/common/icon';
-import SearchableSelectPanel, { SearchableSelectPanelProps } from '@/components/common/searchable-select-panel';
+import SearchableSelectPanel, {
+  SearchableSelectPanelProps,
+  SelectPanenlOption,
+} from '@/components/common/searchable-select-panel';
 import { Text } from '@/components/common/text';
 import { Calendar } from "@/components/ui/calendar";
 import {
@@ -14,17 +17,17 @@ import {
 import { selectDateValue } from '@/constants/utils';
 import { formatDateAndTime } from '@/utils/date';
 
-interface SelectPopoverWithDateProps extends Omit<SearchableSelectPanelProps, 'selected' | 'onSelectionChange'> {
+interface SelectPopoverWithDateProps<T extends SelectPanenlOption> extends Omit<SearchableSelectPanelProps, 'selected' | 'onSelectionChange'> {
   label: string;
-  value: Array<{ label: string, value: any, type?: string }>;
-  onChange: (value: any) => void;
+  value: T[];
+  onChange: (value: T[]) => void;
   required?: boolean;
   minDate?: string; // ISO string
   maxDate?: string; // ISO string
   canClear?: boolean;
 }
 
-export const SelectPopoverWithDate = (
+export const SelectPopoverWithDate = <T extends SelectPanenlOption>(
   {
     label,
     required,
@@ -36,10 +39,17 @@ export const SelectPopoverWithDate = (
     onChange,
     canClear = true,
     ...props
-  }: SelectPopoverWithDateProps
+  }: SelectPopoverWithDateProps<T>
 ) => {
   const [open, setOpen] = useState(false);
   const [isCustom, setCustom] = useState(false);
+  const currentValue = value[0]?.value;
+  const selectedDate =
+    currentValue instanceof Date ||
+    typeof currentValue === "string" ||
+    typeof currentValue === "number"
+      ? new Date(currentValue)
+      : undefined;
 
   return (
     <div className={className}>
@@ -74,17 +84,23 @@ export const SelectPopoverWithDate = (
                 }}
               />
             )}
-            <Text weight="light">{value[0]?.value && value[0]?.type === selectDateValue ? formatDateAndTime(value[0].value) : (value[0]?.label || placeholder)}</Text>
+            <Text weight="light">
+              {value[0]?.value &&
+              value[0]?.type === selectDateValue &&
+              selectedDate
+                ? formatDateAndTime(selectedDate)
+                : value[0]?.label || placeholder}
+            </Text>
           </div>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">
             {isCustom ? (
               <Calendar
                 mode="single"
-                selected={value[0]?.value ? new Date(value[0]?.value) : undefined}
+                selected={selectedDate}
                 onSelect={(date) => {
                   onChange(
-                    date ? [{ label: date.toISOString(), value: date, type: selectDateValue }] : []
+                    date ? [{ label: date.toISOString(), value: date, type: selectDateValue } as T] : []
                   );
                   setOpen(false);
                 }}
@@ -108,7 +124,7 @@ export const SelectPopoverWithDate = (
                     setCustom(true);
                   } else {
                     setOpen(false);
-                    onChange(value);
+                    onChange(value as T[]);
                   }
                 }}
               />

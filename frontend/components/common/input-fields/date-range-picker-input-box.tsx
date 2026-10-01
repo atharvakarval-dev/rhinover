@@ -37,7 +37,7 @@ export const DateRangePickerInputBox: React.FC<DateRangePickerInputBoxProps> = (
             : format(new Date(date.from), displayFormat)
     }
     return '';
-  }, [date])
+  }, [date, displayFormat])
 
   return (
     <Popover open={open} onOpenChange={setOpen}>

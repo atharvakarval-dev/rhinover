@@ -6,9 +6,9 @@ import { Archive, Pencil } from 'lucide-react';
 import dynamic from "next/dynamic";
 import { useParams, useRouter } from 'next/navigation';
 
+import { CustomPropertyEditor } from '@/components/common/custom-property-editor';
 import { Icon } from '@/components/common/icon';
 import { LabelValue } from '@/components/common/label-value';
-import { CustomPropertyEditor } from '@/components/common/custom-property-editor';
 import { TabLinks } from '@/components/common/tab-links';
 import { Text } from '@/components/common/text';
 import DealUpdateForm from "@/components/forms/deal-update-form";

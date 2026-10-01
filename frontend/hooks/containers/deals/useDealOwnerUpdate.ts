@@ -2,10 +2,10 @@ import { useMemo, useState } from "react";
 
 import { useParams } from "next/navigation";
 
+import { SelectPanenlOption } from "@/components/common/searchable-select-panel";
 import { useDealUpdateApi } from "@/hooks/http-api/deals/useDealUpdateApi";
 import { useFetchDealDetailApi } from "@/hooks/http-api/deals/useFetchDealDetailApi";
 import { useUsersSearchApi } from "@/hooks/http-api/users/useUsersSearchApi";
-import { SelectPanenlOption } from "@/components/common/searchable-select-panel";
 
 export const useDealOwnerUpdate = () => {
   const { id: routeId } = useParams<{ id: string }>();
