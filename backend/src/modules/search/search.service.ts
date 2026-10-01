@@ -221,14 +221,13 @@ export class SearchService {
     });
     if (!view) throw new NotFoundException('Saved view not found.');
 
-    const repository =
-      view.objectType === 'contact'
-        ? this.contacts
-        : view.objectType === 'company'
-          ? this.companies
-          : view.objectType === 'deal'
-            ? this.deals
-            : null;
+    const repository = (view.objectType === 'contact'
+      ? this.contacts
+      : view.objectType === 'company'
+        ? this.companies
+        : view.objectType === 'deal'
+          ? this.deals
+          : null) as unknown as Repository<Contact | Company | Deal> | null;
     if (!repository)
       throw new BadRequestException('Unsupported saved view object type.');
 
@@ -308,7 +307,26 @@ export class SearchService {
             parameters[parameter] = `%${textValue.replace(/[\\%_]/g, '\\$&')}%`;
           } else if (comparison[rule.operator]) {
             clauses.push(`${field} ${comparison[rule.operator]} :${parameter}`);
-            parameters[parameter] = rule.value;
+            if (['id', 'ownerId', 'amount'].includes(rule.field)) {
+              const numberValue = Number(rule.value);
+              if (!Number.isFinite(numberValue)) {
+                throw new BadRequestException(
+                  'Numeric filters need a numeric value.',
+                );
+              }
+              parameters[parameter] = numberValue;
+            } else if (['createdAt', 'updatedAt'].includes(rule.field)) {
+              const dateText = typeof rule.value === 'string' ? rule.value : '';
+              const dateValue = new Date(dateText);
+              if (Number.isNaN(dateValue.getTime())) {
+                throw new BadRequestException(
+                  'Date filters need a valid date.',
+                );
+              }
+              parameters[parameter] = dateValue;
+            } else {
+              parameters[parameter] = rule.value;
+            }
           } else {
             throw new BadRequestException(
               `Unsupported saved view operator: ${rule.operator}`,
