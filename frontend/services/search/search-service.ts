@@ -1,0 +1,38 @@
+import { api } from '@/config/http-api/http-api';
+
+export interface FilterRule {
+  id: string;
+  field: string;
+  operator: string;
+  value: string;
+}
+
+export interface FilterGroup {
+  id: string;
+  operator: 'AND' | 'OR';
+  rules: Array<FilterRule | FilterGroup>;
+}
+
+export interface SavedView {
+  id: number;
+  name: string;
+  objectType: 'contact' | 'company' | 'deal';
+  filters: FilterGroup;
+  columns: string[];
+  sort: Array<{ field: string; direction: 'ASC' | 'DESC' }>;
+  visibility: 'private' | 'shared';
+  isDefault: boolean;
+}
+
+export interface SavedViewRecords {
+  records: Array<Record<string, string | number | boolean | null>>;
+  total: number;
+  take: number;
+  skip: number;
+  columns: string[];
+}
+
+export const fetchSavedViews = async () => (await api.get<SavedView[]>('/search/views')).data;
+export const createSavedView = async (view: Omit<SavedView, 'id'>) => (await api.post<SavedView>('/search/views', view)).data;
+export const updateSavedView = async (id: number, view: Omit<SavedView, 'id'>) => (await api.put<SavedView>(`/search/views/${id}`, view)).data;
+export const fetchSavedViewRecords = async (id: number, take: number, skip: number) => (await api.get<SavedViewRecords>(`/search/views/${id}/records`, { params: { take, skip } })).data;

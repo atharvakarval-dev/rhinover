@@ -43,8 +43,6 @@ export const columns: ColumnDef<Pipeline>[] = [
   {
     id: "actions",
     cell: ({ row, table }) => {
-      const payment = row.original;
-
       return (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>

@@ -11,6 +11,7 @@ import {
 import { useMainLayout } from '@/hooks/components/common/useMainLayout';
 
 import { BreadcrumbUrl } from '../common/bread-crumb-url';
+import { CommandPalette } from '../common/command-palette';
 import { CurrentUserSetupForm } from '../forms/current-user-setup-form';
 
 interface IProps {
@@ -34,6 +35,7 @@ export default function Page({ children }: IProps) {
               className="mr-2 data-[orientation=vertical]:h-4"
             />
             <BreadcrumbUrl />
+            <CommandPalette />
           </div>
         </header>
         <div className="h-full overflow-auto gap-4 p-4 pt-0">

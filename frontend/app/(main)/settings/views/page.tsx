@@ -1,0 +1,564 @@
+"use client";
+
+import { useState } from "react";
+
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import {
+  createSavedView,
+  fetchSavedViewRecords,
+  fetchSavedViews,
+  FilterGroup,
+  FilterRule,
+  SavedView,
+  updateSavedView,
+} from "@/services/search/search-service";
+
+const fieldsByObject = {
+  contact: ["name", "email", "ownerId", "createdAt"],
+  company: ["name", "domain", "industry", "ownerId", "createdAt"],
+  deal: ["name", "amount", "ownerId", "createdAt"],
+} as const;
+const operators = [
+  "contains",
+  "not_contains",
+  "equals",
+  "not_equals",
+  "greater_than",
+  "less_than",
+  "is_empty",
+  "is_not_empty",
+];
+const createGroup = (): FilterGroup => ({
+  id: crypto.randomUUID(),
+  operator: "AND",
+  rules: [],
+});
+const defaultColumns = {
+  contact: ["firstName", "lastName", "email"],
+  company: ["name", "domain", "industry"],
+  deal: ["name", "amount", "currency"],
+};
+
+export default function SavedViewsPage() {
+  const queryClient = useQueryClient();
+  const { data: views = [] } = useQuery({
+    queryKey: ["saved-views"],
+    queryFn: fetchSavedViews,
+  });
+  const [active, setActive] = useState<SavedView | null>(null);
+  const [name, setName] = useState("");
+  const [objectType, setObjectType] =
+    useState<SavedView["objectType"]>("contact");
+  const [visibility, setVisibility] =
+    useState<SavedView["visibility"]>("private");
+  const [isDefault, setIsDefault] = useState(false);
+  const [filters, setFilters] = useState<FilterGroup>(createGroup);
+  const [columns, setColumns] = useState<string[]>([...defaultColumns.contact]);
+  const [skip, setSkip] = useState(0);
+  const [error, setError] = useState("");
+  const [exportIds, setExportIds] = useState<number[]>([]);
+
+  const { data: records = null } = useQuery({
+    queryKey: ["saved-view-records", active?.id, skip],
+    queryFn: () => fetchSavedViewRecords(active!.id, 25, skip),
+    enabled: Boolean(active?.id),
+  });
+
+  const loadRecords = (view: SavedView, pageOffset = skip) => {
+    setActive(view);
+    setExportIds([]);
+    setSkip(pageOffset);
+  };
+
+  const chooseView = (view: SavedView) => {
+    setActive(view);
+    setName(view.name);
+    setObjectType(view.objectType);
+    setVisibility(view.visibility);
+    setIsDefault(view.isDefault);
+    setFilters(view.filters ?? createGroup());
+    setColumns(
+      view.columns?.length
+        ? view.columns
+        : [...defaultColumns[view.objectType]],
+    );
+    setSkip(0);
+    setError("");
+    loadRecords(view, 0);
+  };
+
+  const save = async () => {
+    setError("");
+    const payload = {
+      name: name.trim(),
+      objectType,
+      visibility,
+      isDefault,
+      filters,
+      columns,
+      sort: [{ field: columns[0] ?? "id", direction: "DESC" as const }],
+    };
+    if (!payload.name) {
+      setError("Enter a view name.");
+      return;
+    }
+    try {
+      const view = active
+        ? await updateSavedView(active.id, payload)
+        : await createSavedView(payload);
+      setActive(view);
+      setSkip(0);
+      await queryClient.invalidateQueries({ queryKey: ["saved-views"] });
+      await queryClient.invalidateQueries({
+        queryKey: ["saved-view-records", view.id],
+      });
+    } catch {
+      setError("Could not save this view.");
+    }
+  };
+
+  const exportCsv = () => {
+    if (!records) {
+      return;
+    }
+    const selected = records.records.filter((record) =>
+      exportIds.includes(Number(record.id)),
+    );
+    const rows = selected.length ? selected : records.records;
+    const csv = [
+      columns.join(","),
+      ...rows.map((row) =>
+        columns
+          .map((column) => JSON.stringify(String(row[column] ?? "")))
+          .join(","),
+      ),
+    ].join("\n");
+    const anchor = document.createElement("a");
+    anchor.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    anchor.download = `${name || "view"}.csv`;
+    anchor.click();
+    URL.revokeObjectURL(anchor.href);
+  };
+
+  const toggleColumn = (column: string) =>
+    setColumns((current) =>
+      current.includes(column)
+        ? current.filter((item) => item !== column)
+        : [...current, column],
+    );
+  const moveColumn = (from: number, to: number) =>
+    setColumns((current) => {
+      const next = [...current];
+      const [item] = next.splice(from, 1);
+      next.splice(to, 0, item);
+      return next;
+    });
+
+  return (
+    <div className="mx-auto max-w-6xl space-y-4 p-4">
+      <header>
+        <h1 className="text-2xl font-semibold">Saved views</h1>
+        <p className="text-sm text-muted-foreground">
+          Build shared or private record views with nested filters and reusable
+          columns.
+        </p>
+      </header>
+      <div className="grid gap-4 lg:grid-cols-[240px_1fr]">
+        <Card className="space-y-2 p-4">
+          <Button
+            className="w-full"
+            onClick={() => {
+              setActive(null);
+              setName("");
+              setObjectType("contact");
+              setVisibility("private");
+              setIsDefault(false);
+              setFilters(createGroup());
+              setColumns([...defaultColumns.contact]);
+              setSkip(0);
+            }}
+          >
+            New view
+          </Button>
+          {views.map((view) => (
+            <Button
+              key={view.id}
+              variant={active?.id === view.id ? "default" : "ghost"}
+              className="w-full justify-start"
+              onClick={() => chooseView(view)}
+            >
+              {view.name}
+              {view.isDefault ? " · Default" : ""}
+            </Button>
+          ))}
+        </Card>
+        <div className="space-y-4">
+          <Card className="space-y-4 p-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <label className="space-y-1 text-sm">
+                View name
+                <Input
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  placeholder="My active deals"
+                />
+              </label>
+              <label className="space-y-1 text-sm">
+                Object
+                <Select
+                  value={objectType}
+                  onValueChange={(value) => {
+                    const next = value as SavedView["objectType"];
+                    setObjectType(next);
+                    setColumns([...defaultColumns[next]]);
+                    setFilters(createGroup());
+                  }}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="contact">Contacts</SelectItem>
+                    <SelectItem value="company">Companies</SelectItem>
+                    <SelectItem value="deal">Deals</SelectItem>
+                  </SelectContent>
+                </Select>
+              </label>
+              <label className="space-y-1 text-sm">
+                Sharing
+                <Select
+                  value={visibility}
+                  onValueChange={(value) =>
+                    setVisibility(value as SavedView["visibility"])
+                  }
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="private">Private</SelectItem>
+                    <SelectItem value="shared">
+                      Shared with organization
+                    </SelectItem>
+                  </SelectContent>
+                </Select>
+              </label>
+              <label className="flex items-center gap-2 text-sm">
+                <input
+                  type="checkbox"
+                  checked={isDefault}
+                  onChange={(event) => setIsDefault(event.target.checked)}
+                />
+                Default for me
+              </label>
+            </div>
+            <div>
+              <h2 className="mb-2 font-medium">Filters</h2>
+              <FilterGroupEditor
+                group={filters}
+                fields={[...fieldsByObject[objectType]]}
+                onChange={setFilters}
+              />
+            </div>
+            <div>
+              <h2 className="mb-2 font-medium">Columns (drag to reorder)</h2>
+              <div className="flex flex-wrap gap-2">
+                {[
+                  ...new Set([
+                    ...defaultColumns[objectType],
+                    "ownerId",
+                    "createdAt",
+                    "updatedAt",
+                  ]),
+                ].map((column) => (
+                  <label
+                    key={column}
+                    className="flex items-center gap-1 text-sm"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={columns.includes(column)}
+                      onChange={() => toggleColumn(column)}
+                    />
+                    {column}
+                  </label>
+                ))}
+              </div>
+              <div className="mt-2 flex flex-wrap gap-2">
+                {columns.map((column, index) => (
+                  <button
+                    key={column}
+                    draggable
+                    onDragStart={(event) =>
+                      event.dataTransfer.setData("text/plain", String(index))
+                    }
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={(event) =>
+                      moveColumn(
+                        Number(event.dataTransfer.getData("text/plain")),
+                        index,
+                      )
+                    }
+                    className="rounded border px-2 py-1 text-xs"
+                  >
+                    {column}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex gap-2">
+              <Button onClick={() => void save()}>Save view</Button>
+              {active && (
+                <Button
+                  variant="outline"
+                  onClick={() => void loadRecords(active, 0)}
+                >
+                  Refresh results
+                </Button>
+              )}
+            </div>
+            {error && (
+              <p role="alert" className="text-sm text-destructive">
+                {error}
+              </p>
+            )}
+          </Card>
+          {records && (
+            <Card className="space-y-3 p-4">
+              <div className="flex items-center justify-between">
+                <h2 className="font-medium">{records.total} records</h2>
+                <Button variant="outline" onClick={exportCsv}>
+                  Export selected / page
+                </Button>
+              </div>
+              <div className="overflow-auto">
+                <table className="w-full text-left text-sm">
+                  <thead>
+                    <tr>
+                      <th className="p-2">
+                        <input
+                          aria-label="Select page"
+                          type="checkbox"
+                          checked={
+                            records.records.length > 0 &&
+                            exportIds.length === records.records.length
+                          }
+                          onChange={(event) =>
+                            setExportIds(
+                              event.target.checked
+                                ? records.records.map((record) =>
+                                    Number(record.id),
+                                  )
+                                : [],
+                            )
+                          }
+                        />
+                      </th>
+                      {columns.map((column) => (
+                        <th className="p-2" key={column}>
+                          {column}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {records.records.map((record, index) => (
+                      <tr className="border-t" key={String(record.id ?? index)}>
+                        <td className="p-2">
+                          <input
+                            aria-label={`Select record ${String(record.id ?? index)}`}
+                            type="checkbox"
+                            checked={exportIds.includes(Number(record.id))}
+                            onChange={(event) =>
+                              setExportIds((current) =>
+                                event.target.checked
+                                  ? [...current, Number(record.id)]
+                                  : current.filter(
+                                      (id) => id !== Number(record.id),
+                                    ),
+                              )
+                            }
+                          />
+                        </td>
+                        {columns.map((column) => (
+                          <td className="p-2" key={column}>
+                            {String(record[column] ?? "")}
+                          </td>
+                        ))}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+              <div className="flex justify-end gap-2">
+                <Button
+                  variant="outline"
+                  disabled={skip === 0}
+                  onClick={() =>
+                    void loadRecords(active!, Math.max(0, skip - 25))
+                  }
+                >
+                  Previous
+                </Button>
+                <Button
+                  variant="outline"
+                  disabled={skip + 25 >= records.total}
+                  onClick={() => void loadRecords(active!, skip + 25)}
+                >
+                  Next
+                </Button>
+              </div>
+            </Card>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function FilterGroupEditor({
+  group,
+  fields,
+  onChange,
+  nested = false,
+}: {
+  group: FilterGroup;
+  fields: string[];
+  onChange: (group: FilterGroup) => void;
+  nested?: boolean;
+}) {
+  const updateRule = (index: number, rule: FilterRule | FilterGroup) =>
+    onChange({
+      ...group,
+      rules: group.rules.map((item, itemIndex) =>
+        itemIndex === index ? rule : item,
+      ),
+    });
+  const removeRule = (index: number) =>
+    onChange({
+      ...group,
+      rules: group.rules.filter((_, itemIndex) => itemIndex !== index),
+    });
+  const addRule = () =>
+    onChange({
+      ...group,
+      rules: [
+        ...group.rules,
+        {
+          id: crypto.randomUUID(),
+          field: fields[0] ?? "name",
+          operator: "contains",
+          value: "",
+        },
+      ],
+    });
+  const addGroup = () =>
+    onChange({ ...group, rules: [...group.rules, createGroup()] });
+  return (
+    <div
+      className={`space-y-2 rounded border p-3 ${nested ? "ml-3 bg-muted/20" : ""}`}
+    >
+      <div className="flex items-center gap-2 text-sm">
+        <span>Match</span>
+        <Select
+          value={group.operator}
+          onValueChange={(value) =>
+            onChange({ ...group, operator: value as FilterGroup["operator"] })
+          }
+        >
+          <SelectTrigger className="w-24">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="AND">all (AND)</SelectItem>
+            <SelectItem value="OR">any (OR)</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      {group.rules.map((rule, index) =>
+        "rules" in rule ? (
+          <div key={rule.id}>
+            <FilterGroupEditor
+              group={rule}
+              fields={fields}
+              nested
+              onChange={(updated) => updateRule(index, updated)}
+            />
+            <Button size="sm" variant="ghost" onClick={() => removeRule(index)}>
+              Remove group
+            </Button>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-2" key={rule.id}>
+            <Select
+              value={rule.field}
+              onValueChange={(value) =>
+                updateRule(index, { ...rule, field: value })
+              }
+            >
+              <SelectTrigger className="w-36">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {fields.map((field) => (
+                  <SelectItem key={field} value={field}>
+                    {field}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Select
+              value={rule.operator}
+              onValueChange={(value) =>
+                updateRule(index, { ...rule, operator: value })
+              }
+            >
+              <SelectTrigger className="w-40">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {operators.map((operator) => (
+                  <SelectItem key={operator} value={operator}>
+                    {operator.replaceAll("_", " ")}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            {!["is_empty", "is_not_empty"].includes(rule.operator) && (
+              <Input
+                className="w-48"
+                value={rule.value}
+                onChange={(event) =>
+                  updateRule(index, { ...rule, value: event.target.value })
+                }
+                placeholder="Value"
+              />
+            )}
+            <Button size="sm" variant="ghost" onClick={() => removeRule(index)}>
+              Remove
+            </Button>
+          </div>
+        ),
+      )}
+      <div className="flex gap-2">
+        <Button size="sm" variant="outline" onClick={addRule}>
+          Add condition
+        </Button>
+        <Button size="sm" variant="outline" onClick={addGroup}>
+          Add nested group
+        </Button>
+      </div>
+    </div>
+  );
+}

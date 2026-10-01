@@ -61,7 +61,11 @@ export const DealUpdateForm = (props: DealUpdateFormProps) => {
         <Popover
             open={open}
             onOpenChange={setOpen}
-            trigger={<div onClick={() => setOpen(true)}>{props.children}</div> }
+            trigger={
+              <div onClick={() => setOpen(true)} aria-label={props.title}>
+                {props.children}
+              </div>
+            }
         >
             <Card className="min-w-100 py-0 px-0">
                 <div className='min-h-30 max-h-70 overflow-y-auto px-4 py-4'>

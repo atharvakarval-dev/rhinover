@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   UsersRound,
   Settings2,
+  ListFilter,
 } from "lucide-react"
 
 import { NavMain } from "@/components/side-panel/nav-main"
@@ -74,6 +75,11 @@ const data = {
       title: "Custom properties",
       url: "/settings/properties",
       icon: Settings2,
+    },
+    {
+      title: "Saved views",
+      url: "/settings/views",
+      icon: ListFilter,
     },
   ],
 }

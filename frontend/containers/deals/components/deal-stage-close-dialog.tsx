@@ -64,7 +64,10 @@ const DealStageCloseDialog = ({
   const wonForm = useForm<z.infer<typeof wonSchema>>({
     resolver: zodResolver(wonSchema),
     defaultValues: {
-      amount: defaultAmount != null ? String(defaultAmount) : "",
+      amount:
+        defaultAmount !== null && defaultAmount !== undefined
+          ? String(defaultAmount)
+          : "",
       currency: defaultCurrency
         ? [{ label: defaultCurrency, value: defaultCurrency }]
         : [],
@@ -84,7 +87,10 @@ const DealStageCloseDialog = ({
   useEffect(() => {
     if (mode === "won") {
       wonForm.reset({
-        amount: defaultAmount != null ? String(defaultAmount) : "",
+        amount:
+          defaultAmount !== null && defaultAmount !== undefined
+            ? String(defaultAmount)
+            : "",
         currency: defaultCurrency
           ? [{ label: defaultCurrency, value: defaultCurrency }]
           : [],
@@ -94,7 +100,7 @@ const DealStageCloseDialog = ({
     if (mode === "lost") {
       lostForm.reset({ closedLostReason: [], disqualificationNotes: "" });
     }
-  }, [mode]);
+  }, [defaultAmount, defaultCurrency, lostForm, mode, wonForm]);
 
   const submitWon = (values: z.infer<typeof wonSchema>) => {
     if (!stageId) {
@@ -121,7 +127,7 @@ const DealStageCloseDialog = ({
   };
 
   return (
-    <Dialog open={mode != null} onOpenChange={(open) => !open && onClose()}>
+    <Dialog open={mode !== null} onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-w-md">
         <DialogTitle>{isWon ? "Close Won 🏆" : "Close Lost"}</DialogTitle>
         {isWon ? (

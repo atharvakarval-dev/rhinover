@@ -164,7 +164,10 @@ export const useDealUpdateForm = (props: DealUpdateFormProps) => {
     resolver: zodResolver(validationSchema) as Resolver<DealUpdateFormValues>,
     defaultValues: {
       name: data?.name,
-      amount: data?.amount == null ? "" : String(data.amount),
+      amount:
+        data?.amount === null || data?.amount === undefined
+          ? ""
+          : String(data.amount),
       currency: data?.currency
         ? [{ label: data?.currency, value: data?.currency }]
         : [],
@@ -184,7 +187,8 @@ export const useDealUpdateForm = (props: DealUpdateFormProps) => {
         ? [{ label: data.urgency, value: data.urgency }]
         : [],
       decisionMakerAccess:
-        data?.decisionMakerAccess == null
+        data?.decisionMakerAccess === null ||
+        data?.decisionMakerAccess === undefined
           ? []
           : [
               {
@@ -228,7 +232,7 @@ export const useDealUpdateForm = (props: DealUpdateFormProps) => {
       value: stage.id,
     }));
     return pipelineStages;
-  }, [selectedPipeline]);
+  }, [form, selectedPipeline]);
 
   useEffect(() => {
     if (!selectedPipeline?.[0]) {
@@ -252,13 +256,17 @@ export const useDealUpdateForm = (props: DealUpdateFormProps) => {
       case DEAL_FORM_FIELDS.pipeline: {
         const pipelineId = values.pipeline?.[0]?.value;
         const stageId = values.stage?.[0]?.value;
-        if (pipelineId == null || stageId == null) {return;}
+        if (pipelineId === null || pipelineId === undefined || stageId === null || stageId === undefined) {
+          return;
+        }
         payload = { pipelineId, stageId };
         break;
       }
       case DEAL_FORM_FIELDS.amount: {
         const currency = values.currency?.[0]?.value;
-        if (!currency || values.amount == null) {return;}
+        if (!currency || values.amount === null || values.amount === undefined) {
+          return;
+        }
         payload = { amount: parseInt(values.amount, 10), currency };
         break;
       }
@@ -292,7 +300,7 @@ export const useDealUpdateForm = (props: DealUpdateFormProps) => {
       }
       case DEAL_FORM_FIELDS.owner: {
         const ownerId = values.owner?.[0]?.value;
-        if (ownerId == null) {return;}
+        if (ownerId === null || ownerId === undefined) {return;}
         payload = { ownerId };
         break;
       }

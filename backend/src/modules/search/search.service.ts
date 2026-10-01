@@ -1,0 +1,392 @@
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { ClsService } from 'nestjs-cls';
+import { IsNull, Repository } from 'typeorm';
+import { Auth } from '../../common/enums/auth.enum';
+import { CurrentUserContext } from '../../common/interfaces/current-user-context.interface';
+import { Company } from '../companies/entities/company.entity';
+import { Contact } from '../contacts/entities/contact.entity';
+import { Deal } from '../deals/entities/deal.entity';
+import { SavedView } from './entities/saved-view.entity';
+import { RecentlyViewedRecord } from './entities/recently-viewed.entity';
+import { SaveViewDto } from './dto/save-view.dto';
+
+interface ViewFilterRule {
+  field: string;
+  operator: string;
+  value?: unknown;
+}
+
+interface ViewFilterGroup {
+  operator: 'AND' | 'OR';
+  rules: Array<ViewFilterRule | ViewFilterGroup>;
+}
+
+@Injectable()
+export class SearchService {
+  constructor(
+    @InjectRepository(Contact) private readonly contacts: Repository<Contact>,
+    @InjectRepository(Company) private readonly companies: Repository<Company>,
+    @InjectRepository(Deal) private readonly deals: Repository<Deal>,
+    @InjectRepository(SavedView) private readonly views: Repository<SavedView>,
+    @InjectRepository(RecentlyViewedRecord)
+    private readonly recent: Repository<RecentlyViewedRecord>,
+    private readonly cls: ClsService,
+  ) {}
+
+  async search(rawQuery: string) {
+    const user = this.user();
+    const query = rawQuery.trim();
+    if (query.length < 2) return { contacts: [], companies: [], deals: [] };
+    const pattern = `%${query.replace(/[\\%_]/g, '\\$&')}%`;
+    const [contacts, companies, deals] = await Promise.all([
+      this.contacts
+        .createQueryBuilder('c')
+        .where('c.organizationId = :organizationId', {
+          organizationId: user.organizationId,
+        })
+        .andWhere('c.deletedAt IS NULL')
+        .andWhere(
+          `(c.firstName ILIKE :query OR c.lastName ILIKE :query OR c.email ILIKE :query OR CONCAT(c.firstName, ' ', c.lastName) ILIKE :query)`,
+          { query: pattern },
+        )
+        .select(['c.id', 'c.firstName', 'c.lastName', 'c.email'])
+        .orderBy('c.firstName', 'ASC')
+        .take(8)
+        .getMany(),
+      this.companies
+        .createQueryBuilder('c')
+        .where('c.organizationId = :organizationId', {
+          organizationId: user.organizationId,
+        })
+        .andWhere('c.deletedAt IS NULL')
+        .andWhere('(c.name ILIKE :query OR c.domain ILIKE :query)', {
+          query: pattern,
+        })
+        .select(['c.id', 'c.name', 'c.domain'])
+        .orderBy('c.name', 'ASC')
+        .take(8)
+        .getMany(),
+      this.deals
+        .createQueryBuilder('d')
+        .where('d.organizationId = :organizationId', {
+          organizationId: user.organizationId,
+        })
+        .andWhere('d.deletedAt IS NULL')
+        .andWhere('d.name ILIKE :query', { query: pattern })
+        .select(['d.id', 'd.name', 'd.amount', 'd.currency'])
+        .orderBy('d.updatedAt', 'DESC')
+        .take(8)
+        .getMany(),
+    ]);
+    return { contacts, companies, deals };
+  }
+
+  async recordView(objectType: string, recordId: number) {
+    const user = this.user();
+    const records = {
+      contact: this.contacts,
+      company: this.companies,
+      deal: this.deals,
+    };
+    const repository = records[objectType as keyof typeof records];
+    if (!repository) throw new NotFoundException('Record not found.');
+    const record = await repository.findOne({
+      where: {
+        id: recordId,
+        organizationId: user.organizationId,
+        deletedAt: IsNull(),
+      } as never,
+      select: ['id'] as never,
+    });
+    if (!record) throw new NotFoundException('Record not found.');
+    await this.recent.upsert(
+      {
+        organizationId: user.organizationId,
+        userId: user.id,
+        objectType,
+        recordId,
+        accessedAt: new Date(),
+      },
+      ['organizationId', 'userId', 'objectType', 'recordId'],
+    );
+    return { recorded: true };
+  }
+
+  async recentlyViewed() {
+    const user = this.user();
+    const rows = await this.recent.find({
+      where: { organizationId: user.organizationId, userId: user.id },
+      order: { accessedAt: 'DESC' },
+      take: 20,
+    });
+    const resolved = await Promise.all(
+      rows.map(async (row) => {
+        if (row.objectType === 'contact') {
+          const record = await this.contacts.findOne({
+            where: {
+              id: row.recordId,
+              organizationId: user.organizationId,
+              deletedAt: IsNull(),
+            },
+            select: ['id', 'firstName', 'lastName', 'email'],
+          });
+          return record
+            ? {
+                ...row,
+                record: {
+                  id: record.id,
+                  name: `${record.firstName} ${record.lastName ?? ''}`.trim(),
+                  detail: record.email,
+                },
+              }
+            : null;
+        }
+        if (row.objectType === 'company') {
+          const record = await this.companies.findOne({
+            where: {
+              id: row.recordId,
+              organizationId: user.organizationId,
+              deletedAt: IsNull(),
+            },
+            select: ['id', 'name', 'domain'],
+          });
+          return record
+            ? {
+                ...row,
+                record: {
+                  id: record.id,
+                  name: record.name,
+                  detail: record.domain,
+                },
+              }
+            : null;
+        }
+        const record = await this.deals.findOne({
+          where: {
+            id: row.recordId,
+            organizationId: user.organizationId,
+            deletedAt: IsNull(),
+          },
+          select: ['id', 'name'],
+        });
+        return record
+          ? {
+              ...row,
+              record: { id: record.id, name: record.name, detail: 'Deal' },
+            }
+          : null;
+      }),
+    );
+    return resolved.filter((row) => row !== null);
+  }
+
+  async listViews(objectType?: string) {
+    const user = this.user();
+    return this.views
+      .createQueryBuilder('view')
+      .where('view.organizationId = :organizationId', {
+        organizationId: user.organizationId,
+      })
+      .andWhere('(view.createdBy = :userId OR view.visibility = :shared)', {
+        userId: user.id,
+        shared: 'shared',
+      })
+      .andWhere(objectType ? 'view.objectType = :objectType' : '1=1', {
+        objectType,
+      })
+      .orderBy('view.isDefault', 'DESC')
+      .addOrderBy('view.name', 'ASC')
+      .getMany();
+  }
+
+  async viewRecords(id: number, take = 25, skip = 0) {
+    const user = this.user();
+    const view = await this.views.findOne({
+      where: [
+        { id, organizationId: user.organizationId, createdBy: user.id },
+        { id, organizationId: user.organizationId, visibility: 'shared' },
+      ],
+    });
+    if (!view) throw new NotFoundException('Saved view not found.');
+
+    const repository =
+      view.objectType === 'contact'
+        ? this.contacts
+        : view.objectType === 'company'
+          ? this.companies
+          : view.objectType === 'deal'
+            ? this.deals
+            : null;
+    if (!repository)
+      throw new BadRequestException('Unsupported saved view object type.');
+
+    const fields: Record<string, string> = {
+      id: 'record.id',
+      name:
+        view.objectType === 'contact'
+          ? "CONCAT(record.firstName, ' ', COALESCE(record.lastName, ''))"
+          : 'record.name',
+      firstName: view.objectType === 'contact' ? 'record.firstName' : '',
+      lastName: view.objectType === 'contact' ? 'record.lastName' : '',
+      email: view.objectType === 'contact' ? 'record.email' : '',
+      contactNumber:
+        view.objectType === 'contact' ? 'record.contactNumber' : '',
+      companyName: view.objectType === 'contact' ? 'record.companyName' : '',
+      domain: view.objectType === 'company' ? 'record.domain' : '',
+      currency: view.objectType === 'deal' ? 'record.currency' : '',
+      ownerId: 'record.ownerId',
+      amount: view.objectType === 'deal' ? 'record.amount' : '',
+      industry: view.objectType === 'company' ? 'record.industry' : '',
+      createdAt: 'record.createdAt',
+      updatedAt: 'record.updatedAt',
+    };
+    const query = repository
+      .createQueryBuilder('record')
+      .where('record.organizationId = :organizationId', {
+        organizationId: user.organizationId,
+      })
+      .andWhere('record.deletedAt IS NULL');
+    let filterIndex = 0;
+    const compile = (
+      group: ViewFilterGroup,
+    ): { sql: string; parameters: Record<string, unknown> } => {
+      if (
+        !group ||
+        !['AND', 'OR'].includes(group.operator) ||
+        !Array.isArray(group.rules)
+      ) {
+        throw new BadRequestException('Saved view filters are malformed.');
+      }
+      const clauses: string[] = [];
+      const parameters: Record<string, unknown> = {};
+      for (const rule of group.rules) {
+        if ('rules' in rule) {
+          const nested = compile(rule);
+          if (nested.sql) clauses.push(`(${nested.sql})`);
+          Object.assign(parameters, nested.parameters);
+          continue;
+        }
+        const field = fields[rule.field];
+        if (!field)
+          throw new BadRequestException(
+            `Unsupported saved view field: ${rule.field}`,
+          );
+        if (rule.operator === 'is_empty')
+          clauses.push(`(${field} IS NULL OR CAST(${field} AS TEXT) = '')`);
+        else if (rule.operator === 'is_not_empty')
+          clauses.push(
+            `(${field} IS NOT NULL AND CAST(${field} AS TEXT) <> '')`,
+          );
+        else {
+          const parameter = `viewFilter${filterIndex++}`;
+          const comparison: Record<string, string> = {
+            equals: '=',
+            not_equals: '<>',
+            greater_than: '>',
+            less_than: '<',
+          };
+          if (
+            rule.operator === 'contains' ||
+            rule.operator === 'not_contains'
+          ) {
+            clauses.push(
+              `CAST(${field} AS TEXT) ${rule.operator === 'contains' ? 'ILIKE' : 'NOT ILIKE'} :${parameter}`,
+            );
+            const textValue = typeof rule.value === 'string' ? rule.value : '';
+            parameters[parameter] = `%${textValue.replace(/[\\%_]/g, '\\$&')}%`;
+          } else if (comparison[rule.operator]) {
+            clauses.push(`${field} ${comparison[rule.operator]} :${parameter}`);
+            parameters[parameter] = rule.value;
+          } else {
+            throw new BadRequestException(
+              `Unsupported saved view operator: ${rule.operator}`,
+            );
+          }
+        }
+      }
+      return { sql: clauses.join(` ${group.operator} `), parameters };
+    };
+    if (Object.keys(view.filters ?? {}).length > 0) {
+      const filter = compile(view.filters as unknown as ViewFilterGroup);
+      if (filter.sql) query.andWhere(`(${filter.sql})`, filter.parameters);
+    }
+
+    const sort = view.sort?.[0];
+    if (
+      sort &&
+      fields[sort.field] &&
+      ['ASC', 'DESC'].includes(sort.direction)
+    ) {
+      query.orderBy(fields[sort.field], sort.direction);
+    } else {
+      query.orderBy('record.updatedAt', 'DESC');
+    }
+    const pageSize = Math.min(Math.max(Math.trunc(take) || 25, 1), 100);
+    const offset = Math.max(Math.trunc(skip) || 0, 0);
+    const [records, total] = await query
+      .take(pageSize)
+      .skip(offset)
+      .getManyAndCount();
+    return {
+      records,
+      total,
+      take: pageSize,
+      skip: offset,
+      columns: view.columns,
+    };
+  }
+
+  async saveView(dto: SaveViewDto, id?: number) {
+    const user = this.user();
+    if (dto.isDefault)
+      await this.views.update(
+        {
+          organizationId: user.organizationId,
+          createdBy: user.id,
+          objectType: dto.objectType,
+          isDefault: true,
+        },
+        { isDefault: false },
+      );
+    let view = id
+      ? await this.views.findOne({
+          where: {
+            id,
+            organizationId: user.organizationId,
+            createdBy: user.id,
+          },
+        })
+      : null;
+    if (id && !view) throw new NotFoundException('Saved view not found.');
+    view = this.views.create({
+      ...view,
+      ...dto,
+      columns: dto.columns ?? [],
+      sort: dto.sort ?? [],
+      visibility: dto.visibility ?? 'private',
+      organizationId: user.organizationId,
+      createdBy: user.id,
+    });
+    return this.views.save(view);
+  }
+
+  async deleteView(id: number) {
+    const user = this.user();
+    const result = await this.views.delete({
+      id,
+      organizationId: user.organizationId,
+      createdBy: user.id,
+    });
+    if (!result.affected) throw new NotFoundException('Saved view not found.');
+    return { deleted: true };
+  }
+
+  private user() {
+    return this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+  }
+}

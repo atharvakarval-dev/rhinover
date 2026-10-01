@@ -21,7 +21,7 @@ export const useEmailVerification = (props: EmailVerificationProps) => {
   const [secondsLeft, setSecondsLeft] = useState(initialSeconds);
 
   const { mutate: handleEmailVerification, isPending } =
-    useEmailVerificationApi((response) => {
+    useEmailVerificationApi(() => {
       router.replace(ROUTES.LOGIN.url);
     });
 

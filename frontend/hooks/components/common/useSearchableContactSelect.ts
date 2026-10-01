@@ -4,22 +4,23 @@ import { SearchableContactProps } from "@/components/common/searchable-contact-s
 import { useContactSearchApi } from "@/hooks/http-api/contacts/useContactSearchApi";
 
 export const useSearchableContactSelect = (props: SearchableContactProps) => {
+    const { enabled, onLoading, enableDefaultSelect, onSelectionChange } = props;
     const [searchParams, setSearchParams] = useState({take: 10, skip: 0, filter: { query: '' }});
 
-    const { data, isLoading: isSearching } = useContactSearchApi(searchParams, props.enabled);
+    const { data, isLoading: isSearching } = useContactSearchApi(searchParams, enabled);
 
     useEffect(() => {
-        if(props.onLoading) {
-            props.onLoading(isSearching);
+        if(onLoading) {
+            onLoading(isSearching);
         }
-    }, [isSearching]);
+    }, [isSearching, onLoading]);
 
     useEffect(() => {
-        if(props.enableDefaultSelect && data?.contacts && data.contacts.length > 0) {
+        if(enableDefaultSelect && data?.contacts && data.contacts.length > 0) {
             const [{ id, firstName, lastName, email }] = data.contacts;
-            props.onSelectionChange([{ value: id, label: `${firstName} ${lastName} - ${email}` }]);
+            onSelectionChange([{ value: id, label: `${firstName} ${lastName} - ${email}` }]);
         }
-    }, [data]);
+    }, [data, enableDefaultSelect, onSelectionChange]);
 
     const contactsSearchResult = useMemo(() => {
         if(data?.contacts && data.contacts.length > 0) {

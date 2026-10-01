@@ -1,0 +1,85 @@
+import { NotFoundException } from '@nestjs/common';
+import { ClsService } from 'nestjs-cls';
+import { SearchService } from './search.service';
+
+const makeQueryBuilder = (result: unknown[]) => {
+  const builder = {
+    where: jest.fn(),
+    andWhere: jest.fn(),
+    select: jest.fn(),
+    orderBy: jest.fn(),
+    take: jest.fn(),
+    getMany: jest.fn().mockResolvedValue(result),
+  };
+  for (const method of [
+    builder.where,
+    builder.andWhere,
+    builder.select,
+    builder.orderBy,
+    builder.take,
+  ]) {
+    method.mockReturnValue(builder);
+  }
+  return builder;
+};
+
+describe('SearchService', () => {
+  const contactBuilder = makeQueryBuilder([]);
+  const companyBuilder = makeQueryBuilder([]);
+  const dealBuilder = makeQueryBuilder([]);
+  const contacts = {
+    createQueryBuilder: jest.fn(() => contactBuilder),
+    findOne: jest.fn(),
+  };
+  const companies = {
+    createQueryBuilder: jest.fn(() => companyBuilder),
+    findOne: jest.fn(),
+  };
+  const deals = {
+    createQueryBuilder: jest.fn(() => dealBuilder),
+    findOne: jest.fn(),
+  };
+  const views = { createQueryBuilder: jest.fn() };
+  const recent = { upsert: jest.fn() };
+  const cls = {
+    get: jest.fn(() => ({ id: 12, organizationId: 41 })),
+  } as unknown as ClsService;
+  const service = new SearchService(
+    contacts as never,
+    companies as never,
+    deals as never,
+    views as never,
+    recent as never,
+    cls,
+  );
+
+  beforeEach(() => jest.clearAllMocks());
+
+  it('scopes global record searches to the active organization', async () => {
+    await service.search('northwind');
+
+    expect(contactBuilder.where).toHaveBeenCalledWith(
+      'c.organizationId = :organizationId',
+      { organizationId: 41 },
+    );
+    expect(companyBuilder.where).toHaveBeenCalledWith(
+      'c.organizationId = :organizationId',
+      { organizationId: 41 },
+    );
+    expect(dealBuilder.where).toHaveBeenCalledWith(
+      'd.organizationId = :organizationId',
+      { organizationId: 41 },
+    );
+  });
+
+  it('does not record a recently viewed record from another organization', async () => {
+    contacts.findOne.mockResolvedValue(null);
+
+    await expect(service.recordView('contact', 900)).rejects.toBeInstanceOf(
+      NotFoundException,
+    );
+
+    expect(contacts.findOne).toHaveBeenCalled();
+    expect(recent.upsert).not.toHaveBeenCalled();
+  });
+});

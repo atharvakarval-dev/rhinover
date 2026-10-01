@@ -19,16 +19,6 @@ import {
 import { Tab } from "@/components/landing/ui/pricing-tab";
 import { Timeline, type TimelineItem } from "@/components/landing/ui/timeline";
 
-const triggerAvatars = [
-  { text: "A", bg: "bg-purple-500 text-white" },
-  { text: "W", bg: "bg-green-200 text-green-800" },
-  { text: "C", bg: "bg-pink-600 text-white" },
-  { text: "D", bg: "bg-slate-600 text-white" },
-  { text: "E", bg: "bg-rose-500 text-white" },
-  { text: "G", bg: "bg-blue-200 text-blue-800" },
-  { text: "S", bg: "bg-orange-200 text-orange-800" },
-];
-
 export const AutomationSection = () => {
   return (
     <section className="py-24 bg-[#fffcf6] overflow-hidden font-sans">
@@ -284,20 +274,14 @@ function StatusIndicator({
 
 export const AnalyticsSection = () => {
   const [messageIndex, setMessageIndex] = useState(0);
-  const [workflows, setWorkflows] = useState(1247);
 
   useEffect(() => {
     const messageInterval = setInterval(() => {
       setMessageIndex((prev) => (prev + 1) % aiMessages.length);
     }, 2700);
 
-    const workflowInterval = setInterval(() => {
-      setWorkflows((prev) => prev + 1);
-    }, 7200);
-
     return () => {
       clearInterval(messageInterval);
-      clearInterval(workflowInterval);
     };
   }, []);
 

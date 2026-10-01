@@ -5,30 +5,31 @@ import { usePipelinesSearchApi } from "@/hooks/http-api/pipelines/usePipelineSea
 import { getStoredPipeline } from "@/store/local-storage";
 
 export const useSearchablePipelineSelect = (props: SearchablePipelineProps) => {
+  const { enabled, onLoading, enableDefaultSelect, onSelectionChange } = props;
   const [searchQuery, setSearchQuery] = useState("");
 
   const { data, isLoading: isSearching } = usePipelinesSearchApi(
     { query: searchQuery },
-    props.enabled,
+    enabled,
   );
 
   useEffect(() => {
-    if (props.onLoading) {
-      props.onLoading(isSearching);
+    if (onLoading) {
+      onLoading(isSearching);
     }
-  }, [isSearching]);
+  }, [isSearching, onLoading]);
 
   useEffect(() => {
     if (
-      props.enableDefaultSelect &&
+      enableDefaultSelect &&
       data?.pipelines &&
       data.pipelines.length > 0
     ) {
       const locallyStoredPipeline = getStoredPipeline();
       if (locallyStoredPipeline) {
-        props.onSelectionChange([locallyStoredPipeline]);
+        onSelectionChange([locallyStoredPipeline]);
       } else {
-        props.onSelectionChange([
+        onSelectionChange([
           {
             value: data.pipelines[0].id,
             label: data.pipelines[0].name,
@@ -37,7 +38,7 @@ export const useSearchablePipelineSelect = (props: SearchablePipelineProps) => {
         ]);
       }
     }
-  }, [data]);
+  }, [data, enableDefaultSelect, onSelectionChange]);
 
   const pipelinesSearchResult = useMemo(() => {
     if (data?.pipelines && data.pipelines.length > 0) {

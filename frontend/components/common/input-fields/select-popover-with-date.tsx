@@ -100,7 +100,15 @@ export const SelectPopoverWithDate = <T extends SelectPanenlOption>(
                 selected={selectedDate}
                 onSelect={(date) => {
                   onChange(
-                    date ? [{ label: date.toISOString(), value: date, type: selectDateValue } as T] : []
+                  date
+                    ? [
+                        {
+                          label: date.toISOString(),
+                          value: date,
+                          type: selectDateValue,
+                        } as T,
+                      ]
+                    : []
                   );
                   setOpen(false);
                 }}

@@ -12,8 +12,9 @@ export interface EmailVerificationProps {
 }
 
 const EmailVerificationForm = (props: EmailVerificationProps) => {
+  const { onSuccess, email } = props;
   const { form, onSubmit, isPending, onResendOtp, formatTime, secondsLeft } =
-    useEmailVerification(props);
+    useEmailVerification({ onSuccess, email });
 
   return (
     <FormContainer

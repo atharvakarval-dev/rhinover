@@ -17,8 +17,9 @@ export interface CompanyFormProps {
 }
 
 export const CompanyForm = (props: CompanyFormProps) => {
+  const { onClose } = props;
   const { form, onSubmit, open, setOpen, isPending, handleClose, isCompanyUpdating } =
-    useCompanyForm(props);
+    useCompanyForm({ ...props, onClose });
 
   return (
     <Drawer open={open} onClose={() => handleClose()} direction="right">

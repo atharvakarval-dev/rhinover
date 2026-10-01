@@ -66,7 +66,7 @@ export const useDealPipelineUpdateForm = () => {
       value: stage.id,
     }));
     return pipelineStages;
-  }, [selectedPipeline]);
+  }, [form, selectedPipeline]);
 
   useEffect(() => {
     if (!selectedPipeline?.[0]) {

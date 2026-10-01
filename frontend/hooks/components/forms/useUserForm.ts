@@ -78,7 +78,7 @@ export const useUserForm = (props: UserFormProps) => {
         isActive: [activeStatus],
       });
     }
-  }, [userDetail]);
+  }, [form, userDetail]);
 
   const onSubmit = (values: z.infer<typeof userCreateSchema>) => {
     const [{ value: role }] = values.role;

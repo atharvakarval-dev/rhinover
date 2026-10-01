@@ -114,7 +114,7 @@ export const useDealCreateForm = (
           ({ label: stage.name, value: stage.id })
         );
         return pipelineStages;
-    }, [selectedPipeline]);
+    }, [form, selectedPipeline]);
 
     useEffect(() => {
         const currentSelectedStage = form.getValues('stage');

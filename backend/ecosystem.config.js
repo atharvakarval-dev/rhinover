@@ -1,7 +1,7 @@
 module.exports = {
   apps: [
     {
-      name: 'magnetcx-backend',
+      name: 'rhinover-backend',
       script: 'dist/main.js',
       exec_mode: 'cluster',
       instances: 1,

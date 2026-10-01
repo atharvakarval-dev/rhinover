@@ -101,11 +101,11 @@ export const useContactForm = (props: ContactFormProps) => {
         ],
       });
     }
-  }, [contactDetail]);
+  }, [contactDetail, form]);
 
   const onSubmit = (values: z.infer<typeof contactCreateSchema>) => {
     const [{ value } = {}] = values.owner;
-    if (value == null) {return;}
+    if (value === null || value === undefined) {return;}
     const associatedCompanyId = values.associatedCompany?.[0]?.value;
     const payload = {
       firstName: values.firstName,
@@ -128,7 +128,7 @@ export const useContactForm = (props: ContactFormProps) => {
     } else {
       createContact({
         ...payload,
-        ...(associatedCompanyId != null
+        ...(associatedCompanyId !== null && associatedCompanyId !== undefined
           ? { companyId: associatedCompanyId }
           : {}),
       });

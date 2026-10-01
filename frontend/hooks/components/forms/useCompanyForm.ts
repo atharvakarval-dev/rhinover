@@ -60,7 +60,7 @@ export const useCompanyForm = (props: CompanyFormProps) => {
         ],
       });
     }
-  }, [companyDetail, props.id]);
+  }, [companyDetail, form, props.id]);
 
   const { mutate: createCompany, isPending } = useCompanyCreateApi((data) => {
     setOpen(false);
@@ -81,7 +81,7 @@ export const useCompanyForm = (props: CompanyFormProps) => {
 
   const onSubmit = (values: z.infer<typeof companyCreateSchema>) => {
     const [{ value } = {}] = values.owner;
-    if (value == null) {return;}
+    if (value === null || value === undefined) {return;}
     const payload = {
       name: values.name,
       domain: values.domain,

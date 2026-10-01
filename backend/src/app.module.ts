@@ -26,6 +26,7 @@ import { NotificationModule } from './modules/notifications/notification.module'
 import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { AssociationModule } from './modules/associations/association.module';
 import { CustomPropertyModule } from './modules/custom-properties/custom-property.module';
+import { SearchModule } from './modules/search/search.module';
 
 @Module({
   imports: [
@@ -57,6 +58,7 @@ import { CustomPropertyModule } from './modules/custom-properties/custom-propert
     DashboardModule,
     AssociationModule,
     CustomPropertyModule,
+    SearchModule,
   ],
   controllers: [AppController],
   providers: [AppService, BaseEntitySubscriber],

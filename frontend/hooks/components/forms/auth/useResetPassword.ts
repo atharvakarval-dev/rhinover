@@ -61,7 +61,11 @@ export const useResetPasswordForm = () => {
   });
 
   const onSubmit = async (values: z.infer<typeof resetPasswordSchema>) => {
-    const { confirmPassword, ...body } = values;
+    const body = {
+      email: values.email,
+      otpCode: values.otpCode,
+      newPassword: values.newPassword,
+    };
     handleResetPassword(body);
   };
 

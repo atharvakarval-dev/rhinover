@@ -18,6 +18,7 @@ export interface ContactFormProps {
 }
 
 export const ContactForm = (props: ContactFormProps) => {
+  const { onClose } = props;
   const {
     form,
     onSubmit,
@@ -27,7 +28,7 @@ export const ContactForm = (props: ContactFormProps) => {
     isPending,
     handleClose,
     isContactUpdating,
-  } = useContactForm(props);
+  } = useContactForm({ ...props, onClose });
 
   return (
     <Drawer open={open} onClose={() => handleClose()} direction="right">

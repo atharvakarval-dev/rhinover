@@ -4,22 +4,23 @@ import { SearchableCompanyProps } from "@/components/common/searchable-company-s
 import { useCompanySearchApi } from "@/hooks/http-api/companies/useCompanySearchApi";
 
 export const useSearchableCompanySelect = (props: SearchableCompanyProps) => {
+    const { enabled, onLoading, enableDefaultSelect, onSelectionChange } = props;
     const [searchParams, setSearchParams] = useState({take: 10, skip: 0, filter: { query: '' }});
 
-    const { data, isLoading: isSearching } = useCompanySearchApi(searchParams, props.enabled);
+    const { data, isLoading: isSearching } = useCompanySearchApi(searchParams, enabled);
 
     useEffect(() => {
-        if(props.onLoading) {
-            props.onLoading(isSearching);
+        if(onLoading) {
+            onLoading(isSearching);
         }
-    }, [isSearching]);
+    }, [isSearching, onLoading]);
 
     useEffect(() => {
-        if(props.enableDefaultSelect && data?.companies && data.companies.length > 0) {
+        if(enableDefaultSelect && data?.companies && data.companies.length > 0) {
             const [{ id, name, domain }] = data.companies;
-            props.onSelectionChange([{ value: id, label: `${name} - ${domain}` }]);
+            onSelectionChange([{ value: id, label: `${name} - ${domain}` }]);
         }
-    }, [data]);
+    }, [data, enableDefaultSelect, onSelectionChange]);
 
     const companiesSearchResult = useMemo(() => {
         if(data?.companies && data.companies.length > 0) {

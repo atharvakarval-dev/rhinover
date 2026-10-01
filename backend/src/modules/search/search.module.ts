@@ -1,0 +1,24 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { Company } from '../companies/entities/company.entity';
+import { Contact } from '../contacts/entities/contact.entity';
+import { Deal } from '../deals/entities/deal.entity';
+import { RecentlyViewedRecord } from './entities/recently-viewed.entity';
+import { SavedView } from './entities/saved-view.entity';
+import { SearchController } from './search.controller';
+import { SearchService } from './search.service';
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([
+      Contact,
+      Company,
+      Deal,
+      SavedView,
+      RecentlyViewedRecord,
+    ]),
+  ],
+  controllers: [SearchController],
+  providers: [SearchService],
+})
+export class SearchModule {}

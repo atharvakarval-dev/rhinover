@@ -18,8 +18,9 @@ export interface UserFormProps {
 }
 
 export const UserForm = (props: UserFormProps) => {
+  const { onClose } = props;
   const { form, onSubmit, open, setOpen, isPending, isUpdating, handleClose } =
-    useUserForm(props);
+    useUserForm({ ...props, onClose });
 
   return (
     <Drawer open={open} onClose={() => handleClose()} direction="right">

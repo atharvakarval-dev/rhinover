@@ -1,17 +1,6 @@
 
 import { NoData } from "../components/no-data";
 
-const filters: any = [
-  {
-    label: 'Created between',
-    type: 'daterange',
-    name: 'created_between',
-    props: {
-      placeholder: 'Selected created date range'
-    }
-  },
-];
-
 const EmailsTab = () => {
     return (
         <>

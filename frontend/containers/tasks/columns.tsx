@@ -6,13 +6,6 @@ import { DATE_TIME_FORMAT } from "@/constants/utils"
 import { TaskDetailType } from "@/services/tasks/itasks-service"
 import { formatDateAndTime } from "@/utils/date"
 
-interface AssociatedTo {
-  link: string | null;
-  linkText: string | null;
-  label: string | null;
-  text:  string | null;
-}
-
 export const columns: ColumnDef<TaskDetailType>[] = [
   {
     accessorKey: "title",

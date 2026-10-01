@@ -25,12 +25,17 @@ export interface DealCreateFormProps {
 }
 
 export const DealCreateForm = (props: DealCreateFormProps) => {
+    const { defaultPipeline, defaultStage } = props;
     const {
       form, selectedPipelineStages, onSubmit, open, setOpen, isPending
-    } = useDealCreateForm(props);
+    } = useDealCreateForm({ ...props, defaultPipeline, defaultStage });
 
     return (
-        <Drawer open={open} onClose={() => { !isPending && setOpen(false) }} direction="right" >
+        <Drawer open={open} onClose={() => {
+          if (!isPending) {
+            setOpen(false);
+          }
+        }} direction="right" >
             <Button onClick={() => setOpen(true) } variant="outline" className={props.triggerClassName} >
                 {props.children}
             </Button>
@@ -43,7 +48,7 @@ export const DealCreateForm = (props: DealCreateFormProps) => {
                         size="sm"
                         className="cursor-pointer"
                         color="primaryForeground"
-                        onClick={(e) => {
+                        onClick={() => {
                             setOpen(false)
                         }}
                     />

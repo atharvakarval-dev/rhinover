@@ -148,7 +148,7 @@ const DealsDetail = () => {
                             <LabelValue label='Primary Use Case' value={data?.primaryUseCase || '--'} className='mb-2' />
                             <LabelValue label='Pain / Desired Outcome' value={data?.painDesiredOutcome || '--'} className='mb-2' />
                             <LabelValue label='Urgency' value={data?.urgency || '--'} className='mb-2' />
-                            <LabelValue label='Decision Maker Access' value={data?.decisionMakerAccess == null ? '--' : data.decisionMakerAccess ? 'Yes' : 'No'} className='mb-2' />
+                            <LabelValue label='Decision Maker Access' value={data?.decisionMakerAccess === null || data?.decisionMakerAccess === undefined ? '--' : data.decisionMakerAccess ? 'Yes' : 'No'} className='mb-2' />
                             <LabelValue label='Budget / Strategic Value' value={data?.budgetStrategicValue || '--'} className='mb-2' />
                             <LabelValue label='Partnership Capacity' value={data?.partnershipCapacity || '--'} className='mb-2' />
                         </div>

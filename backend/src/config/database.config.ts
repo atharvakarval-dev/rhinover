@@ -10,6 +10,12 @@ export const getTypeOrmConfig = (
   username: configService.get<string>('DB_USERNAME'),
   password: configService.get<string>('DB_PASSWORD'),
   database: configService.get<string>('DB_NAME'),
+  ssl:
+    configService.get<string>('DB_SSL') === 'false'
+      ? false
+      : {
+          rejectUnauthorized: false,
+        },
   entities: [__dirname + '/../**/*.entity{.ts,.js}'],
   migrations: [__dirname + '/../migrations/*{.ts,.js}'],
   migrationsTableName: 'typeorm_migrations',

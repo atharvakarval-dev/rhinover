@@ -65,8 +65,6 @@ export const columns: ColumnDef<UserDetailType>[] = [
   {
     id: "actions",
     cell: ({ row, table }) => {
-      const payment = row.original;
-
       return (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
