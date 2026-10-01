@@ -32,9 +32,10 @@ Continue with Phase 2 Module 3, Lists and Segments. Keep the ticket timeline ada
 - Added tenant-scoped global search for contacts, companies, and deals. Search results omit archived records and use bounded result counts.
 - Added a Ctrl/Cmd+K palette for CRM records, workspace settings, actions, and recent records. Contact, company, and deal detail visits are recorded per user and tenant.
 - Added saved view APIs and UI for private/shared/default views, nested AND/OR conditions, draggable columns, server-side filtering/sorting/pagination, and CSV export of selected or current-page rows.
-- Added additive migration `AddSearchViews1790890244000`, applied to `rhinover_scratch` and the populated development database. Scratch migration discovery lists all five migrations applied; scratch schema logging reports no drift.
-- Added service tests for tenant-scoped search and rejecting recently viewed records outside the active organization. Backend build/lint and unit tests pass; frontend build, type check, and lint pass.
-- Still outstanding: primary list page integration for saved views/column selection, bulk assign/update/tag/delete/sequence actions, and application-wide server-side sort controls. These will be extended with later module object types and action APIs.
+- Added additive migrations `AddSearchViews1790890244000`, `AddRecordTags1790890245000`, and `RecordTagOrganizationForeignKey1790890246000`; applied them to `rhinover_scratch` and the populated development database. Scratch schema logging reports no drift.
+- Added bulk owner assignment with organization membership validation, allowlisted property updates, tenant-scoped tags, and soft archive for contacts, companies, and deals. Saved-view results include record tags.
+- Added service tests for tenant-scoped search, recently viewed records, and bulk action isolation. Backend build/lint/unit/e2e and frontend build/type-check/lint pass; full frontend lint retains two existing shared-component warnings.
+- Still outstanding: sequence enrollment (there is no sequence subsystem yet), saved-view integration in each primary list page, and custom-property bulk updates. The saved view page already provides nested filters, private/shared/default state, column ordering, paginated results, selection, and CSV export.
 
 ## Phase 2, Module 1: Custom properties (in progress)
 

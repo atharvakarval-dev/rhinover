@@ -1,0 +1,19 @@
+[build]
+  command = "npm install && npm run build"
+  publish = ".next"
+
+[build.environment]
+  NODE_VERSION = "20"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+
+# This is the MAGIC that creates the Virtual Merge!
+# Any request that the landing page doesn't recognize (like /login, /dashboard, /api)
+# will be transparently fetched from your Web App.
+[[redirects]]
+  from = "/*"
+  to = "https://rhinover-app.netlify.app/:splat"
+  status = 200
+  force = false
