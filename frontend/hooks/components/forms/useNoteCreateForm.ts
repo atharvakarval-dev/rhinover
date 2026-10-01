@@ -34,19 +34,7 @@ const noteCreateSchema = z.object({
   ),
   isPinned: z.boolean(),
   tagsText: z.string(),
-  mentionsText: z
-    .string()
-    .refine(
-      (value) =>
-        value.trim() === "" ||
-        value
-          .split(",")
-          .every(
-            (part) =>
-              Number.isInteger(Number(part.trim())) && Number(part.trim()) > 0,
-          ),
-      "Mentioned user IDs must be positive numbers separated by commas.",
-    ),
+  mentionUserIds: z.array(z.number().int().positive()),
 });
 
 const defaultValues = {
@@ -55,14 +43,15 @@ const defaultValues = {
   uploadedFiles: [],
   isPinned: false,
   tagsText: "",
-  mentionsText: "",
+  mentionUserIds: [],
 };
 
 export const useNoteCreateForm = (props: NoteFormProps) => {
   const [open, setOpen] = useState(false);
-  const params: any = useParams();
+  const { onSuccess, note } = props;
+  const params = useParams<{ id: string }>();
 
-  const { data: dealDetail } = useFetchDealDetailApi(params.id);
+  const { data: dealDetail } = useFetchDealDetailApi(Number(params.id));
 
   const form = useForm<z.infer<typeof noteCreateSchema>>({
     resolver: zodResolver(noteCreateSchema),
@@ -70,20 +59,19 @@ export const useNoteCreateForm = (props: NoteFormProps) => {
   });
 
   const handleClose = useCallback(() => {
-    props.onSuccess?.();
+    onSuccess?.();
     setOpen(false);
     form.reset(defaultValues);
-  }, [form, props.onSuccess]);
+  }, [form, onSuccess]);
 
   const { mutate: handleNoteCreate, isPending } = useNoteCreateApi(handleClose);
-  const { mutate: handleNoteUpdate, isPending: isUpdating } =
-    useNoteUpdateApi(handleClose);
+  const { mutate: handleNoteUpdate } = useNoteUpdateApi(handleClose);
 
   useEffect(() => {
-    if (props.note) {
+    if (note) {
       const associations: z.infer<typeof noteCreateSchema>["associations"] = [];
-      if (props.note?.associations?.deals) {
-        props.note?.associations?.deals.forEach((deal) => {
+      if (note.associations?.deals) {
+        note.associations.deals.forEach((deal) => {
           associations.push({
             id: deal.id,
             name: deal.name,
@@ -91,8 +79,8 @@ export const useNoteCreateForm = (props: NoteFormProps) => {
           });
         });
       }
-      if (props.note?.associations?.contacts) {
-        props.note?.associations?.contacts.forEach((contact) => {
+      if (note.associations?.contacts) {
+        note.associations.contacts.forEach((contact) => {
           associations.push({
             id: contact.id,
             firstName: contact.firstName,
@@ -101,8 +89,8 @@ export const useNoteCreateForm = (props: NoteFormProps) => {
           });
         });
       }
-      if (props.note?.associations?.companies) {
-        props.note?.associations?.companies.forEach((company) => {
+      if (note.associations?.companies) {
+        note.associations.companies.forEach((company) => {
           associations.push({
             id: company.id,
             name: company.name,
@@ -110,19 +98,16 @@ export const useNoteCreateForm = (props: NoteFormProps) => {
           });
         });
       }
-      form.setValue("note", props.note?.note || "");
+      form.setValue("note", note.note || "");
       form.setValue("associations", associations);
-      form.setValue("isPinned", props.note.isPinned ?? false);
-      form.setValue("tagsText", props.note.tags?.join(", ") ?? "");
-      form.setValue(
-        "mentionsText",
-        props.note.mentionUserIds?.join(", ") ?? "",
-      );
+      form.setValue("isPinned", note.isPinned ?? false);
+      form.setValue("tagsText", note.tags?.join(", ") ?? "");
+      form.setValue("mentionUserIds", note.mentionUserIds ?? []);
     }
-  }, [props.note, form]);
+  }, [note, form]);
 
   useEffect(() => {
-    if (!props.note && open && dealDetail?.id) {
+    if (!note && open && dealDetail?.id) {
       form.setValue("associations", [
         {
           id: dealDetail.id,
@@ -131,7 +116,7 @@ export const useNoteCreateForm = (props: NoteFormProps) => {
         },
       ]);
     }
-  }, [dealDetail, form, props.note, open]);
+  }, [dealDetail, form, note, open]);
 
   const onSubmit = (values: z.infer<typeof noteCreateSchema>) => {
     const associations = values.associations.map((association) => ({
@@ -147,14 +132,12 @@ export const useNoteCreateForm = (props: NoteFormProps) => {
         .split(",")
         .map((tag) => tag.trim())
         .filter(Boolean),
-      mentions: values.mentionsText.trim()
-        ? values.mentionsText.split(",").map((id) => Number(id.trim()))
-        : [],
+      mentions: values.mentionUserIds,
       ...(values.uploadedFiles.length > 0 && { files: values.uploadedFiles }),
     };
 
-    if (props.note) {
-      handleNoteUpdate({ ...payload, id: props.note.id });
+    if (note) {
+      handleNoteUpdate({ ...payload, id: note.id });
     } else {
       handleNoteCreate(payload);
     }
