@@ -88,6 +88,16 @@ export interface TaskDeleteRequestType {
 
 export type TaskDeleteResponseType = Response<Record<string, unknown>>;
 
+export interface TaskQueueSummary {
+  id: number;
+  name: string;
+  taskCount: number;
+  createdAt: string;
+}
+
+export type TaskQueueListResponse = Response<{ queues: TaskQueueSummary[] }>;
+export type TaskQueueTasksResponse = Response<{ tasks: TaskDetailType[] }>;
+
 export interface TaskAssociationAssignRequestType {
   id: number;
   trackableId: number;

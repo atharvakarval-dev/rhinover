@@ -15,6 +15,8 @@ import {
   TaskAssociationAssignResponseType,
   TaskAssociationRemoveRequestType,
   TaskAssociationRemoveResponseType,
+  TaskQueueListResponse,
+  TaskQueueTasksResponse,
 } from "./itasks-service";
 
 export const taskCreateService = (
@@ -76,4 +78,34 @@ export const taskAssociationRemoveService = (
   handleRequest(
     "delete",
     `${apiEndpoints.tasks}/${body.id}/associations/${body.associationId}`,
+  );
+
+export const taskQueuesService = (): Promise<TaskQueueListResponse> =>
+  handleRequest("get", `${apiEndpoints.tasks}/queues`);
+
+export const createTaskQueueService = (
+  name: string,
+): Promise<Record<string, unknown>> =>
+  handleRequest("post", `${apiEndpoints.tasks}/queues`, { name });
+
+export const taskQueueTasksService = (
+  queueId: number,
+): Promise<TaskQueueTasksResponse> =>
+  handleRequest("get", `${apiEndpoints.tasks}/queues/${queueId}/tasks`);
+
+export const addTaskToQueueService = (
+  queueId: number,
+  taskId: number,
+): Promise<Record<string, unknown>> =>
+  handleRequest("post", `${apiEndpoints.tasks}/queues/${queueId}/tasks`, {
+    taskId,
+  });
+
+export const removeTaskFromQueueService = (
+  queueId: number,
+  taskId: number,
+): Promise<Record<string, unknown>> =>
+  handleRequest(
+    "delete",
+    `${apiEndpoints.tasks}/queues/${queueId}/tasks/${taskId}`,
   );

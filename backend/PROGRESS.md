@@ -13,7 +13,18 @@
 
 ## Next
 
-Finish project-wide lint cleanup and final migration verification, then begin the remaining Phase 2 modules in order.
+Continue with Phase 2 Module 2, Search and Views, after the Activity Timeline's remaining shared frontend lint warnings are cleared. Keep the ticket timeline adapter for Module 13, when the ticket object exists.
+
+## Phase 2, Module 1: Activity timeline (in progress)
+
+- Added a tenant-scoped unified timeline endpoint for contacts, companies, and deals, with activity-type filters, stable cursor pagination, actor details, note/task/email rows, and call/meeting rows.
+- Added call and meeting logging with subject, outcome, duration, optional HTTP(S) recording link, and notes. Added record follow/unfollow/status endpoints and a follow control in the record timeline UI.
+- Extended notes with pinned state, tags, and tenant-member mentions. Mentioned users receive in-app notifications; timeline rows show the pin and tags.
+- Extended recurring tasks, completion-based next-task creation, and a My Tasks endpoint/view. Existing task priority and reminder fields remain available.
+- Added organization-scoped task queues with create/list, ordered task membership, add/remove, and a task-page queue manager. Queue and task lookups are checked against the active organization.
+- Added migrations `AddActivityTimelineNoteFields1790890242353` and `AddTaskQueues1790890243000`. Both apply on `rhinover_scratch`; migration discovery reports them applied, and TypeORM schema logging reports no drift.
+- Current backend gates: build, lint, 5 unit suites / 12 tests, and 5 e2e suites / 14 tests with `--detectOpenHandles` pass. Frontend production build and `tsc --noEmit` pass. The full frontend lint command exits 0 but still prints existing warnings across shared components and screens; the new timeline, contact/company integrations, and task queue UI pass targeted lint.
+- Still outstanding: clear repository-wide frontend lint warnings; apply and verify additive migrations against the configured populated development database while preserving its rows; add ticket rows when Module 13 introduces tickets. Module 1 remains open until the required final gates are green.
 
 ## Phase 2, Module 1: Custom properties (in progress)
 
@@ -28,22 +39,25 @@ Finish project-wide lint cleanup and final migration verification, then begin th
 
 ## Phase 2 module tracker
 
-1. Custom properties — in progress (see above)
-2. Activity timeline — existing notes/tasks/emails need extension
-3. Search and views — not started
-4. Lists/segments — not started
-5. Import/export and data quality — not started
-6. RBAC deepening — not started
-7. Products and quotes — not started
-8. Deal approvals — not started
-9. Lead management — not started
-10. Calendar and meetings — not started
-11. Automation — not started
-12. Reporting and forecasting — not started
-13. AI assist — not started
-14. Support tickets — not started
-15. Documents and sales enablement — not started
-16. Custom objects — not started
-17. Platform and security — not started
-18. SaaS and white-label — not started
-19. UX polish — not started
+1. Activity timeline — in progress (see above)
+2. Search and views — not started
+3. Lists and segments — not started
+4. Import/export and data quality — not started
+5. RBAC deepening — not started
+6. Products and quotes — not started
+7. Deal approvals — not started
+8. Lead management — not started
+9. Calendar and meetings — not started
+10. Automation — not started
+11. Reporting and forecasting — not started
+12. AI assist — not started
+13. Support tickets — not started
+14. Documents and sales enablement — not started
+15. Custom objects — not started
+16. Marketing Lite — not started
+17. Customer portal — not started
+18. Platform and security — not started
+19. SaaS and white-label — not started
+20. UX polish — not started
+
+Custom properties — in progress as a supporting foundation (see earlier section): edit/archive, list columns and filters, import mapping, and a development seed remain.

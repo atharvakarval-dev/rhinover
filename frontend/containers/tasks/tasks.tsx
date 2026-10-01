@@ -4,14 +4,15 @@ import React from "react";
 
 import { Container } from "@/components/common/container";
 import { DataTable } from "@/components/common/data-table/data-table";
+import { Button } from "@/components/ui/button";
 import { PAGINATION_DEFAULT } from "@/constants/data-table";
 import { useList } from "@/hooks/common/useList";
 import { useTasksListApi } from "@/hooks/http-api/tasks/useTasksListApi";
 
 import { columns } from "./columns";
 import { TaskCreateDrawer } from "./task-create-drawer";
+import { TaskQueuesPanel } from "./task-queues-panel";
 import { TaskUpdateDrawer } from "./task-update-drawer";
-import { Button } from "@/components/ui/button";
 
 const Tasks = () => {
   const {
@@ -70,6 +71,7 @@ const Tasks = () => {
         id={typeof editItemId === "number" ? editItemId : 0}
         onUpdateSuccess={handleUpdateSuccess}
       />
+      <TaskQueuesPanel availableTasks={data?.tasks ?? []} />
     </Container>
   );
 };
