@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React from 'react';
+
 import { Drawer as UIDrawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
-import { Button } from '@/components/ui/button';
 
 type IProps = React.ComponentPropsWithoutRef<typeof UIDrawer> & {
   className?: string;

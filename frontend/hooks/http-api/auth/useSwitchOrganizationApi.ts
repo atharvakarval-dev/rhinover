@@ -1,7 +1,8 @@
+import { useMutation } from '@tanstack/react-query';
+
 import { Response } from '@/config/http-api/http-api.d';
 import { apiEndpoints } from '@/constants/api-endpoints';
 import handleRequest from '@/services/api-service';
-import { useMutation } from '@tanstack/react-query';
 import { OrganizationSummary } from '@/services/auth-service/iauth-service';
 
 export interface SwitchOrganizationRequest {

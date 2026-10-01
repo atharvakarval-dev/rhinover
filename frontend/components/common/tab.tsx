@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+
 import { Text } from "@/components/common/text";
 import { cn } from '@/lib/utils';
 
@@ -42,7 +43,7 @@ export const Tab = (props: TabsProps) => {
                         )}
                     >
                         <Text weight="light">{tab.label}</Text>
-                    </div>        
+                    </div>
                 )
             })}
         </div>

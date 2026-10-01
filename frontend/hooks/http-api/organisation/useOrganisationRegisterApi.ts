@@ -1,6 +1,7 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
 import { OrganisationRegisterRequestType, OrganisationRegisterResponseType } from "@/services/organisation-service/iorganisation-service";
 import { createOrganizationService } from "@/services/organisation-service/organisation-service";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useOrganisationRegisterApi = (onSuccess: (response: OrganisationRegisterResponseType) => void ) => {
     const queryClient = useQueryClient();

@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback } from 'react';
+
 import { SelectOption } from '@/components/common/searchable-select';
 
 interface UseAsyncSearchProps {
@@ -13,7 +14,7 @@ export const useAsyncSearch = ({ onSearch, debounceMs = 300 }: UseAsyncSearchPro
 
   const handleSearchTermChange = useCallback((term: string) => {
     setSearchTerm(term);
-    
+
     if (debounceRef.current) {
       clearTimeout(debounceRef.current);
     }

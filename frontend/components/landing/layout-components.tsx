@@ -1,11 +1,13 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
-import { Button } from "@/components/landing/ui/button";
-import { ArrowRight, Menu, X } from "lucide-react";
+
 import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
+import { Menu, X } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+
+import { Button } from "@/components/landing/ui/button";
 
 export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
@@ -118,11 +120,11 @@ export const Footer = () => {
           <div className="flex gap-4">
             {/* Social Icons Placeholder */}
             {[1, 2, 3].map((i) => (
-              <div key={i} className="w-8 h-8 rounded-full bg-zinc-200 flex items-center justify-center hover:bg-zinc-300 cursor-pointer transition-colors"></div>
+              <div key={i} className="w-8 h-8 rounded-full bg-zinc-200 flex items-center justify-center hover:bg-zinc-300 cursor-pointer transition-colors" />
             ))}
           </div>
         </div>
-        
+
         <div>
           <h4 className="font-semibold text-white mb-4">Product</h4>
           <ul className="space-y-3">
@@ -131,7 +133,7 @@ export const Footer = () => {
             ))}
           </ul>
         </div>
-        
+
         <div>
           <h4 className="font-semibold text-white mb-4">Company</h4>
           <ul className="space-y-3">
@@ -161,7 +163,7 @@ export const Footer = () => {
 export const CTA = () => {
   return (
     <section className="py-32 bg-[#032125] text-center font-sans overflow-hidden relative">
-      <div className="absolute inset-0 bg-[#00191c] opacity-50"></div>
+      <div className="absolute inset-0 bg-[#00191c] opacity-50" />
       <div className="max-w-4xl mx-auto px-6 md:px-12 relative z-10">
         <h2 className="text-5xl md:text-[64px] leading-[1.05] font-medium tracking-tight mb-8 text-[#ffffff]">
           Build the system behind your growth.

@@ -7,26 +7,30 @@ import { IS_PUBLIC_KEY } from '../../common/decorators/public.decorator';
 
 @Injectable()
 export class JwtAuthGuard extends AuthGuard('jwt') {
-    constructor(
-        private readonly cls: ClsService,
-        private readonly reflector: Reflector,
-    ) {
-        super();
-    }
+  constructor(
+    private readonly cls: ClsService,
+    private readonly reflector: Reflector,
+  ) {
+    super();
+  }
 
-    canActivate(context: ExecutionContext) {
-        const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
-            context.getHandler(),
-            context.getClass(),
-        ]);
-        if (isPublic) {
-            return true;
-        }
-        return super.canActivate(context);
+  canActivate(context: ExecutionContext) {
+    const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
+      context.getHandler(),
+      context.getClass(),
+    ]);
+    if (isPublic) {
+      return true;
     }
+    return super.canActivate(context);
+  }
 
-    handleRequest(err: any, user: any, info: any, context: ExecutionContext) {
-        if (user) this.cls.set(Auth.CURRENT_USER, { id: user.id, organizationId: user.organizationId });
-        return super.handleRequest(err, user, info, context);
-    }
+  handleRequest(err: any, user: any, info: any, context: ExecutionContext) {
+    if (user)
+      this.cls.set(Auth.CURRENT_USER, {
+        id: user.id,
+        organizationId: user.organizationId,
+      });
+    return super.handleRequest(err, user, info, context);
+  }
 }

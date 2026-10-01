@@ -1,6 +1,7 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+
 import { dealCreateService } from "@/services/deals/deals-service";
 import { DealsCreateRequestType, DealsCreateResponseType } from "@/services/deals/ideals-service";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 export const useDealsCreateApi = (onSuccess: (response: DealsCreateResponseType) => void) => {
     const queryClient = useQueryClient();

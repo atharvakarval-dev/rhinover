@@ -1,17 +1,18 @@
 'use client';
 
 import React, { useEffect } from 'react';
+
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import z from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
 
-import { Dialog, DialogContent, DialogFooter, DialogTitle } from '@/components/ui/dialog';
 import { FormContainer } from '@/components/common/form';
-import { Button } from '@/components/ui/button';
-import { Text } from '@/components/common/text';
+import { FormDatePicker } from '@/components/common/form/input-fields/form-date-picker';
 import { FormSearchableSelect } from '@/components/common/form/input-fields/form-searchable-select';
 import { FormTextInput } from '@/components/common/form/input-fields/form-text-input';
-import { FormDatePicker } from '@/components/common/form/input-fields/form-date-picker';
+import { Text } from '@/components/common/text';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogFooter, DialogTitle } from '@/components/ui/dialog';
 import { CLOSED_LOST_REASON_LIST } from '@/constants/crm';
 import { useDealUpdateApi } from '@/hooks/http-api/deals/useDealUpdateApi';
 import { buildUtcDate } from '@/utils/date';
@@ -74,7 +75,7 @@ const DealStageCloseDialog = ({ mode, dealId, stageId, defaultAmount, defaultCur
     }, [mode]);
 
     const submitWon = (values: z.infer<typeof wonSchema>) => {
-        if (!stageId) return;
+        if (!stageId) {return;}
         handleDealUpdate({
             id: Number(dealId),
             stageId,
@@ -85,7 +86,7 @@ const DealStageCloseDialog = ({ mode, dealId, stageId, defaultAmount, defaultCur
     };
 
     const submitLost = (values: z.infer<typeof lostSchema>) => {
-        if (!stageId) return;
+        if (!stageId) {return;}
         handleDealUpdate({
             id: Number(dealId),
             stageId,

@@ -1,9 +1,10 @@
 import * as React from "react"
+
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
 import { LoaderCircle, type LucideIcon } from 'lucide-react';
-import { Icon } from '@/components/common/icon';
 
+import { Icon } from '@/components/common/icon';
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
@@ -77,13 +78,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         disabled={isDisabled}
         aria-disabled={isDisabled}
         {...props}
-      > 
+      >
         <div className={cn('w-full flex justify-center items-center ', loading && 'opacity-70' )}>
           {loading && (
-            <Icon 
-              icon={loadingIcon} 
-              animated="spin" 
-              className="mr-2" 
+            <Icon
+              icon={loadingIcon}
+              animated="spin"
+              className="mr-2"
               size='sm'
               aria-hidden="true"
             />

@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, In, Repository } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
@@ -9,163 +13,208 @@ import { UpdateCompanyDto } from './dto/update-company.dto';
 import { Auth } from '../../common/enums/auth.enum';
 import { ListCompanyDto } from './dto/list-company.dto';
 import { SearchCompanyDto } from './dto/search-company.dto';
+import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 
 @Injectable()
 export class CompanyService {
-    constructor(
-        @InjectRepository(Company)
-        private companyRepository: Repository<Company>,
-        @InjectRepository(Deal)
-        private readonly dealRepository: Repository<Deal>,
-        private readonly cls: ClsService,
-    ) { }
+  constructor(
+    @InjectRepository(Company)
+    private companyRepository: Repository<Company>,
+    @InjectRepository(Deal)
+    private readonly dealRepository: Repository<Deal>,
+    @InjectRepository(OrganizationUser)
+    private readonly organizationUserRepository: Repository<OrganizationUser>,
+    private readonly cls: ClsService,
+  ) {}
 
-    async create(createCompanyParams: CreateCompanyDto) {
-        const currentUser = this.cls.get(Auth.CURRENT_USER);
-        // TODO: For createCompanyParams owner id need to be extracted and check exisitence in user table
-        const company = await this.companyRepository.save({
-            ...createCompanyParams,
-            organizationId: currentUser.organizationId
-        });
-        return { message: "Company has been created successfully.", company }
+  async create(createCompanyParams: CreateCompanyDto) {
+    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    await this.validateOwner(
+      createCompanyParams.ownerId,
+      currentUser.organizationId,
+    );
+    const company = await this.companyRepository.save({
+      ...createCompanyParams,
+      organizationId: currentUser.organizationId,
+    });
+    return { message: 'Company has been created successfully.', company };
+  }
+
+  async search(params: SearchCompanyDto) {
+    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const { query } = params.filter || {};
+    const filter = {
+      organizationId: currentUser.organizationId,
+      ...(query && { name: ILike(`%${query}%`) }),
+    };
+    const [companies, total] = await this.companyRepository.findAndCount({
+      where: filter,
+      take: params.take,
+      skip: params.skip,
+      order: { name: 'ASC' },
+    });
+
+    return { companies, total };
+  }
+
+  async findAll(params: ListCompanyDto) {
+    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const { query, ownerId } = params.filter || {};
+    const filter = {
+      organizationId: currentUser.organizationId,
+      ...(query && { name: ILike(`%${query}%`) }),
+      ...(ownerId && { ownerId }),
+    };
+    const [companies, total] = await this.companyRepository.findAndCount({
+      where: filter,
+      take: params.take,
+      skip: params.skip,
+      order: { createdAt: 'DESC' },
+      relations: ['owner'],
+    });
+    return { companies, total };
+  }
+
+  async findOne(id: number) {
+    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const company = await this.companyRepository.findOne({
+      where: {
+        id,
+        organizationId: currentUser.organizationId,
+      },
+      relations: ['owner'],
+    });
+    if (!company) throw new NotFoundException('Company not found.');
+    return company;
+  }
+
+  async findById(id: number): Promise<Company> {
+    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const company = await this.companyRepository.findOne({
+      where: { id, organizationId: currentUser.organizationId },
+    });
+    if (!company) throw new NotFoundException('Company not found.');
+    return company;
+  }
+
+  async update(id: number, updateCompanyParams: UpdateCompanyDto) {
+    const company = await this.findById(id);
+    if (updateCompanyParams.ownerId !== undefined) {
+      const currentUser = this.cls.get(Auth.CURRENT_USER);
+      await this.validateOwner(
+        updateCompanyParams.ownerId,
+        currentUser.organizationId,
+      );
     }
+    Object.assign(company, updateCompanyParams);
+    await this.companyRepository.save(company);
+    return { message: 'Company has been updated successfully.' };
+  }
 
-    async search(params: SearchCompanyDto) {
-        const currentUser = this.cls.get(Auth.CURRENT_USER);
-        const { query } = params.filter || {}
-        const filter = {
-            organizationId: currentUser.organizationId,
-            ...(query && { name: ILike(`%${query}%`) }),
-        }
-        const [companies, total] = await this.companyRepository.findAndCount({
-            where: filter,
-            take: params.take,
-            skip: params.skip,
-            order: { name: 'ASC' }
-        });
+  async remove(id: number) {
+    const company = await this.findById(id);
+    await this.companyRepository.softRemove(company);
+    return { message: 'Company has been archived.' };
+  }
 
-        return { companies, total };
-    }
+  private async validateOwner(
+    ownerId: number | undefined,
+    organizationId: number,
+  ) {
+    if (ownerId === undefined) return;
+    const membership = await this.organizationUserRepository.findOne({
+      where: { userId: ownerId, organizationId },
+    });
+    if (!membership) throw new BadRequestException('Invalid company owner.');
+  }
 
-    async findAll(params: ListCompanyDto) {
-        const currentUser = this.cls.get(Auth.CURRENT_USER);
-        const { query, ownerId } = params.filter || {};
-        const filter = {
-            organizationId: currentUser.organizationId,
-            ...(query && { name: ILike(`%${query}%`) }),
-            ...(ownerId && { ownerId }),
-        }
-        const [companies, total] = await this.companyRepository.findAndCount({
-            where: filter,
-            take: params.take,
-            skip: params.skip,
-            order: { createdAt: 'DESC' },
-            relations: ['owner']
-        });
-        return { companies, total };
-    }
+  async isValidIds(ids: number[]): Promise<boolean> {
+    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const count = await this.companyRepository.count({
+      where: {
+        id: In(ids),
+        organizationId: currentUser.organizationId,
+      },
+    });
+    return count === ids.length;
+  }
 
-    async findOne(id: number) {
-        const currentUser = this.cls.get(Auth.CURRENT_USER);
-        const company = await this.companyRepository.findOne({
-            where: {
-                id,
-                organizationId: currentUser.organizationId
-            },
-            relations: ['owner'],
-        });
-        if (!company) throw new NotFoundException('Company not found.');
-        return company;
-    }
+  async findByIds(ids: number[]): Promise<Company[]> {
+    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const companies = await this.companyRepository.findBy({
+      id: In(ids),
+      organizationId: currentUser.organizationId,
+    });
+    return companies;
+  }
 
-    async findById(id: number): Promise<Company> {
-        const currentUser = this.cls.get(Auth.CURRENT_USER);
-        const company = await this.companyRepository.findOne({
-            where: { id, organizationId: currentUser.organizationId }
-        });
-        if (!company) throw new NotFoundException('Company not found.');
-        return company;
-    }
+  async getAccountRollup(id: number) {
+    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const companyWithContacts = await this.companyRepository
+      .createQueryBuilder('company')
+      .leftJoinAndSelect(
+        'company.contacts',
+        'contact',
+        'contact.organizationId = company.organizationId',
+      )
+      .where('company.id = :id', { id })
+      .andWhere('company.organizationId = :orgId', {
+        orgId: currentUser.organizationId,
+      })
+      .getOne();
 
-    async update(id: number, updateCompanyParams: UpdateCompanyDto) {
-        const company = await this.findById(id);
-        Object.assign(company, updateCompanyParams);
-        await this.companyRepository.save(company);
-        return { message: "Company has been updated successfully." }
-    }
+    if (!companyWithContacts) throw new NotFoundException('Company not found.');
 
-    async isValidIds(ids: number[]): Promise<boolean> {
-        const currentUser = this.cls.get(Auth.CURRENT_USER);
-        const count = await this.companyRepository.count({
-            where: {
-                id: In(ids),
-                organizationId: currentUser.organizationId,
-            }
-        });
-        return count === ids.length;
-    }
-    
-     async findByIds(ids: number[]): Promise<Company[]> {
-        const currentUser = this.cls.get(Auth.CURRENT_USER);
-        const companies = await this.companyRepository.findBy({
-            id: In(ids),
-            organizationId: currentUser.organizationId 
-        });
-        return companies;   
-    }
+    const contacts = companyWithContacts.contacts || [];
+    const associatedContactCount = contacts.length;
+    const totalMarketingTouches = contacts.reduce(
+      (sum, c) => sum + (c.marketingTouchCount || 0),
+      0,
+    );
 
-    async getAccountRollup(id: number) {
-        const currentUser = this.cls.get(Auth.CURRENT_USER);
-        const companyWithContacts = await this.companyRepository.createQueryBuilder('company')
-            .leftJoinAndSelect('company.contacts', 'contact')
-            .where('company.id = :id', { id })
-            .andWhere('company.organizationId = :orgId', { orgId: currentUser.organizationId })
-            .getOne();
+    const engagedContactCount = contacts.filter(
+      (c) => c.marketingTouchCount > 0 || c.lastSalesActivityDate,
+    ).length;
 
-        if (!companyWithContacts) throw new NotFoundException('Company not found.');
+    // Last touch across the whole account: the most recent marketing or
+    // sales activity on any contact at this company.
+    const activityDates = contacts
+      .flatMap((c) => [c.lastMarketingActivityDate, c.lastSalesActivityDate])
+      .filter((d): d is Date => d instanceof Date);
+    const lastActivityDate =
+      activityDates.length > 0
+        ? new Date(Math.max(...activityDates.map((d) => d.getTime())))
+        : null;
 
-        const contacts = companyWithContacts.contacts || [];
-        const associatedContactCount = contacts.length;
-        const totalMarketingTouches = contacts.reduce((sum, c) => sum + (c.marketingTouchCount || 0), 0);
-        
-        const engagedContactCount = contacts.filter(c => (c.marketingTouchCount > 0) || c.lastSalesActivityDate).length;
+    // All deals associated with this company (open + closed), lightest
+    // shape first; the UI decides what counts as "open".
+    const deals = await this.dealRepository
+      .createQueryBuilder('deal')
+      .innerJoin('deal.dealCompanies', 'dealCompany')
+      .leftJoinAndSelect('deal.stage', 'stage')
+      .where('dealCompany.companyId = :companyId', { companyId: id })
+      .andWhere('deal.organizationId = :orgId', {
+        orgId: currentUser.organizationId,
+      })
+      .orderBy('deal.updatedAt', 'DESC')
+      .getMany();
 
-        // Last touch across the whole account: the most recent marketing or
-        // sales activity on any contact at this company.
-        const activityDates = contacts
-            .flatMap(c => [c.lastMarketingActivityDate, c.lastSalesActivityDate])
-            .filter((d): d is Date => d instanceof Date);
-        const lastActivityDate = activityDates.length > 0
-            ? new Date(Math.max(...activityDates.map(d => d.getTime())))
-            : null;
-
-        // All deals associated with this company (open + closed), lightest
-        // shape first; the UI decides what counts as "open".
-        const deals = await this.dealRepository
-            .createQueryBuilder('deal')
-            .innerJoin('deal.dealCompanies', 'dealCompany')
-            .leftJoinAndSelect('deal.stage', 'stage')
-            .where('dealCompany.companyId = :companyId', { companyId: id })
-            .andWhere('deal.organizationId = :orgId', { orgId: currentUser.organizationId })
-            .orderBy('deal.updatedAt', 'DESC')
-            .getMany();
-
-        return {
-            companyId: id,
-            associatedContactCount,
-            engagedContactCount,
-            totalMarketingTouches,
-            lastActivityDate,
-            deals: deals.map(deal => ({
-                id: deal.id,
-                name: deal.name,
-                amount: deal.amount,
-                currency: deal.currency,
-                closeDate: deal.closeDate,
-                stageName: deal.stage?.name ?? null,
-                stageProbability: deal.stage?.probability ?? null,
-                updatedAt: deal.updatedAt,
-            })),
-        };
-    }
+    return {
+      companyId: id,
+      associatedContactCount,
+      engagedContactCount,
+      totalMarketingTouches,
+      lastActivityDate,
+      deals: deals.map((deal) => ({
+        id: deal.id,
+        name: deal.name,
+        amount: deal.amount,
+        currency: deal.currency,
+        closeDate: deal.closeDate,
+        stageName: deal.stage?.name ?? null,
+        stageProbability: deal.stage?.probability ?? null,
+        updatedAt: deal.updatedAt,
+      })),
+    };
+  }
 }

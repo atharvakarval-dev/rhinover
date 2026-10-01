@@ -1,4 +1,12 @@
-import { IsOptional, IsEnum, IsString, Min, Max, ValidateNested, IsInt } from 'class-validator';
+import {
+  IsOptional,
+  IsEnum,
+  IsString,
+  Min,
+  Max,
+  ValidateNested,
+  IsInt,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { Status } from '../enums/status.enum';
 import { ServiceProvider } from '../enums/service-provider.enum';

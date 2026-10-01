@@ -24,18 +24,39 @@ import { SdkModule } from './modules/sdk/sdk.module';
 import { IntegrationsModule } from './modules/integrations/integrations.module';
 import { NotificationModule } from './modules/notifications/notification.module';
 import { DashboardModule } from './modules/dashboard/dashboard.module';
+import { AssociationModule } from './modules/associations/association.module';
 
 @Module({
-    imports: [
-        ConfigModule.forRoot({ isGlobal: true }),
-        ClsModule.forRoot({ global: true, middleware: { mount: true } }),
-        TypeOrmModule.forRootAsync({
-            imports: [ConfigModule], inject: [ConfigService],
-            useFactory: (configService: ConfigService) => getTypeOrmConfig(configService),
-        }),
-        AuthModule, OrganizationModule, PipelineModule, UserModule, CompanyModule, ContactModule, DealModule, FileModule, TaskModule, NoteModule, SenderDomainModule, SenderEmailModule, ActivityModule, EmailModule, SdkModule, IntegrationsModule, NotificationModule, DashboardModule
-    ],
-    controllers: [AppController],
-    providers: [AppService, BaseEntitySubscriber],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    ClsModule.forRoot({ global: true, middleware: { mount: true } }),
+    TypeOrmModule.forRootAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) =>
+        getTypeOrmConfig(configService),
+    }),
+    AuthModule,
+    OrganizationModule,
+    PipelineModule,
+    UserModule,
+    CompanyModule,
+    ContactModule,
+    DealModule,
+    FileModule,
+    TaskModule,
+    NoteModule,
+    SenderDomainModule,
+    SenderEmailModule,
+    ActivityModule,
+    EmailModule,
+    SdkModule,
+    IntegrationsModule,
+    NotificationModule,
+    DashboardModule,
+    AssociationModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService, BaseEntitySubscriber],
 })
-export class AppModule { }
+export class AppModule {}

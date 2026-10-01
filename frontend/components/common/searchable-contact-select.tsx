@@ -12,7 +12,7 @@ export interface SearchableContactProps extends SearchableSelectProps {
 // This component can be directly used wherever contact search and select is needed
 export const SearchableContactSelect = (props: SearchableContactProps) => {
     const { handleSearchQueryParams, contactsSearchResult  } = useSearchableContactSelect(props);
-    
+
     return (
         <SearchableSelect
             {...props}

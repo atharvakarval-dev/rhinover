@@ -1,11 +1,13 @@
 import React from "react";
+
 import { Pencil } from 'lucide-react';
+
 import { FormContainer } from "@/components/common/form";
-import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
-import { Button } from "@/components/ui/button";
 import FormPasswordInputField from "@/components/common/form/input-fields/form-password-input";
-import { useResetPasswordForm } from "@/hooks/components/forms/auth/useResetPassword";
+import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
 import { Text } from "@/components/common/text";
+import { Button } from "@/components/ui/button";
+import { useResetPasswordForm } from "@/hooks/components/forms/auth/useResetPassword";
 
 export const ResetPasswordForm = () => {
   const { form, onSubmit, isPending, handleEmailEdit, onResendOtp, formatTime, secondsLeft } = useResetPasswordForm();
@@ -41,7 +43,7 @@ export const ResetPasswordForm = () => {
           />
           <div className="flex items-center justify-end mt-2 text-muted-foreground">
             {
-              secondsLeft > 0 ? 
+              secondsLeft > 0 ?
                 <Text variant="caption">OTP will expire in {formatTime(secondsLeft)}</Text>
                 : <Text onClick={() => onResendOtp()} className="cursor-pointer" color="primary" variant="caption">Resend OTP</Text>
             }

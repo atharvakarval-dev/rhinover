@@ -1,107 +1,102 @@
-import { Expose, Type } from "class-transformer";
+import { Expose, Type } from 'class-transformer';
 
 class UserDto {
-    @Expose()
-    id: number;
+  @Expose()
+  id: number;
 
-    @Expose()
-    firstName: string;
+  @Expose()
+  firstName: string;
 
-    @Expose()
-    lastName: string;
+  @Expose()
+  lastName: string;
 }
 
 class DealDto {
+  @Expose()
+  id: number;
 
-    @Expose()
-    id: number;
+  @Expose()
+  name: string;
 
-    @Expose()
-    name: string;
-
-    @Expose()
-    associationId: number;
+  @Expose()
+  associationId: number;
 }
 
 class ContactDto {
+  @Expose()
+  id: number;
 
-    @Expose()
-    id: number;
+  @Expose()
+  firstName: string;
 
-    @Expose()
-    firstName: string;
+  @Expose()
+  lastName: string;
 
-    @Expose()
-    lastName: string;
-
-    @Expose()
-    associationId: number;
+  @Expose()
+  associationId: number;
 }
 
 class CompanyDto {
+  @Expose()
+  id: number;
 
-    @Expose()
-    id: number;
+  @Expose()
+  name: string;
 
-    @Expose()
-    name: string;
-
-    @Expose()
-    associationId: number;
+  @Expose()
+  associationId: number;
 }
 
 class AssociationDto {
+  @Expose()
+  @Type(() => DealDto)
+  deals?: DealDto[];
 
-    @Expose()
-    @Type(() => DealDto)
-    deals?: DealDto[];
+  @Expose()
+  @Type(() => ContactDto)
+  contacts?: ContactDto[];
 
-    @Expose()
-    @Type(() => ContactDto)
-    contacts?: ContactDto[];
-
-    @Expose()
-    @Type(() => CompanyDto)
-    companies?: CompanyDto[];
+  @Expose()
+  @Type(() => CompanyDto)
+  companies?: CompanyDto[];
 }
 
 class FileDto {
-    @Expose()
-    id: number;
+  @Expose()
+  id: number;
 
-    @Expose()
-    originalName: string;
+  @Expose()
+  originalName: string;
 }
 
 class NoteDto {
-    @Expose()
-    id: number;
+  @Expose()
+  id: number;
 
-    @Expose()
-    note: string;
+  @Expose()
+  note: string;
 
-    @Expose({ name: 'createdBy' })
-    @Type(() => UserDto)
-    createdByUser: UserDto;
+  @Expose({ name: 'createdBy' })
+  @Type(() => UserDto)
+  createdByUser: UserDto;
 
-    @Expose()
-    createdAt: Date;
+  @Expose()
+  createdAt: Date;
 
-    @Expose()
-    @Type(() => AssociationDto)
-    associations: AssociationDto[];
+  @Expose()
+  @Type(() => AssociationDto)
+  associations: AssociationDto[];
 
-    @Expose()
-    @Type(() => FileDto)
-    files: FileDto[];
-
+  @Expose()
+  @Type(() => FileDto)
+  files: FileDto[];
 }
 
 export class ListNoteByTrackableResponseDto {
-    @Expose()
-    @Type(() => NoteDto)
-    notes: NoteDto[];
+  @Expose()
+  @Type(() => NoteDto)
+  notes: NoteDto[];
 
-    @Expose()
-    total: number;
+  @Expose()
+  total: number;
 }

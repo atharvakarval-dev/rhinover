@@ -1,30 +1,20 @@
 import { ColumnDef } from "@tanstack/react-table"
-import { Trash2, Pencil, MoreHorizontal, Eye } from "lucide-react"
+import { Pencil, MoreHorizontal, Eye, Trash2 } from "lucide-react"
 
+import { DataTableColumnHeader } from "@/components/common/data-table/column-header"
+import { Icon } from "@/components/common/icon"
 import { Button } from "@/components/ui/button"
-
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { DataTableColumnHeader } from "@/components/common/data-table/column-header"
 import { ROW_ACTIONS } from "@/constants/data-table"
-import { Icon } from "@/components/common/icon"
+import { CompanyDetailType } from "@/services/companies/icompanies-service"
 import { formatDateAndTime } from "@/utils/date"
 
-export type Pipeline = {
-  id: number
-  name: string;
-  domain: string;
-  industry: string;
-  city: string;
-  state: string;
-  country: string;
-}
-
-export const columns: ColumnDef<Pipeline>[] = [
+export const columns: ColumnDef<CompanyDetailType>[] = [
   {
     accessorKey: "name",
      header: ({ column }) => (
@@ -47,8 +37,8 @@ export const columns: ColumnDef<Pipeline>[] = [
     accessorKey: "owner",
     header: "Owner",
     cell: ({ row }) => {
-        const owner = row.getValue("owner")
-        return `${owner.firstName} ${owner.lastName}`;
+        const owner = row.original.owner;
+        return owner ? `${owner.firstName} ${owner.lastName}` : '-';
     },
   },
   {
@@ -62,7 +52,7 @@ export const columns: ColumnDef<Pipeline>[] = [
     id: "actions",
     cell: ({ row, table }) => {
       const payment = row.original
- 
+
       return (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -72,15 +62,15 @@ export const columns: ColumnDef<Pipeline>[] = [
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" >
-            <DropdownMenuItem onClick={() => table.options.meta?.onAction(row.original, ROW_ACTIONS.VIEW) }>  
+            <DropdownMenuItem onClick={() => table.options.meta?.onAction?.(row.original, ROW_ACTIONS.VIEW) }>
               <Icon icon={Eye} />View
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => table.options.meta?.onAction(row.original, ROW_ACTIONS.EDIT) }>  
+            <DropdownMenuItem onClick={() => table.options.meta?.onAction?.(row.original, ROW_ACTIONS.EDIT) }>
               <Icon icon={Pencil}  />Edit
             </DropdownMenuItem>
-            {/* <DropdownMenuItem onClick={() => table.options.meta?.onAction(row.original, ROW_ACTIONS.DELETE) }>
-              <Icon icon={Trash2} />Delete
-            </DropdownMenuItem> */}
+            <DropdownMenuItem onClick={() => table.options.meta?.onAction?.(row.original, ROW_ACTIONS.DELETE) }>
+              <Icon icon={Trash2} />Archive
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       )

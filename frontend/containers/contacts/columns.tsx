@@ -1,17 +1,16 @@
 import { ColumnDef } from "@tanstack/react-table"
-import { Trash2, Pencil, MoreHorizontal, Eye } from "lucide-react"
+import { Pencil, MoreHorizontal, Eye, Trash2 } from "lucide-react"
 
+import { DataTableColumnHeader } from "@/components/common/data-table/column-header"
+import { Icon } from "@/components/common/icon"
 import { Button } from "@/components/ui/button"
-
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { DataTableColumnHeader } from "@/components/common/data-table/column-header"
 import { ROW_ACTIONS } from "@/constants/data-table"
-import { Icon } from "@/components/common/icon"
 import { ContactDetailType } from "@/services/contacts/icontacts-service"
 import { formatDateAndTime } from "@/utils/date"
 
@@ -95,15 +94,15 @@ export const columns: ColumnDef<ContactDetailType>[] = [
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end">
-            <DropdownMenuItem onClick={() => (table.options.meta as any)?.onAction(row.original, ROW_ACTIONS.VIEW)}>
+            <DropdownMenuItem onClick={() => table.options.meta?.onAction?.(row.original, ROW_ACTIONS.VIEW)}>
               <Icon icon={Eye} />View
             </DropdownMenuItem>
-            <DropdownMenuItem onClick={() => (table.options.meta as any)?.onAction(row.original, ROW_ACTIONS.EDIT)}>
+            <DropdownMenuItem onClick={() => table.options.meta?.onAction?.(row.original, ROW_ACTIONS.EDIT)}>
               <Icon icon={Pencil} />Edit
             </DropdownMenuItem>
-            {/* <DropdownMenuItem onClick={() => table.options.meta?.onAction(row.original, ROW_ACTIONS.DELETE)}>
-              <Icon icon={Trash2} />Delete
-            </DropdownMenuItem> */}
+            <DropdownMenuItem onClick={() => table.options.meta?.onAction?.(row.original, ROW_ACTIONS.DELETE)}>
+              <Icon icon={Trash2} />Archive
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       )

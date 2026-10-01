@@ -1,14 +1,15 @@
 import { X } from "lucide-react";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+
 import { FormContainer } from "@/components/common/form";
-import { Button } from "@/components/ui/button";
-import { Text } from "@/components/common/text";
-import { Icon } from "@/components/common/icon";
-import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
-import { useCompanyForm } from "@/hooks/components/forms/useCompanyForm";
-import { CompanyDetailType, CreateCompanyResponseType } from "@/services/companies/icompanies-service";
-import { SearchableUsereSelect } from "@/components/common/searchable-user-select";
 import { FormSearchableSelect } from "@/components/common/form/input-fields/form-searchable-select";
+import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
+import { Icon } from "@/components/common/icon";
+import { SearchableUsereSelect } from "@/components/common/searchable-user-select";
+import { Text } from "@/components/common/text";
+import { Button } from "@/components/ui/button";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { useCompanyForm } from "@/hooks/components/forms/useCompanyForm";
+import { CreateCompanyResponseType } from "@/services/companies/icompanies-service";
 
 export interface CompanyFormProps {
   onClose?: (data?: CreateCompanyResponseType) => void;

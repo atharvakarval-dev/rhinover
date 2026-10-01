@@ -1,3 +1,3 @@
 export enum ServiceProvider {
-    AWS = "AWS",
+  AWS = 'AWS',
 }

@@ -1,42 +1,42 @@
 import { Expose, Type } from 'class-transformer';
 
 class OrganizationDto {
-    @Expose()
-    id: number;
+  @Expose()
+  id: number;
 
-    @Expose()
-    name: string;
+  @Expose()
+  name: string;
 
-    @Expose()
-    role: string;
+  @Expose()
+  role: string;
 
-    @Expose()
-    isDefault: boolean;
+  @Expose()
+  isDefault: boolean;
 }
 
 export class GetCurrentUserResponseDto {
-    @Expose()
-    id: number;
+  @Expose()
+  id: number;
 
-    @Expose()
-    email: string;
+  @Expose()
+  email: string;
 
-    @Expose()
-    firstName: string;
+  @Expose()
+  firstName: string;
 
-    @Expose()
-    lastName: string;
+  @Expose()
+  lastName: string;
 
-    @Expose()
-    countryCode: string;
+  @Expose()
+  countryCode: string;
 
-    @Expose()
-    mobileNumber: string;
+  @Expose()
+  mobileNumber: string;
 
-    @Expose()
-    calendlyPat: string;
+  @Expose()
+  calendlyPat: string;
 
-    @Expose()
-    @Type(() => OrganizationDto)
-    organizations: OrganizationDto[];
+  @Expose()
+  @Type(() => OrganizationDto)
+  organizations: OrganizationDto[];
 }

@@ -11,8 +11,6 @@ import { Stage } from '../pipelines/entities/stage.entity';
 @Module({
   controllers: [DashboardController],
   providers: [DashboardService, CronService],
-  imports: [
-    TypeOrmModule.forFeature([Deal, Contact, Company, Stage]),
-  ],
+  imports: [TypeOrmModule.forFeature([Deal, Contact, Company, Stage])],
 })
 export class DashboardModule {}

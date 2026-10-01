@@ -6,9 +6,9 @@ import { File } from './entities/file.entity';
 import { NoteModule } from '../notes/note.module';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([File]), forwardRef(() => NoteModule)],
-    controllers: [FileController],
-    providers: [FileService],
-    exports: [FileService],
+  imports: [TypeOrmModule.forFeature([File]), forwardRef(() => NoteModule)],
+  controllers: [FileController],
+  providers: [FileService],
+  exports: [FileService],
 })
 export class FileModule {}

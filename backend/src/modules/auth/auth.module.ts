@@ -13,18 +13,18 @@ import { UserOtp } from './entities/user-otp.entity';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 
 @Module({
-    imports: [
-        PassportModule,
-        TypeOrmModule.forFeature([User, UserOtp, OrganizationUser]),
-        JwtModule.registerAsync({
-            imports: [ConfigModule],
-            inject: [ConfigService],
-            useFactory: (configService: ConfigService) => getJwtConfig(configService),
-        }),
-        EmailModule,
-    ],
-    controllers: [AuthController],
-    providers: [AuthService, JwtStrategy],
-    exports: [AuthService],
+  imports: [
+    PassportModule,
+    TypeOrmModule.forFeature([User, UserOtp, OrganizationUser]),
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => getJwtConfig(configService),
+    }),
+    EmailModule,
+  ],
+  controllers: [AuthController],
+  providers: [AuthService, JwtStrategy],
+  exports: [AuthService],
 })
-export class AuthModule { }
+export class AuthModule {}

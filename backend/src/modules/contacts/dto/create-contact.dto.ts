@@ -1,92 +1,101 @@
-import { IsString, IsEmail, IsOptional, IsNotEmpty, IsNumber, IsDateString } from 'class-validator';
+import {
+  IsString,
+  IsEmail,
+  IsOptional,
+  IsNotEmpty,
+  IsNumber,
+  IsDateString,
+  IsEnum,
+} from 'class-validator';
+import { ContactStatus } from '../../../common/enums/crm.enum';
 
 export class CreateContactDto {
-    @IsNumber()
-    ownerId: number;
+  @IsNumber()
+  ownerId: number;
 
-    @IsString()
-    @IsNotEmpty()
-    firstName: string;
+  @IsString()
+  @IsNotEmpty()
+  firstName: string;
 
-    @IsString()
-    @IsOptional()
-    lastName: string;
+  @IsString()
+  @IsOptional()
+  lastName: string;
 
-    @IsEmail()
-    @IsNotEmpty()
-    email: string;
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
 
-    @IsString()
-    @IsOptional()
-    contactNumber?: string;
+  @IsString()
+  @IsOptional()
+  contactNumber?: string;
 
-    @IsString()
-    @IsOptional()
-    jobTitle?: string;
+  @IsString()
+  @IsOptional()
+  jobTitle?: string;
 
-    @IsString()
-    @IsOptional()
-    department?: string;
+  @IsString()
+  @IsOptional()
+  department?: string;
 
-    @IsString()
-    @IsOptional()
-    companyName?: string;
+  @IsString()
+  @IsOptional()
+  companyName?: string;
 
-    @IsNumber()
-    @IsOptional()
-    companyId?: number;
+  @IsNumber()
+  @IsOptional()
+  companyId?: number;
 
-    @IsString()
-    @IsOptional()
-    city?: string;
+  @IsString()
+  @IsOptional()
+  city?: string;
 
-    @IsString()
-    @IsOptional()
-    state?: string;
+  @IsString()
+  @IsOptional()
+  state?: string;
 
-    @IsString()
-    @IsOptional()
-    country?: string;
+  @IsString()
+  @IsOptional()
+  country?: string;
 
-    // Lead management
-    @IsString()
-    @IsOptional()
-    contactStatus?: string;
+  // Lead management
+  @IsEnum(ContactStatus)
+  @IsOptional()
+  contactStatus?: string;
 
-    @IsString()
-    @IsOptional()
-    nurtureReason?: string;
+  @IsString()
+  @IsOptional()
+  nurtureReason?: string;
 
-    @IsDateString()
-    @IsOptional()
-    reEngagementDate?: Date;
+  @IsDateString()
+  @IsOptional()
+  reEngagementDate?: Date;
 
-    @IsString()
-    @IsOptional()
-    disqualificationReason?: string;
+  @IsString()
+  @IsOptional()
+  disqualificationReason?: string;
 
-    @IsString()
-    @IsOptional()
-    disqualificationNotes?: string;
+  @IsString()
+  @IsOptional()
+  disqualificationNotes?: string;
 
-    // Attribution
-    @IsString()
-    @IsOptional()
-    originalSource?: string;
+  // Attribution
+  @IsString()
+  @IsOptional()
+  originalSource?: string;
 
-    @IsString()
-    @IsOptional()
-    originalSourceDetail?: string;
+  @IsString()
+  @IsOptional()
+  originalSourceDetail?: string;
 
-    @IsString()
-    @IsOptional()
-    latestSource?: string;
+  @IsString()
+  @IsOptional()
+  latestSource?: string;
 
-    @IsString()
-    @IsOptional()
-    latestSourceDetail?: string;
+  @IsString()
+  @IsOptional()
+  latestSourceDetail?: string;
 
-    @IsDateString()
-    @IsOptional()
-    nextActivityDate?: Date;
+  @IsDateString()
+  @IsOptional()
+  nextActivityDate?: Date;
 }

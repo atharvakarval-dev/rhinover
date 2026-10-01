@@ -1,13 +1,13 @@
-import { Card } from '@/components/ui/card';
 
 import { FormContainer } from "@/components/common/form";
-import { Button } from '@/components/ui/button';
 import { FormSearchableSelect } from "@/components/common/form/input-fields/form-searchable-select";
-import { SelectOption } from "@/components/common/searchable-select";
 import { SearchablePipelineSelect } from "@/components/common/searchable-pipeline-select";
+import { SelectOption } from "@/components/common/searchable-select";
+import { Button } from '@/components/ui/button';
+import { Card } from '@/components/ui/card';
 import { useDealPipelineUpdateForm } from "@/hooks/components/forms/useDealPipelineUpdateForm";
 
-export type DealPipelineUpdateFormProps = {
+export interface DealPipelineUpdateFormProps {
     children: React.ReactNode;
     defaultPipeline: SelectOption[];
     defaultStage?: SelectOption[];

@@ -1,7 +1,9 @@
 import { useCallback, useState } from "react";
-import { debounce } from "lodash";
-import { PAGINATION_DEFAULT, ROW_ACTIONS } from "@/constants/data-table";
+
 import { UseQueryResult } from "@tanstack/react-query";
+import { debounce } from "lodash";
+
+import { PAGINATION_DEFAULT, ROW_ACTIONS } from "@/constants/data-table";
 
 /**
  * Generic list container hook configuration
@@ -175,7 +177,7 @@ export const useListContainer = <
     (data: TRowData, action: string) => {
       // Allow custom handler to override default behavior
       const customHandled = onRowAction?.(data, action);
-      if (customHandled) return;
+      if (customHandled) {return;}
 
       // Default action handlers
       switch (action) {

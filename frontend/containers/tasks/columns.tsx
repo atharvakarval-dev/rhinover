@@ -1,23 +1,10 @@
 import { ColumnDef } from "@tanstack/react-table"
-import { Trash2, Pencil, MoreHorizontal } from "lucide-react"
-import Link from "next/link"
 
+import { AssociationRecord } from "@/components/common/association-record/association-record"
 import { DataTableColumnHeader } from "@/components/common/data-table/column-header"
-import { Icon } from "@/components/common/icon"
-import { Text } from "@/components/common/text";
-import { Button } from "@/components/ui/button"
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
-import { ROW_ACTIONS } from "@/constants/data-table"
-import { ROUTES } from "@/constants/routes"
 import { DATE_TIME_FORMAT } from "@/constants/utils"
 import { TaskDetailType } from "@/services/tasks/itasks-service"
 import { formatDateAndTime } from "@/utils/date"
-import { AssociationRecord } from "@/components/common/association-record/association-record"
 
 interface AssociatedTo {
   link: string | null;

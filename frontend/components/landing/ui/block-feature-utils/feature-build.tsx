@@ -9,7 +9,7 @@ export default function FeatureBuild(props: SVGProps<SVGSVGElement>) {
           <stop offset="0%" stopColor="#3b82f6" stopOpacity="0.15" />
           <stop offset="100%" stopColor="#3b82f6" stopOpacity="0" />
         </radialGradient>
-        
+
         {/* Gradients for lines */}
         <linearGradient id="lineLeft" x1="200" y1="80" x2="110" y2="140" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#333" />
@@ -18,7 +18,7 @@ export default function FeatureBuild(props: SVGProps<SVGSVGElement>) {
           <stop offset="65%" stopColor="#333" />
           <stop offset="100%" stopColor="#333" />
         </linearGradient>
-        
+
         <linearGradient id="lineCenter" x1="200" y1="80" x2="200" y2="140" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#333" />
           <stop offset="35%" stopColor="#333" />
@@ -26,7 +26,7 @@ export default function FeatureBuild(props: SVGProps<SVGSVGElement>) {
           <stop offset="65%" stopColor="#333" />
           <stop offset="100%" stopColor="#333" />
         </linearGradient>
-        
+
         <linearGradient id="lineRight" x1="200" y1="80" x2="290" y2="140" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stopColor="#333" />
           <stop offset="35%" stopColor="#333" />
@@ -63,13 +63,13 @@ export default function FeatureBuild(props: SVGProps<SVGSVGElement>) {
       <rect x="100" y="20" width="200" height="60" rx="16" fill="#111111" stroke="#333" strokeWidth="1" />
       {/* Top highlight inset */}
       <path d="M 116 21 H 284" stroke="#ffffff" strokeOpacity="0.1" strokeWidth="2" />
-      
+
       {/* UI Icon beside text */}
       <rect x="115" y="30" width="40" height="40" rx="10" fill="#1a1a1a" stroke="#333" strokeWidth="1" />
       {/* Abstract Database Icon for the box */}
       <ellipse cx="135" cy="45" rx="10" ry="3" fill="none" stroke="#fff" strokeWidth="2" />
       <path d="M 125 45 V 53 C 125 56, 145 56, 145 53 V 45" fill="none" stroke="#fff" strokeWidth="2" />
-      
+
       <text x="165" y="55" fill="#e5e5e5" fontSize="24" fontWeight="bold" fontFamily="sans-serif">
         Rhinover<tspan fill="#3b82f6" fontSize="28">.</tspan>
       </text>

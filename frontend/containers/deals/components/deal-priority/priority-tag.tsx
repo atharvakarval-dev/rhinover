@@ -1,10 +1,12 @@
 import React from 'react';
+
 import { Text } from '@/components/common/text';
 import { DEAL_PRIORITIES, DEAL_PRIORITY_LABELS } from '@/constants/deals';
-import { priorityClasses } from './deal-priorities';
 import { cn } from '@/lib/utils';
 
-type DealPriorityTagProps = {
+import { priorityClasses } from './deal-priorities';
+
+interface DealPriorityTagProps {
     priority?: DEAL_PRIORITIES;
 }
 

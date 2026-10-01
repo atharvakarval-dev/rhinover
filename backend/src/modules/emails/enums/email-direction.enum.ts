@@ -1,4 +1,4 @@
 export enum EmailDirection {
-    OUTBOUND = 'Outbound',
-    INBOUND = 'Inbound',
+  OUTBOUND = 'Outbound',
+  INBOUND = 'Inbound',
 }

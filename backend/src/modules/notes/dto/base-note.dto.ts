@@ -1,34 +1,41 @@
-import { IsString, IsArray, ValidateNested, IsOptional, IsNotEmpty, IsEnum, IsPositive, IsInt } from 'class-validator';
+import {
+  IsString,
+  IsArray,
+  ValidateNested,
+  IsOptional,
+  IsNotEmpty,
+  IsEnum,
+  IsPositive,
+  IsInt,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { TrackableType } from '../enums/trackable-type.enum';
 import { BaseFileDto } from 'src/modules/files/dto/base-file.dto';
 
 export class NoteAssociationDto {
+  @IsInt()
+  @IsPositive()
+  trackableId: number;
 
-    @IsInt()
-    @IsPositive()
-    trackableId: number;
-
-    @IsEnum(TrackableType)
-    @IsNotEmpty()
-    trackableType: TrackableType;
+  @IsEnum(TrackableType)
+  @IsNotEmpty()
+  trackableType: TrackableType;
 }
 
 export class BaseNoteDto {
+  @IsString()
+  @IsNotEmpty()
+  note: string;
 
-    @IsString()
-    @IsNotEmpty()
-    note: string;
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => NoteAssociationDto)
+  associations?: NoteAssociationDto[];
 
-    @IsOptional()
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => NoteAssociationDto)
-    associations?: NoteAssociationDto[];
-
-    @IsOptional()
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => BaseFileDto)
-    files?: BaseFileDto[];
+  @IsOptional()
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => BaseFileDto)
+  files?: BaseFileDto[];
 }

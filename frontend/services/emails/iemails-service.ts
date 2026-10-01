@@ -1,7 +1,7 @@
-export type TrackEmailClickRequestType = {
+export interface TrackEmailClickRequestType {
   id: number;
-};
+}
 
-export type TrackEmailClickResponseType = {
+export interface TrackEmailClickResponseType {
   message: string;
-};
+}

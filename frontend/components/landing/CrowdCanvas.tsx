@@ -1,7 +1,8 @@
 "use client";
 
-import { gsap } from "gsap";
 import React, { useEffect, useRef } from "react";
+
+import { gsap } from "gsap";
 
 interface CrowdCanvasProps {
   src: string;
@@ -14,10 +15,10 @@ const CrowdCanvas = ({ src, rows = 15, cols = 7 }: CrowdCanvasProps) => {
 
   useEffect(() => {
     const canvas = canvasRef.current;
-    if (!canvas) return;
+    if (!canvas) {return;}
 
     const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    if (!ctx) {return;}
 
     const config = {
       src,
@@ -98,7 +99,7 @@ const CrowdCanvas = ({ src, rows = 15, cols = 7 }: CrowdCanvasProps) => {
     const walks = [normalWalk];
 
     // TYPES
-    type Peep = {
+    interface Peep {
       image: HTMLImageElement;
       rect: number[];
       width: number;
@@ -111,7 +112,7 @@ const CrowdCanvas = ({ src, rows = 15, cols = 7 }: CrowdCanvasProps) => {
       walk: any;
       setRect: (rect: number[]) => void;
       render: (ctx: CanvasRenderingContext2D) => void;
-    };
+    }
 
     // FACTORY FUNCTIONS
     const createPeep = ({
@@ -227,7 +228,7 @@ const CrowdCanvas = ({ src, rows = 15, cols = 7 }: CrowdCanvasProps) => {
     };
 
     const render = () => {
-      if (!canvas) return;
+      if (!canvas) {return;}
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       ctx.save();
       ctx.scale(devicePixelRatio, devicePixelRatio);
@@ -240,7 +241,7 @@ const CrowdCanvas = ({ src, rows = 15, cols = 7 }: CrowdCanvasProps) => {
     };
 
     const resize = () => {
-      if (!canvas) return;
+      if (!canvas) {return;}
       stage.width = canvas.clientWidth;
       stage.height = canvas.clientHeight;
       canvas.width = stage.width * devicePixelRatio;
@@ -275,7 +276,7 @@ const CrowdCanvas = ({ src, rows = 15, cols = 7 }: CrowdCanvasProps) => {
       resizeObserver.disconnect();
       gsap.ticker.remove(render);
       crowd.forEach((peep) => {
-        if (peep.walk) peep.walk.kill();
+        if (peep.walk) {peep.walk.kill();}
       });
     };
   }, [src, rows, cols]);

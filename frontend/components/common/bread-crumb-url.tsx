@@ -1,6 +1,8 @@
 import React, { useMemo } from 'react';
+
 import { usePathname } from 'next/navigation';
 
+import { Text } from "@/components/common/text";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -9,7 +11,6 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { Text } from "@/components/common/text";
 import { ROUTES } from '@/constants/routes';
 
 export const BreadcrumbUrl = () => {
@@ -27,7 +28,7 @@ export const BreadcrumbUrl = () => {
         const routeUrl = typeof r.url === 'string' ? r.url : '';
 
         // Exact match
-        if (routeUrl === path) return true;
+        if (routeUrl === path) {return true;}
 
         // Match dynamic segments (e.g., /deals/:id matches /deals/123)
         if (routeUrl.includes(':')) {
@@ -47,7 +48,7 @@ export const BreadcrumbUrl = () => {
     });
   }, [pathName]);
 
-  if (breadcrumbs.length === 0) return null;
+  if (breadcrumbs.length === 0) {return null;}
 
   return (
     <Breadcrumb>
@@ -72,4 +73,3 @@ export const BreadcrumbUrl = () => {
     </Breadcrumb>
   );
 }
-

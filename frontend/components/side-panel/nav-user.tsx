@@ -6,9 +6,7 @@ import {
   LockIcon,
   Settings,
 } from "lucide-react"
-
 import Link from "next/link"
-import { ROUTES } from "@/constants/routes"
 
 import {
   Avatar,
@@ -29,9 +27,11 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar"
+import { ROUTES } from "@/constants/routes"
 import { useNavUser } from "@/hooks/components/common/useNavUser"
-import { Spinner } from "../ui/spinner"
+
 import { ChangePasswordForm } from "../forms/change-password-form"
+import { Spinner } from "../ui/spinner"
 
 export function NavUser() {
   const { isMobile } = useSidebar()

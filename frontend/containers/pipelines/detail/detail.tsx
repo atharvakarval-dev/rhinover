@@ -1,14 +1,14 @@
 'use client';
 
 import React from "react";
+
 import { GripVertical, Trash, PlusCircle, Pencil, X } from "lucide-react";
 
-import { Card } from '@/components/ui/card';
-import { Text } from '@/components/common/text';
 import { Icon } from '@/components/common/icon';
-import { Input } from '@/components/ui/input';
+import { Text } from '@/components/common/text';
 import { Button } from '@/components/ui/button';
-import { usePipelineDetail } from "@/hooks/containers/pipelines/usePipelineDetail";
+import { Card } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { Spinner } from "@/components/ui/spinner";
 import {
   Table,
@@ -18,6 +18,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
+import { usePipelineDetail } from "@/hooks/containers/pipelines/usePipelineDetail";
 
 const PipelineDetail = () => {
     const {
@@ -81,17 +82,14 @@ const PipelineDetail = () => {
                             <Table>
                                 <TableHeader>
                                     <TableRow>
-                                        <TableHead className="w-12"></TableHead>
+                                        <TableHead className="w-12" />
                                         <TableHead>
                                             <Text weight="medium">Stage Name</Text>
                                         </TableHead>
                                         <TableHead>
                                             <Text weight="medium">Probablity</Text>
                                         </TableHead>
-                                        <TableHead>
-                                            <Text weight="medium">Used In</Text>
-                                        </TableHead>
-                                        <TableHead className="w-12"></TableHead>
+                                        <TableHead className="w-12" />
                                     </TableRow>
                                 </TableHeader>
                                 <TableBody ref={stagesList}>
@@ -127,9 +125,6 @@ const PipelineDetail = () => {
                                                         max={100}
                                                     />
                                                 ) : <Text>{stage.probability}</Text>}
-                                            </TableCell>
-                                            <TableCell>
-                                                35
                                             </TableCell>
                                             <TableCell className="text-center">
                                                 {pipelineEdit && stages.length > 2 ? (

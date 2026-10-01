@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+
 import { UsersSearchRequestType, UsersSearchResponseType } from "@/services/users/iusers-service";
 import { usersSearchService } from "@/services/users/users-service";
 

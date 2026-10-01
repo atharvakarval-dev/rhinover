@@ -6,24 +6,28 @@ import { Pipeline } from '../../pipelines/entities/pipeline.entity';
 @Entity('organizations')
 @Index('idx_organizations_name', ['name'])
 export class Organization extends BaseEntity {
-    @Column()
-    name: string;
+  @Column()
+  name: string;
 
-    @Column({ name: 'phone_number', nullable: true })
-    phoneNumber: string;
+  @Column({ name: 'phone_number', nullable: true })
+  phoneNumber: string;
 
-    @Column({ nullable: true })
-    website: string;
+  @Column({ nullable: true })
+  website: string;
 
-    @Column({ nullable: true })
-    industry: string;
+  @Column({ nullable: true })
+  industry: string;
 
-    @Column({ name: 'team_size', nullable: true })
-    teamSize: string;
+  @Column({ name: 'team_size', nullable: true })
+  teamSize: string;
 
-    @OneToMany(() => OrganizationUser, (orgUser) => orgUser.organization, { cascade: true })
-    organizationUsers: OrganizationUser[];
+  @OneToMany(() => OrganizationUser, (orgUser) => orgUser.organization, {
+    cascade: true,
+  })
+  organizationUsers: OrganizationUser[];
 
-    @OneToMany(() => Pipeline, (pipeline) => pipeline.organization, { cascade: true })
-    pipelines: Pipeline[];
+  @OneToMany(() => Pipeline, (pipeline) => pipeline.organization, {
+    cascade: true,
+  })
+  pipelines: Pipeline[];
 }

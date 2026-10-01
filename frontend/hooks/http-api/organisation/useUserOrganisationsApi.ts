@@ -1,7 +1,8 @@
+import { useQuery } from '@tanstack/react-query';
+
 import { Response } from '@/config/http-api/http-api.d';
 import { apiEndpoints } from '@/constants/api-endpoints';
 import handleRequest from '@/services/api-service';
-import { useQuery } from '@tanstack/react-query';
 
 export interface UserOrganisation {
   id: number;

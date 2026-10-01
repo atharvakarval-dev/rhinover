@@ -1,13 +1,14 @@
+import { useCallback, useEffect, useState } from 'react';
+
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
-import { email, z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+
 import { EmailVerificationProps } from '@/components/forms/auth/email-verification-form';
-import { useEmailVerificationApi } from '@/hooks/http-api/auth/useEmailVerificationApi';
 import { ROUTES } from '@/constants/routes';
-import { setAuthToken } from '@/store/local-storage';
+import { useEmailVerificationApi } from '@/hooks/http-api/auth/useEmailVerificationApi';
 import { useResendEmailVerificationOtpApi } from '@/hooks/http-api/auth/useResendOtpApi';
-import { useCallback, useEffect, useState } from 'react';
 
 const verificationCodeSchema = z.object({
   otp: z.string().min(1, 'OTP is required'),
@@ -28,7 +29,7 @@ export const useEmailVerification = (props: EmailVerificationProps) => {
   });
 
   useEffect(() => {
-    if (secondsLeft <= 0) return;
+    if (secondsLeft <= 0) {return;}
 
     const timer = setInterval(() => {
       setSecondsLeft((prev) => prev - 1);

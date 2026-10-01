@@ -1,19 +1,18 @@
 import { useEffect, useMemo, useState } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { differenceInMinutes, format, isBefore, subMinutes } from "date-fns";
+import { differenceInMinutes, isBefore, subMinutes } from "date-fns";
 import { useParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import z from "zod";
 
 import { TaskFormProps } from "@/components/forms/task-form";
-import { AssociationType, TaskPriority, TaskPriorityOptions, TaskType, TaskTypeOptions } from "@/constants/tasks";
+import { AssociationType, TaskPriority, TaskType } from "@/constants/tasks";
 import { selectDateValue } from "@/constants/utils";
 import { useFetchDealDetailApi } from "@/hooks/http-api/deals/useFetchDealDetailApi";
 import { useTaskCreateApi } from "@/hooks/http-api/tasks/useTaskCreateApi";
-import { useTaskDetailApi } from "@/hooks/http-api/tasks/useTaskDetailApi";
 import { useTaskUpdateApi } from "@/hooks/http-api/tasks/useTaskUpdateApi";
-import { combineDateAndTime, generateDateOptions, generateTimeSlots } from "@/utils/date";
+import { combineDateAndTime, generateDateOptions } from "@/utils/date";
 
 const taskCreateSchema = z.object({
   title: z.string().min(1, 'Task title is required'),

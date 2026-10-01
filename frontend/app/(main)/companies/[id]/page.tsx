@@ -1,5 +1,6 @@
-import CompanyDetail from '@/containers/companies/detail/detail';
 import { Suspense } from 'react';
+
+import CompanyDetail from '@/containers/companies/detail/detail';
 
 export default function Page() {
   return (

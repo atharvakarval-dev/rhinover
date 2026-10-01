@@ -1,23 +1,23 @@
 import { IsString, IsEmail, IsOptional, IsNotEmpty } from 'class-validator';
 
 export class SubmitDealDto {
-    @IsString()
-    @IsNotEmpty()
-    firstName: string;
+  @IsString()
+  @IsNotEmpty()
+  firstName: string;
 
-    @IsString()
-    @IsOptional()
-    lastName?: string;
+  @IsString()
+  @IsOptional()
+  lastName?: string;
 
-    @IsEmail()
-    @IsNotEmpty()
-    email: string;
+  @IsEmail()
+  @IsNotEmpty()
+  email: string;
 
-    @IsString()
-    @IsOptional()
-    phone?: string;
+  @IsString()
+  @IsOptional()
+  phone?: string;
 
-    @IsString()
-    @IsOptional()
-    requirement?: string;
+  @IsString()
+  @IsOptional()
+  requirement?: string;
 }

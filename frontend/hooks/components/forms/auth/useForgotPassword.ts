@@ -1,8 +1,9 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
+
 import { ROUTES } from '@/constants/routes';
-import { useRouter, useSearchParams } from 'next/navigation';
 import { useForgotPasswordApi } from '@/hooks/http-api/auth/useForgotPasswordApi';
 
 const forgotPasswordSchema = z.object({

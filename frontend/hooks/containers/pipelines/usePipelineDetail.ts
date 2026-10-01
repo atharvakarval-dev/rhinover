@@ -1,8 +1,9 @@
-import { useParams } from 'next/navigation'
+import { useEffect, useCallback, useMemo, useState } from 'react';
+
 import { useDragAndDrop } from "@formkit/drag-and-drop/react";
+import { useParams } from 'next/navigation'
 
 import { usePipelineDetailApi } from "@/hooks/http-api/pipelines/usePipelineDetailApi";
-import { useEffect, useCallback, useMemo, useState } from 'react';
 import { usePipelineUpdateApi } from '@/hooks/http-api/pipelines/usePipelineUpdateApi';
 import { StageType } from '@/services/pipelines/ipipelines-service';
 
@@ -40,9 +41,9 @@ export const usePipelineDetail = () => {
     // Check if there are any changes
     const hasChanges = useMemo(() => {
 
-        if(pipelineDetail?.stages.length !== stages.length) return true;
+        if(pipelineDetail?.stages.length !== stages.length) {return true;}
 
-        if(pipelineName !== pipelineDetail.name) return true;
+        if(pipelineName !== pipelineDetail.name) {return true;}
 
         // Check if order changed
         const orderChanged = stages.some((stage, index) => {
@@ -50,7 +51,7 @@ export const usePipelineDetail = () => {
             return originalStage?.id !== stage.id;
         });
 
-        if (orderChanged) return true;
+        if (orderChanged) {return true;}
 
         // Check if names or probabilities changed
         const dataChanged = stages.some((stage) => {
@@ -68,7 +69,7 @@ export const usePipelineDetail = () => {
     const handleAddStage = useCallback(() => {
         const newStage: StageType = {
             name: '',
-            probability: stages.probability,
+            probability: stages[0]?.probability ?? 0,
             sequenceNo: stages.length + 1
         };
         setStages([...stages, newStage]);
@@ -76,7 +77,7 @@ export const usePipelineDetail = () => {
 
     // Remove stage
     const handleRemoveStage = useCallback((position: number) => {
-        if (stages.length <= 1) return; // Prevent removing the last stage
+        if (stages.length <= 1) {return;} // Prevent removing the last stage
         const filteredStages = stages.filter((_stage, index) => index !== position);
         setStages(filteredStages);
     }, [stages, setStages]);
@@ -108,7 +109,7 @@ export const usePipelineDetail = () => {
 
     // Sync stages with pipeline detail data (only on initial load)
     useEffect(() => {
-        if (!pipelineDetail?.stages) return;
+        if (!pipelineDetail?.stages) {return;}
         setStages([...pipelineDetail.stages]);
         setPipelineName(pipelineDetail.name);
     }, [pipelineDetail, pipelineEdit]);

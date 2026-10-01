@@ -1,9 +1,12 @@
 import React from 'react';
+
 import { X } from 'lucide-react';
-import { SelectOption } from './searchable-select';
-import { Icon } from './icon';
-import { Text } from './text';
+
 import { Button } from '@/components/ui/button';
+
+import { Icon } from './icon';
+import { SelectOption } from './searchable-select';
+import { Text } from './text';
 
 interface TagListProps {
   selected: SelectOption[];
@@ -34,7 +37,7 @@ export const TagList: React.FC<TagListProps> = ({
           {placeholder}
         </Text>
       )}
-      
+
       {visibleTags.map((option) => (
         <div
           key={option.value}
@@ -61,7 +64,7 @@ export const TagList: React.FC<TagListProps> = ({
           )}
         </div>
       ))}
-      
+
       {!allVisibleTags && hiddenCount > 0 && (
         <Button
           type="button"

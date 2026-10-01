@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import z from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
+
 import { ContactFormProps } from "@/components/forms/contact-form";
 import { useContactCreateApi } from "@/hooks/http-api/contacts/useContactCreateApi";
-import { useContactUpdateApi } from "@/hooks/http-api/contacts/useContactUpdateApi";
 import { useContactDetailApi } from "@/hooks/http-api/contacts/useContactDetailApi";
+import { useContactUpdateApi } from "@/hooks/http-api/contacts/useContactUpdateApi";
 
 const contactCreateSchema = z.object({
   firstName: z.string().min(1, 'First Name is required'),
@@ -99,10 +101,10 @@ export const useContactForm = (props: ContactFormProps) => {
     }
 
     const handleClose = () => {
-        if(isPending || isContactUpdating) return;
+        if(isPending || isContactUpdating) {return;}
         form.reset(formDefaultValues);
         setOpen(false);
-        if(props.onClose) props.onClose();
+        if(props.onClose) {props.onClose();}
     }
 
     return { contactDetail, open, setOpen, onSubmit, form, isPending, isContactUpdating, handleClose }

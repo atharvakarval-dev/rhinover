@@ -1,30 +1,39 @@
-import { IsString, IsArray, MinLength, ValidateNested, ArrayMinSize, IsNumber, Min, Max } from 'class-validator';
+import {
+  IsString,
+  IsArray,
+  MinLength,
+  ValidateNested,
+  ArrayMinSize,
+  IsNumber,
+  Min,
+  Max,
+} from 'class-validator';
 import { Type } from 'class-transformer';
 import { IsUniqueBy } from 'src/common/decorators/is-unique-by.decorator';
 
 export class StageDto {
-    @IsString()
-    @MinLength(1)
-    name: string;
+  @IsString()
+  @MinLength(1)
+  name: string;
 
-    @IsNumber()
-    sequenceNo: number;
+  @IsNumber()
+  sequenceNo: number;
 
-    @IsNumber()
-    @Min(0)
-    @Max(100)
-    probability: number;
+  @IsNumber()
+  @Min(0)
+  @Max(100)
+  probability: number;
 }
 
 export class CreatePipelineDto {
-    @IsString()
-    @MinLength(3)
-    name: string;
+  @IsString()
+  @MinLength(3)
+  name: string;
 
-    @IsArray()
-    @ArrayMinSize(2)
-    @ValidateNested({ each: true })
-    @IsUniqueBy('name')
-    @Type(() => StageDto)
-    stages: StageDto[];
+  @IsArray()
+  @ArrayMinSize(2)
+  @ValidateNested({ each: true })
+  @IsUniqueBy('name')
+  @Type(() => StageDto)
+  stages: StageDto[];
 }

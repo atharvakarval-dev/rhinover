@@ -12,8 +12,17 @@ import { OrganizationUser } from '../organizations/entities/organization-user.en
 import { SdkApiKeyStrategy } from './guards/sdk-api-key.strategy';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([SdkApiKey, Contact, Pipeline, Deal, DealContact, OrganizationUser])],
-    controllers: [SdkController],
-    providers: [SdkService, SdkApiKeyGuard, SdkApiKeyStrategy],
+  imports: [
+    TypeOrmModule.forFeature([
+      SdkApiKey,
+      Contact,
+      Pipeline,
+      Deal,
+      DealContact,
+      OrganizationUser,
+    ]),
+  ],
+  controllers: [SdkController],
+  providers: [SdkService, SdkApiKeyGuard, SdkApiKeyStrategy],
 })
-export class SdkModule { }
+export class SdkModule {}

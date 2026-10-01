@@ -1,6 +1,4 @@
-import { Button } from "@/components/ui/button";
-import { EmailActivityCard } from "./email-activity-card"
-import { FilterDrawer } from "@/components/common/filter-drawer";
+
 import { NoData } from "../components/no-data";
 
 const filters: any = [

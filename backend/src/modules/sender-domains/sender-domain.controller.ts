@@ -30,9 +30,8 @@ export class SenderDomainController {
   @Post()
   @UsePipes(NormalizeDomainPipe)
   async create(@Body() body: CreateSenderDomainDto) {
-    const createSenderDomainResponse = await this.senderDomainService.create(
-      body,
-    );
+    const createSenderDomainResponse =
+      await this.senderDomainService.create(body);
     return plainToInstance(
       CreateSenderDomainResponseDto,
       createSenderDomainResponse,
@@ -53,9 +52,8 @@ export class SenderDomainController {
 
   @Delete(':id')
   async remove(@Param('id', ParseIntPipe) id: number) {
-    const removeSenderDomainResponse = await this.senderDomainService.remove(
-      id,
-    );
+    const removeSenderDomainResponse =
+      await this.senderDomainService.remove(id);
     return plainToInstance(
       RemoveSenderDomainResponseDto,
       removeSenderDomainResponse,

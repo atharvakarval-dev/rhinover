@@ -3,8 +3,9 @@
 import React from 'react';
 
 import { Popover } from '@/components/common/popover';
-import { useDealStageUpdate } from '@/hooks/containers/deals/useDealStageUpdate';
 import SearchableSelectPanel from '@/components/common/searchable-select-panel';
+import { useDealStageUpdate } from '@/hooks/containers/deals/useDealStageUpdate';
+
 import DealStageCloseDialog from './deal-stage-close-dialog';
 
 interface IProps {

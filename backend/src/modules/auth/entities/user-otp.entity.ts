@@ -4,19 +4,19 @@ import { User } from '../../users/entities/user.entity';
 
 @Entity('user_otps')
 export class UserOtp extends BaseEntity {
-    @Column({ name: 'otp_code' })
-    otpCode: string;
+  @Column({ name: 'otp_code' })
+  otpCode: string;
 
-    @Column()
-    type: string;
+  @Column()
+  type: string;
 
-    @Column({ name: 'expires_at' })
-    expiresAt: Date;
+  @Column({ name: 'expires_at' })
+  expiresAt: Date;
 
-    @Column({ name: 'is_used', default: false })
-    isUsed: boolean;
+  @Column({ name: 'is_used', default: false })
+  isUsed: boolean;
 
-    @ManyToOne(() => User, (user) => user.otps, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'user_id' })
-    user: User;
+  @ManyToOne(() => User, (user) => user.otps, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'user_id' })
+  user: User;
 }

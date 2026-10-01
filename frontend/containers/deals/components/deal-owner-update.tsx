@@ -1,4 +1,5 @@
 import React from 'react';
+
 import { Popover } from '@/components/common/popover';
 import SearchableSelectPanel from '@/components/common/searchable-select-panel';
 import { useDealOwnerUpdate } from '@/hooks/containers/deals/useDealOwnerUpdate';

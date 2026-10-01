@@ -1,4 +1,12 @@
-import { Entity, Column, ManyToOne, OneToMany, JoinColumn, Index } from 'typeorm';
+import {
+  Entity,
+  Column,
+  ManyToOne,
+  OneToMany,
+  JoinColumn,
+  Index,
+  DeleteDateColumn,
+} from 'typeorm';
 import { User } from '../../users/entities/user.entity';
 import { BaseEntity } from '../../../common/entities/base.entity';
 import { Organization } from 'src/modules/organizations/entities/organization.entity';
@@ -10,64 +18,67 @@ import { Contact } from 'src/modules/contacts/entities/contact.entity';
 @Index('idx_companies_organization_id_name', ['organizationId', 'name'])
 @Index('idx_companies_owner_id', ['ownerId'])
 export class Company extends BaseEntity {
-    @Column()
-    name: string;
+  @DeleteDateColumn({ name: 'deleted_at', nullable: true })
+  deletedAt: Date | null;
 
-    @Column()
-    domain: string;
+  @Column()
+  name: string;
 
-    @Column({ nullable: true })
-    industry: string;
+  @Column()
+  domain: string;
 
-    @Column({ nullable: true })
-    city: string;
+  @Column({ nullable: true })
+  industry: string;
 
-    @Column({ nullable: true })
-    state: string;
+  @Column({ nullable: true })
+  city: string;
 
-    @Column({ nullable: true })
-    country: string;
+  @Column({ nullable: true })
+  state: string;
 
-    // Firmographic & Segmentation
-    @Column({ name: 'employee_size', nullable: true })
-    employeeSize: string;
+  @Column({ nullable: true })
+  country: string;
 
-    @Column({ name: 'target_segment', nullable: true })
-    targetSegment: string;
+  // Firmographic & Segmentation
+  @Column({ name: 'employee_size', nullable: true })
+  employeeSize: string;
 
-    @Column({ name: 'account_tier', nullable: true })
-    accountTier: string;
+  @Column({ name: 'target_segment', nullable: true })
+  targetSegment: string;
 
-    // Strategy
-    @Column({ name: 'account_status', nullable: true })
-    accountStatus: string;
+  @Column({ name: 'account_tier', nullable: true })
+  accountTier: string;
 
-    @Column({ name: 'primary_use_case', nullable: true })
-    primaryUseCase: string;
+  // Strategy
+  @Column({ name: 'account_status', nullable: true })
+  accountStatus: string;
 
-    @Column({ name: 'primary_pain', type: 'text', nullable: true })
-    primaryPain: string;
+  @Column({ name: 'primary_use_case', nullable: true })
+  primaryUseCase: string;
 
-    @Column({ name: 'strategic_logo', default: false })
-    strategicLogo: boolean;
+  @Column({ name: 'primary_pain', type: 'text', nullable: true })
+  primaryPain: string;
 
-    @Column({ name: 'organization_id' })
-    organizationId: number;
+  @Column({ name: 'strategic_logo', default: false })
+  strategicLogo: boolean;
 
-    @Column({ name: 'owner_id' })
-    ownerId: number;
+  @Column({ name: 'organization_id' })
+  organizationId: number;
 
-    @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'organization_id' })
-    organization: Organization;
+  @Column({ name: 'owner_id' })
+  ownerId: number;
 
-    @ManyToOne(() => User, { onDelete: 'SET NULL' })
-    @JoinColumn({ name: 'owner_id' })
-    owner: User;
+  @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'organization_id' })
+  organization: Organization;
 
-    @OneToMany(() => DealCompany, dealCompany => dealCompany.company)
-    dealCompanies: DealCompany[];
+  @ManyToOne(() => User, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'owner_id' })
+  owner: User;
 
-    @OneToMany(() => Contact, contact => contact.company)
-    contacts: Contact[];
+  @OneToMany(() => DealCompany, (dealCompany) => dealCompany.company)
+  dealCompanies: DealCompany[];
+
+  @OneToMany(() => Contact, (contact) => contact.company)
+  contacts: Contact[];
 }

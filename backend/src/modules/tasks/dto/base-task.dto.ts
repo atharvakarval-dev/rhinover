@@ -1,52 +1,62 @@
-import { IsArray, IsDateString, IsEnum, IsInt, IsNotEmpty, IsOptional, IsPositive, IsString, ValidateNested } from 'class-validator';
+import {
+  IsArray,
+  IsDateString,
+  IsEnum,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsPositive,
+  IsString,
+  ValidateNested,
+} from 'class-validator';
 import { Type as TaskType } from '../enums/type.enum';
 import { Priority } from '../enums/priority.enum';
 import { Type } from 'class-transformer';
 import { TrackableType } from '../enums/trackable-type.enum';
 
 export class TaskAssociationDto {
-    @IsInt()
-    @IsPositive()
-    trackableId: number;
+  @IsInt()
+  @IsPositive()
+  trackableId: number;
 
-    @IsEnum(TrackableType)
-    @IsNotEmpty()
-    trackableType: TrackableType;
+  @IsEnum(TrackableType)
+  @IsNotEmpty()
+  trackableType: TrackableType;
 }
 
 export class BaseTaskDto {
-    @IsString()
-    @IsNotEmpty()
-    title: string;
+  @IsString()
+  @IsNotEmpty()
+  title: string;
 
-    @IsEnum(TaskType)
-    @IsNotEmpty()
-    type: TaskType;
+  @IsEnum(TaskType)
+  @IsNotEmpty()
+  type: TaskType;
 
-    @IsEnum(Priority)
-    @IsNotEmpty()
-    priority: Priority;
+  @IsEnum(Priority)
+  @IsNotEmpty()
+  priority: Priority;
 
-    @IsInt()
-    @IsPositive()
-    @IsOptional()
-    assignedTo?: number;
+  @IsInt()
+  @IsPositive()
+  @IsOptional()
+  assignedTo?: number;
 
-    @IsDateString()
-    @IsNotEmpty()
-    dueOn: Date;
+  @IsDateString()
+  @IsNotEmpty()
+  dueOn: Date;
 
-    @IsDateString()
-    @IsOptional()
-    remindAt?: Date;
+  @IsDateString()
+  @IsOptional()
+  remindAt?: Date;
 
-    @IsString()
-    @IsOptional()
-    note?: string;
+  @IsString()
+  @IsOptional()
+  note?: string;
 
-    @IsArray()
-    @ValidateNested({ each: true })
-    @Type(() => TaskAssociationDto)
-    @IsOptional()
-    associations?: TaskAssociationDto[];
+  @IsArray()
+  @ValidateNested({ each: true })
+  @Type(() => TaskAssociationDto)
+  @IsOptional()
+  associations?: TaskAssociationDto[];
 }

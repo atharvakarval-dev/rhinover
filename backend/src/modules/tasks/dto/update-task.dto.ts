@@ -1,3 +1,3 @@
-import { BaseTaskDto } from "./base-task.dto";
+import { BaseTaskDto } from './base-task.dto';
 
-export class UpdateTaskDto extends BaseTaskDto { }
+export class UpdateTaskDto extends BaseTaskDto {}

@@ -1,27 +1,27 @@
 export function normalizeDomain(domain: string): string {
-  if (!domain) return "";
+  if (!domain) return '';
 
   let normalized = domain.trim().toLowerCase();
 
-  if (normalized.includes("://")) {
+  if (normalized.includes('://')) {
     try {
       normalized = new URL(normalized).hostname;
     } catch {
-      normalized = normalized.replace(/^https?:\/\//i, "").split(/[/?#]/)[0];
+      normalized = normalized.replace(/^https?:\/\//i, '').split(/[/?#]/)[0];
     }
   } else {
     normalized = normalized.split(/[/?#]/)[0];
   }
 
-  return normalized.replace(/^www\./, "");
+  return normalized.replace(/^www\./, '');
 }
 
 export function validateDomain(domain: string): string | null {
-  if (!domain) return "Domain cannot be empty.";
+  if (!domain) return 'Domain cannot be empty.';
   if (domain.length > 253)
-    return "Domain exceeds maximum length of 253 characters.";
+    return 'Domain exceeds maximum length of 253 characters.';
 
-  const labels = domain.split(".");
+  const labels = domain.split('.');
   if (labels.length < 2) {
     return "Domain must include at least a name and TLD (e.g., 'example.com').";
   }
@@ -30,7 +30,7 @@ export function validateDomain(domain: string): string | null {
 
   for (const label of labels) {
     if (!validLabel.test(label)) {
-      return "Invalid domain name. Please check the format.";
+      return 'Invalid domain name. Please check the format.';
     }
   }
 

@@ -1,7 +1,9 @@
 import * as React from 'react';
+
 import { cva, type VariantProps } from 'class-variance-authority';
-import { cn } from '@/lib/utils';
+
 import { Text } from '@/components/common/text';
+import { cn } from '@/lib/utils';
 
 const labelValueVariants = cva('flex', {
   variants: {
@@ -23,14 +25,14 @@ type LabelValueProps = {
   valueProps?: VariantProps<typeof Text>;
 } & VariantProps<typeof labelValueVariants>;
 
-export function LabelValue({ 
+export function LabelValue({
   label,
-  value, 
+  value,
   direction,
   className,
   labelProps,
   valueProps,
-  ...props 
+  ...props
 }: LabelValueProps) {
   return (
     <div className={cn(labelValueVariants({ direction }), className)} {...props}>

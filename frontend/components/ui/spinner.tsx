@@ -8,7 +8,7 @@ interface SpinnerProps
 }
 
 function Spinner({ className, variant = 'default', ...props }: SpinnerProps) {
-  
+
   if(variant === 'center') {
     return (
       <div className="w-full h-full flex justify-center items-center">
@@ -17,7 +17,7 @@ function Spinner({ className, variant = 'default', ...props }: SpinnerProps) {
           aria-label="Loading"
           className={cn("size-4 animate-spin", className)}
           {...props}
-        />  
+        />
       </div>
     );
   }

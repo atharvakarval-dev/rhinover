@@ -1,23 +1,23 @@
-import { Response } from '@/config/http-api/http-api.d';
+﻿import { Response } from '@/config/http-api/http-api.d';
 
 export enum ContactStatus {
     ACTIVE = 'Active',
     INACTIVE = 'InActive'
 }
 
-export type FilterType = {
+export interface FilterType {
   query?: string;
   ownerId?: number;
   companyId?: number;
 }
 
-export type ContactsSearchRequestType = {
+export interface ContactsSearchRequestType {
   take: number;
   skip: number;
   filter?: FilterType;
 }
 
-export type ContactSearchedDetailType = {
+export interface ContactSearchedDetailType {
   id: number;
   firstName: string;
   lastName: string;
@@ -25,18 +25,18 @@ export type ContactSearchedDetailType = {
   company: string;
 }
 
-export type ContactsSearchResponseType = {
+export interface ContactsSearchResponseType {
   contacts: ContactSearchedDetailType[];
   total: number;
 }
 
-export type ContactsListRequestType = {
+export interface ContactsListRequestType {
   take: number;
   skip: number;
   filter?: FilterType;
 }
 
-export type ContactDetailType = {
+export interface ContactDetailType {
     id: number;
     firstName: string;
     lastName: string;
@@ -82,7 +82,7 @@ export type ContactsListResponseType = Response<{
   total: number;
 }>;
 
-export type CreateContactRequestType = {
+export interface CreateContactRequestType {
     firstName: string;
     lastName?: string;
     email: string;
@@ -130,8 +130,9 @@ export interface UpdateContactRequestType {
     ownerId?: number;
 }
 
-export type UpdateContactResponseType = Response<{}>;
+export type UpdateContactResponseType = Response<Record<string, unknown>>;
 
-export type ContactDetailRequestType = {
+export interface ContactDetailRequestType {
   id: string | undefined;
 }
+

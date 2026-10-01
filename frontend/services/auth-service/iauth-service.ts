@@ -1,5 +1,4 @@
-import { Response } from '@/config/http-api/http-api.d';
-
+﻿import { Response } from '@/config/http-api/http-api.d';
 
 export interface RegisterRequestType {
   firstName: string;
@@ -9,7 +8,7 @@ export interface RegisterRequestType {
   password: string;
 }
 
-export type RegisterResponseType = Response<{}>;
+export type RegisterResponseType = Response<Record<string, unknown>>;
 
 export interface LoginRequestType {
   email: string;
@@ -38,7 +37,6 @@ export interface UserWithOrganization {
   organization: OrganizationSummary | null;
 }
 
-
 export interface VerifyEmailRequestType {
   email: string;
   otpCode: string;
@@ -58,21 +56,20 @@ export interface ResendEmailVerificationOtpRequestType {
   type: 'ACCOUNT_VERIFICATION' | 'FORGOT_PASSWORD';
 }
 
-export type ResendEmailVerificationOtpResponseType = Response<{}>;
+export type ResendEmailVerificationOtpResponseType = Response<Record<string, unknown>>;
 
 export interface ResendOtpRequestType {
   email: string;
   type: 'ACCOUNT_VERIFICATION' | 'FORGOT_PASSWORD';
 }
 
-export type ResendOtpResponseType = Response<{}>;
+export type ResendOtpResponseType = Response<Record<string, unknown>>;
 
 export interface ForgotPasswordRequestType {
   email: string;
 }
 
-export type ForgotPasswordResponseType = Response<{}>;
-
+export type ForgotPasswordResponseType = Response<Record<string, unknown>>;
 
 export interface ResetPasswordRequestType {
   email: string;
@@ -80,12 +77,12 @@ export interface ResetPasswordRequestType {
   newPassword: string;
 }
 
-export type ResetPasswordResponseType = Response<{}>;
-
+export type ResetPasswordResponseType = Response<Record<string, unknown>>;
 
 export interface ChangePasswordRequestType {
   password: string;
   newPassword: string;
 }
 
-export type ChangePasswordResponseType = Response<{}>;
+export type ChangePasswordResponseType = Response<Record<string, unknown>>;
+

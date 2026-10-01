@@ -1,16 +1,17 @@
 'use client';
 
 import React from 'react';
-import { Card } from '@/components/ui/card';
+
+import { Container } from '@/components/common/container';
 import { Text } from '@/components/common/text';
+import { Card } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
+import { CONTACT_STATUS_BADGE_CLASS } from '@/constants/crm';
 import { useDashboardStatsApi } from '@/hooks/http-api/dashboard/useDashboardStatsApi';
 import { useNurtureContactsApi } from '@/hooks/http-api/dashboard/useNurtureContactsApi';
 import { useStaleDealsApi } from '@/hooks/http-api/dashboard/useStaleDealsApi';
 import { formatAmount } from '@/utils/currency';
 import { formatDateAndTime } from '@/utils/date';
-import { CONTACT_STATUS_BADGE_CLASS } from '@/constants/crm';
-import { Container } from '@/components/common/container';
 
 const Dashboard = () => {
     const { data: stats, isLoading: statsLoading } = useDashboardStatsApi();

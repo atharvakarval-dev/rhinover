@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { updatePipelineService } from "@/services/pipelines/pipelines-service";
+
 import {  UpdatePipelineRequestType, UpdatePipelineResponseType } from "@/services/pipelines/ipipelines-service";
+import { updatePipelineService } from "@/services/pipelines/pipelines-service";
 
 export const usePipelineUpdateApi = (onSuccess?: (data: UpdatePipelineResponseType) => void) => {
     const queryClient = useQueryClient();

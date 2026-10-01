@@ -1,10 +1,12 @@
 "use client";
 
 import React from "react";
-import { Button } from "@/components/landing/ui/button";
+
 import { motion } from "framer-motion";
+
+import { Button } from "@/components/landing/ui/button";
+
 import CrowdCanvas from "./CrowdCanvas";
-import { ArrowRight, BarChart3, CheckCircle2, TrendingUp, Users } from "lucide-react";
 
 export const Hero = () => {
   return (
@@ -26,7 +28,7 @@ export const Hero = () => {
               The business system built around you
             </span>
           </motion.div>
-          
+
           <motion.h1
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -35,7 +37,7 @@ export const Hero = () => {
           >
             The System Behind <br className="hidden md:block" /> Your Growth
           </motion.h1>
-          
+
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -44,7 +46,7 @@ export const Hero = () => {
           >
             A CRM that adapts to the way your business works — not the other way around.
           </motion.p>
-          
+
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -53,7 +55,7 @@ export const Hero = () => {
           >
             Start with Rhinover's ready-to-use CRM, or have us build a system around the way your business actually works.
           </motion.p>
-          
+
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -67,7 +69,7 @@ export const Hero = () => {
               See How It Works &rarr;
             </Button>
           </motion.div>
-          
+
           <motion.p
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}

@@ -1,4 +1,5 @@
 import React from "react";
+
 import { FormContainer } from "@/components/common/form";
 import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,7 @@ export const ForgotPasswordForm = () => {
           </Button>
         </>
       }
-    > 
+    >
       <FormTextInput
         form={form}
         name="email"

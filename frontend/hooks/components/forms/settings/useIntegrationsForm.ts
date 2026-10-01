@@ -1,10 +1,12 @@
 import { useEffect } from 'react';
-import { useForm } from 'react-hook-form';
-import { z } from 'zod';
+
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { toast } from 'sonner';
+import { z } from 'zod';
+
 import { useCurrentUserDetailsApi } from '@/hooks/http-api/users/useCurrentUserDetailsFetchApi';
 import { useUserUpdateApi } from '@/hooks/http-api/users/useUserUpdateApi';
-import { toast } from 'sonner';
 
 const integrationsSchema = z.object({
     calendlyPat: z.string().optional(),
@@ -32,7 +34,7 @@ export const useIntegrationsForm = () => {
   }, [currentUser, form]);
 
   const onSubmit = async (values: z.infer<typeof integrationsSchema>) => {
-    if (!currentUser) return;
+    if (!currentUser) {return;}
     updateUser({
       id: currentUser.id,
       calendlyPat: values.calendlyPat,

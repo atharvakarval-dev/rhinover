@@ -6,10 +6,10 @@ import { DEAL_STAGE_SEQUENCE } from 'src/common/enums/crm.enum';
  * states (Closed Won / Closed Lost).
  */
 export const DEFAULT_PIPELINE = {
-    NAME: 'Default',
-    STAGES: DEAL_STAGE_SEQUENCE.map((stage, index) => ({
-        name: stage.name,
-        probability: stage.probability,
-        sequenceNo: index + 1,
-    })),
+  NAME: 'Default',
+  STAGES: DEAL_STAGE_SEQUENCE.map((stage, index) => ({
+    name: stage.name,
+    probability: stage.probability,
+    sequenceNo: index + 1,
+  })),
 } as const;

@@ -7,28 +7,32 @@ import { Status } from '../enums/status.enum';
 @Entity('sender_emails')
 @Index('idx_sender_emails_organization_id', ['organizationId'])
 @Index('idx_sender_emails_domain_id', ['domainId'])
-@Unique('uq_sender_emails_organization_id_domain_id_email', ['organizationId', 'domainId', 'email'])
+@Unique('uq_sender_emails_organization_id_domain_id_email', [
+  'organizationId',
+  'domainId',
+  'email',
+])
 export class SenderEmail extends BaseEntity {
-    @Column({ name: 'organization_id' })
-    organizationId: number;
+  @Column({ name: 'organization_id' })
+  organizationId: number;
 
-    @Column({ name: 'domain_id' })
-    domainId: number;
+  @Column({ name: 'domain_id' })
+  domainId: number;
 
-    @Column()
-    email: string;
+  @Column()
+  email: string;
 
-    @Column()
-    name: string;
+  @Column()
+  name: string;
 
-    @Column({ default: Status.VERIFICATION_PENDING })
-    status: string;
+  @Column({ default: Status.VERIFICATION_PENDING })
+  status: string;
 
-    @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'organization_id' })
-    organization: Organization;
+  @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'organization_id' })
+  organization: Organization;
 
-    @ManyToOne(() => SenderDomain, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'domain_id' })
-    domain: SenderDomain;
+  @ManyToOne(() => SenderDomain, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'domain_id' })
+  domain: SenderDomain;
 }

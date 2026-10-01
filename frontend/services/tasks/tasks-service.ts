@@ -39,7 +39,6 @@ export const updateTaskService = (
 
 export const taskDeleteService = ({id}: TaskDeleteRequestType): Promise<TaskDeleteResponseType> => handleRequest('delete', `${apiEndpoints.tasks}/${id}`);
 
-
 export const taskAssociationAssignService = (
   { id, trackableId, trackableType }: TaskAssociationAssignRequestType
 ): Promise<TaskAssociationAssignResponseType> =>

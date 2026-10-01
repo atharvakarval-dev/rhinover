@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { UpdateDealContactRoleRequestType, UpdateDealContactRoleResponseType } from "@/services/deals/ideals-service";
+
 import { updateDealContactRoleService } from "@/services/deals/deals-service";
+import { UpdateDealContactRoleRequestType, UpdateDealContactRoleResponseType } from "@/services/deals/ideals-service";
 
 export const useDealContactRoleUpdateApi = (onSuccess?: (data: UpdateDealContactRoleResponseType) => void) => {
     const queryClient = useQueryClient();

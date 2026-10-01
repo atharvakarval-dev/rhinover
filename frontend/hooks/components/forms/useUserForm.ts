@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import z from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useUserCreateApi } from "@/hooks/http-api/users/useUserCreateApi";
-import { UserRoles } from "@/constants/users";
-import { USER_DEFAULT_ROLE_OPTION, UserStatusList } from "@/constants/users";
+
 import { UserFormProps } from "@/components/forms/user-form";
+import { UserRoles , USER_DEFAULT_ROLE_OPTION, UserStatusList } from "@/constants/users";
+import { useUserCreateApi } from "@/hooks/http-api/users/useUserCreateApi";
 import { useUserDetailApi } from "@/hooks/http-api/users/useUserDetailApi";
 import { useUserUpdateApi } from "@/hooks/http-api/users/useUserUpdateApi";
 
@@ -48,7 +49,7 @@ export const useUserForm = (props: UserFormProps) => {
     const { mutate: updateUser, isPending: isUpdating } = useUserUpdateApi(() => {
         setOpen(false);
         form.reset(formDefaultValues);
-        if(props.onClose) props.onClose();
+        if(props.onClose) {props.onClose();}
     });
 
     useEffect(() => {
@@ -84,10 +85,10 @@ export const useUserForm = (props: UserFormProps) => {
     }
 
     const handleClose = () => {
-        if(isPending || isUpdating) return;
+        if(isPending || isUpdating) {return;}
         setOpen(false);
         form.reset(formDefaultValues);
-        if(props.onClose) props.onClose();
+        if(props.onClose) {props.onClose();}
     }
 
     return { open, setOpen, onSubmit, form, isPending, isUpdating, handleClose }

@@ -1,12 +1,13 @@
 'use client';
 
 import React from 'react';
+
 import { Container } from '@/components/common/container';
-import { Card } from '@/components/ui/card';
 import { Text } from '@/components/common/text';
+import { Card } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
-import { useNurtureContactsApi } from '@/hooks/http-api/dashboard/useNurtureContactsApi';
 import { CONTACT_STATUS_BADGE_CLASS } from '@/constants/crm';
+import { useNurtureContactsApi } from '@/hooks/http-api/dashboard/useNurtureContactsApi';
 
 const NurtureQueue = () => {
     const { data, isLoading } = useNurtureContactsApi();

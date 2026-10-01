@@ -1,18 +1,18 @@
-import { Expose, Type } from "class-transformer";
+import { Expose, Type } from 'class-transformer';
 
 class DealDto {
-    @Expose()
-    id: number;
+  @Expose()
+  id: number;
 
-    @Expose()
-    name: string;
+  @Expose()
+  name: string;
 }
 
 export class SearchDealResponseDto {
-    @Expose()
-    @Type(() => DealDto)
-    deals: DealDto[];
+  @Expose()
+  @Type(() => DealDto)
+  deals: DealDto[];
 
-    @Expose()
-    total: number;
+  @Expose()
+  total: number;
 }

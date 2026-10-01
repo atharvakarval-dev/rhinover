@@ -1,17 +1,18 @@
 'use client';
 
 import React from 'react';
+
 import { useParams } from 'next/navigation';
-import { Card } from '@/components/ui/card';
+
 import { LabelValue } from '@/components/common/label-value';
-import { Text } from '@/components/common/text';
-import { Spinner } from '@/components/ui/spinner';
 import SearchableSelectPanel from '@/components/common/searchable-select-panel';
-import { SearchableUsereSelect } from '@/components/common/searchable-user-select';
+import { Text } from '@/components/common/text';
+import { Card } from '@/components/ui/card';
+import { Spinner } from '@/components/ui/spinner';
 import { ACCOUNT_STATUS_LIST, ACCOUNT_TIER_LIST, TARGET_SEGMENT_LIST } from '@/constants/crm';
-import { formatDateAndTime } from '@/utils/date';
 import { useCompanyDetail } from '@/hooks/containers/companies/useCompanyDetail';
 import { useCompanyUpdateApi } from '@/hooks/http-api/companies/useCompanyUpdateApi';
+import { formatDateAndTime } from '@/utils/date';
 
 const CompanyDetail = () => {
     const params: any = useParams();
@@ -80,7 +81,7 @@ const CompanyDetail = () => {
                                     selected={selectedStatus}
                                     onSelectionChange={(vals) => {
                                         const v = vals[0];
-                                        if (v) updateCompany({ id: Number(params.id), accountStatus: v.value });
+                                        if (v) {updateCompany({ id: Number(params.id), accountStatus: v.value });}
                                     }}
                                     cardLayout={false}
                                 />
@@ -94,7 +95,7 @@ const CompanyDetail = () => {
                                     selected={selectedTier}
                                     onSelectionChange={(vals) => {
                                         const v = vals[0];
-                                        if (v) updateCompany({ id: Number(params.id), accountTier: v.value });
+                                        if (v) {updateCompany({ id: Number(params.id), accountTier: v.value });}
                                     }}
                                     cardLayout={false}
                                 />
@@ -108,7 +109,7 @@ const CompanyDetail = () => {
                                     selected={selectedSegment}
                                     onSelectionChange={(vals) => {
                                         const v = vals[0];
-                                        if (v) updateCompany({ id: Number(params.id), targetSegment: v.value });
+                                        if (v) {updateCompany({ id: Number(params.id), targetSegment: v.value });}
                                     }}
                                     cardLayout={false}
                                 />

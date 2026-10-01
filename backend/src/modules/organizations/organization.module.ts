@@ -9,12 +9,12 @@ import { OrganizationController } from './organization.controller';
 import { AuthModule } from '../auth/auth.module';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([Organization, OrganizationUser, User]),
-        AuthModule
-    ],
-    providers: [OrganizationService, OrganizationUserService],
-    controllers: [OrganizationController],
-    exports: [OrganizationService, OrganizationUserService],
+  imports: [
+    TypeOrmModule.forFeature([Organization, OrganizationUser, User]),
+    AuthModule,
+  ],
+  providers: [OrganizationService, OrganizationUserService],
+  controllers: [OrganizationController],
+  exports: [OrganizationService, OrganizationUserService],
 })
-export class OrganizationModule { }
+export class OrganizationModule {}

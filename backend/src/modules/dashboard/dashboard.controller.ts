@@ -9,23 +9,23 @@ import { StaleDealsResponseDto } from './dto/stale-deals.response.dto';
 @Controller('dashboard')
 @UseGuards(JwtAuthGuard)
 export class DashboardController {
-    constructor(private readonly dashboardService: DashboardService) {}
+  constructor(private readonly dashboardService: DashboardService) {}
 
-    @Get('stats')
-    async getStats() {
-        const stats = await this.dashboardService.getStats();
-        return plainToInstance(DashboardStatsResponseDto, stats);
-    }
+  @Get('stats')
+  async getStats() {
+    const stats = await this.dashboardService.getStats();
+    return plainToInstance(DashboardStatsResponseDto, stats);
+  }
 
-    @Get('nurture-contacts')
-    async getNurtureContacts() {
-        const contacts = await this.dashboardService.getNurtureContacts();
-        return plainToInstance(NurtureContactsResponseDto, { contacts });
-    }
+  @Get('nurture-contacts')
+  async getNurtureContacts() {
+    const contacts = await this.dashboardService.getNurtureContacts();
+    return plainToInstance(NurtureContactsResponseDto, { contacts });
+  }
 
-    @Get('stale-deals')
-    async getStaleDeals() {
-        const deals = await this.dashboardService.getStaleDeals();
-        return plainToInstance(StaleDealsResponseDto, { deals });
-    }
+  @Get('stale-deals')
+  async getStaleDeals() {
+    const deals = await this.dashboardService.getStaleDeals();
+    return plainToInstance(StaleDealsResponseDto, { deals });
+  }
 }

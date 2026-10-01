@@ -6,10 +6,11 @@ import { useParams } from 'next/navigation';
 import { PAGINATION_DEFAULT } from '@/constants/data-table';
 import { useDealTasksFetchApi } from '@/hooks/http-api/deals/useDealTasksFetchApi';
 import { useTaskDeleteApi } from '@/hooks/http-api/tasks/useTaskDeleteApi';
+import { DealTask } from '@/services/deals/ideals-service';
 
 export const useDealTasks = () => {
   const params: any = useParams();
-  const [tasks, setTasks] = useState([]);
+  const [tasks, setTasks] = useState<DealTask[]>([]);
 
   const { data, isLoading } = useDealTasksFetchApi({
     id: params.id, take: 100, skip: PAGINATION_DEFAULT.skip

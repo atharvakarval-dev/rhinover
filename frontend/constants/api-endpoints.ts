@@ -23,6 +23,8 @@ export const apiEndpoints = {
   notes: '/notes',
   files: '/files',
   emails: '/emails',
+  associations: '/associations',
+  activities: '/activities',
   dashboardStats: '/dashboard/stats',
   dashboardNurtureContacts: '/dashboard/nurture-contacts',
   dashboardStaleDeals: '/dashboard/stale-deals',

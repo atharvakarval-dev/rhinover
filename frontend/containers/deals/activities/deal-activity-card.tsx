@@ -1,22 +1,28 @@
 import React from 'react';
-import { Card } from '@/components/ui/card';
-import { Text } from '@/components/common/text';
 
-export const DealActivityCard = () => {
+import { Text } from '@/components/common/text';
+import { Card } from '@/components/ui/card';
+import { ActivityType } from '@/services/activities/iactivities-service';
+
+interface DealActivityCardProps {
+    activity: ActivityType;
+}
+
+export const DealActivityCard = ({ activity }: DealActivityCardProps) => {
     return (
         <Card className='mb-2'>
             <div className="flex-1 ml-2">
                 <div className="flex">
                     <div className="flex-1 flex">
-                        <Text weight="medium">Deal Activity</Text>
+                        <Text weight="medium">{activity.action}</Text>
                     </div>
                     <div>
-                        <Text variant="caption">30 Apr 2025 at 11:14 AM</Text>
+                        <Text variant="caption">{new Date(activity.createdAt).toLocaleString()}</Text>
                     </div>
                 </div>
                 <div className='mt-2'>
                     <Text variant="caption">
-                        Sachin Moved deal from Pre Sales to Proposal Made stage
+                        {activity.message ?? `${activity.owner?.firstName ?? ''} ${activity.owner?.lastName ?? ''}`.trim()}
                     </Text>
                 </div>
             </div>

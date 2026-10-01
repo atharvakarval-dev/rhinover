@@ -1,5 +1,5 @@
 export enum DnsRecordType {
-    TXT = "TXT",
-    CNAME = "CNAME",
-    MX = "MX",
+  TXT = 'TXT',
+  CNAME = 'CNAME',
+  MX = 'MX',
 }

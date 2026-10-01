@@ -1,7 +1,6 @@
 import React from 'react';
 
 import { Slot } from "@radix-ui/react-slot"
-
 import {
   Controller,
   FormProvider,
@@ -12,14 +11,15 @@ import {
   type FieldPath,
   type FieldValues,
 } from "react-hook-form";
+
 import { cn } from "@/lib/utils";
 
 const Form = FormProvider
 
-type FormFieldContextValue<
+interface FormFieldContextValue<
   TFieldValues extends FieldValues = FieldValues,
   TName extends FieldPath<TFieldValues> = FieldPath<TFieldValues>,
-> = {
+> {
   name: TName
 }
 
@@ -40,7 +40,7 @@ const FormField = <
   )
 }
 
-type FormItemContextValue = {
+interface FormItemContextValue {
   id: string
 }
 
@@ -108,7 +108,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
   const body = error ? String(error?.message ?? "") : props.children
 
   if (!body) {
-    return <div className="h-4 bg-transparent"></div>
+    return <div className="h-4 bg-transparent" />
   }
 
   return (
@@ -123,7 +123,7 @@ function FormMessage({ className, ...props }: React.ComponentProps<"p">) {
   )
 }
 
-interface FormContainerType<T extends FieldValues = FieldValues> 
+interface FormContainerType<T extends FieldValues = FieldValues>
   extends React.HTMLAttributes<HTMLDivElement> {
   methods: UseFormReturn<T>;
   children: React.ReactNode;

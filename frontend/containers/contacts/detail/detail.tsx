@@ -1,19 +1,18 @@
 'use client';
 
 import React from 'react';
+
 import { useParams } from 'next/navigation';
-import { Card } from '@/components/ui/card';
+
 import { LabelValue } from '@/components/common/label-value';
-import { Text } from '@/components/common/text';
-import { Icon } from '@/components/common/icon';
-import { Pencil } from 'lucide-react';
-import { Spinner } from '@/components/ui/spinner';
 import SearchableSelectPanel from '@/components/common/searchable-select-panel';
-import { SearchableUsereSelect } from '@/components/common/searchable-user-select';
+import { Text } from '@/components/common/text';
+import { Card } from '@/components/ui/card';
+import { Spinner } from '@/components/ui/spinner';
 import { CONTACT_STATUS_LIST, CONTACT_STATUS_BADGE_CLASS } from '@/constants/crm';
-import { formatDateAndTime } from '@/utils/date';
 import { useContactDetail } from '@/hooks/containers/contacts/useContactDetail';
 import { useContactUpdateApi } from '@/hooks/http-api/contacts/useContactUpdateApi';
+import { formatDateAndTime } from '@/utils/date';
 
 const ContactDetail = () => {
     const params: any = useParams();

@@ -7,9 +7,9 @@ import { Stage } from './entities/stage.entity';
 import { Deal } from '../deals/entities/deal.entity';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([Pipeline, Stage, Deal])],
-    controllers: [PipelineController],
-    providers: [PipelineService],
-    exports: [PipelineService],
+  imports: [TypeOrmModule.forFeature([Pipeline, Stage, Deal])],
+  controllers: [PipelineController],
+  providers: [PipelineService],
+  exports: [PipelineService],
 })
-export class PipelineModule { }
+export class PipelineModule {}

@@ -1,10 +1,11 @@
 import { useMemo, useEffect } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import z from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useDealUpdateApi } from "@/hooks/http-api/deals/useDealUpdateApi";
-import { useParams } from "next/navigation";
 
 const dealPipelineUpdateSchema = z.object({
     pipeline: z.array(
@@ -28,7 +29,7 @@ const dealPipelineUpdateSchema = z.object({
 export const useDealPipelineUpdateForm = () => {
 
     const { id } = useParams();
-    
+
     const form = useForm<z.infer<typeof dealPipelineUpdateSchema>>({
         resolver: zodResolver(dealPipelineUpdateSchema),
         defaultValues: {
@@ -63,9 +64,8 @@ export const useDealPipelineUpdateForm = () => {
         }
     }, [selectedPipeline]);
 
-
     const onSubmit = (values: z.infer<typeof dealPipelineUpdateSchema>) => {
-        const { 
+        const {
             pipeline: [{ value: pipelineId }],
             stage: [{ value: stageId }],
         } = values;
@@ -75,7 +75,6 @@ export const useDealPipelineUpdateForm = () => {
         }
         handleDealUpdate({ ...payload, id });
     }
-
 
     return {selectedPipelineStages, onSubmit, form, isPending};
 }

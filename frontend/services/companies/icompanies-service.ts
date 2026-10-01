@@ -1,29 +1,29 @@
-import { Response } from '@/config/http-api/http-api.d';
+﻿import { Response } from '@/config/http-api/http-api.d';
 
 export enum CompanyStatus {
     ACTIVE = 'Active',
     INACTIVE = 'InActive'
 }
 
-export type FilterType = {
+export interface FilterType {
   query?: string;
   ownerId?: number;
   status?: CompanyStatus;
 }
 
-export type CompaniesSearchRequestType = {
+export interface CompaniesSearchRequestType {
   take: number;
   skip: number;
   filter?: FilterType;
 }
 
-export type CompaniesListRequestType = {
+export interface CompaniesListRequestType {
   take: number;
   skip: number;
   filter?: FilterType;
 }
 
-export type CompanyOwnerType = {
+export interface CompanyOwnerType {
     id: number;
     firstName: string;
     lastName: string;
@@ -32,7 +32,7 @@ export type CompanyOwnerType = {
     countryCode: string
 }
 
-export type CompanyDetailType = {
+export interface CompanyDetailType {
     id: number;
     name: string;
     domain: string;
@@ -66,7 +66,7 @@ export type CompaniesSearchResponseType = Response<{
   companies: CompanySearchedDetailType[];
 }>;
 
-export type CreateCompanyRequestType = {
+export interface CreateCompanyRequestType {
     name: string;
     domain: string;
     industry: string;
@@ -107,14 +107,13 @@ export interface UpdateCompanyRequestType {
     ownerId?: number;
 }
 
-export type UpdateCompanyResponseType = Response<{}>;
+export type UpdateCompanyResponseType = Response<Record<string, unknown>>;
 
-
-export type CompanyDetailRequestType = {
+export interface CompanyDetailRequestType {
   id: string | undefined;
 }
 
-export type CompanyRollupsDealType = {
+export interface CompanyRollupsDealType {
   id: number;
   name: string;
   amount: number | null;
@@ -123,15 +122,16 @@ export type CompanyRollupsDealType = {
   stageName: string | null;
   stageProbability: number | null;
   updatedAt: string;
-};
+}
 
-export type CompanyRollupsType = {
+export interface CompanyRollupsType {
   companyId: number;
   associatedContactCount: number;
   engagedContactCount: number;
   totalMarketingTouches: number;
   lastActivityDate: string | null;
   deals: CompanyRollupsDealType[];
-};
+}
 
 export type CompanyRollupsResponseType = CompanyRollupsType;
+

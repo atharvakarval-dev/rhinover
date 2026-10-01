@@ -1,5 +1,5 @@
-import handleRequest from '@/services/api-service';
 import { apiEndpoints } from '@/constants/api-endpoints';
+import handleRequest from '@/services/api-service';
 import { ChangePasswordRequestType, ChangePasswordResponseType, ForgotPasswordRequestType, ForgotPasswordResponseType, LoginRequestType, LoginResponseType, RegisterRequestType, RegisterResponseType, ResendEmailVerificationOtpRequestType, ResendEmailVerificationOtpResponseType, ResendOtpRequestType, ResendOtpResponseType, ResetPasswordRequestType, ResetPasswordResponseType, VerifyEmailRequestType, VerifyEmailResponseType } from '@/services/auth-service/iauth-service';
 
 export const registerService = async (
@@ -65,7 +65,6 @@ export const resetPasswordService = async (
     body,
   );
 
-
 export const changePasswordService = async (
   body: ChangePasswordRequestType
 ): Promise<ChangePasswordResponseType> =>
@@ -74,4 +73,3 @@ export const changePasswordService = async (
     apiEndpoints.changePassword,
     body,
   );
-

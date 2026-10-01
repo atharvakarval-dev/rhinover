@@ -5,8 +5,8 @@ import { Popover } from '@/components/common/popover';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Spinner } from "@/components/ui/spinner";
-import { AMOUNT_CURRENCY_TYPES, DEAL_FORM_FIELDS, DEAL_PRIORITY_LIST, DEAL_TYPE_LIST } from '@/constants/deals';
 import { ENGAGEMENT_TYPE_LIST, URGENCY_LIST, YES_NO_LIST } from '@/constants/crm';
+import { AMOUNT_CURRENCY_TYPES, DEAL_FORM_FIELDS, DEAL_PRIORITY_LIST, DEAL_TYPE_LIST } from '@/constants/deals';
 import { useDealUpdateForm } from "@/hooks/components/forms/useDealUpdateForm";
 
 const FormTextInput = dynamic(() => import("@/components/common/form/input-fields/form-text-input"), {

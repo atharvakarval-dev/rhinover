@@ -7,9 +7,9 @@ import { OrganizationUser } from '../organizations/entities/organization-user.en
 import { EmailModule } from 'src/shared/email/email.module';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([User, OrganizationUser]), EmailModule],
-    controllers: [UserController],
-    providers: [UserService],
-    exports: [UserService],
+  imports: [TypeOrmModule.forFeature([User, OrganizationUser]), EmailModule],
+  controllers: [UserController],
+  providers: [UserService],
+  exports: [UserService],
 })
 export class UserModule {}

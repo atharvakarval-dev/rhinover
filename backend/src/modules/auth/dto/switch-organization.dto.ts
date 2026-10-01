@@ -1,6 +1,6 @@
 import { IsNumber } from 'class-validator';
 
 export class SwitchOrganizationDto {
-    @IsNumber()
-    organizationId: number;
+  @IsNumber()
+  organizationId: number;
 }

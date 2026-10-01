@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { CompanyDetailRequestType, CompanyDetailType } from "@/services/companies/icompanies-service";
+
 import { fetchCompanyeDetailService } from "@/services/companies/companies-service";
+import { CompanyDetailRequestType, CompanyDetailType } from "@/services/companies/icompanies-service";
 
 export const useCompanyDetailApi = (params: CompanyDetailRequestType) => {
   const queryClient = useQueryClient();

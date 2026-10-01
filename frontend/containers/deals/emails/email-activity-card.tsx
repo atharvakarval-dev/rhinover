@@ -1,6 +1,7 @@
 import React from 'react';
-import { Card } from '@/components/ui/card';
+
 import { Text } from '@/components/common/text';
+import { Card } from '@/components/ui/card';
 
 export const EmailActivityCard = () => {
     return (

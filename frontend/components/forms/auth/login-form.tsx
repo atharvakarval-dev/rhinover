@@ -1,12 +1,14 @@
 import React from "react";
-import { FormContainer } from "@/components/common/form";
-import { useLoginForm } from "@/hooks/components/forms/auth/useLoginForm";
-import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
-import { Button } from "@/components/ui/button";
-import { Text } from "@/components/common/text";
-import FormPasswordInputField from "@/components/common/form/input-fields/form-password-input";
+
 import Link from "next/link";
+
+import { FormContainer } from "@/components/common/form";
+import FormPasswordInputField from "@/components/common/form/input-fields/form-password-input";
+import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
+import { Text } from "@/components/common/text";
+import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
+import { useLoginForm } from "@/hooks/components/forms/auth/useLoginForm";
 
 export const LoginForm = () => {
   const { form, onSubmit, isPending } = useLoginForm();
@@ -20,7 +22,7 @@ export const LoginForm = () => {
           Submit
         </Button>
       }
-    > 
+    >
       <FormTextInput
         form={form}
         name="email"

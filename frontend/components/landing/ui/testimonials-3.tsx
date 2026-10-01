@@ -1,13 +1,13 @@
-import { cn } from "@/lib/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/landing/ui/avatar";
+import { cn } from "@/lib/utils";
 
-type Testimonial = {
+interface Testimonial {
   quote: string;
   name: string;
   role: string;
   company: string;
   image: string;
-};
+}
 
 const testimonials: Testimonial[] = [
   {
@@ -117,10 +117,10 @@ function TestimonialCard({
       <div className="absolute -inset-y-4 -right-px w-px bg-[#ebebeb]" />
       <div className="absolute -inset-x-4 -top-px h-px bg-[#ebebeb]" />
       <div className="absolute -right-4 -bottom-px -left-4 h-px bg-[#ebebeb]" />
-      
+
       {/* Actual card borders */}
       <div className="absolute inset-0 border border-[#ebebeb] rounded-[2px] pointer-events-none" />
-      
+
       <DecorIcon />
 
       <blockquote className="flex gap-4 relative z-10">

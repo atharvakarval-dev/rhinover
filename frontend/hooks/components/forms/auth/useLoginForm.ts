@@ -1,9 +1,10 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { useRouter } from 'next/navigation';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useLoginApi } from '@/hooks/http-api/auth/useLoginApi';
+
 import { ROUTES } from '@/constants/routes';
+import { useLoginApi } from '@/hooks/http-api/auth/useLoginApi';
 import { setAuthToken } from '@/store/local-storage';
 
 const loginSchema = z.object({
@@ -18,7 +19,7 @@ export const useLoginForm = () => {
     if (response.token) {
       // Store token in localStorage
       setAuthToken(response.token);
-      
+
       router.replace(ROUTES.DEALS.url);
     }
   });

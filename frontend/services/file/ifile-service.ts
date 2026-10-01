@@ -1,4 +1,4 @@
-import { Response } from '@/config/http-api/http-api.d';
+﻿import { Response } from '@/config/http-api/http-api.d';
 import { FileTrackableType } from '@/constants/file';
 
 export interface UploadedFile {
@@ -31,16 +31,17 @@ export type FileSignedUrlResponseType = Response<{
   signedUrl: string;
 }>
 
-export type RemoveUploadedFileRequestType = {
+export interface RemoveUploadedFileRequestType {
   id: number
 }
 
-export type RemoveUploadedFileResponseType = Response<{}>
+export type RemoveUploadedFileResponseType = Response<Record<string, unknown>>
 
-export type AssignUploadedFileRequestType = {
+export interface AssignUploadedFileRequestType {
   trackableId: number;
   trackableType: FileTrackableType;
   file: UploadedFile;
 }
 
-export type AssignUploadedFileResponseType = Response<{}>
+export type AssignUploadedFileResponseType = Response<Record<string, unknown>>
+

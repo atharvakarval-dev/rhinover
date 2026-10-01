@@ -1,14 +1,15 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+
+import { motion, AnimatePresence } from "framer-motion";
+import { CheckCircle2, Bell, Zap, ArrowRight, Settings } from "lucide-react";
+
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/landing/ui/accordion";
 import { Button } from "@/components/landing/ui/button";
-import { Check, CheckCircle2, ChevronRight, BarChart3, Clock, Bell, Zap, Mail, Hand, Smartphone, ArrowRight, Settings } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Timeline, type TimelineItem } from "@/components/landing/ui/timeline";
-import { TestimonialsSection } from "@/components/landing/ui/testimonials-3";
 import { PricingCard, type PricingTier } from "@/components/landing/ui/pricing-card";
 import { Tab } from "@/components/landing/ui/pricing-tab";
+import { Timeline, type TimelineItem } from "@/components/landing/ui/timeline";
 
 const triggerAvatars = [
   { text: 'A', bg: 'bg-purple-500 text-white' },
@@ -36,10 +37,10 @@ export const AutomationSection = () => {
               Start automating
             </Button>
           </div>
-          
+
           <div className="relative w-full max-w-[540px] mx-auto">
             <div className="bg-[#ffffff] border border-[#ebebeb] rounded-[2px] shadow-none flex flex-col overflow-hidden">
-              
+
               {/* Chat / Command Input */}
               <div className="border-b border-[#ebebeb] bg-[#fafafa] p-5 flex items-start gap-4">
                 <div className="w-8 h-8 rounded-[9999px] bg-[#0b363b] flex items-center justify-center shrink-0 mt-1">
@@ -52,12 +53,12 @@ export const AutomationSection = () => {
                   </div>
                 </div>
               </div>
-              
+
               {/* AI Processing & Flow */}
               <div className="p-6 bg-[#ffffff]">
                 <div className="flex items-center gap-3 mb-8">
-                  <motion.div 
-                    animate={{ rotate: 360 }} 
+                  <motion.div
+                    animate={{ rotate: 360 }}
                     transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
                     className="w-6 h-6 flex items-center justify-center shrink-0 text-[#abffae] bg-[#032125] rounded-[2px]"
                   >
@@ -68,38 +69,38 @@ export const AutomationSection = () => {
 
                 {/* Abstract Flow Visual */}
                 <div className="flex items-center w-full">
-                  
+
                   {/* Node 1: Trigger */}
                   <motion.div initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} className="w-[72px] h-[72px] bg-[#fafafa] border border-[#ebebeb] rounded-[2px] flex flex-col items-center justify-center gap-2 z-10 shrink-0">
                     <Zap className="w-5 h-5 text-[#032125]" />
                     <span className="text-[9px] font-bold tracking-wider text-[#354d51]">NEW LEAD</span>
                   </motion.div>
 
-                  <div className="flex-1 h-px bg-[#ebebeb] z-0"></div>
+                  <div className="flex-1 h-px bg-[#ebebeb] z-0" />
 
                   {/* Node 2: AI Agent */}
                   <motion.div initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="w-[88px] h-[88px] bg-[#0b363b] rounded-[2px] flex flex-col items-center justify-center gap-2 z-10 shadow-[0_0_0_4px_rgba(171,255,174,0.15)] relative shrink-0">
-                    <div className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-[#abffae] rounded-[9999px] shadow-[0_0_10px_rgba(171,255,174,0.8)]"></div>
+                    <div className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-[#abffae] rounded-[9999px] shadow-[0_0_10px_rgba(171,255,174,0.8)]" />
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#abffae" strokeWidth="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
                     <span className="text-[10px] font-bold tracking-wider text-[#ffffff]">INTENT</span>
                   </motion.div>
 
                   {/* Branching Line */}
                   <div className="w-[24px] flex items-center relative shrink-0">
-                     <div className="w-full h-px bg-[#ebebeb]"></div>
-                     <div className="absolute right-0 w-px h-[68px] bg-[#ebebeb] top-1/2 -translate-y-1/2"></div>
+                     <div className="w-full h-px bg-[#ebebeb]" />
+                     <div className="absolute right-0 w-px h-[68px] bg-[#ebebeb] top-1/2 -translate-y-1/2" />
                   </div>
-                  
+
                   {/* Node 3: Actions */}
                   <div className="flex flex-col gap-[24px] z-10">
                     <motion.div initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }} className="flex items-center gap-3 bg-[#ffffff] border border-[#ebebeb] rounded-[2px] p-2 pr-4 shadow-none min-w-[130px] relative">
-                      <div className="absolute -left-[12px] w-[12px] h-px bg-[#ebebeb]"></div>
+                      <div className="absolute -left-[12px] w-[12px] h-px bg-[#ebebeb]" />
                       <div className="w-7 h-7 bg-[#e2f4ff] flex items-center justify-center rounded-[2px] shrink-0"><Bell className="w-4 h-4 text-[#123a88]" /></div>
                       <span className="text-[12px] font-bold text-[#032125] truncate">Sales Alert</span>
                     </motion.div>
-                    
+
                     <motion.div initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 }} className="flex items-center gap-3 bg-[#ffffff] border border-[#ebebeb] rounded-[2px] p-2 pr-4 shadow-none min-w-[130px] relative">
-                      <div className="absolute -left-[12px] w-[12px] h-px bg-[#ebebeb]"></div>
+                      <div className="absolute -left-[12px] w-[12px] h-px bg-[#ebebeb]" />
                       <div className="w-7 h-7 bg-[#fdf0e9] flex items-center justify-center rounded-[2px] shrink-0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#863d1c" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
                       <span className="text-[12px] font-bold text-[#032125] truncate">CRM Update</span>
                     </motion.div>
@@ -182,7 +183,7 @@ export const AnalyticsSection = () => {
     <section className="py-24 bg-[#fffcf6] overflow-hidden font-sans">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
-          
+
           <div className="flex flex-col items-start text-left">
             <h2 className="text-4xl md:text-[56px] leading-[1.05] font-medium tracking-tight mb-6 text-[#032125]">
               Turn your business process into a <span className="text-[#123a88]">workflow</span>.
@@ -513,7 +514,7 @@ export const FAQSection = () => {
         <h2 className="text-4xl md:text-[56px] leading-[1.05] font-medium tracking-tight text-[#032125] mb-16 text-center">
           Frequently Asked Questions
         </h2>
-        
+
         <Accordion className="w-full">
           {faqs.map((faq, i) => (
             <AccordionItem key={i} value={`item-${i}`} className="border-[#ebebeb]">
@@ -530,8 +531,6 @@ export const FAQSection = () => {
     </section>
   );
 };
-
-
 
 export const TwoWaysSection = () => {
   return (

@@ -1,8 +1,8 @@
-import handleRequest from '@/services/api-service';
+﻿import { Response } from '@/config/http-api/http-api.d';
 import { apiEndpoints } from '@/constants/api-endpoints';
-import { Response } from '@/config/http-api/http-api.d';
-import { OrganisationRegisterRequestType, OrganisationRegisterResponseType } from './iorganisation-service';
+import handleRequest from '@/services/api-service';
 
+import { OrganisationRegisterRequestType, OrganisationRegisterResponseType } from './iorganisation-service';
 
 // This need to be removed
 export interface CreateOrganizationRequest {
@@ -34,7 +34,7 @@ export interface OrganizationResponse {
 export type CreateOrganizationResponseType = Response<OrganizationResponse>;
 
 export type UpdateOrganizationResponseType = Response<OrganizationResponse>;
-export type SetDefaultOrganizationResponseType = Response<{}>;
+export type SetDefaultOrganizationResponseType = Response<Record<string, unknown>>;
 
 export const createOrganizationService = async (
   body: OrganisationRegisterRequestType

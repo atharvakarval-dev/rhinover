@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+
+import { useParams } from "next/navigation";
+
+import { DEAL_CONTACT_ASSIGN_TAB_IDS } from "@/constants/deals";
 import { useContactSearchApi } from "@/hooks/http-api/contacts/useContactSearchApi";
 import { useDealContactAssignApi } from "@/hooks/http-api/deals/useDealContactAssignApi";
 import { useDealContactRemoveApi } from "@/hooks/http-api/deals/useDealContactRemoveApi";
 import { useFetchDealDetailApi } from "@/hooks/http-api/deals/useFetchDealDetailApi";
-import { useParams } from "next/navigation";
 import { CreateContactResponseType } from "@/services/contacts/icontacts-service";
-import { DEAL_CONTACT_ASSIGN_TAB_IDS } from "@/constants/deals";
 
 const defaultSearchParams = { take: 10, skip: 0, filter: { query: '' } };
 
@@ -32,9 +34,8 @@ export const useDealContactUpdate = () => {
         }
     }, [data])
 
-
     const selectedContacts = useMemo(() => {
-        if(!dealDetail?.contacts || dealDetail.contacts.length === 0) return [];
+        if(!dealDetail?.contacts || dealDetail.contacts.length === 0) {return [];}
         return dealDetail.contacts.map((contact) => (
             { value: contact.id, label: `${contact.firstName} ${contact.lastName}` }
         ));

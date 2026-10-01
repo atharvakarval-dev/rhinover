@@ -2,19 +2,22 @@
 
 import React from 'react';
 
-import { Pencil } from 'lucide-react';
+import { Archive, Pencil } from 'lucide-react';
 import dynamic from "next/dynamic";
+import { useParams, useRouter } from 'next/navigation';
 
 import { Icon } from '@/components/common/icon';
 import { LabelValue } from '@/components/common/label-value';
 import { TabLinks } from '@/components/common/tab-links';
 import { Text } from '@/components/common/text';
 import DealUpdateForm from "@/components/forms/deal-update-form";
-import { useParams } from 'next/navigation';
 import { Card } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
 import { DEAL_DETAIL_TABS, DEAL_FORM_FIELDS } from '@/constants/deals';
 import { useDealDetail } from '@/hooks/containers/deals/useDealDetail';
+import { useDealArchiveApi } from '@/hooks/http-api/deals/useDealArchiveApi';
+import { ROUTES } from '@/constants/routes';
 import { formatAmount } from '@/utils/currency';
 import { formatDateAndTime } from '@/utils/date';
 
@@ -44,6 +47,8 @@ const TasksTab = dynamic(() => import("../tasks/tasks-tab"), {
 const DealsDetail = () => {
     const { activeTabId, data, isLoading } = useDealDetail();
     const params: any = useParams();
+    const router = useRouter();
+    const { mutate: archiveDeal, isPending: isArchiving } = useDealArchiveApi();
 
     if(isLoading) {
         return <Spinner variant="center" />
@@ -81,6 +86,16 @@ const DealsDetail = () => {
                     <div className='flex-1'>
                         <DealPriorities  />
                     </div>
+                    <Button
+                        variant="outline"
+                        disabled={isArchiving}
+                        onClick={() => archiveDeal(Number(params.id), {
+                            onSuccess: () => router.push(ROUTES.DEALS.url),
+                        })}
+                    >
+                        <Icon icon={Archive} size="sm" className="mr-2" />
+                        Archive deal
+                    </Button>
                 </div>
                 <hr className="my-4" />
                 <div className='flex'>

@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { UpdateContactRequestType, UpdateContactResponseType } from "@/services/contacts/icontacts-service";
+
 import { updateContactService } from "@/services/contacts/contacts-service";
+import { UpdateContactRequestType, UpdateContactResponseType } from "@/services/contacts/icontacts-service";
 
 export const useContactUpdateApi = (onSuccess?: (data: UpdateContactResponseType) => void) => {
     const queryClient = useQueryClient();

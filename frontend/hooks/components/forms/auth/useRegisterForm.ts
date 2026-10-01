@@ -1,7 +1,7 @@
+import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useState } from 'react';
+
 import { useRegisterApi } from '@/hooks/http-api/auth/useRegisterApi';
 
 const registerSchema = z.object({
@@ -13,6 +13,7 @@ const registerSchema = z.object({
 });
 
 import { useRouter } from 'next/navigation';
+
 import { ROUTES } from '@/constants/routes';
 
 export const useRegisterForm = () => {

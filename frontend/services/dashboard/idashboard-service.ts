@@ -1,4 +1,4 @@
-export type DashboardStatsType = {
+export interface DashboardStatsType {
     totalDeals: number;
     totalContacts: number;
     totalCompanies: number;
@@ -6,9 +6,9 @@ export type DashboardStatsType = {
     wonDeals: number;
     lostDeals: number;
     pipelineValue: number;
-};
+}
 
-export type NurtureContactType = {
+export interface NurtureContactType {
     id: number;
     firstName: string;
     lastName: string;
@@ -18,13 +18,13 @@ export type NurtureContactType = {
     nurtureReason: string;
     marketingTouchCount: number;
     createdAt: string;
-};
+}
 
-export type NurtureContactsResponseType = {
+export interface NurtureContactsResponseType {
     contacts: NurtureContactType[];
-};
+}
 
-export type StaleDealType = {
+export interface StaleDealType {
     id: number;
     name: string;
     amount: number | null;
@@ -32,8 +32,8 @@ export type StaleDealType = {
     stageName: string | null;
     ownerName: string | null;
     updatedAt: string;
-};
+}
 
-export type StaleDealsResponseType = {
+export interface StaleDealsResponseType {
     deals: StaleDealType[];
-};
+}

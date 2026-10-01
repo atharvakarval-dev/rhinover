@@ -1,6 +1,6 @@
 import { Expose } from 'class-transformer';
 
 export class ChangePasswordResponseDto {
-    @Expose()
-    message: string;
+  @Expose()
+  message: string;
 }

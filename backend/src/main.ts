@@ -33,9 +33,9 @@ async function bootstrap() {
 
   app.useGlobalInterceptors(
     new ClassSerializerInterceptor(app.get(Reflector), {
-      excludeExtraneousValues: true
-    })
-  )
+      excludeExtraneousValues: true,
+    }),
+  );
 
   instance.set('query parser', (query: string) => qs.parse(query));
   app.useGlobalPipes(

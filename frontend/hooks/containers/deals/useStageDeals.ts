@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 
-import { useStageDealsApi } from "@/hooks/http-api/deals/useStageDealsApi";
 import { StageDealsProps } from "@/containers/deals/kanban-board/stage-deals";
+import { useStageDealsApi } from "@/hooks/http-api/deals/useStageDealsApi";
 
 export const useStageDeals = (props: StageDealsProps) => {
     const [filters, setFilters] = useState({ take: 1000, skip: 0, filter: { stageId: props.stage.id } });

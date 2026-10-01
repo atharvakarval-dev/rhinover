@@ -5,19 +5,22 @@ import { Pipeline } from './pipeline.entity';
 @Entity('stages')
 @Index('idx_stages_pipeline_id', ['pipelineId'])
 export class Stage extends BaseEntity {
-    @Column()
-    name: string;
+  @Column()
+  name: string;
 
-    @Column({ name: 'pipeline_id' })
-    pipelineId: number;
+  @Column({ name: 'pipeline_id' })
+  pipelineId: number;
 
-    @Column({ name: 'sequence_no' })
-    sequenceNo: number;
+  @Column({ name: 'sequence_no' })
+  sequenceNo: number;
 
-    @Column({ default: 0 })
-    probability: number;
+  @Column({ default: 0 })
+  probability: number;
 
-    @ManyToOne(() => Pipeline, (pipeline) => pipeline.stages, { onDelete: 'CASCADE', orphanedRowAction: 'delete' })
-    @JoinColumn({ name: 'pipeline_id' })
-    pipeline: Pipeline;
+  @ManyToOne(() => Pipeline, (pipeline) => pipeline.stages, {
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
+  @JoinColumn({ name: 'pipeline_id' })
+  pipeline: Pipeline;
 }

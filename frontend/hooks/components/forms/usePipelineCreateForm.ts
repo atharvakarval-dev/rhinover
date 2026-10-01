@@ -1,9 +1,11 @@
 import { useState, useEffect } from "react";
-import { useForm, useFieldArray } from "react-hook-form";
+
 import { useDragAndDrop } from "@formkit/drag-and-drop/react";
-import { usePipelineCreateApi } from "@/hooks/http-api/pipelines/usePipelineCreateApi";
-import z from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useForm, useFieldArray } from "react-hook-form";
+import z from "zod";
+
+import { usePipelineCreateApi } from "@/hooks/http-api/pipelines/usePipelineCreateApi";
 
 const pipelineCreateSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -44,28 +46,26 @@ export const usePipelineCreateForm = () => {
     const [stagesList, stages, setStages] = useDragAndDrop<HTMLDivElement, any>(fields, {
         onDragend: (data) => {
             swap(data.state.initialIndex, data.state.targetIndex);
-            
+
         }
     });
 
     // Sync stages with fields
     useEffect(() => {
         if (fields.length > stages.length) {
-            const newFields = fields.filter(field => 
+            const newFields = fields.filter(field =>
                 !stages.find(stage => stage.id === field.id)
             );
             setStages([...stages, ...newFields]);
         } else if (fields.length < stages.length) {
-            setStages(stages.filter(stage => 
+            setStages(stages.filter(stage =>
                 fields.find(field => field.id === stage.id)
             ));
         }
     }, [fields.length, fields, stages, setStages]);
 
-    
-
     const onSubmit = (values: z.infer<typeof pipelineCreateSchema>) => {
-        
+
         const payload = {
             name: values.name,
             stages: values.stages.map((stage, index) => ({
@@ -78,7 +78,7 @@ export const usePipelineCreateForm = () => {
     }
 
     const handleClose = () => {
-        if(isPending) return;
+        if(isPending) {return;}
 
         form.reset({...formDefaultValues});
         setOpen(false);

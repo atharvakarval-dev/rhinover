@@ -8,7 +8,6 @@ export const useDealPriorityUpdate = () => {
     const { id } = useParams();
     const { data: dealDetail } = useFetchDealDetailApi(id);
     const { mutate: handleDealUpdate } = useDealUpdateApi();
-    
 
     const handleUpdate = (priority: DEAL_PRIORITIES) => {
         const dealPriority = dealDetail?.priority === priority ? null : priority;

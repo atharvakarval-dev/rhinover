@@ -1,4 +1,4 @@
 export enum EmailStatus {
-    DRAFT = 'Draft',
-    SENT = 'Sent',
+  DRAFT = 'Draft',
+  SENT = 'Sent',
 }

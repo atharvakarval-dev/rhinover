@@ -1,4 +1,13 @@
-import { Controller, Post, Body, UseGuards, Param, ParseIntPipe, Delete, Get } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  UseGuards,
+  Param,
+  ParseIntPipe,
+  Delete,
+  Get,
+} from '@nestjs/common';
 import { plainToInstance } from 'class-transformer';
 import { FileService } from './file.service';
 import { UploadUrlDto } from './dto/upload-url.dto';
@@ -12,29 +21,29 @@ import { SignedUrlResponseDto } from './dto/signed-url.response.dto';
 @Controller('files')
 @UseGuards(JwtAuthGuard)
 export class FileController {
-    constructor(private readonly fileService: FileService) { }
+  constructor(private readonly fileService: FileService) {}
 
-    @Post()
-    async create(@Body() body: CreateFileDto) {
-        const createFileResponse = await this.fileService.create(body);
-        return plainToInstance(CreateFileResponseDto, createFileResponse);
-    }
+  @Post()
+  async create(@Body() body: CreateFileDto) {
+    const createFileResponse = await this.fileService.create(body);
+    return plainToInstance(CreateFileResponseDto, createFileResponse);
+  }
 
-    @Get(':id/signed-url')
-    async getSignedUrl(@Param('id', ParseIntPipe) id: number) {
-        const response = await this.fileService.getSignedUrl(id);
-        return plainToInstance(SignedUrlResponseDto, response);
-    }
+  @Get(':id/signed-url')
+  async getSignedUrl(@Param('id', ParseIntPipe) id: number) {
+    const response = await this.fileService.getSignedUrl(id);
+    return plainToInstance(SignedUrlResponseDto, response);
+  }
 
-    @Post('upload-url')
-    async uploadUrl(@Body() body: UploadUrlDto) {
-        const response = await this.fileService.uploadUrl(body);
-        return plainToInstance(UploadUrlResponseDto, response);
-    }
+  @Post('upload-url')
+  async uploadUrl(@Body() body: UploadUrlDto) {
+    const response = await this.fileService.uploadUrl(body);
+    return plainToInstance(UploadUrlResponseDto, response);
+  }
 
-    @Delete(':id')
-    async remove(@Param('id', ParseIntPipe) id: number) {
-        const response = await this.fileService.remove(id);
-        return plainToInstance(DeleteFileResponseDto, response);
-    }
+  @Delete(':id')
+  async remove(@Param('id', ParseIntPipe) id: number) {
+    const response = await this.fileService.remove(id);
+    return plainToInstance(DeleteFileResponseDto, response);
+  }
 }

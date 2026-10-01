@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+
 import { fetchStaleDealsService } from "@/services/dashboard/dashboard-service";
 import { StaleDealsResponseType } from "@/services/dashboard/idashboard-service";
 

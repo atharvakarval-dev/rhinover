@@ -1,4 +1,15 @@
-import { Controller, Post, Body, Get, Param, UseGuards, Put, ParseIntPipe, Query } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Post,
+  Body,
+  Get,
+  Param,
+  UseGuards,
+  Put,
+  ParseIntPipe,
+  Query,
+} from '@nestjs/common';
 import { ContactService } from './contact.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { plainToInstance } from 'class-transformer';
@@ -27,62 +38,90 @@ import { ListEmailByTrackableResponseDto } from '../emails/dto/list-email-by-tra
 @Controller('contacts')
 @UseGuards(JwtAuthGuard)
 export class ContactController {
-    constructor(
+  constructor(
+    private readonly contactService: ContactService,
+    private readonly noteService: NoteService,
+    private readonly taskService: TaskService,
+    private readonly emailService: EmailService,
+  ) {}
 
-        private readonly contactService: ContactService,
-        private readonly noteService: NoteService,
-        private readonly taskService: TaskService,
-        private readonly emailService: EmailService
-    ) { }
+  @Post()
+  async create(@Body() body: CreateContactDto) {
+    const createContactResponse = await this.contactService.create(body);
+    return plainToInstance(CreateContactResponseDto, createContactResponse);
+  }
 
-    @Post()
-    async create(@Body() body: CreateContactDto) {
-        const createContactResponse = await this.contactService.create(body);
-        return plainToInstance(CreateContactResponseDto, createContactResponse);
-    }
+  @Get('search')
+  async search(@Query() params: SearchContactDto) {
+    const searchResponse = await this.contactService.search(params);
+    return plainToInstance(SearchContactResponseDto, searchResponse);
+  }
 
-    @Get('search')
-    async search(@Query() params: SearchContactDto) {
-        const searchResponse = await this.contactService.search(params);
-        return plainToInstance(SearchContactResponseDto, searchResponse);
-    }
+  @Get()
+  async findAll(@Query() params: ListContactDto) {
+    const listResponse = await this.contactService.findAll(params);
+    return plainToInstance(ListContactResponseDto, listResponse);
+  }
 
-    @Get()
-    async findAll(@Query() params: ListContactDto) {
-        const listResponse = await this.contactService.findAll(params);
-        return plainToInstance(ListContactResponseDto, listResponse);
-    }
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    const contact = await this.contactService.findOne(id);
+    return plainToInstance(ContactResponseDto, contact);
+  }
 
-    @Get(':id')
-    async findOne(@Param('id', ParseIntPipe) id: number) {
-        const contact = await this.contactService.findOne(id);
-        return plainToInstance(ContactResponseDto, contact);
-    }
+  @Get(':id/notes')
+  async getNotes(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() params: ListNoteByTrackableDto,
+  ) {
+    const trackableNotesResponse = await this.noteService.findByTrackable(
+      id,
+      NoteTrackableType.CONTACT,
+      params,
+    );
+    return plainToInstance(
+      ListNoteByTrackableResponseDto,
+      trackableNotesResponse,
+    );
+  }
 
-    @Get(':id/notes')
-    async getNotes(@Param('id', ParseIntPipe) id: number, @Query() params: ListNoteByTrackableDto) {
-        const trackableNotesResponse = await this.noteService.findByTrackable(id, NoteTrackableType.CONTACT, params)
-        return plainToInstance(ListNoteByTrackableResponseDto, trackableNotesResponse)
-    }
+  @Get(':id/tasks')
+  async findTasks(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() params: ListTaskByTrackableDto,
+  ) {
+    const response = await this.taskService.findByTrackable(
+      id,
+      TaskTrackableType.CONTACT,
+      params,
+    );
+    return plainToInstance(ListTaskByTrackableResponseDto, response);
+  }
 
-    @Get(':id/tasks')
-    async findTasks(@Param('id', ParseIntPipe) id: number, @Query() params: ListTaskByTrackableDto) {
-        const response = await this.taskService.findByTrackable(id, TaskTrackableType.CONTACT, params);
-        return plainToInstance(ListTaskByTrackableResponseDto, response);
-    }
+  @Get(':id/emails')
+  async getEmails(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() params: ListEmailByTrackableDto,
+  ) {
+    const response = await this.emailService.findByTrackable(
+      id,
+      EmailTrackableType.CONTACT,
+      params,
+    );
+    return plainToInstance(ListEmailByTrackableResponseDto, response);
+  }
 
-    @Get(':id/emails')
-    async getEmails(@Param('id', ParseIntPipe) id: number, @Query() params: ListEmailByTrackableDto) {
-        const response = await this.emailService.findByTrackable(id, EmailTrackableType.CONTACT, params);
-        return plainToInstance(ListEmailByTrackableResponseDto, response);
-    }
+  @Put(':id')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateContactDto,
+  ) {
+    const updateContactResponse = await this.contactService.update(id, body);
+    return plainToInstance(UpdateContactResponseDto, updateContactResponse);
+  }
 
-    @Put(':id')
-    async update(
-        @Param('id', ParseIntPipe) id: number,
-        @Body() body: UpdateContactDto
-    ) {
-        const updateContactResponse = await this.contactService.update(id, body);
-        return plainToInstance(UpdateContactResponseDto, updateContactResponse);
-    }
+  @Delete(':id')
+  async remove(@Param('id', ParseIntPipe) id: number) {
+    return this.contactService.remove(id);
+  }
 }

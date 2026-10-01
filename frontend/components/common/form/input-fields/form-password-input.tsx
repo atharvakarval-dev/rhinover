@@ -1,11 +1,12 @@
-import { FormControl, FormField, FormItem, FormMessage } from '@/components/common/form';
 import { useState } from 'react';
 
-import { Input } from '@/components/ui/input';
-import { Text } from '@/components/common/text';
 import { Eye, EyeOff } from 'lucide-react';
 import { FieldValues } from 'react-hook-form';
+
+import { FormControl, FormField, FormItem, FormMessage } from '@/components/common/form';
+import { Text } from '@/components/common/text';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 interface IProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'form'> {
   form: FieldValues;

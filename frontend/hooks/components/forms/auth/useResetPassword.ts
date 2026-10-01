@@ -1,11 +1,13 @@
+import { useCallback, useEffect, useState } from 'react';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useResetPasswordApi } from '@/hooks/http-api/auth/useResetPasswordApi';
-import { useRouter, useSearchParams } from 'next/navigation';
+
 import { ROUTES } from '@/constants/routes';
 import { useResendOtpGenericApi } from '@/hooks/http-api/auth/useResendOtpGenericApi';
-import { useCallback, useEffect, useState } from 'react';
+import { useResetPasswordApi } from '@/hooks/http-api/auth/useResetPasswordApi';
 
 const resetPasswordSchema = z.object({
     email: z.string().min(1, 'Email is required'),
@@ -30,7 +32,7 @@ export const useResetPasswordForm = () => {
   });
 
   useEffect(() => {
-    if (secondsLeft <= 0) return;
+    if (secondsLeft <= 0) {return;}
 
     const timer = setInterval(() => {
       setSecondsLeft((prev) => prev - 1);

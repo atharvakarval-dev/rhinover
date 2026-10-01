@@ -1,12 +1,14 @@
 import React, { ReactNode } from "react";
-import { Text } from "@/components/common/text";
-import Link from "next/link";
-import { Separator } from '@/components/ui/separator';
-import Image from 'next/image';
-import { useAuthLayout } from "@/hooks/components/common/useAuthLayout";
-import { Spinner } from "../ui/spinner";
-import CrowdCanvas from "@/components/landing/CrowdCanvas";
+
 import { Users, TrendingUp, BarChart3 } from "lucide-react";
+import Image from 'next/image';
+import Link from "next/link";
+
+import { Text } from "@/components/common/text";
+import CrowdCanvas from "@/components/landing/CrowdCanvas";
+import { useAuthLayout } from "@/hooks/components/common/useAuthLayout";
+
+import { Spinner } from "../ui/spinner";
 
 interface IProps {
   children: ReactNode;
@@ -37,8 +39,8 @@ export const authLayoutData = [
 
 export const AuthLayout = ({ children, title, subtitle, footerText, footerLink, footerLinkLabel }: IProps) => {
     const { isLoading } = useAuthLayout();
-    
-    if(isLoading) return <Spinner variant="center" />;
+
+    if(isLoading) {return <Spinner variant="center" />;}
 
     return (
         <div className="h-screen w-full bg-background">
@@ -71,7 +73,7 @@ export const AuthLayout = ({ children, title, subtitle, footerText, footerLink, 
                 </div>
                 {/* Spacer to push text up and give room for CrowdCanvas to shine at bottom */}
                 <div className="w-full h-32 relative z-10" />
-                
+
                 {/* Background Crowd Canvas */}
                 <div className="absolute inset-x-0 bottom-0 h-[65vh] z-0 pointer-events-none [mask-image:linear-gradient(to_bottom,transparent_0%,black_40%)]">
                     <CrowdCanvas src="https://cdn.21st.dev/assets/localized/abdb8990a7bef8c2f5af3e45f0a3c969c4b0603fba8be92e81347de4ea4e1ed7.png" />

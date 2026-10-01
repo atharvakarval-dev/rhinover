@@ -1,10 +1,11 @@
 import { FormContainer } from "@/components/common/form";
 import { Button } from '@/components/ui/button';
-import { Modal } from "../common/modal";
 import { useChangePasswordForm } from "@/hooks/components/forms/useChangePasswordForm";
-import FormPasswordInputField from "../common/form/input-fields/form-password-input";
 
-export type ChangePasswordFormProps = {
+import FormPasswordInputField from "../common/form/input-fields/form-password-input";
+import { Modal } from "../common/modal";
+
+export interface ChangePasswordFormProps {
     open: boolean;
     toggleModal: () => void;
 }

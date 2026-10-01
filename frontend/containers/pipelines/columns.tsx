@@ -1,19 +1,18 @@
 import { ColumnDef } from "@tanstack/react-table"
 import { MoreHorizontal } from "lucide-react"
 
+import { DataTableColumnHeader } from "@/components/common/data-table/column-header"
 import { Button } from "@/components/ui/button"
-
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { DataTableColumnHeader } from "@/components/common/data-table/column-header"
 import { ROW_ACTIONS } from "@/constants/data-table"
 import { formatDateAndTime } from "@/utils/date"
 
-export type Pipeline = {
+export interface Pipeline {
   id: number
   name: string;
   number_of_deals: number;
@@ -45,7 +44,7 @@ export const columns: ColumnDef<Pipeline>[] = [
     id: "actions",
     cell: ({ row, table }) => {
       const payment = row.original
- 
+
       return (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -55,7 +54,7 @@ export const columns: ColumnDef<Pipeline>[] = [
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" >
-            <DropdownMenuItem onClick={() => table.options.meta?.onAction(row.original, ROW_ACTIONS.VIEW) }>Detail</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => table.options.meta?.onAction?.(row.original, ROW_ACTIONS.VIEW) }>Detail</DropdownMenuItem>
             {/* <DropdownMenuItem onClick={() => table.options.meta?.onAction(row.original, ROW_ACTIONS.DELETE) }>Delete</DropdownMenuItem> */}
           </DropdownMenuContent>
         </DropdownMenu>

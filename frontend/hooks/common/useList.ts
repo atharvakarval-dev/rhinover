@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import { UseQueryResult } from "@tanstack/react-query";
 import { debounce } from "lodash";
@@ -60,10 +60,8 @@ export const useList = <
 
         const handleRowActions = useCallback(
             (data: TRowData, action: ROW_ACTIONS) => {
-              if(onRowAction) {
-                onRowAction(data, action);
-                return
-              }
+              const actionHandled = onRowAction?.(data, action);
+              if (actionHandled) return;
               switch (action) {
                 case ROW_ACTIONS.EDIT:
                   setEditItemId((data as any).id);
@@ -75,11 +73,11 @@ export const useList = <
                   break;
               }
             },
-            []
+            [onRowAction]
           );
 
-        const handleSearch = useCallback(
-            debounce((value: string) => {
+        const handleSearch = useMemo(
+            () => debounce((value: string) => {
                 if (value) {
                     const searchParams = { skip: 0, filter: { query: value } };
                     setListParams((prev) => ({ ...prev, ...searchParams } as TListParams));

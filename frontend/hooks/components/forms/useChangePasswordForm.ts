@@ -1,6 +1,6 @@
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import z from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
 
 import { useChangePasswordApi } from "@/hooks/http-api/auth/useChangePasswordApi";
 
@@ -40,7 +40,6 @@ export const useChangePasswordForm = (toggleMoal: () => void) => {
         form.reset({});
         toggleMoal();
     }
-
 
     return {onSubmit, form, isPending, handleFormClose};
 }

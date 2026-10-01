@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException, ConflictException } from '@nestjs/common';
+import {
+  Injectable,
+  NotFoundException,
+  ConflictException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, Repository, QueryFailedError } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
@@ -22,16 +26,19 @@ export class SenderDomainService {
       organizationId: currentUser.organizationId,
       domain: createSenderDomainParams.domain,
     });
-    
+
     try {
       await this.senderDomainRepository.save(senderDomain);
     } catch (error) {
-      if (error instanceof QueryFailedError && (error as any).code === '23505' ) {
+      if (
+        error instanceof QueryFailedError &&
+        (error as any).code === '23505'
+      ) {
         throw new ConflictException('Sender domain already exists.');
       }
       throw error;
     }
-   
+
     return {
       message: 'Sender domain has been created successfully.',
     };
@@ -40,17 +47,18 @@ export class SenderDomainService {
   async findAll(params: ListSenderDomainDto) {
     const currentUser = this.cls.get(Auth.CURRENT_USER);
     const { status, serviceProvider, query } = params.filter || {};
-    const [senderDomains, total] = await this.senderDomainRepository.findAndCount({
-      where: {
-        organizationId: currentUser.organizationId,
-        ...(status && { status }),
-        ...(serviceProvider && { serviceProvider }),
-        ...(query && { domain: ILike(`%${query}%`) }),
-      },
-      take: params.take,
-      skip: params.skip,
-      order: { createdAt: 'DESC' },
-    });
+    const [senderDomains, total] =
+      await this.senderDomainRepository.findAndCount({
+        where: {
+          organizationId: currentUser.organizationId,
+          ...(status && { status }),
+          ...(serviceProvider && { serviceProvider }),
+          ...(query && { domain: ILike(`%${query}%`) }),
+        },
+        take: params.take,
+        skip: params.skip,
+        order: { createdAt: 'DESC' },
+      });
     return { senderDomains, total };
   }
 

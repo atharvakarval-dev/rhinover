@@ -1,10 +1,13 @@
 import React from 'react';
+
 import { Check } from 'lucide-react';
-import { SelectOption } from '../searchable-select';
-import { Icon } from '../icon';
-import { Text } from '../text';
+
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+
+import { Icon } from '../icon';
+import { SelectOption } from '../searchable-select';
+import { Text } from '../text';
 
 interface OptionsListProps {
   options: SelectOption[];

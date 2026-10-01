@@ -1,21 +1,24 @@
 'use client';
 
 import React, { FC } from 'react';
-import { Draggable, Droppable } from '@hello-pangea/dnd';
-import { Text } from '@/components/common/text';
-import { SelectOption } from '@/components/common/searchable-select';
-import { useStageDeals } from '@/hooks/containers/deals/useStageDeals';
-import { DealCreateForm } from '@/components/forms/deal-create-form';
-import { Plus } from 'lucide-react';
-import { Icon } from '@/components/common/icon';
-import Link from "next/link";
-import { ROUTES } from '@/constants/routes';
-import { formatDateAndTime } from '@/utils/date';
-import { DealPriorityTag } from '../components/deal-priority/priority-tag';
-import { formatAmount } from '@/utils/currency';
-import { DealType, StageDealsResponseType } from '@/services/deals/ideals-service';
 
-export type StageDealsProps = {
+import { Draggable, Droppable } from '@hello-pangea/dnd';
+import { Plus } from 'lucide-react';
+import Link from "next/link";
+
+import { Icon } from '@/components/common/icon';
+import { SelectOption } from '@/components/common/searchable-select';
+import { Text } from '@/components/common/text';
+import { DealCreateForm } from '@/components/forms/deal-create-form';
+import { ROUTES } from '@/constants/routes';
+import { useStageDeals } from '@/hooks/containers/deals/useStageDeals';
+import { DealType, StageDealsResponseType } from '@/services/deals/ideals-service';
+import { formatAmount } from '@/utils/currency';
+import { formatDateAndTime } from '@/utils/date';
+
+import { DealPriorityTag } from '../components/deal-priority/priority-tag';
+
+export interface StageDealsProps {
   stage: {
     id: number;
     name: string;
@@ -36,7 +39,7 @@ const StageDeals: FC<StageDealsProps> = (props) => {
                         {props.stage.name}
                     </Text>
                 </div>
-                <DealCreateForm 
+                <DealCreateForm
                     defaultPipeline={[{ label: props.pipeline.label, value: props.pipeline.value, stages: props.pipeline.stages }]}
                     defaultStage={[{ value: props.stage.id, label: props.stage.name }]}
                     triggerClassName="p-0 h-0"

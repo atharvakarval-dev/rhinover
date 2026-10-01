@@ -1,5 +1,5 @@
-import handleRequest from '@/services/api-service';
 import { apiEndpoints } from '@/constants/api-endpoints';
+import handleRequest from '@/services/api-service';
 import { DealNotesListResponseType, DealNotesRequestParams, DealTasksListResponseType, DealTasksRequestParams } from '@/services/deals/ideals-service';
 
 import {
@@ -26,6 +26,9 @@ export const createContactService = (parameter: CreateContactRequestType): Promi
 
 export const updateContactService = ({id, ...parameter}: UpdateContactRequestType): Promise<UpdateContactResponseType> =>
   handleRequest('put', `${apiEndpoints.contacts}/${id}`, parameter);
+
+export const archiveContactService = (id: number): Promise<{ message: string }> =>
+  handleRequest('delete', `${apiEndpoints.contacts}/${id}`);
 
 export const fetchContactDetailService = (parameter: ContactDetailRequestType): Promise<ContactDetailType> =>
   handleRequest('get', `${apiEndpoints.contacts}/${parameter.id}`);

@@ -1,4 +1,11 @@
-import { Body, Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  HttpCode,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import { SdkService } from './sdk.service';
 import { SdkApiKeyGuard } from './guards/sdk-api-key.guard';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
@@ -11,29 +18,29 @@ import { GenerateApiKeyResponseDto } from './dto/generate-api-key.response.dto';
 
 @Controller('sdk')
 export class SdkController {
-    constructor(private readonly sdkService: SdkService) { }
+  constructor(private readonly sdkService: SdkService) {}
 
-    @Post('api-keys')
-    @UseGuards(JwtAuthGuard)
-    async generateApiKey() {
-        const response = await this.sdkService.generateApiKey();
-        return plainToInstance(GenerateApiKeyResponseDto, response);
-    }
+  @Post('api-keys')
+  @UseGuards(JwtAuthGuard)
+  async generateApiKey() {
+    const response = await this.sdkService.generateApiKey();
+    return plainToInstance(GenerateApiKeyResponseDto, response);
+  }
 
-    @Public()
-    @Get('config')
-    @UseGuards(SdkApiKeyGuard)
-    async getConfig() {
-        const config = await this.sdkService.getConfig();
-        return plainToInstance(GetConfigResponseDto, config);
-    }
+  @Public()
+  @Get('config')
+  @UseGuards(SdkApiKeyGuard)
+  async getConfig() {
+    const config = await this.sdkService.getConfig();
+    return plainToInstance(GetConfigResponseDto, config);
+  }
 
-    @Public()
-    @Post('deals')
-    @HttpCode(200)
-    @UseGuards(SdkApiKeyGuard)
-    async submitDeal(@Body() body: SubmitDealDto) {
-        const response = await this.sdkService.submitDeal(body);
-        return plainToInstance(SubmitDealResponseDto, response);
-    }
+  @Public()
+  @Post('deals')
+  @HttpCode(200)
+  @UseGuards(SdkApiKeyGuard)
+  async submitDeal(@Body() body: SubmitDealDto) {
+    const response = await this.sdkService.submitDeal(body);
+    return plainToInstance(SubmitDealResponseDto, response);
+  }
 }

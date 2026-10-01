@@ -1,5 +1,6 @@
-import { usePathname, useSearchParams } from 'next/navigation'
 import { useEffect, useRef, useState } from 'react'
+
+import { usePathname, useSearchParams } from 'next/navigation'
 
 interface TabItem {
   id: string
@@ -17,10 +18,10 @@ interface UseTabsOptions {
 export function useTabs({ tabs, defaultTab, urlParam = 'tab', onTabChange }: UseTabsOptions) {
   const pathname = usePathname()
   const searchParams = useSearchParams()
-  
+
   const activeTab = searchParams.get(urlParam) || defaultTab || tabs[0]?.id
   const [indicatorStyle, setIndicatorStyle] = useState<{ left: number; width: number }>({ left: 0, width: 0 })
-  
+
   const tabRefs = useRef<{ [key: string]: HTMLAnchorElement | null }>({})
   const containerRef = useRef<HTMLDivElement>(null)
 
@@ -39,11 +40,11 @@ export function useTabs({ tabs, defaultTab, urlParam = 'tab', onTabChange }: Use
   const updateIndicator = () => {
     const activeTabElement = tabRefs.current[activeTab]
     const container = containerRef.current
-    
+
     if (activeTabElement && container) {
       const containerRect = container.getBoundingClientRect()
       const tabRect = activeTabElement.getBoundingClientRect()
-      
+
       setIndicatorStyle({
         left: tabRect.left - containerRect.left,
         width: tabRect.width

@@ -1,11 +1,13 @@
 import { useState, useEffect } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import z from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useCompanyCreateApi } from "@/hooks/http-api/companies/useCompanyCreateApi";
+
 import { CompanyFormProps } from "@/components/forms/company-form";
-import { useCompanyUpdateApi } from "@/hooks/http-api/companies/useCompanyUpdateApi";
+import { useCompanyCreateApi } from "@/hooks/http-api/companies/useCompanyCreateApi";
 import { useCompanyDetailApi } from "@/hooks/http-api/companies/useCompanyDetailApi";
+import { useCompanyUpdateApi } from "@/hooks/http-api/companies/useCompanyUpdateApi";
 
 const companyCreateSchema = z.object({
   name: z.string().min(1, 'Name is required'),
@@ -87,11 +89,11 @@ export const useCompanyForm = (props: CompanyFormProps) => {
     }
 
     const handleClose = () => {
-        if(isPending || isCompanyUpdating) return;
+        if(isPending || isCompanyUpdating) {return;}
         setOpen(false);
         form.reset(formDefaultValues);
-        if(props.onClose) props.onClose();
-        
+        if(props.onClose) {props.onClose();}
+
     }
 
     return { open, setOpen, onSubmit, form, isPending, isCompanyUpdating, handleClose }

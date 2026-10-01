@@ -1,9 +1,9 @@
 import { Expose } from 'class-transformer';
 
 export class CreateOrganizationResponseDto {
-    @Expose()
-    token: string;
+  @Expose()
+  token: string;
 
-    @Expose()
-    message: string;
+  @Expose()
+  message: string;
 }

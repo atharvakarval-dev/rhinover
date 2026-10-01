@@ -7,19 +7,22 @@ import { RecipientType } from '../enums/recipient-type.enum';
 @Index('idx_email_recipients_email_id', ['emailId'])
 @Index('idx_email_recipients_type', ['type'])
 export class EmailRecipient extends BaseEntity {
-    @Column({ name: 'email_id' })
-    emailId: number;
+  @Column({ name: 'email_id' })
+  emailId: number;
 
-    @Column({ name: 'email' })
-    recipientEmail: string;
+  @Column({ name: 'email' })
+  recipientEmail: string;
 
-    @Column({ name: 'name', nullable: true })
-    recipientName: string;
+  @Column({ name: 'name', nullable: true })
+  recipientName: string;
 
-    @Column({ default: RecipientType.TO })
-    type: string;
+  @Column({ default: RecipientType.TO })
+  type: string;
 
-    @ManyToOne(() => Email, email => email.recipients, { onDelete: 'CASCADE', orphanedRowAction: 'delete' })
-    @JoinColumn({ name: 'email_id' })
-    email: Email;
+  @ManyToOne(() => Email, (email) => email.recipients, {
+    onDelete: 'CASCADE',
+    orphanedRowAction: 'delete',
+  })
+  @JoinColumn({ name: 'email_id' })
+  email: Email;
 }

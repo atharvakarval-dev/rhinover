@@ -1,27 +1,27 @@
 import { Expose, Type } from 'class-transformer';
 
 export class WebhookDataDto {
-    @Expose()
-    contactId?: number;
+  @Expose()
+  contactId?: number;
 
-    @Expose()
-    companyId?: number;
+  @Expose()
+  companyId?: number;
 
-    @Expose()
-    dealId?: number | null;
+  @Expose()
+  dealId?: number | null;
 
-    @Expose()
-    ownerId?: number;
+  @Expose()
+  ownerId?: number;
 }
 
 export class WebhookResponseDto {
-    @Expose()
-    success: boolean;
+  @Expose()
+  success: boolean;
 
-    @Expose()
-    message: string;
+  @Expose()
+  message: string;
 
-    @Expose()
-    @Type(() => WebhookDataDto)
-    data?: WebhookDataDto;
+  @Expose()
+  @Type(() => WebhookDataDto)
+  data?: WebhookDataDto;
 }

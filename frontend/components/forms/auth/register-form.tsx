@@ -1,9 +1,10 @@
 import React from "react";
+
 import { FormContainer } from "@/components/common/form";
-import { useRegisterForm } from "@/hooks/components/forms/auth/useRegisterForm";
+import FormPasswordInputField from "@/components/common/form/input-fields/form-password-input";
 import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
 import { Button } from "@/components/ui/button";
-import FormPasswordInputField from "@/components/common/form/input-fields/form-password-input";
+import { useRegisterForm } from "@/hooks/components/forms/auth/useRegisterForm";
 
 export const RegisterForm = () => {
   const { form, onSubmit, isPending } = useRegisterForm();

@@ -1,4 +1,5 @@
 import { useParams } from 'next/navigation';
+
 import { useContactDetailApi } from '@/hooks/http-api/contacts/useContactDetailApi';
 
 export const useContactDetail = () => {

@@ -1,4 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
@@ -12,91 +17,125 @@ import { EmailAssociationDto } from './dto/base-email.dto';
 import { Auth } from '../../common/enums/auth.enum';
 
 interface Trackable {
-    trackableId: number;
-    trackableType: TrackableType;
+  trackableId: number;
+  trackableType: TrackableType;
 }
 
 @Injectable()
 export class EmailAssociationService {
-    private readonly serviceMap: Record<TrackableType, any>;
+  private readonly serviceMap: Record<TrackableType, any>;
 
-    constructor(
-        @InjectRepository(EmailAssociation)
-        private readonly emailAssociationRepository: Repository<EmailAssociation>,
-        @InjectRepository(Email)
-        private readonly emailRepository: Repository<Email>,
-        private readonly dealService: DealService,
-        private readonly companyService: CompanyService,
-        private readonly contactService: ContactService,
-        private readonly cls: ClsService,
-    ) {
-        this.serviceMap = {
-            [TrackableType.DEAL]: this.dealService,
-            [TrackableType.COMPANY]: this.companyService,
-            [TrackableType.CONTACT]: this.contactService,
-        };
-    }
+  constructor(
+    @InjectRepository(EmailAssociation)
+    private readonly emailAssociationRepository: Repository<EmailAssociation>,
+    @InjectRepository(Email)
+    private readonly emailRepository: Repository<Email>,
+    private readonly dealService: DealService,
+    private readonly companyService: CompanyService,
+    private readonly contactService: ContactService,
+    private readonly cls: ClsService,
+  ) {
+    this.serviceMap = {
+      [TrackableType.DEAL]: this.dealService,
+      [TrackableType.COMPANY]: this.companyService,
+      [TrackableType.CONTACT]: this.contactService,
+    };
+  }
 
-    async validate(associations: Trackable[]): Promise<void> {
-        const associationGroups = associations.reduce((association, { trackableId, trackableType }) => {
-            (association[trackableType] ||= []).push(trackableId);
-            return association;
-        }, {} as Record<TrackableType, number[]>);
+  async validate(associations: Trackable[]): Promise<void> {
+    const associationGroups = associations.reduce(
+      (association, { trackableId, trackableType }) => {
+        (association[trackableType] ||= []).push(trackableId);
+        return association;
+      },
+      {} as Record<TrackableType, number[]>,
+    );
 
-        const promises = Object.entries(associationGroups).map(async ([trackableType, trackableIds]) => {
-            const service = this.serviceMap[trackableType];
-            if (!service) throw new BadRequestException(`Unsupported ${trackableType.toLowerCase()} associations.`);
+    const promises = Object.entries(associationGroups).map(
+      async ([trackableType, trackableIds]) => {
+        const service = this.serviceMap[trackableType];
+        if (!service)
+          throw new BadRequestException(
+            `Unsupported ${trackableType.toLowerCase()} associations.`,
+          );
 
-            const isValid = await service.isValidIds(trackableIds);
-            if (!isValid) throw new BadRequestException(`One or more ${trackableType.toLowerCase()} associations are invalid.`);
-        });
-        await Promise.all(promises);
-    }
+        const isValid = await service.isValidIds(trackableIds);
+        if (!isValid)
+          throw new BadRequestException(
+            `One or more ${trackableType.toLowerCase()} associations are invalid.`,
+          );
+      },
+    );
+    await Promise.all(promises);
+  }
 
-    resolve(associations: EmailAssociation[]) {
-        const associationGroups = associations.reduce((association, { trackableId, trackableType }) => {
-            (association[trackableType] ||= []).push(trackableId);
-            return association;
-        }, {} as Record<TrackableType, number[]>);
+  resolve(associations: EmailAssociation[]) {
+    const associationGroups = associations.reduce(
+      (association, { trackableId, trackableType }) => {
+        (association[trackableType] ||= []).push(trackableId);
+        return association;
+      },
+      {} as Record<TrackableType, number[]>,
+    );
 
-        const promises = Object.entries(associationGroups).map(([trackableType, trackableIds]) => {
-            const service = this.serviceMap[trackableType];
-            return service.findByIds(trackableIds).then(entities => [trackableType, entities] as const);
-        });
-        return promises;
-    }
+    const promises = Object.entries(associationGroups).map(
+      ([trackableType, trackableIds]) => {
+        const service = this.serviceMap[trackableType];
+        return service
+          .findByIds(trackableIds)
+          .then((entities) => [trackableType, entities] as const);
+      },
+    );
+    return promises;
+  }
 
-    async create(emailId: number, params: EmailAssociationDto) {
-        const currentUser = this.cls.get(Auth.CURRENT_USER);
-        const { trackableId, trackableType } = params;
+  async create(emailId: number, params: EmailAssociationDto) {
+    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    const { trackableId, trackableType } = params;
 
-        const [, , existingAssociation] = await Promise.all([
-            this.findEmailById(emailId, currentUser.organizationId),
-            this.validate([params]),
-            this.emailAssociationRepository.findOne({ where: { emailId, trackableId, trackableType } })
-        ]);
+    const [, , existingAssociation] = await Promise.all([
+      this.findEmailById(emailId, currentUser.organizationId),
+      this.validate([params]),
+      this.emailAssociationRepository.findOne({
+        where: { emailId, trackableId, trackableType },
+      }),
+    ]);
 
-        if (existingAssociation) throw new ConflictException('Association already exists.');
+    if (existingAssociation)
+      throw new ConflictException('Association already exists.');
 
-        const association = this.emailAssociationRepository.create({ emailId, trackableId, trackableType });
-        await this.emailAssociationRepository.save(association);
+    const association = this.emailAssociationRepository.create({
+      emailId,
+      trackableId,
+      trackableType,
+    });
+    await this.emailAssociationRepository.save(association);
 
-        return { message: 'Association created successfully.' };
-    }
+    return { message: 'Association created successfully.' };
+  }
 
-    async remove(emailId: number, associationId: number) {
-        const currentUser = this.cls.get(Auth.CURRENT_USER);
-        await this.findEmailById(emailId, currentUser.organizationId);
-        const result = await this.emailAssociationRepository.delete({ id: associationId, emailId });
-        if (result.affected === 0) throw new NotFoundException('The association you are trying to remove does not exist.');
-        return { message: 'Association removed successfully.' };
-    }
+  async remove(emailId: number, associationId: number) {
+    const currentUser = this.cls.get(Auth.CURRENT_USER);
+    await this.findEmailById(emailId, currentUser.organizationId);
+    const result = await this.emailAssociationRepository.delete({
+      id: associationId,
+      emailId,
+    });
+    if (result.affected === 0)
+      throw new NotFoundException(
+        'The association you are trying to remove does not exist.',
+      );
+    return { message: 'Association removed successfully.' };
+  }
 
-    private async findEmailById(emailId: number, organizationId: number): Promise<Email> {
-        const email = await this.emailRepository.findOne({
-            where: { id: emailId, organizationId }
-        });
-        if (!email) throw new NotFoundException('Email not found.');
-        return email;
-    }
+  private async findEmailById(
+    emailId: number,
+    organizationId: number,
+  ): Promise<Email> {
+    const email = await this.emailRepository.findOne({
+      where: { id: emailId, organizationId },
+    });
+    if (!email) throw new NotFoundException('Email not found.');
+    return email;
+  }
 }

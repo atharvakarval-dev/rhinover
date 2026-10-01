@@ -14,7 +14,15 @@ import { NotificationModule } from '../notifications/notification.module';
 
 @Module({
   imports: [
-    TypeOrmModule.forFeature([Contact, Company, Deal, Pipeline, Stage, OrganizationUser, Activity]),
+    TypeOrmModule.forFeature([
+      Contact,
+      Company,
+      Deal,
+      Pipeline,
+      Stage,
+      OrganizationUser,
+      Activity,
+    ]),
     ActivityModule,
     NotificationModule,
   ],

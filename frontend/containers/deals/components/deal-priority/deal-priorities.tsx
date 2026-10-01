@@ -3,7 +3,7 @@ import { DEAL_PRIORITIES, DEAL_PRIORITY_LABELS, DEAL_PRIORITY_LIST } from "@/con
 import { useDealPriorityUpdate } from "@/hooks/containers/deals/useDealPriorityUpdate";
 import { cn } from "@/lib/utils"
 
-type PriorityTagProps = {
+interface PriorityTagProps {
     currentPriority?: DEAL_PRIORITIES;
     priority: DEAL_PRIORITIES;
     onClick: () => void;
@@ -50,7 +50,7 @@ const PriorityTag = ({ currentPriority, priority, onClick }: PriorityTagProps) =
             <Text className={classes.text}>{DEAL_PRIORITY_LABELS[priority]}</Text>
         </div>
     )
-} 
+}
 
 export const DealPriorities = () => {
     const { dealDetail, handleUpdate } = useDealPriorityUpdate();

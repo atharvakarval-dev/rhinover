@@ -1,12 +1,12 @@
-import { Response } from '@/config/http-api/http-api.d';
+﻿import { Response } from '@/config/http-api/http-api.d';
 import { UserStatuses, UserRoles } from '@/constants/users';
 
-export type OrganisationType = {
+export interface OrganisationType {
   id: number;
   name: string;
 }
 
-export type CurrentUserDetailFetchResponseType = {
+export interface CurrentUserDetailFetchResponseType {
   id: number;
   email: string;
   firstName: string;
@@ -18,19 +18,19 @@ export type CurrentUserDetailFetchResponseType = {
   organizations: OrganisationType[];
 }
 
-export type FilterType = {
+export interface FilterType {
   query?: string;
   ownerId?: number;
   status?: UserStatuses;
 }
 
-export type UsersListRequestType = {
+export interface UsersListRequestType {
   take: number;
   skip: number;
   filter?: FilterType;
 }
 
-export type UserDetailType = {
+export interface UserDetailType {
     id: number;
     firstName: string;
     lastName: string;
@@ -47,22 +47,22 @@ export type UsersListResponseType = Response<{
   total: number;
 }>;
 
-export type UsersSearchRequestType = {
+export interface UsersSearchRequestType {
   query: string;
 }
 
-export type UserSearchedDetailType = {
+export interface UserSearchedDetailType {
     id: number;
     firstName: string;
     lastName: string;
     email: string;
 }
 
-export type UsersSearchResponseType = {
+export interface UsersSearchResponseType {
   users: UserSearchedDetailType[];
 }
 
-export type CreateUserRequestType = {
+export interface CreateUserRequestType {
     firstName: string;
     lastName?: string;
     email: string;
@@ -88,9 +88,9 @@ export interface UpdateUserRequestType {
     calendlyPat?: string;
 }
 
-export type UpdateUserResponseType = Response<{}>;
+export type UpdateUserResponseType = Response<Record<string, unknown>>;
 
-
-export type UserDetailRequestType = {
+export interface UserDetailRequestType {
   id: string | undefined;
 }
+

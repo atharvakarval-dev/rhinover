@@ -1,14 +1,15 @@
 import { Trash, X, PlusCircle, GripVertical } from "lucide-react";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+
 import { FormContainer } from "@/components/common/form";
-import { Button } from "@/components/ui/button";
-import { Text } from "@/components/common/text";
-import { Icon } from "@/components/common/icon";
 import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
+import { Icon } from "@/components/common/icon";
+import { Text } from "@/components/common/text";
+import { Button } from "@/components/ui/button";
+import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { usePipelineCreateForm } from "@/hooks/components/forms/usePipelineCreateForm";
 
 interface IProps {
-  hideTrigger?: boolean; 
+  hideTrigger?: boolean;
 }
 
 export const PipelineCreateForm = (props: IProps) => {

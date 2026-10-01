@@ -1,17 +1,17 @@
 import React, { useMemo, useState } from 'react';
-import { X, FilterIcon } from "lucide-react";
 
+import { X, FilterIcon } from "lucide-react";
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { FormContainer } from "@/components/common/form";
-import { Button } from '@/components/ui/button';
-import { Text } from '@/components/common/text';
-import { Icon } from '@/components/common/icon';
-import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
-import { FormSearchableSelect } from "@/components/common/form/input-fields/form-searchable-select";
 import { FormDatePicker } from "@/components/common/form/input-fields/form-date-picker";
+import { FormSearchableSelect } from "@/components/common/form/input-fields/form-searchable-select";
+import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
+import { Icon } from '@/components/common/icon';
+import { Text } from '@/components/common/text';
+import { Button } from '@/components/ui/button';
+import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 
 interface FieldConfig {
   type: "text" | "select" | "date" | "daterange";
@@ -45,7 +45,7 @@ export const FilterDrawer = ({ children, className, title = 'Filters', triggerLa
         });
         return valuesObj;
     }, [filters]);
-    
+
     const form = useForm<z.infer<typeof defaultValues>>({
         defaultValues,
     });

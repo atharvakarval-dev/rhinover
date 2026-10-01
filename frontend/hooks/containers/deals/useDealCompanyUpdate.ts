@@ -1,11 +1,13 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
+
+import { useParams } from "next/navigation";
+
+import { DEAL_COMPANY_ASSIGN_TAB_IDS } from "@/constants/deals";
 import { useCompanySearchApi } from "@/hooks/http-api/companies/useCompanySearchApi";
 import { useDealCompanyAssignApi } from "@/hooks/http-api/deals/useDealCompanyAssignApi";
 import { useDealCompanyRemoveApi } from "@/hooks/http-api/deals/useDealCompanyRemoveApi";
 import { useFetchDealDetailApi } from "@/hooks/http-api/deals/useFetchDealDetailApi";
-import { useParams } from "next/navigation";
 import { CreateCompanyResponseType } from "@/services/companies/icompanies-service";
-import { DEAL_COMPANY_ASSIGN_TAB_IDS } from "@/constants/deals";
 
 const defaultSearchParams = { take: 10, skip: 0, filter: { query: '' } };
 
@@ -32,9 +34,8 @@ export const useDealCompanyUpdate = () => {
         }
     }, [data])
 
-
     const selectedCompanies = useMemo(() => {
-        if(!dealDetail?.companies || dealDetail.companies.length === 0) return [];
+        if(!dealDetail?.companies || dealDetail.companies.length === 0) {return [];}
         return dealDetail.companies.map((company) => (
             { value: company.id, label: company.name }
         ));

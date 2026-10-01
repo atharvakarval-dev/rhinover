@@ -12,15 +12,15 @@ import { CompanyModule } from '../companies/company.module';
 import { NoteAssociationController } from './note-association.controller';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([Note, NoteAssociation]),
-        FileModule,
-        DealModule,
-        ContactModule,
-        forwardRef(() => CompanyModule)
-    ],
-    controllers: [NoteController, NoteAssociationController],
-    providers: [NoteService, NoteAssociationService],
-    exports: [NoteService],
+  imports: [
+    TypeOrmModule.forFeature([Note, NoteAssociation]),
+    FileModule,
+    DealModule,
+    ContactModule,
+    forwardRef(() => CompanyModule),
+  ],
+  controllers: [NoteController, NoteAssociationController],
+  providers: [NoteService, NoteAssociationService],
+  exports: [NoteService],
 })
-export class NoteModule { }
+export class NoteModule {}

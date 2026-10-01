@@ -1,40 +1,40 @@
 import { Response } from '@/config/http-api/http-api.d';
 
-export type FilterType = {
+export interface FilterType {
   query?: string;
 }
 
-export type PipelineSearchedDetailType = {
+export interface PipelineSearchedDetailType {
     id: number;
     name: string;
     stages: StageType[];
 }
 
-export type PipelinesSearchResponseType = {
+export interface PipelinesSearchResponseType {
   pipelines: PipelineSearchedDetailType[];
 }
 
-export type StageType = {
-  id: number;
+export interface StageType {
+  id?: number;
   name: string;
   sequenceNo: number;
   probability: number;
 }
 
-export type PipelineDetailType = {
+export interface PipelineDetailType {
   id: number;
   name: string;
   createdAt: string;
   stages: StageType[];
 }
 
-export type PipelineType = {
+export interface PipelineType {
     id: number;
     name: string;
     stages: StageType[];
 }
 
-export type PipelinesListRequestType = {
+export interface PipelinesListRequestType {
   take: number;
   skip: number;
   filter?: FilterType;

@@ -1,4 +1,12 @@
-import { Entity, Column, ManyToOne, OneToMany, JoinColumn, Index } from 'typeorm';
+import {
+  Entity,
+  Column,
+  ManyToOne,
+  OneToMany,
+  JoinColumn,
+  Index,
+  DeleteDateColumn,
+} from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
 import { User } from 'src/modules/users/entities/user.entity';
 import { Organization } from 'src/modules/organizations/entities/organization.entity';
@@ -7,111 +15,126 @@ import { Company } from 'src/modules/companies/entities/company.entity';
 
 @Entity('contacts')
 @Index('idx_contacts_organization_id', ['organizationId'])
-@Index('idx_contacts_organization_id_email', ['organizationId', 'email'], { unique: true })
+@Index('idx_contacts_organization_id_email', ['organizationId', 'email'], {
+  unique: true,
+})
 @Index('idx_contacts_owner_id', ['ownerId'])
 export class Contact extends BaseEntity {
-    @Column({ name: 'first_name' })
-    firstName: string;
+  @DeleteDateColumn({ name: 'deleted_at', nullable: true })
+  deletedAt: Date | null;
 
-    @Column({ name: 'last_name', nullable: true })
-    lastName: string;
+  @Column({ name: 'first_name' })
+  firstName: string;
 
-    @Column()
-    email: string;
+  @Column({ name: 'last_name', nullable: true })
+  lastName: string;
 
-    @Column({ name: 'contact_number', nullable: true })
-    contactNumber: string;
+  @Column()
+  email: string;
 
-    @Column({ name: 'job_title', nullable: true })
-    jobTitle: string;
+  @Column({ name: 'contact_number', nullable: true })
+  contactNumber: string;
 
-    @Column({ nullable: true })
-    department: string;
+  @Column({ name: 'job_title', nullable: true })
+  jobTitle: string;
 
-    @Column({ name: 'company_name', nullable: true })
-    companyName: string;
+  @Column({ nullable: true })
+  department: string;
 
-    // Lead Management
-    @Column({ name: 'contact_status', nullable: true })
-    contactStatus: string;
+  @Column({ name: 'company_name', nullable: true })
+  companyName: string;
 
-    @Column({ name: 'nurture_reason', nullable: true })
-    nurtureReason: string;
+  // Lead Management
+  @Column({ name: 'contact_status', nullable: true })
+  contactStatus: string;
 
-    @Column({ name: 're_engagement_date', type: 'date', nullable: true })
-    reEngagementDate: Date;
+  @Column({ name: 'nurture_reason', nullable: true })
+  nurtureReason: string;
 
-    @Column({ name: 'disqualification_reason', nullable: true })
-    disqualificationReason: string;
+  @Column({ name: 're_engagement_date', type: 'date', nullable: true })
+  reEngagementDate: Date;
 
-    @Column({ name: 'disqualification_notes', type: 'text', nullable: true })
-    disqualificationNotes: string;
+  @Column({ name: 'disqualification_reason', nullable: true })
+  disqualificationReason: string;
 
-    // Attribution
-    @Column({ name: 'original_source', nullable: true })
-    originalSource: string;
+  @Column({ name: 'disqualification_notes', type: 'text', nullable: true })
+  disqualificationNotes: string;
 
-    @Column({ name: 'original_source_detail', nullable: true })
-    originalSourceDetail: string;
+  // Attribution
+  @Column({ name: 'original_source', nullable: true })
+  originalSource: string;
 
-    @Column({ name: 'latest_source', nullable: true })
-    latestSource: string;
+  @Column({ name: 'original_source_detail', nullable: true })
+  originalSourceDetail: string;
 
-    @Column({ name: 'latest_source_detail', nullable: true })
-    latestSourceDetail: string;
+  @Column({ name: 'latest_source', nullable: true })
+  latestSource: string;
 
-    @Column({ name: 'first_touch_campaign', nullable: true })
-    firstTouchCampaign: string;
+  @Column({ name: 'latest_source_detail', nullable: true })
+  latestSourceDetail: string;
 
-    @Column({ name: 'latest_touch_campaign', nullable: true })
-    latestTouchCampaign: string;
+  @Column({ name: 'first_touch_campaign', nullable: true })
+  firstTouchCampaign: string;
 
-    // Activity Rollups
-    @Column({ name: 'last_marketing_activity_date', type: 'timestamp', nullable: true })
-    lastMarketingActivityDate: Date;
+  @Column({ name: 'latest_touch_campaign', nullable: true })
+  latestTouchCampaign: string;
 
-    @Column({ name: 'last_marketing_activity_type', nullable: true })
-    lastMarketingActivityType: string;
+  // Activity Rollups
+  @Column({
+    name: 'last_marketing_activity_date',
+    type: 'timestamp',
+    nullable: true,
+  })
+  lastMarketingActivityDate: Date;
 
-    @Column({ name: 'marketing_touch_count', type: 'int', default: 0 })
-    marketingTouchCount: number;
+  @Column({ name: 'last_marketing_activity_type', nullable: true })
+  lastMarketingActivityType: string;
 
-    @Column({ name: 'last_sales_activity_date', type: 'timestamp', nullable: true })
-    lastSalesActivityDate: Date;
+  @Column({ name: 'marketing_touch_count', type: 'int', default: 0 })
+  marketingTouchCount: number;
 
-    @Column({ name: 'next_activity_date', type: 'timestamp', nullable: true })
-    nextActivityDate: Date;
+  @Column({
+    name: 'last_sales_activity_date',
+    type: 'timestamp',
+    nullable: true,
+  })
+  lastSalesActivityDate: Date;
 
-    @Column({ nullable: true })
-    city: string;
+  @Column({ name: 'next_activity_date', type: 'timestamp', nullable: true })
+  nextActivityDate: Date;
 
-    @Column({ nullable: true })
-    state: string;
+  @Column({ nullable: true })
+  city: string;
 
-    @Column({ nullable: true })
-    country: string;
+  @Column({ nullable: true })
+  state: string;
 
-    @Column({ name: 'organization_id' })
-    organizationId: number;
+  @Column({ nullable: true })
+  country: string;
 
-    @Column({ name: 'owner_id' })
-    ownerId: number;
+  @Column({ name: 'organization_id' })
+  organizationId: number;
 
-    @Column({ name: 'company_id', nullable: true })
-    companyId: number;
+  @Column({ name: 'owner_id' })
+  ownerId: number;
 
-    @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'organization_id' })
-    organization: Organization;
+  @Column({ name: 'company_id', nullable: true })
+  companyId: number | null;
 
-    @ManyToOne(() => User, { onDelete: 'SET NULL' })
-    @JoinColumn({ name: 'owner_id' })
-    owner: User;
+  @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'organization_id' })
+  organization: Organization;
 
-    @ManyToOne(() => Company, company => company.contacts, { onDelete: 'SET NULL' })
-    @JoinColumn({ name: 'company_id' })
-    company: Company;
+  @ManyToOne(() => User, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'owner_id' })
+  owner: User;
 
-    @OneToMany(() => DealContact, dealContact => dealContact.contact)
-    dealContacts: DealContact[];
+  @ManyToOne(() => Company, (company) => company.contacts, {
+    onDelete: 'SET NULL',
+  })
+  @JoinColumn({ name: 'company_id' })
+  company: Company | null;
+
+  @OneToMany(() => DealContact, (dealContact) => dealContact.contact)
+  dealContacts: DealContact[];
 }

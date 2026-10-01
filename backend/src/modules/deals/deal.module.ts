@@ -16,11 +16,30 @@ import { NoteModule } from '../notes/note.module';
 import { TaskModule } from '../tasks/task.module';
 import { ActivityModule } from '../activites/activity.module';
 import { EmailModule } from '../emails/email.module';
+import { Pipeline } from '../pipelines/entities/pipeline.entity';
+import { OrganizationUser } from '../organizations/entities/organization-user.entity';
+import { RecordAssociation } from '../associations/entities/record-association.entity';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([Deal, DealCompany, DealContact, Company, Contact, Stage]), forwardRef(() => NoteModule), forwardRef(() => TaskModule), forwardRef(() => EmailModule), ActivityModule],
-    controllers: [DealController, DealCompanyController, DealContactController],
-    providers: [DealService, DealCompanyService, DealContactService],
-    exports: [DealService],
+  imports: [
+    TypeOrmModule.forFeature([
+      Deal,
+      DealCompany,
+      DealContact,
+      Company,
+      Contact,
+      Stage,
+      Pipeline,
+      OrganizationUser,
+      RecordAssociation,
+    ]),
+    forwardRef(() => NoteModule),
+    forwardRef(() => TaskModule),
+    forwardRef(() => EmailModule),
+    ActivityModule,
+  ],
+  controllers: [DealController, DealCompanyController, DealContactController],
+  providers: [DealService, DealCompanyService, DealContactService],
+  exports: [DealService],
 })
-export class DealModule { }
+export class DealModule {}

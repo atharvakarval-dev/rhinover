@@ -7,6 +7,7 @@ import {
   getPaginationRowModel,
   useReactTable,
 } from "@tanstack/react-table"
+
 import { Text } from "@/components/common/text";
 import { TextInputSearch } from "@/components/common/text-input-search";
 import { Button } from "@/components/ui/button";
@@ -23,7 +24,7 @@ import { ROW_ACTIONS } from "@/constants/data-table";
 
 interface SearchProps {
   value?: string;
-  onSearch: (value: any) => void;
+  onSearch: (value: string) => void;
   enabled: boolean;
   placeholder?: string;
 }
@@ -42,7 +43,7 @@ interface DataTableProps<TData, TValue> {
   pagination: PaginationProps,
   loading?: boolean;
   tableHeaderButtons: React.ReactNode;
-  onAction?: (row: TData, action: typeof ROW_ACTIONS) => void;
+  onAction?: (row: TData, action: ROW_ACTIONS) => void;
 }
 
 export function DataTable<TData, TValue>({

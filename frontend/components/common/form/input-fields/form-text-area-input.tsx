@@ -1,11 +1,10 @@
 import React from 'react';
 
-import { FormControl, FormField, FormItem, FormMessage } from '@/components/common/form';
-
 import { FieldValues } from 'react-hook-form';
 
-import { Textarea } from '@/components/ui/textarea';
+import { FormControl, FormField, FormItem, FormMessage } from '@/components/common/form';
 import { Text } from '@/components/common/text';
+import { Textarea } from '@/components/ui/textarea';
 
 interface IProps extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, 'form'> {
   form: FieldValues;

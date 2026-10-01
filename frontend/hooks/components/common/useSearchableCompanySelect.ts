@@ -1,6 +1,7 @@
+import { useEffect, useMemo, useState } from "react";
+
 import { SearchableCompanyProps } from "@/components/common/searchable-company-select";
 import { useCompanySearchApi } from "@/hooks/http-api/companies/useCompanySearchApi";
-import { useEffect, useMemo, useState } from "react";
 
 export const useSearchableCompanySelect = (props: SearchableCompanyProps) => {
     const [searchParams, setSearchParams] = useState({take: 10, skip: 0, filter: { query: '' }});

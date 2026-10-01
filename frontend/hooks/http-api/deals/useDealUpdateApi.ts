@@ -1,8 +1,9 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { DealsUpdateRequestType, DealsUpdateResponseType } from "@/services/deals/ideals-service";
-import { updateDealService } from "@/services/deals/deals-service";
 
-type DealUpdateApiType = {
+import { updateDealService } from "@/services/deals/deals-service";
+import { DealsUpdateRequestType, DealsUpdateResponseType } from "@/services/deals/ideals-service";
+
+interface DealUpdateApiType {
     onSuccess?: (response: DealsUpdateResponseType, requestParams: DealsUpdateRequestType) => void;
     onError?: (error: Error, requestParams: DealsUpdateRequestType) => void;
     enableStageDealsReload?: boolean;
@@ -14,7 +15,7 @@ export const useDealUpdateApi = ({enableStageDealsReload = false, ...params}: De
     return useMutation<DealsUpdateResponseType, Error, DealsUpdateRequestType>({
         mutationFn: updateDealService,
         onSuccess: (response, requestParams) => {
-            if(params.onSuccess) params.onSuccess(response, requestParams);
+            if(params.onSuccess) {params.onSuccess(response, requestParams);}
 
             if(!enableStageDealsReload) {
                 // queryClient.invalidateQueries({ queryKey: ['deals-kanban-list'] });
@@ -22,7 +23,7 @@ export const useDealUpdateApi = ({enableStageDealsReload = false, ...params}: De
             }
         },
         onError: (error, requestParams) => {
-            if(params.onError) params.onError(error, requestParams);
+            if(params.onError) {params.onError(error, requestParams);}
 
             if(enableStageDealsReload) {
                 queryClient.invalidateQueries({ queryKey: ['kanban-stage-deals', requestParams.stageId] });

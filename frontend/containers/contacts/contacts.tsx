@@ -1,25 +1,34 @@
 'use client';
 
 import React from 'react';
-import { DataTable } from '@/components/common/data-table/data-table';
-import { columns } from './columns';
-import { Container } from '@/components/common/container';
-import { ContactForm } from '@/components/forms/contact-form';
-import { useList } from '@/hooks/common/useList';
+
 import { useRouter } from 'next/navigation';
+
+import { Container } from '@/components/common/container';
+import { DataTable } from '@/components/common/data-table/data-table';
+import { ContactForm } from '@/components/forms/contact-form';
+import { ROW_ACTIONS , PAGINATION_DEFAULT } from '@/constants/data-table';
 import { ROUTES } from '@/constants/routes';
-import { ROW_ACTIONS } from '@/constants/data-table';
+import { useList } from '@/hooks/common/useList';
 import { useContactsListApi } from '@/hooks/http-api/contacts/useContactsListApi';
-import { PAGINATION_DEFAULT } from '@/constants/data-table';
+import { useContactArchiveApi } from '@/hooks/http-api/contacts/useContactArchiveApi';
+
+import { columns } from './columns';
 
 const Contacts = () => {
     const router = useRouter();
+    const { mutate: archiveContact } = useContactArchiveApi();
     const { data, listParams, isLoading, handleSearch, handlePaginationChange, handleRowActions, handleUpdateSuccess, editItemId } = useList({
-        initialParams: { skip: PAGINATION_DEFAULT.skip, take: PAGINATION_DEFAULT.take }, 
+        initialParams: { skip: PAGINATION_DEFAULT.skip, take: PAGINATION_DEFAULT.take },
         useListApi: useContactsListApi,
         onRowAction: (data, action) => {
             if (action === ROW_ACTIONS.VIEW) {
                 router.push(ROUTES.CONTACT_DETAIL.url(data.id.toString()));
+                return true;
+            }
+            if (action === ROW_ACTIONS.DELETE) {
+                archiveContact(data.id);
+                return true;
             }
         }
     });

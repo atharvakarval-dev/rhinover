@@ -1,66 +1,66 @@
 import { Expose, Type } from 'class-transformer';
 
 class OwnerDto {
-    @Expose()
-    id: number;
+  @Expose()
+  id: number;
 
-    @Expose()
-    firstName: string;
+  @Expose()
+  firstName: string;
 
-    @Expose()
-    lastName: string;
+  @Expose()
+  lastName: string;
 
-    @Expose()
-    email: string;
+  @Expose()
+  email: string;
 
-    @Expose()
-    countryCode: string;
+  @Expose()
+  countryCode: string;
 
-    @Expose()
-    mobileNumber: string;
+  @Expose()
+  mobileNumber: string;
 }
 
 class ContactDto {
-    @Expose()
-    id: number;
+  @Expose()
+  id: number;
 
-    @Expose()
-    firstName: string;
+  @Expose()
+  firstName: string;
 
-    @Expose()
-    lastName: string;
+  @Expose()
+  lastName: string;
 
-    @Expose()
-    email: string;
+  @Expose()
+  email: string;
 
-    @Expose()
-    contactNumber: string;
+  @Expose()
+  contactNumber: string;
 
-    @Expose()
-    jobTitle: string;
+  @Expose()
+  jobTitle: string;
 
-    @Expose()
-    department: string;
+  @Expose()
+  department: string;
 
-    @Expose()
-    company: string;
+  @Expose()
+  company: string;
 
-    @Expose()
-    @Type(() => OwnerDto)
-    owner?: OwnerDto;
+  @Expose()
+  @Type(() => OwnerDto)
+  owner?: OwnerDto;
 
-    @Expose()
-    createdAt: Date;
+  @Expose()
+  createdAt: Date;
 
-    @Expose()
-    updatedAt: Date;
+  @Expose()
+  updatedAt: Date;
 }
 
 export class ListContactResponseDto {
-    @Expose()
-    @Type(() => ContactDto)
-    contacts: ContactDto[];
+  @Expose()
+  @Type(() => ContactDto)
+  contacts: ContactDto[];
 
-    @Expose()
-    total: number;
+  @Expose()
+  total: number;
 }

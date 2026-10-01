@@ -1,4 +1,4 @@
-import { Response } from '@/config/http-api/http-api.d';
+﻿import { Response } from '@/config/http-api/http-api.d';
 import { AssociationType } from '@/constants/tasks';
 
 interface NoteAssociationType {
@@ -17,35 +17,35 @@ export interface NoteCreateRequestType {
   }>
 }
 
-export type NoteCreateResponseType = Response<{}>;
+export type NoteCreateResponseType = Response<Record<string, unknown>>;
 
-export type FilterType = {
+export interface FilterType {
   query?: string;
 }
 
-export type NotesListRequestType = {
+export interface NotesListRequestType {
   take: number;
   skip: number;
   filter?: FilterType;
 }
 
-type DealAssociation = {
+interface DealAssociation {
   id: number;
   name: string;
 }
 
-type ContactAssociation = {
+interface ContactAssociation {
   id: number;
   firstName: string;
   lastName: string;
 }
 
-type ComapanyAssociation = {
+interface ComapanyAssociation {
   id: number;
   name: string;
 }
 
-export type NoteDetailType = {
+export interface NoteDetailType {
   id: number;
   note?: string;
   associations: {
@@ -69,7 +69,7 @@ export type NotesListResponseType = Response<{
   total: number;
 }>;
 
-export type NoteUpdateRequestType = {
+export interface NoteUpdateRequestType {
   id: number;
   note?: string;
   associations?: NoteAssociationType[];
@@ -81,13 +81,13 @@ export type NoteUpdateRequestType = {
   }>
 }
 
-export type NoteUpdateResponseType = Response<{}>;
+export type NoteUpdateResponseType = Response<Record<string, unknown>>;
 
-export type NoteDetailRequestType = {
+export interface NoteDetailRequestType {
   id: string | undefined;
 }
 
-export type NoteAssociationAssignRequestType = {
+export interface NoteAssociationAssignRequestType {
   id: number;
   trackableId: number;
   trackableType: AssociationType;
@@ -97,15 +97,16 @@ export type NoteAssociationAssignResponseType = Response<{
   id: number;
 }>;
 
-export type NoteAssociationRemoveRequestType = {
+export interface NoteAssociationRemoveRequestType {
   noteId: number;
   associationId: number;
 }
 
-export type NoteAssociationRemoveResponseType = Response<{}>;
+export type NoteAssociationRemoveResponseType = Response<Record<string, unknown>>;
 
-export type NoteDeleteRequestType = {
+export interface NoteDeleteRequestType {
   id: number;
-};
+}
 
-export type NoteDeleteResponseType = Response<{}>;
+export type NoteDeleteResponseType = Response<Record<string, unknown>>;
+

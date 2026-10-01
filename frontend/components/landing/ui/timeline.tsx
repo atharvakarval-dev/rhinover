@@ -6,6 +6,7 @@ import {
   useRef,
   useSyncExternalStore,
 } from "react";
+
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 
@@ -41,7 +42,7 @@ function useGSAP(
   }, []);
 
   useLayoutEffect(() => {
-    if (!ctxRef.current) return;
+    if (!ctxRef.current) {return;}
     cleanupRef.current?.();
     const ret = ctxRef.current.add(callback);
     cleanupRef.current = typeof ret === "function" ? ret : undefined;
@@ -49,15 +50,15 @@ function useGSAP(
   }, deps);
 }
 
-export type TimelineItem = {
+export interface TimelineItem {
   id: string;
   label: string;
   title: string;
   content: string;
   isTop: boolean;
-};
+}
 
-export type TimelineProps = {
+export interface TimelineProps {
   title?: string;
   periodLabel?: string;
   textColor?: string;
@@ -69,19 +70,19 @@ export type TimelineProps = {
   duration?: number;
   scrollDuration?: number;
   items: TimelineItem[];
-};
+}
 
 const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 function subscribeToReducedMotion(callback: () => void) {
-  if (typeof window === "undefined") return () => {};
+  if (typeof window === "undefined") {return () => {};}
   const mediaQueryList = window.matchMedia(REDUCED_MOTION_QUERY);
   mediaQueryList.addEventListener("change", callback);
   return () => mediaQueryList.removeEventListener("change", callback);
 }
 
 function getReducedMotionSnapshot() {
-  if (typeof window === "undefined") return false;
+  if (typeof window === "undefined") {return false;}
   return window.matchMedia?.(REDUCED_MOTION_QUERY)?.matches ?? false;
 }
 
@@ -115,7 +116,7 @@ export function Timeline({
   const reducedMotion = usePrefersReducedMotion();
   const animationDuration = duration ?? scrollDuration;
   const normalizedDuration = Math.max(0.2, animationDuration);
-  
+
   const sectionStyle: CSSProperties = {
     color: textColor,
     backgroundColor,
@@ -132,11 +133,11 @@ export function Timeline({
 
   useGSAP(() => {
     const section = sectionRef.current;
-    if (!section) return;
+    if (!section) {return;}
 
     const isMobile = window.innerWidth < 600;
     // Adjust slide percent based on number of items to prevent massive empty space
-    const baseWidth = items.length <= 4 ? 140 : 240; 
+    const baseWidth = items.length <= 4 ? 140 : 240;
     const slidePercent = isMobile ? -57 : -((baseWidth - 100) / baseWidth * 100);
     const lineWidth = isMobile ? "65%" : "98%";
     const lineStart = isMobile ? "top 30%" : "top 25%";
@@ -180,7 +181,7 @@ export function Timeline({
 
   useGSAP(() => {
     const section = sectionRef.current;
-    if (!section) return;
+    if (!section) {return;}
 
     if (reducedMotion) {
       items.forEach((item) => {
@@ -293,15 +294,15 @@ export function Timeline({
               <div
                 className="h-[.8vw] max-[600px]:h-[2vw] max-[600px]:w-[2vw] w-[.8vw] rounded-full"
                 style={activeStyle}
-              ></div>
+               />
               <div
                 className="h-px w-[0%] rounded-full journey-line"
                 style={activeStyle}
-              ></div>
+               />
               <div
                 className="h-[.8vw] max-[600px]:h-[2vw] max-[600px]:w-[2vw] w-[.8vw] rounded-full"
                 style={activeStyle}
-              ></div>
+               />
             </div>
 
             <div className="flex h-1/2 w-full items-center justify-start gap-[.5vw]">
@@ -321,11 +322,11 @@ export function Timeline({
                       <div
                         className={`size-[1vw] max-[600px]:size-[2.5vw] translate-x-[-50%] relative aspect-square rounded-full jd-${item.id}`}
                         style={activeStyle}
-                      ></div>
+                       />
                       <div
                         className={`h-[94%] w-px origin-bottom rounded-full jl-${item.id}`}
                         style={activeStyle}
-                      ></div>
+                       />
                     </div>
 
                     <div className="mt-[-1vw] space-y-[1vw] max-[600px]:mt-[-2vw]">
@@ -367,11 +368,11 @@ export function Timeline({
                       <div
                         className={`h-[94%] origin-top w-px rounded-full max-[600px]:h-full jl-${item.id}`}
                         style={activeStyle}
-                      ></div>
+                       />
                       <div
                         className={`size-[1vw] max-[600px]:size-[2.5vw] translate-x-[-50%] relative w-auto aspect-square rounded-full jd-${item.id}`}
                         style={activeStyle}
-                      ></div>
+                       />
                     </div>
 
                     <div className="flex h-full w-full flex-col justify-end space-y-[1vw]">

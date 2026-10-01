@@ -1,4 +1,11 @@
-import { Controller, Post, Body, UseGuards, Request, HttpCode } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  UseGuards,
+  Request,
+  HttpCode,
+} from '@nestjs/common';
 import { AuthService } from './auth.service';
 import { JwtAuthGuard } from './jwt-auth.guard';
 import { RegisterDto } from './dto/register.dto';
@@ -21,66 +28,66 @@ import { SwitchOrganizationResponseDto } from './dto/switch-organization.respons
 
 @Controller('auth')
 export class AuthController {
-    constructor(private authService: AuthService) { }
+  constructor(private authService: AuthService) {}
 
-    @Post('register')
-    async register(@Body() body: RegisterDto) {
-        const registerResponse = await this.authService.register(body);
-        return plainToInstance(RegisterResponseDto, registerResponse);
-    }
+  @Post('register')
+  async register(@Body() body: RegisterDto) {
+    const registerResponse = await this.authService.register(body);
+    return plainToInstance(RegisterResponseDto, registerResponse);
+  }
 
-    @Post('verify-email')
-    @HttpCode(200)
-    async verifyEmail(@Body() body: VerifyEmailDto) {
-        const verifyEmailResponse = await this.authService.verifyEmail(body);
-        return plainToInstance(VerifyEmailResponseDto, verifyEmailResponse);
-    }
+  @Post('verify-email')
+  @HttpCode(200)
+  async verifyEmail(@Body() body: VerifyEmailDto) {
+    const verifyEmailResponse = await this.authService.verifyEmail(body);
+    return plainToInstance(VerifyEmailResponseDto, verifyEmailResponse);
+  }
 
-    @Post('login')
-    @HttpCode(200)
-    async login(@Body() body: LoginDto) {
-        const loginResponse = await this.authService.login(body);
-        return plainToInstance(LoginResponseDto, loginResponse);
-    }
+  @Post('login')
+  @HttpCode(200)
+  async login(@Body() body: LoginDto) {
+    const loginResponse = await this.authService.login(body);
+    return plainToInstance(LoginResponseDto, loginResponse);
+  }
 
-    @UseGuards(JwtAuthGuard)
-    @Post('change-password')
-    @HttpCode(200)
-    async changePassword(
-        @Body() body: ChangePasswordDto,
-    ) {
-        const changePasswordResponse = await this.authService.changePassword(body);
-        return plainToInstance(ChangePasswordResponseDto, changePasswordResponse);
-    }
+  @UseGuards(JwtAuthGuard)
+  @Post('change-password')
+  @HttpCode(200)
+  async changePassword(@Body() body: ChangePasswordDto) {
+    const changePasswordResponse = await this.authService.changePassword(body);
+    return plainToInstance(ChangePasswordResponseDto, changePasswordResponse);
+  }
 
-    @Post('forgot-password')
-    @HttpCode(200)
-    async forgotPassword(@Body() body: ForgotPasswordDto) {
-        const forgotPasswordResponse = await this.authService.forgotPassword(body);
-        return plainToInstance(ForgotPasswordResponseDto, forgotPasswordResponse);
-    }
+  @Post('forgot-password')
+  @HttpCode(200)
+  async forgotPassword(@Body() body: ForgotPasswordDto) {
+    const forgotPasswordResponse = await this.authService.forgotPassword(body);
+    return plainToInstance(ForgotPasswordResponseDto, forgotPasswordResponse);
+  }
 
-    @Post('reset-password')
-    @HttpCode(200)
-    async resetPassword(@Body() body: ResetPasswordDto) {
-        const resetPasswordResponse = await this.authService.resetPassword(body);
-        return plainToInstance(ResetPasswordResponseDto, resetPasswordResponse);
-    }
+  @Post('reset-password')
+  @HttpCode(200)
+  async resetPassword(@Body() body: ResetPasswordDto) {
+    const resetPasswordResponse = await this.authService.resetPassword(body);
+    return plainToInstance(ResetPasswordResponseDto, resetPasswordResponse);
+  }
 
-    @Post('resend-otp')
-    @HttpCode(200)
-    async resendOtp(@Body() body: ResendOtpDto) {
-        const resendOtpResponse = await this.authService.resendOtp(body);
-        return plainToInstance(ResendOtpResponseDto, resendOtpResponse);
-    }
+  @Post('resend-otp')
+  @HttpCode(200)
+  async resendOtp(@Body() body: ResendOtpDto) {
+    const resendOtpResponse = await this.authService.resendOtp(body);
+    return plainToInstance(ResendOtpResponseDto, resendOtpResponse);
+  }
 
-    @UseGuards(JwtAuthGuard)
-    @Post('switch-organization')
-    @HttpCode(200)
-    async switchOrganization(
-        @Body() body: SwitchOrganizationDto,
-    ) {
-        const switchOrganizationResponse = await this.authService.switchOrganization(body.organizationId);
-        return plainToInstance(SwitchOrganizationResponseDto, switchOrganizationResponse);
-    }
+  @UseGuards(JwtAuthGuard)
+  @Post('switch-organization')
+  @HttpCode(200)
+  async switchOrganization(@Body() body: SwitchOrganizationDto) {
+    const switchOrganizationResponse =
+      await this.authService.switchOrganization(body.organizationId);
+    return plainToInstance(
+      SwitchOrganizationResponseDto,
+      switchOrganizationResponse,
+    );
+  }
 }

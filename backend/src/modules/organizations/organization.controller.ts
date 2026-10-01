@@ -1,4 +1,14 @@
-import { Controller, Post, Body, Get, Param, Put, UseGuards, Request, ParseIntPipe } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  Param,
+  Put,
+  UseGuards,
+  Request,
+  ParseIntPipe,
+} from '@nestjs/common';
 import { OrganizationService } from './organization.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { plainToInstance } from 'class-transformer';
@@ -13,38 +23,40 @@ import { SetDefaultResponseDto } from './dto/set-default.response.dto';
 @Controller('organizations')
 @UseGuards(JwtAuthGuard)
 export class OrganizationController {
-    constructor(private readonly organizationService: OrganizationService) {}
-    
-    @Post()
-    async create(@Body() body: CreateOrganizationDto) {
-        const createResponse = await this.organizationService.create(body);
-        return plainToInstance(CreateOrganizationResponseDto, createResponse);
-    }
+  constructor(private readonly organizationService: OrganizationService) {}
 
-    @Get('me')
-    async getMyOrganizations(@Request() req) {
-        const organizations = await this.organizationService.getOrganizationsByUserId(req.user.id);
-        return plainToInstance(GetMyOrganizationsResponseDto, { organizations });
-    }
+  @Post()
+  async create(@Body() body: CreateOrganizationDto) {
+    const createResponse = await this.organizationService.create(body);
+    return plainToInstance(CreateOrganizationResponseDto, createResponse);
+  }
 
-    @Get(':id')
-    async findOne(@Param('id', ParseIntPipe) id: number) {
-        const organization = await this.organizationService.findOne(id);
-        return plainToInstance(OrganizationResponseDto, organization);
-    }
+  @Get('me')
+  async getMyOrganizations(@Request() req) {
+    const organizations =
+      await this.organizationService.getOrganizationsByUserId(req.user.id);
+    return plainToInstance(GetMyOrganizationsResponseDto, { organizations });
+  }
 
-    @Put(':id')
-    async update(
-        @Param('id', ParseIntPipe) id: number,
-        @Body() body: UpdateOrganizationDto
-    ) {
-        const updateResponse = await this.organizationService.update(id, body);
-        return plainToInstance(UpdateOrganizationResponseDto, updateResponse);
-    }
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    const organization = await this.organizationService.findOne(id);
+    return plainToInstance(OrganizationResponseDto, organization);
+  }
 
-    @Put(':id/set-default')
-    async setDefault(@Param('id', ParseIntPipe) id: number) {
-        const setDefaultResponse = await this.organizationService.setDefaultOrganization(id);
-        return plainToInstance(SetDefaultResponseDto, setDefaultResponse);
-    }
+  @Put(':id')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateOrganizationDto,
+  ) {
+    const updateResponse = await this.organizationService.update(id, body);
+    return plainToInstance(UpdateOrganizationResponseDto, updateResponse);
+  }
+
+  @Put(':id/set-default')
+  async setDefault(@Param('id', ParseIntPipe) id: number) {
+    const setDefaultResponse =
+      await this.organizationService.setDefaultOrganization(id);
+    return plainToInstance(SetDefaultResponseDto, setDefaultResponse);
+  }
 }

@@ -1,7 +1,8 @@
+import { useEffect, useMemo, useState } from "react";
+
 import { SearchablePipelineProps } from "@/components/common/searchable-pipeline-select";
 import { usePipelinesSearchApi } from "@/hooks/http-api/pipelines/usePipelineSearchApi";
 import { getStoredPipeline } from "@/store/local-storage";
-import { useEffect, useMemo, useState } from "react";
 
 export const useSearchablePipelineSelect = (props: SearchablePipelineProps) => {
     const [searchQuery, setSearchQuery] = useState('');
@@ -20,9 +21,9 @@ export const useSearchablePipelineSelect = (props: SearchablePipelineProps) => {
             if(locallyStoredPipeline) {
                 props.onSelectionChange([locallyStoredPipeline]);
             } else {
-                props.onSelectionChange([{ 
-                    value: data.pipelines[0].id, 
-                    label: data.pipelines[0].name, 
+                props.onSelectionChange([{
+                    value: data.pipelines[0].id,
+                    label: data.pipelines[0].name,
                     stages: data.pipelines[0].stages
                 }]);
             }

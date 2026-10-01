@@ -1,7 +1,9 @@
-import type { Metadata } from "next";
 import { Lexend_Deca } from "next/font/google";
-import CustomQueryClientProvider from "@/contexts/react-query/query-client-provider";
 import { Toaster } from 'sonner'
+
+import CustomQueryClientProvider from "@/contexts/react-query/query-client-provider";
+
+import type { Metadata } from "next";
 import "./globals.css";
 
 const lexendDeca = Lexend_Deca({

@@ -7,11 +7,17 @@ import { Deal } from '../deals/entities/deal.entity';
 import { NoteModule } from '../notes/note.module';
 import { TaskModule } from '../tasks/task.module';
 import { EmailModule } from '../emails/email.module';
+import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 
 @Module({
-    imports: [TypeOrmModule.forFeature([Company, Deal]), forwardRef(() => NoteModule), forwardRef(() => TaskModule), forwardRef(() => EmailModule)],
-    controllers: [CompanyController],
-    providers: [CompanyService],
-    exports: [CompanyService],
+  imports: [
+    TypeOrmModule.forFeature([Company, Deal, OrganizationUser]),
+    forwardRef(() => NoteModule),
+    forwardRef(() => TaskModule),
+    forwardRef(() => EmailModule),
+  ],
+  controllers: [CompanyController],
+  providers: [CompanyService],
+  exports: [CompanyService],
 })
-export class CompanyModule { }
+export class CompanyModule {}

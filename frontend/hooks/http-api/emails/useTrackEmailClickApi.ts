@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { TrackEmailClickRequestType, TrackEmailClickResponseType } from "@/services/emails/iemails-service";
+
 import { trackEmailClickService } from "@/services/emails/emails-service";
+import { TrackEmailClickRequestType, TrackEmailClickResponseType } from "@/services/emails/iemails-service";
 
 export const useTrackEmailClickApi = (onSuccess?: (data: TrackEmailClickResponseType) => void) => {
     const queryClient = useQueryClient();

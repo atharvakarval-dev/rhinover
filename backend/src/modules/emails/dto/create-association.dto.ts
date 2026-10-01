@@ -1,3 +1,3 @@
-import { EmailAssociationDto } from "./base-email.dto";
+import { EmailAssociationDto } from './base-email.dto';
 
-export class CreateAssociationDto extends EmailAssociationDto { }
+export class CreateAssociationDto extends EmailAssociationDto {}

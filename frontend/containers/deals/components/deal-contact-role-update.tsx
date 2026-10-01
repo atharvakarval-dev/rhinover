@@ -4,8 +4,8 @@ import React, { useMemo, useState } from 'react';
 
 import { Popover } from '@/components/common/popover';
 import SearchableSelectPanel from '@/components/common/searchable-select-panel';
-import { useDealContactRoleUpdateApi } from '@/hooks/http-api/deals/useDealContactRoleUpdateApi';
 import { BUYING_ROLE_LIST } from '@/constants/crm';
+import { useDealContactRoleUpdateApi } from '@/hooks/http-api/deals/useDealContactRoleUpdateApi';
 
 interface IProps {
     dealId: string | number;

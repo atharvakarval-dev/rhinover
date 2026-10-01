@@ -1,6 +1,7 @@
+import { useEffect, useMemo, useState } from "react";
+
 import { SearchableContactProps } from "@/components/common/searchable-contact-select";
 import { useContactSearchApi } from "@/hooks/http-api/contacts/useContactSearchApi";
-import { useEffect, useMemo, useState } from "react";
 
 export const useSearchableContactSelect = (props: SearchableContactProps) => {
     const [searchParams, setSearchParams] = useState({take: 10, skip: 0, filter: { query: '' }});
@@ -22,7 +23,7 @@ export const useSearchableContactSelect = (props: SearchableContactProps) => {
 
     const contactsSearchResult = useMemo(() => {
         if(data?.contacts && data.contacts.length > 0) {
-            return data.contacts.map((contact) => ({ 
+            return data.contacts.map((contact) => ({
                 value: contact.id,
                 label: `${contact.firstName} ${contact.lastName} - ${contact.email}`
             }));

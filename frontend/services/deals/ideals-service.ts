@@ -1,36 +1,36 @@
-import { Response } from '@/config/http-api/http-api.d';
+﻿import { Response } from '@/config/http-api/http-api.d';
 
-export type FilterType = {
+export interface FilterType {
   query?: string;
   stageId?: number;
   ownerId?: number;
 }
 
-export type StageDealsRequestType = {
+export interface StageDealsRequestType {
   take: number;
   skip: number;
   filter?: FilterType;
 }
 
-type DealOwner = {
+interface DealOwner {
   id: number;
   firstName: string;
   lastName: string;
 }
 
-type DealContact = {
+interface DealContact {
   id: number;
   firstName: string;
   lastName: string;
   email: string;
 }
 
-type DealCompany = {
+interface DealCompany {
   id: number;
   name: string;
 }
 
-export type DealType = {
+export interface DealType {
     id: number;
     name: string;
     currency: string;
@@ -43,12 +43,12 @@ export type DealType = {
     updatedAt: Date;
 }
 
-export type StageDealsResponseType = {
+export interface StageDealsResponseType {
   deals: DealType[];
   total: number;
 }
 
-export type StagesType = {
+export interface StagesType {
     id: number;
     name: string;
     deals: DealType[];
@@ -57,7 +57,6 @@ export type StagesType = {
 export type DealsFetchResponseType = Response<{
   stages: StagesType[]
 }>;
-
 
 export interface DealsCreateRequestType {
   name: string;
@@ -73,7 +72,7 @@ export interface DealsCreateRequestType {
   contactIds?: number[];
 }
 
-export type DealsCreateResponseType = Response<{}>;
+export type DealsCreateResponseType = Response<Record<string, unknown>>;
 
 export interface DealsUpdateRequestType {
   id: number;
@@ -105,7 +104,7 @@ export interface DealsUpdateRequestType {
   closedLostReason?: string;
 }
 
-export type DealsUpdateResponseType = Response<{}>;
+export type DealsUpdateResponseType = Response<Record<string, unknown>>;
 
 export type DealDetailResponseType = Response<{
   id: number;
@@ -165,58 +164,57 @@ export type DealDetailResponseType = Response<{
   }[];
 }>;
 
-export type DealAssignCompaniesRequestType = {
+export interface DealAssignCompaniesRequestType {
   dealId?: number;
   companyIds: number[];
 }
 
-export type DealAssignCompaniesResponseType = Response<{}>;
+export type DealAssignCompaniesResponseType = Response<Record<string, unknown>>;
 
-
-export type AssignDealContactRequestType = {
+export interface AssignDealContactRequestType {
   dealId: number;
   contactIds: number[];
 }
 
-export type AssignDealContactResponseType = Response<{}>;
+export type AssignDealContactResponseType = Response<Record<string, unknown>>;
 
-export type RemoveDealContactRequestType = {
+export interface RemoveDealContactRequestType {
   dealId: number;
   contactId: number;
 }
 
-export type RemoveDealContactResponseType = Response<{}>;
+export type RemoveDealContactResponseType = Response<Record<string, unknown>>;
 
-export type AssignDealCompanyRequestType = {
+export interface AssignDealCompanyRequestType {
   dealId: number;
   companyIds: number[];
 }
 
-export type AssignDealCompanyResponseType = Response<{}>;
+export type AssignDealCompanyResponseType = Response<Record<string, unknown>>;
 
-export type RemoveDealCompanyRequestType = {
+export interface RemoveDealCompanyRequestType {
   dealId: number;
   companyId: number;
 }
 
-export type RemoveDealCompanyResponseType = Response<{}>;
+export type RemoveDealCompanyResponseType = Response<Record<string, unknown>>;
 
-export type UpdateDealContactRoleRequestType = {
+export interface UpdateDealContactRoleRequestType {
   dealId: number;
   contactId: number;
   buyingRole?: string;
   isPrimary?: boolean;
 }
 
-export type UpdateDealContactRoleResponseType = Response<{}>;
+export type UpdateDealContactRoleResponseType = Response<Record<string, unknown>>;
 
-export type DealNotesRequestParams = {
+export interface DealNotesRequestParams {
   id: number;
   take: number;
   skip: number;
 }
 
-export type Association = {
+export interface Association {
     deals?: Array<{
       id: number;
       name: string;
@@ -234,13 +232,13 @@ export type Association = {
     }>;
 }
 
-export type DealNote = {
+export interface DealNote {
     id: number;
     note: string;
     createdBy: {
       id: number;
-      firstName: number;
-      lastName: number;
+      firstName: string;
+      lastName: string;
     };
     createdAt: Date;
     associations: Association;
@@ -255,14 +253,14 @@ export type DealNotesListResponseType = Response<{
   total: number;
 }>;
 
-export type Assignee = {
+export interface Assignee {
   id: number;
-  firstName: number;
-  lastName: number;
+  firstName: string;
+  lastName: string;
   email: string;
 }
 
-export type DealTask = {
+export interface DealTask {
   id: number;
   title: string;
   createdBy: {
@@ -277,11 +275,11 @@ export type DealTask = {
   dueOn: Date;
   remindAt?: Date;
   status: string;
-  assignee: Assignee[];
-  associations: Association[];
+  assignee?: Assignee;
+  associations: Association;
 }
 
-export type DealTasksRequestParams = {
+export interface DealTasksRequestParams {
   id: number;
   take: number;
   skip: number;
@@ -292,19 +290,19 @@ export type DealTasksListResponseType = Response<{
   total: number;
 }>;
 
-
-export type DealSearchRequestType = {
+export interface DealSearchRequestType {
   take: number;
   skip: number;
   filter?: FilterType;
 }
 
-export type DealSearchedDetailType = {
+export interface DealSearchedDetailType {
   id: number;
   name: string;
 }
 
-export type DealSearchResponseType = {
+export interface DealSearchResponseType {
   deals: DealSearchedDetailType[];
   total: number;
 }
+

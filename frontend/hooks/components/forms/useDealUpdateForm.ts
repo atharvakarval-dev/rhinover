@@ -1,16 +1,17 @@
 import { useMemo, useEffect, useState } from "react";
+
+import { zodResolver } from "@hookform/resolvers/zod";
+import { useParams } from "next/navigation";
 import { useForm, useWatch } from "react-hook-form";
 import z from "zod";
-import { zodResolver } from "@hookform/resolvers/zod";
 
-import { useDealUpdateApi } from "@/hooks/http-api/deals/useDealUpdateApi";
-import { useParams } from "next/navigation";
 import { DealUpdateFormProps } from "@/components/forms/deal-update-form";
 import { DEAL_FORM_FIELDS } from "@/constants/deals";
 import { useDealAssignCompaniesApi } from "@/hooks/http-api/deals/useDealAssignCompaniesApi";
-import { buildUtcDate } from "@/utils/date";
 import { useDealContactAssignApi } from "@/hooks/http-api/deals/useDealContactAssignApi";
+import { useDealUpdateApi } from "@/hooks/http-api/deals/useDealUpdateApi";
 import { useFetchDealDetailApi } from "@/hooks/http-api/deals/useFetchDealDetailApi";
+import { buildUtcDate } from "@/utils/date";
 
 const selectField = () =>
     z.array(
@@ -41,7 +42,7 @@ const dealUpdateSchema = (update: string) => {
                 })
             ).min(1, 'Stage is required')
         }),
-        ...(update === 'amount' && { 
+        ...(update === 'amount' && {
             amount: z.string(),
             currency: z.array(
                 z.object({
@@ -114,7 +115,7 @@ export const useDealUpdateForm = (props: DealUpdateFormProps) => {
     const { id } = useParams();
     const validationSchema = dealUpdateSchema(props.update);
     const { data } = useFetchDealDetailApi(id);
-    
+
     const form = useForm<z.infer<typeof validationSchema>>({
         resolver: zodResolver(validationSchema),
         defaultValues: {
@@ -173,7 +174,6 @@ export const useDealUpdateForm = (props: DealUpdateFormProps) => {
         }
     }, [selectedPipeline]);
 
-
     const onSubmit = (values: z.infer<typeof validationSchema>) => {
         let payload = {};
         switch (props.update) {
@@ -181,7 +181,7 @@ export const useDealUpdateForm = (props: DealUpdateFormProps) => {
                 payload = { name: values.name };
                 break;
             case DEAL_FORM_FIELDS.pipeline:
-                const { 
+                const {
                     pipeline: [{ value: pipelineId }],
                     stage: [{ value: stageId }],
                 } = values;
@@ -255,7 +255,6 @@ export const useDealUpdateForm = (props: DealUpdateFormProps) => {
                 break;
         }
     }
-
 
     return {selectedPipelineStages, onSubmit, form, isPending, open, setOpen};
 }

@@ -2,17 +2,16 @@
 import { ReactNode } from 'react';
 
 import { AppSidebar } from "@/components/side-panel/app-sidebar";
-
 import { Separator } from "@/components/ui/separator";
 import {
   SidebarInset,
   SidebarProvider,
   SidebarTrigger,
 } from "@/components/ui/sidebar";
-import { CurrentUserSetupForm } from '../forms/current-user-setup-form';
-import { BreadcrumbUrl } from '../common/bread-crumb-url';
 import { useMainLayout } from '@/hooks/components/common/useMainLayout';
-import { Spinner } from '../ui/spinner';
+
+import { BreadcrumbUrl } from '../common/bread-crumb-url';
+import { CurrentUserSetupForm } from '../forms/current-user-setup-form';
 
 interface IProps {
   children: ReactNode;
@@ -21,7 +20,7 @@ interface IProps {
 export default function Page({ children }: IProps) {
   const { isLoading } = useMainLayout();
 
-  if(isLoading) return null;
+  if(isLoading) {return null;}
 
   return (
     <SidebarProvider className='bg-foreground/5' defaultOpen={false} >

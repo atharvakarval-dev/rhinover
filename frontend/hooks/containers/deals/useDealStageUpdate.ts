@@ -1,9 +1,11 @@
 import { useMemo, useState } from "react";
+
+import { useParams } from "next/navigation";
+
+import { DEAL_STAGE_NAMES } from "@/constants/crm";
 import { useDealUpdateApi } from "@/hooks/http-api/deals/useDealUpdateApi";
 import { useFetchDealDetailApi } from "@/hooks/http-api/deals/useFetchDealDetailApi";
 import { usePipelineDetailApi } from "@/hooks/http-api/pipelines/usePipelineDetailApi";
-import { useParams } from "next/navigation";
-import { DEAL_STAGE_NAMES } from "@/constants/crm";
 
 export const useDealStageUpdate = () => {
     const { id } = useParams();
@@ -22,7 +24,7 @@ export const useDealStageUpdate = () => {
     }, [data]);
 
     const selectedStage = useMemo(() => {
-        if(!dealDetail?.stage) return [];
+        if(!dealDetail?.stage) {return [];}
         return [{ value: dealDetail?.stage.id, label: dealDetail?.stage.name }];
 
     }, [dealDetail, stages])
@@ -34,7 +36,7 @@ export const useDealStageUpdate = () => {
      */
     const handleStageSelect = (values: Array<{ value: number; label: string }>) => {
         const stage = values[0];
-        if (!stage) return;
+        if (!stage) {return;}
         if (stage.label === DEAL_STAGE_NAMES.CLOSED_WON) {
             setPendingStageId(stage.value);
             setCloseMode('won');

@@ -1,12 +1,12 @@
-import { Expose } from "class-transformer";
+import { Expose } from 'class-transformer';
 
 export class CreateFileResponseDto {
-    @Expose()
-    id: number;
+  @Expose()
+  id: number;
 
-    @Expose()
-    originalName: string;
+  @Expose()
+  originalName: string;
 
-    @Expose()
-    message: string;
+  @Expose()
+  message: string;
 }

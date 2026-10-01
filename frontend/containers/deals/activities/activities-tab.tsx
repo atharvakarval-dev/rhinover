@@ -1,34 +1,29 @@
-import { DealActivityCard } from "./deal-activity-card"
-import { EmailActivityCard } from "../emails/email-activity-card"
-import { DealNoteCard } from "../notes/deal-note-card"
-import { FilterDrawer } from "@/components/common/filter-drawer"
-import { NoData } from "../components/no-data";
 
-const filters: any = [
-  {
-    label: 'Created between',
-    type: 'daterange',
-    name: 'created_between',
-    props: {
-      placeholder: 'Selected created date range'
-    }
-  },
-];
+import { useParams } from 'next/navigation';
+import { Spinner } from '@/components/ui/spinner';
+import { useActivitiesListApi } from '@/hooks/http-api/activities/useActivitiesListApi';
+import { NoData } from '../components/no-data';
+import { DealActivityCard } from './deal-activity-card';
 
 const ActivitiesTab = () => {
+    const { id } = useParams<{ id: string }>();
+    const dealId = Number(id);
+    const { data, isLoading, isError } = useActivitiesListApi({
+        take: 100,
+        skip: 0,
+        filter: { trackableId: dealId, trackableType: 'Deal' },
+    });
+
+    if (isLoading) return <Spinner variant="center" />;
+    if (isError) return <NoData message="Activities could not be loaded." />;
+    if (!data?.activities.length) return <NoData message="No activities yet." />;
+
     return (
-        <>
-            <div className="flex justify-end mb-4">
-                {/* <FilterDrawer
-                    filters={filters}
-                    onApply={() => {}}
-                /> */}
-            </div>
-            <NoData message="Activities not Available" />
-            {/* <DealActivityCard />
-            <NoteActivityCard />
-            <EmailActivityCard /> */}
-        </>
+        <div>
+            {data.activities.map((activity) => (
+                <DealActivityCard key={activity.id} activity={activity} />
+            ))}
+        </div>
     )
 }
 

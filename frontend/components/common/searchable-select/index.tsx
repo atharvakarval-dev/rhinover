@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
+
 import { ChevronDown } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import { Icon } from '../icon';
+
 import { useAsyncSearch } from '@/hooks/components/common/useAsyncSearch';
 import { useDropdownState } from '@/hooks/components/common/useDropdownState';
-import { TextInputSearch } from '../text-input-search';
+import { cn } from '@/lib/utils';
+
+import { Icon } from '../icon';
 import { TagList } from '../tag-list';
+import { TextInputSearch } from '../text-input-search';
 import { OptionsList } from './options-list';
 
 export interface SelectOption {
@@ -47,8 +50,8 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
 }) => {
   const [showSelectedValues, setShowSelectedValues] = useState(false);
   const asyncSearch = useAsyncSearch({ onSearch, debounceMs });
-  const dropdown = useDropdownState({ 
-    disabled, 
+  const dropdown = useDropdownState({
+    disabled,
     onClose: () => {
       asyncSearch.clearSearch();
       setShowSelectedValues(false);
@@ -70,7 +73,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
       }
     }
     asyncSearch.clearSearch();
-    
+
     // Keep focus on search input after selection
     setTimeout(() => {
       dropdown.inputRef.current?.focus();
@@ -93,7 +96,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
       <div
         className={cn(
           'flex items-center min-h-9 w-full rounded-sm border border-input bg-background transition-colors px-3 py-1 gap-2',
-          
+
           'focus-within:border-ring focus-within:ring-ring/50 focus-within:ring-[2px]',
           disabled && 'opacity-50 cursor-not-allowed',
           !disabled && 'cursor-pointer'
@@ -138,7 +141,7 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
               containerClassName="border rounded-sm"
             />
           </div>
-          
+
           <OptionsList
             options={showSelectedValues ? selected : filteredOptions}
             selected={selected}
@@ -151,4 +154,3 @@ export const SearchableSelect: React.FC<SearchableSelectProps> = ({
 };
 
 SearchableSelect.displayName = 'SearchableSelect';
-

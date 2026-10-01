@@ -1,5 +1,6 @@
-import DealDetail from '@/containers/deals/detail/detail';
 import { Suspense } from 'react';
+
+import DealDetail from '@/containers/deals/detail/detail';
 
 export default function Page() {
   return (

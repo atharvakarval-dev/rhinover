@@ -1,4 +1,4 @@
-import { Response } from '@/config/http-api/http-api.d';
+﻿import { Response } from '@/config/http-api/http-api.d';
 import { AssociationType, TaskType, TaskPriority } from '@/constants/tasks';
 
 interface TaskAssociationDto {
@@ -17,38 +17,38 @@ export interface TaskCreateRequestType {
   associations?: TaskAssociationDto[];
 }
 
-export type TaskCreateResponseType = Response<{}>;
+export type TaskCreateResponseType = Response<Record<string, unknown>>;
 
-export type FilterType = {
+export interface FilterType {
   query?: string;
   type?: TaskType;
   priority?: TaskPriority;
   assignedTo?: number;
 }
 
-export type TasksListRequestType = {
+export interface TasksListRequestType {
   take: number;
   skip: number;
   filter?: FilterType;
 }
 
-type DealAssociation = {
+interface DealAssociation {
   id: number;
   name: string;
 }
 
-type ContactAssociation = {
+interface ContactAssociation {
   id: number;
   firstName: string;
   lastName: string;
 }
 
-type ComapanyAssociation = {
+interface ComapanyAssociation {
   id: number;
   name: string;
 }
 
-export type TaskDetailType = {
+export interface TaskDetailType {
   id: number;
   title: string;
   type: TaskType;
@@ -71,12 +71,13 @@ export type TasksListResponseType = Response<{
   total: number;
 }>;
 
-export type UpdateTaskRequestType = {
+export interface UpdateTaskRequestType {
   id: number;
   title?: string;
   type?: string;
   priority?: string;
   dueOn?: string;
+  remindAt?: string | null;
   reminder?: number;
   note?: string;
   assignedTo?: number;
@@ -84,22 +85,23 @@ export type UpdateTaskRequestType = {
   record?: any;
 }
 
-export type UpdateTaskResponseType = Response<{}>;
+export type UpdateTaskResponseType = Response<Record<string, unknown>>;
 
-export type TaskDetailRequestType = {
+export interface TaskDetailRequestType {
   id: string | undefined;
 }
 
-export type TaskDeleteRequestType = {
+export interface TaskDeleteRequestType {
   id: number;
-};
+}
 
-export type TaskDeleteResponseType = Response<{}>;
+export type TaskDeleteResponseType = Response<Record<string, unknown>>;
 
 export interface TaskAssociationAssignRequestType {
   id: number;
   trackableId: number;
   trackableType: AssociationType;
+  data: { id: number; type: AssociationType; name?: string; firstName?: string; lastName?: string };
 }
 
 export type TaskAssociationAssignResponseType = Response<{
@@ -109,6 +111,8 @@ export type TaskAssociationAssignResponseType = Response<{
 export interface TaskAssociationRemoveRequestType {
   id: number;
   associationId: number;
+  data: { id: number; type: AssociationType; name?: string; firstName?: string; lastName?: string };
 }
 
-export type TaskAssociationRemoveResponseType = Response<{}>;
+export type TaskAssociationRemoveResponseType = Response<Record<string, unknown>>;
+

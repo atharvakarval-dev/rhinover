@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { CreateCompanyRequestType, CreateCompanyResponseType } from "@/services/companies/icompanies-service";
+
 import { createCompanyService } from "@/services/companies/companies-service";
+import { CreateCompanyRequestType, CreateCompanyResponseType } from "@/services/companies/icompanies-service";
 
 export const useCompanyCreateApi = (onSuccess: (data: CreateCompanyResponseType) => void) => {
     const queryClient = useQueryClient();

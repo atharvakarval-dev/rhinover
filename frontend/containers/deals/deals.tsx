@@ -2,13 +2,14 @@
 
 import React from 'react';
 
-import KanbanBoard from './kanban-board/kanban-board';
 import { Container } from '@/components/common/container';
-import { useDeals } from '@/hooks/containers/deals/useDeals';
 import { FilterDrawer } from '@/components/common/filter-drawer';
+import { SearchablePipelineSelect } from '@/components/common/searchable-pipeline-select';
 import { TextInputSearch } from '@/components/common/text-input-search';
 import { Spinner } from '@/components/ui/spinner';
-import { SearchablePipelineSelect } from '@/components/common/searchable-pipeline-select';
+import { useDeals } from '@/hooks/containers/deals/useDeals';
+
+import KanbanBoard from './kanban-board/kanban-board';
 
 const filterConfig: any = [
   {
@@ -38,7 +39,7 @@ const Deals: React.FC = () => {
           <TextInputSearch
             disabled={filters.pipeline.length === 0}
             onChange={(e) => handleDealSearch(e.target.value)}
-            onClear={() => 
+            onClear={() =>
               handleDealSearch('')
             }
             placeholder='Search Deal by name'

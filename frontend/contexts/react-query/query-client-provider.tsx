@@ -1,8 +1,7 @@
 'use client';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { FC, PropsWithChildren, useState } from 'react';
 
-import { QueryClientConfig } from '@tanstack/react-query';
+import { QueryClient, QueryClientProvider , QueryClientConfig } from '@tanstack/react-query';
 
 export const defaultQueryConfig: QueryClientConfig = {
   defaultOptions: {

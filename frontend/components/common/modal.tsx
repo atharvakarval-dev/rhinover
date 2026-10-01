@@ -1,5 +1,5 @@
 import { ReactNode } from "react";
-import { Button } from "@/components/ui/button"
+
 import {
   Dialog,
   DialogContent,
@@ -25,7 +25,7 @@ export const Modal = ({ title, description, children, trigger, open, onOpenChang
             <DialogTrigger hidden={!trigger} asChild>
                 {trigger}
             </DialogTrigger>
-            <DialogContent 
+            <DialogContent
                 showCloseButton={showCloseButton}
                 // className="sm:max-w-[425px]"
             >

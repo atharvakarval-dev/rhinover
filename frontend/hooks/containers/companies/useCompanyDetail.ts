@@ -1,4 +1,5 @@
 import { useParams } from 'next/navigation';
+
 import { useCompanyDetailApi } from '@/hooks/http-api/companies/useCompanyDetailApi';
 
 export const useCompanyDetail = () => {

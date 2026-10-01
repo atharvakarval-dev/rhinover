@@ -1,4 +1,15 @@
-import { Controller, Get, Post, Body, Param, Query, UseGuards, ParseIntPipe, Patch } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Get,
+  Post,
+  Body,
+  Param,
+  Query,
+  UseGuards,
+  ParseIntPipe,
+  Patch,
+} from '@nestjs/common';
 import { DealService } from './deal.service';
 import { CreateDealDto } from './dto/create-deal.dto';
 import { CreateDealResponseDto } from './dto/create-deal.response.dto';
@@ -27,61 +38,90 @@ import { SearchDealResponseDto } from './dto/search-deal.response.dto';
 @Controller('deals')
 @UseGuards(JwtAuthGuard)
 export class DealController {
-    constructor(
-        private readonly dealService: DealService,
-        private readonly noteService: NoteService,
-        private readonly taskService: TaskService,
-        private readonly emailService: EmailService
-    ) { }
+  constructor(
+    private readonly dealService: DealService,
+    private readonly noteService: NoteService,
+    private readonly taskService: TaskService,
+    private readonly emailService: EmailService,
+  ) {}
 
-    @Post()
-    async create(@Body() body: CreateDealDto) {
-        const createDealResponse = await this.dealService.create(body);
-        return plainToInstance(CreateDealResponseDto, createDealResponse);
-    }
+  @Post()
+  async create(@Body() body: CreateDealDto) {
+    const createDealResponse = await this.dealService.create(body);
+    return plainToInstance(CreateDealResponseDto, createDealResponse);
+  }
 
-    @Get('search')
-    async search(@Query() params: SearchDealDto) {
-        const searchResponse = await this.dealService.search(params);
-        return plainToInstance(SearchDealResponseDto, searchResponse);
-    }
+  @Get('search')
+  async search(@Query() params: SearchDealDto) {
+    const searchResponse = await this.dealService.search(params);
+    return plainToInstance(SearchDealResponseDto, searchResponse);
+  }
 
-    @Get('kanban')
-    async findKanban(@Query() params: KanbanDealDto) {
-        const kanbanResponse = await this.dealService.findKanban(params);
-        return plainToInstance(KanbanDealResponseDto, kanbanResponse);
-    }
+  @Get('kanban')
+  async findKanban(@Query() params: KanbanDealDto) {
+    const kanbanResponse = await this.dealService.findKanban(params);
+    return plainToInstance(KanbanDealResponseDto, kanbanResponse);
+  }
 
-    @Get(':id')
-    async findOne(@Param('id', ParseIntPipe) id: number) {
-        const deal = await this.dealService.findOne(id);
-        return plainToInstance(DealResponseDto, deal);
-    }
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    const deal = await this.dealService.findOne(id);
+    return plainToInstance(DealResponseDto, deal);
+  }
 
-    @Get(':id/notes')
-    async getNotes(@Param('id', ParseIntPipe) id: number, @Query() params: ListNoteByTrackableDto) {
-        const trackableNotesResponse = await this.noteService.findByTrackable(id, NoteTrackableType.DEAL, params)
-        return plainToInstance(ListNoteByTrackableResponseDto, trackableNotesResponse)
-    }
+  @Get(':id/notes')
+  async getNotes(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() params: ListNoteByTrackableDto,
+  ) {
+    const trackableNotesResponse = await this.noteService.findByTrackable(
+      id,
+      NoteTrackableType.DEAL,
+      params,
+    );
+    return plainToInstance(
+      ListNoteByTrackableResponseDto,
+      trackableNotesResponse,
+    );
+  }
 
-    @Get(':id/tasks')
-    async findTasks(@Param('id', ParseIntPipe) id: number, @Query() params: ListTaskByTrackableDto) {
-        const response = await this.taskService.findByTrackable(id, TaskTrackableType.DEAL, params);
-        return plainToInstance(ListTaskByTrackableResponseDto, response);
-    }
+  @Get(':id/tasks')
+  async findTasks(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() params: ListTaskByTrackableDto,
+  ) {
+    const response = await this.taskService.findByTrackable(
+      id,
+      TaskTrackableType.DEAL,
+      params,
+    );
+    return plainToInstance(ListTaskByTrackableResponseDto, response);
+  }
 
-    @Get(':id/emails')
-    async getEmails(@Param('id', ParseIntPipe) id: number, @Query() params: ListEmailByTrackableDto) {
-        const response = await this.emailService.findByTrackable(id, EmailTrackableType.DEAL, params);
-        return plainToInstance(ListEmailByTrackableResponseDto, response);
-    }
+  @Get(':id/emails')
+  async getEmails(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() params: ListEmailByTrackableDto,
+  ) {
+    const response = await this.emailService.findByTrackable(
+      id,
+      EmailTrackableType.DEAL,
+      params,
+    );
+    return plainToInstance(ListEmailByTrackableResponseDto, response);
+  }
 
-    @Patch(':id')
-    async update(
-        @Param('id', ParseIntPipe) id: number,
-        @Body() body: UpdateDealDto
-    ) {
-        const updateDealResponse = await this.dealService.update(id, body);
-        return plainToInstance(UpdateDealResponseDto, updateDealResponse);
-    }
+  @Patch(':id')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateDealDto,
+  ) {
+    const updateDealResponse = await this.dealService.update(id, body);
+    return plainToInstance(UpdateDealResponseDto, updateDealResponse);
+  }
+
+  @Delete(':id')
+  async remove(@Param('id', ParseIntPipe) id: number) {
+    return this.dealService.remove(id);
+  }
 }

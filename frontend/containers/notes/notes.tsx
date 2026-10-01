@@ -37,13 +37,13 @@ const Notes = () => {
                     total: data?.total || 0,
                     onPaginationChange: handlePaginationChange,
                 }}
-                data={data?.tasks || []}
+                data={data?.notes || []}
                 loading={isLoading}
                 onAction={handleRowActions}
                 search={{
                     enabled: true,
                     onSearch: handleSearch,
-                    placeholder: 'Search tasks by title',
+                    placeholder: 'Search notes',
                 }}
                 tableHeaderButtons={
                     <div className="flex">

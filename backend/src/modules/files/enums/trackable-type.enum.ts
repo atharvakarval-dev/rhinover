@@ -1,3 +1,3 @@
 export enum TrackableType {
-    NOTE = 'Note',
+  NOTE = 'Note',
 }

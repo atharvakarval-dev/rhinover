@@ -1,4 +1,12 @@
-import { Entity, Column, Index, ManyToOne, OneToMany, JoinColumn } from 'typeorm';
+import {
+  Entity,
+  Column,
+  Index,
+  ManyToOne,
+  OneToMany,
+  JoinColumn,
+  DeleteDateColumn,
+} from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
 import { User } from 'src/modules/users/entities/user.entity';
 import { Company } from 'src/modules/companies/entities/company.entity';
@@ -10,101 +18,115 @@ import { DealContact } from './deal-contact.entity';
 
 @Entity('deals')
 @Index('idx_deals_organization_id', ['organizationId'])
-@Index('idx_deals_organization_id_pipeline_id', ['organizationId', 'pipelineId'])
+@Index('idx_deals_organization_id_pipeline_id', [
+  'organizationId',
+  'pipelineId',
+])
 @Index('idx_deals_organization_id_stage_id', ['organizationId', 'stageId'])
-@Index('idx_deals_organization_id_pipeline_id_stage_id', ['organizationId', 'pipelineId', 'stageId'])
+@Index('idx_deals_organization_id_pipeline_id_stage_id', [
+  'organizationId',
+  'pipelineId',
+  'stageId',
+])
 export class Deal extends BaseEntity {
-    @Column()
-    name: string;
+  @DeleteDateColumn({ name: 'deleted_at', nullable: true })
+  deletedAt: Date | null;
 
-    @Column({ name: 'organization_id' })
-    organizationId: number;
+  @Column()
+  name: string;
 
-    @Column({ name: 'pipeline_id' })
-    pipelineId: number;
+  @Column({ name: 'organization_id' })
+  organizationId: number;
 
-    @Column({ name: 'stage_id' })
-    stageId: number;
+  @Column({ name: 'pipeline_id' })
+  pipelineId: number;
 
-    @Column({ name: 'owner_id', nullable: true })
-    ownerId: number;
+  @Column({ name: 'stage_id' })
+  stageId: number;
 
-    @Column({ nullable: true })
-    currency: string;
+  @Column({ name: 'owner_id', nullable: true })
+  ownerId: number;
 
-    @Column({ type: 'decimal', scale: 2, nullable: true })
-    amount: number;
+  @Column({ nullable: true })
+  currency: string;
 
-    @Column({ name: 'close_date', type: 'date', nullable: true })
-    closeDate: Date;
+  @Column({ type: 'decimal', scale: 2, nullable: true })
+  amount: number;
 
-    @Column({ nullable: true })
-    type: string;
+  @Column({ name: 'close_date', type: 'date', nullable: true })
+  closeDate: Date;
 
-    @Column({ nullable: true })
-    priority: string;
+  @Column({ nullable: true })
+  type: string;
 
-    // Next Steps
-    @Column({ name: 'next_step', nullable: true })
-    nextStep: string;
+  @Column({ nullable: true })
+  priority: string;
 
-    @Column({ name: 'next_step_date', type: 'date', nullable: true })
-    nextStepDate: Date;
+  // Next Steps
+  @Column({ name: 'next_step', nullable: true })
+  nextStep: string;
 
-    // Qualification
-    @Column({ name: 'primary_use_case', nullable: true })
-    primaryUseCase: string;
+  @Column({ name: 'next_step_date', type: 'date', nullable: true })
+  nextStepDate: Date;
 
-    @Column({ name: 'pain_desired_outcome', type: 'text', nullable: true })
-    painDesiredOutcome: string;
+  // Qualification
+  @Column({ name: 'primary_use_case', nullable: true })
+  primaryUseCase: string;
 
-    @Column({ nullable: true })
-    urgency: string;
+  @Column({ name: 'pain_desired_outcome', type: 'text', nullable: true })
+  painDesiredOutcome: string;
 
-    @Column({ name: 'decision_maker_access', default: false })
-    decisionMakerAccess: boolean;
+  @Column({ nullable: true })
+  urgency: string;
 
-    @Column({ name: 'budget_strategic_value', nullable: true })
-    budgetStrategicValue: string;
+  @Column({ name: 'decision_maker_access', default: false })
+  decisionMakerAccess: boolean;
 
-    @Column({ name: 'partnership_capacity', nullable: true })
-    partnershipCapacity: string;
+  @Column({ name: 'budget_strategic_value', nullable: true })
+  budgetStrategicValue: string;
 
-    // Technical / Contract
-    @Column({ name: 'technical_requirements', type: 'text', nullable: true })
-    technicalRequirements: string;
+  @Column({ name: 'partnership_capacity', nullable: true })
+  partnershipCapacity: string;
 
-    @Column({ name: 'engagement_type', nullable: true })
-    engagementType: string;
+  // Technical / Contract
+  @Column({ name: 'technical_requirements', type: 'text', nullable: true })
+  technicalRequirements: string;
 
-    @Column({ name: 'proposal_date', type: 'date', nullable: true })
-    proposalDate: Date;
+  @Column({ name: 'engagement_type', nullable: true })
+  engagementType: string;
 
-    @Column({ name: 'contract_date', type: 'date', nullable: true })
-    contractDate: Date;
+  @Column({ name: 'proposal_date', type: 'date', nullable: true })
+  proposalDate: Date;
 
-    @Column({ name: 'closed_lost_reason', nullable: true })
-    closedLostReason: string;
+  @Column({ name: 'contract_date', type: 'date', nullable: true })
+  contractDate: Date;
 
-    @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
-    @JoinColumn({ name: 'organization_id' })
-    organization: Organization;
+  @Column({ name: 'closed_lost_reason', nullable: true })
+  closedLostReason: string;
 
-    @ManyToOne(() => Pipeline, { onDelete: 'RESTRICT' })
-    @JoinColumn({ name: 'pipeline_id' })
-    pipeline: Pipeline;
+  @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'organization_id' })
+  organization: Organization;
 
-    @ManyToOne(() => Stage, { onDelete: 'RESTRICT' })
-    @JoinColumn({ name: 'stage_id' })
-    stage: Stage;
+  @ManyToOne(() => Pipeline, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'pipeline_id' })
+  pipeline: Pipeline;
 
-    @ManyToOne(() => User, { onDelete: 'SET NULL' })
-    @JoinColumn({ name: 'owner_id' })
-    owner: User;
+  @ManyToOne(() => Stage, { onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'stage_id' })
+  stage: Stage;
 
-    @OneToMany(() => DealCompany, dealCompany => dealCompany.deal, { cascade: true })
-    dealCompanies: DealCompany[];
+  @ManyToOne(() => User, { onDelete: 'SET NULL' })
+  @JoinColumn({ name: 'owner_id' })
+  owner: User;
 
-    @OneToMany(() => DealContact, dealContact => dealContact.deal, { cascade: true })
-    dealContacts: DealContact[];
+  @OneToMany(() => DealCompany, (dealCompany) => dealCompany.deal, {
+    cascade: true,
+  })
+  dealCompanies: DealCompany[];
+
+  @OneToMany(() => DealContact, (dealContact) => dealContact.deal, {
+    cascade: true,
+  })
+  dealContacts: DealContact[];
 }

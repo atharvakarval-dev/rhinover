@@ -1,128 +1,128 @@
 import { Expose, Type } from 'class-transformer';
 
 class OwnerDto {
-    @Expose()
-    id: number;
+  @Expose()
+  id: number;
 
-    @Expose()
-    firstName: string;
+  @Expose()
+  firstName: string;
 
-    @Expose()
-    lastName: string;
+  @Expose()
+  lastName: string;
 
-    @Expose()
-    email: string;
+  @Expose()
+  email: string;
 
-    @Expose()
-    countryCode: string;
+  @Expose()
+  countryCode: string;
 
-    @Expose()
-    mobileNumber: string;
+  @Expose()
+  mobileNumber: string;
 }
 
 export class ContactResponseDto {
-    @Expose()
-    id: number;
+  @Expose()
+  id: number;
 
-    @Expose()
-    firstName: string;
+  @Expose()
+  firstName: string;
 
-    @Expose()
-    lastName: string;
+  @Expose()
+  lastName: string;
 
-    @Expose()
-    email: string;
+  @Expose()
+  email: string;
 
-    @Expose()
-    contactNumber: string;
+  @Expose()
+  contactNumber: string;
 
-    @Expose()
-    jobTitle: string;
+  @Expose()
+  jobTitle: string;
 
-    @Expose()
-    department: string;
+  @Expose()
+  department: string;
 
-    // Lead management
-    @Expose()
-    contactStatus: string;
+  // Lead management
+  @Expose()
+  contactStatus: string;
 
-    @Expose()
-    nurtureReason: string;
+  @Expose()
+  nurtureReason: string;
 
-    @Expose()
-    @Type(() => Date)
-    reEngagementDate: Date;
+  @Expose()
+  @Type(() => Date)
+  reEngagementDate: Date;
 
-    @Expose()
-    disqualificationReason: string;
+  @Expose()
+  disqualificationReason: string;
 
-    @Expose()
-    disqualificationNotes: string;
+  @Expose()
+  disqualificationNotes: string;
 
-    // Attribution
-    @Expose()
-    originalSource: string;
+  // Attribution
+  @Expose()
+  originalSource: string;
 
-    @Expose()
-    originalSourceDetail: string;
+  @Expose()
+  originalSourceDetail: string;
 
-    @Expose()
-    latestSource: string;
+  @Expose()
+  latestSource: string;
 
-    @Expose()
-    latestSourceDetail: string;
+  @Expose()
+  latestSourceDetail: string;
 
-    @Expose()
-    firstTouchCampaign: string;
+  @Expose()
+  firstTouchCampaign: string;
 
-    @Expose()
-    latestTouchCampaign: string;
+  @Expose()
+  latestTouchCampaign: string;
 
-    // Activity rollups
-    @Expose()
-    @Type(() => Date)
-    lastMarketingActivityDate: Date;
+  // Activity rollups
+  @Expose()
+  @Type(() => Date)
+  lastMarketingActivityDate: Date;
 
-    @Expose()
-    lastMarketingActivityType: string;
+  @Expose()
+  lastMarketingActivityType: string;
 
-    @Expose()
-    @Type(() => Number)
-    marketingTouchCount: number;
+  @Expose()
+  @Type(() => Number)
+  marketingTouchCount: number;
 
-    @Expose()
-    @Type(() => Date)
-    lastSalesActivityDate: Date;
+  @Expose()
+  @Type(() => Date)
+  lastSalesActivityDate: Date;
 
-    @Expose()
-    @Type(() => Date)
-    nextActivityDate: Date;
+  @Expose()
+  @Type(() => Date)
+  nextActivityDate: Date;
 
-    @Expose()
-    companyId: number;
+  @Expose()
+  companyId: number;
 
-    @Expose()
-    companyName: string;
+  @Expose()
+  companyName: string;
 
-    @Expose()
-    company: string;
+  @Expose()
+  company: string;
 
-    @Expose()
-    city: string;
+  @Expose()
+  city: string;
 
-    @Expose()
-    state: string;
+  @Expose()
+  state: string;
 
-    @Expose()
-    country: string;
+  @Expose()
+  country: string;
 
-    @Expose()
-    @Type(() => OwnerDto)
-    owner?: OwnerDto;
+  @Expose()
+  @Type(() => OwnerDto)
+  owner?: OwnerDto;
 
-    @Expose()
-    createdAt: Date;
+  @Expose()
+  createdAt: Date;
 
-    @Expose()
-    updatedAt: Date;
+  @Expose()
+  updatedAt: Date;
 }

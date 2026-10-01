@@ -1,7 +1,8 @@
-import handleRequest from '@/services/api-service';
 import { apiEndpoints } from '@/constants/api-endpoints';
-import { 
-  PipelinesListRequestType, 
+import handleRequest from '@/services/api-service';
+
+import {
+  PipelinesListRequestType,
   PipelinesListResponseType,
   CreatePipelineRequestType,
   CreatePipelineResponseType,

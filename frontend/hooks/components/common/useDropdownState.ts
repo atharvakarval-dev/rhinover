@@ -14,7 +14,7 @@ export const useDropdownState = ({ disabled = false, onClose }: UseDropdownState
     if (!disabled) {
       const newIsOpen = !isOpen;
       setIsOpen(newIsOpen);
-      
+
       if (newIsOpen) {
         setTimeout(() => inputRef.current?.focus(), 0);
       }

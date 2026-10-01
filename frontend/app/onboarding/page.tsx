@@ -1,11 +1,13 @@
-"use client";
+﻿"use client";
 
 import React, { useState } from "react";
-import { Button } from "@/components/landing/ui/button";
-import { ArrowRight, ArrowLeft, CheckCircle2 } from "lucide-react";
-import Link from "next/link";
+
 import { motion, AnimatePresence } from "framer-motion";
+import { ArrowRight, ArrowLeft, CheckCircle2 } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+
+import { Button } from "@/components/landing/ui/button";
 
 export default function OnboardingPage() {
   const [step, setStep] = useState(0);
@@ -79,16 +81,16 @@ export default function OnboardingPage() {
               >
                 <h2 className="text-3xl font-medium text-spruce-900 mb-2">How do you want to get started?</h2>
                 <p className="text-spruce-mist mb-8">Choose the path that works best for your business.</p>
-                
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="bg-white border border-charcoal-100 hover:border-spruce-900 transition-colors rounded-xl p-6 flex flex-col items-start cursor-pointer group" onClick={() => { alert('Sign up for free CRM flow coming soon!'); window.location.href = '/'; }}>
+                  <Link href="/register" className="bg-white border border-charcoal-100 hover:border-spruce-900 transition-colors rounded-xl p-6 flex flex-col items-start cursor-pointer group">
                     <h3 className="text-xl font-semibold text-spruce-900 mb-3">Use Rhinover</h3>
                     <p className="text-spruce-mist mb-8 flex-1">Start with our ready-to-use CRM.</p>
                     <span className="font-medium text-spruce-900 group-hover:text-verdant-400 flex items-center">Start Free <ArrowRight className="w-4 h-4 ml-1" /></span>
-                  </div>
+                  </Link>
                   <div className="bg-spruce-900 border border-spruce-900 rounded-xl p-6 flex flex-col items-start cursor-pointer group" onClick={() => setStep(1)}>
                     <h3 className="text-xl font-semibold text-white mb-3">Build Custom</h3>
-                    <p className="text-spruce-200 mb-8 flex-1">We'll design and build Rhinover around your exact workflow.</p>
+                    <p className="text-spruce-200 mb-8 flex-1">We&apos;ll design and build Rhinover around your exact workflow.</p>
                     <span className="font-medium text-verdant-300 group-hover:text-white flex items-center transition-colors">Talk to Us <ArrowRight className="w-4 h-4 ml-1" /></span>
                   </div>
                 </div>
@@ -105,7 +107,7 @@ export default function OnboardingPage() {
               >
                 <h2 className="text-3xl font-medium text-spruce-900 mb-2">Tell us about your business</h2>
                 <p className="text-spruce-mist mb-8">Help us understand what you are building.</p>
-                
+
                 <div className="space-y-5">
                   <div>
                     <label className="block text-sm font-medium text-spruce-900 mb-1.5">Business name</label>
@@ -133,7 +135,7 @@ export default function OnboardingPage() {
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-spruce-900 mb-1.5">What do you want to improve?</label>
-                    <textarea className="w-full p-4 rounded-[2px] border border-charcoal-100 bg-charcoal-mist focus:outline-none focus:ring-2 focus:ring-verdant-300 focus:bg-white transition-all min-h-[100px] resize-y text-spruce-900" placeholder="Briefly describe your biggest bottleneck..."></textarea>
+                    <textarea className="w-full p-4 rounded-[2px] border border-charcoal-100 bg-charcoal-mist focus:outline-none focus:ring-2 focus:ring-verdant-300 focus:bg-white transition-all min-h-[100px] resize-y text-spruce-900" placeholder="Briefly describe your biggest bottleneck..." />
                   </div>
                 </div>
 
@@ -155,15 +157,15 @@ export default function OnboardingPage() {
               >
                 <h2 className="text-3xl font-medium text-spruce-900 mb-2">Tell us how you work</h2>
                 <p className="text-spruce-mist mb-8">Select the primary workflow for your business.</p>
-                
+
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {workflows.map((wf) => (
-                    <div 
+                    <div
                       key={wf}
                       onClick={() => setFormData({...formData, workflow: wf})}
                       className={`p-4 rounded-[2px] border-2 cursor-pointer transition-all ${
-                        formData.workflow === wf 
-                          ? "border-spruce-900 bg-cream-warm" 
+                        formData.workflow === wf
+                          ? "border-spruce-900 bg-cream-warm"
                           : "border-charcoal-100 hover:border-spruce-200"
                       }`}
                     >
@@ -179,8 +181,8 @@ export default function OnboardingPage() {
                   <button onClick={prevStep} className="text-spruce-mist hover:text-spruce-900 font-medium flex items-center transition-colors">
                     <ArrowLeft className="w-4 h-4 mr-2" /> Back
                   </button>
-                  <Button 
-                    onClick={nextStep} 
+                  <Button
+                    onClick={nextStep}
                     disabled={!formData.workflow}
                     className="bg-spruce-900 text-white hover:bg-spruce-700 disabled:opacity-50 rounded-full px-8 h-12 text-base font-medium shadow-none"
                   >
@@ -203,9 +205,9 @@ export default function OnboardingPage() {
                 </div>
                 <h2 className="text-3xl font-medium text-spruce-900 mb-4">What happens next</h2>
                 <p className="text-lg text-spruce-mist mb-10 max-w-md mx-auto">
-                  We'll map Rhinover around your workflow and show you exactly what your custom system could look like.
+                  We&apos;ll map Rhinover around your workflow and show you exactly what your custom system could look like.
                 </p>
-                
+
                 <div className="flex flex-col gap-4 max-w-xs mx-auto">
                   <Button onClick={() => window.location.href = "/"} className="w-full bg-verdant-300 text-spruce-900 hover:bg-verdant-300 hover:ring-4 hover:ring-verdant-300 rounded-full h-14 text-base font-medium shadow-none transition-shadow">
                     Build My CRM
@@ -222,3 +224,4 @@ export default function OnboardingPage() {
     </div>
   );
 }
+

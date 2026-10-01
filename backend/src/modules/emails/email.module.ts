@@ -22,19 +22,36 @@ import { ContactModule } from '../contacts/contact.module';
 import { EmailAccountController } from './email-account.controller';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([EmailAccount, Email, EmailRecipient, EmailAssociation, EmailAttachment, Contact, User]),
-        JwtModule.registerAsync({
-            imports: [ConfigModule],
-            inject: [ConfigService],
-            useFactory: (configService: ConfigService) => getJwtConfig(configService),
-        }),
-        forwardRef(() => DealModule),
-        forwardRef(() => CompanyModule),
-        forwardRef(() => ContactModule),
-    ],
-    controllers: [EmailController, EmailAssociationController, EmailAccountController],
-    providers: [EmailService, EmailAccountService, EmailSenderService, EmailAssociationService],
-    exports: [EmailService, EmailAccountService, EmailAssociationService],
+  imports: [
+    TypeOrmModule.forFeature([
+      EmailAccount,
+      Email,
+      EmailRecipient,
+      EmailAssociation,
+      EmailAttachment,
+      Contact,
+      User,
+    ]),
+    JwtModule.registerAsync({
+      imports: [ConfigModule],
+      inject: [ConfigService],
+      useFactory: (configService: ConfigService) => getJwtConfig(configService),
+    }),
+    forwardRef(() => DealModule),
+    forwardRef(() => CompanyModule),
+    forwardRef(() => ContactModule),
+  ],
+  controllers: [
+    EmailController,
+    EmailAssociationController,
+    EmailAccountController,
+  ],
+  providers: [
+    EmailService,
+    EmailAccountService,
+    EmailSenderService,
+    EmailAssociationService,
+  ],
+  exports: [EmailService, EmailAccountService, EmailAssociationService],
 })
-export class EmailModule { }
+export class EmailModule {}

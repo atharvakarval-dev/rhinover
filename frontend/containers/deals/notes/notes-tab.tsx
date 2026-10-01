@@ -20,7 +20,7 @@ const NotesTab = () => {
       {notes.map((note) => (
         <DealNoteCard key={note.id} note={note} onDelete={handleDeleteNote} />
       ))}
-      {data?.total > notes.length && (
+      {(data?.total ?? 0) > notes.length && (
         <div onClick={handleLoadMore} className="cursor-pointer mb-3">
           <Text color="primary">Load more</Text>
         </div>

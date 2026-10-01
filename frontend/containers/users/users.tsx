@@ -1,17 +1,19 @@
 'use client';
 
 import React from 'react';
-import { DataTable } from '@/components/common/data-table/data-table';
-import { columns } from './columns';
+
 import { Container } from '@/components/common/container';
+import { DataTable } from '@/components/common/data-table/data-table';
 import { UserForm } from '@/components/forms/user-form';
-import { useList } from '@/hooks/common/useList';
 import { PAGINATION_DEFAULT } from '@/constants/data-table';
+import { useList } from '@/hooks/common/useList';
 import { useUsersListApi } from '@/hooks/http-api/users/useUserListApi';
+
+import { columns } from './columns';
 
 const Users = () => {
     const { data, listParams, isLoading, handleSearch, handlePaginationChange, handleRowActions, handleUpdateSuccess, editItemId } = useList({
-        initialParams: { skip: PAGINATION_DEFAULT.skip, take: PAGINATION_DEFAULT.take }, 
+        initialParams: { skip: PAGINATION_DEFAULT.skip, take: PAGINATION_DEFAULT.take },
         useListApi: useUsersListApi,
     })
 

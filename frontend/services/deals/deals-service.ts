@@ -1,6 +1,6 @@
-import handleRequest from '@/services/api-service';
 import { apiEndpoints } from '@/constants/api-endpoints';
-import { AssignDealContactRequestType, AssignDealContactResponseType, AssignDealCompanyRequestType, AssignDealCompanyResponseType, DealAssignCompaniesRequestType, DealAssignCompaniesResponseType, DealDetailResponseType, DealsCreateRequestType, DealsCreateResponseType, DealsUpdateRequestType, DealsUpdateResponseType, RemoveDealContactRequestType, RemoveDealContactResponseType, RemoveDealCompanyRequestType, RemoveDealCompanyResponseType, StageDealsRequestType, StageDealsResponseType, DealNotesListResponseType, DealNotesRequestParams, DealTasksRequestParams, DealTasksListResponseType, DealSearchRequestType, DealSearchResponseType } from '@/services/deals/ideals-service';
+import handleRequest from '@/services/api-service';
+import { AssignDealContactRequestType, AssignDealContactResponseType, AssignDealCompanyRequestType, AssignDealCompanyResponseType, DealAssignCompaniesRequestType, DealAssignCompaniesResponseType, DealDetailResponseType, DealsCreateRequestType, DealsCreateResponseType, DealsUpdateRequestType, DealsUpdateResponseType, RemoveDealContactRequestType, RemoveDealContactResponseType, RemoveDealCompanyRequestType, RemoveDealCompanyResponseType, StageDealsRequestType, StageDealsResponseType, DealNotesListResponseType, DealNotesRequestParams, DealTasksRequestParams, DealTasksListResponseType, DealSearchRequestType, DealSearchResponseType, UpdateDealContactRoleRequestType, UpdateDealContactRoleResponseType } from '@/services/deals/ideals-service';
 
 export const dealCreateService = (
   body: DealsCreateRequestType
@@ -14,12 +14,14 @@ export const dealCreateService = (
 export const stageDealsService = (parameter: StageDealsRequestType): Promise<StageDealsResponseType> =>
   handleRequest('get', `${apiEndpoints.deals}/kanban`, parameter);
 
-
 export const fetchDealDetailService = (id: number): Promise<DealDetailResponseType> =>
   handleRequest('get', `${apiEndpoints.deals}/${id}`);
 
 export const updateDealService = ({id, fromStageId, ...parameter}: DealsUpdateRequestType): Promise<DealsUpdateResponseType> =>
   handleRequest('patch', `${apiEndpoints.deals}/${id}`, parameter);
+
+export const archiveDealService = (id: number): Promise<{ message: string }> =>
+  handleRequest('delete', `${apiEndpoints.deals}/${id}`);
 
 export const dealAssignCompaniesService = ({dealId, ...body}: DealAssignCompaniesRequestType): Promise<DealAssignCompaniesResponseType> =>
   handleRequest<DealAssignCompaniesResponseType, DealAssignCompaniesRequestType>('post', `${apiEndpoints.deals}/${dealId}/companies/assign`, body);

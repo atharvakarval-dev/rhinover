@@ -12,12 +12,15 @@ import { CompanyModule } from '../companies/company.module';
 import { UserModule } from '../users/user.module';
 
 @Module({
-    imports: [
-        TypeOrmModule.forFeature([Task, TaskAssociation]), forwardRef(() => DealModule), forwardRef(() => CompanyModule),
-        ContactModule, UserModule
-    ],
-    controllers: [TaskController, TaskAssociationController],
-    providers: [TaskService, TaskAssociationService],
-    exports: [TaskService],
+  imports: [
+    TypeOrmModule.forFeature([Task, TaskAssociation]),
+    forwardRef(() => DealModule),
+    forwardRef(() => CompanyModule),
+    ContactModule,
+    UserModule,
+  ],
+  controllers: [TaskController, TaskAssociationController],
+  providers: [TaskService, TaskAssociationService],
+  exports: [TaskService],
 })
-export class TaskModule { }
+export class TaskModule {}

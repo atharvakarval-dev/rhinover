@@ -1,4 +1,4 @@
 export enum Status {
-    PENDING = 'Pending',
-    COMPLETED = 'Completed',
+  PENDING = 'Pending',
+  COMPLETED = 'Completed',
 }

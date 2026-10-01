@@ -1,6 +1,5 @@
 import { Response } from '@/config/http-api/http-api.d';
 
-
 export interface OrganisationRegisterRequestType {
   name: string;
   phoneNumber?: string;

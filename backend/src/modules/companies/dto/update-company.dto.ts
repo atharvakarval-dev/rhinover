@@ -1,60 +1,68 @@
-import { IsString, IsOptional, IsNumber, IsIn, IsEnum, IsBoolean } from 'class-validator';
+import {
+  IsString,
+  IsOptional,
+  IsNumber,
+  IsIn,
+  IsEnum,
+  IsBoolean,
+} from 'class-validator';
+import { AccountStatus } from '../../../common/enums/crm.enum';
 
 export class UpdateCompanyDto {
-    @IsNumber()
-    @IsOptional()
-    ownerId?: number;
+  @IsNumber()
+  @IsOptional()
+  ownerId?: number;
 
-    @IsString()
-    @IsOptional()
-    name?: string;
+  @IsString()
+  @IsOptional()
+  name?: string;
 
-    @IsString()
-    @IsOptional()
-    domain?: string;
+  @IsString()
+  @IsOptional()
+  domain?: string;
 
-    @IsString()
-    @IsOptional()
-    industry?: string;
+  @IsString()
+  @IsOptional()
+  industry?: string;
 
-    @IsString()
-    @IsOptional()
-    city?: string;
+  @IsString()
+  @IsOptional()
+  city?: string;
 
-    @IsString()
-    @IsOptional()
-    state?: string;
+  @IsString()
+  @IsOptional()
+  state?: string;
 
-    @IsString()
-    @IsOptional()
-    country?: string;
+  @IsString()
+  @IsOptional()
+  country?: string;
 
-    // Firmographic & segmentation
-    @IsString()
-    @IsOptional()
-    employeeSize?: string;
+  // Firmographic & segmentation
+  @IsString()
+  @IsOptional()
+  employeeSize?: string;
 
-    @IsString()
-    @IsOptional()
-    targetSegment?: string;
+  @IsString()
+  @IsOptional()
+  targetSegment?: string;
 
-    @IsString()
-    @IsOptional()
-    accountTier?: string;
+  @IsString()
+  @IsOptional()
+  accountTier?: string;
 
-    @IsString()
-    @IsOptional()
-    accountStatus?: string;
+  @IsEnum(AccountStatus)
+  @IsOptional()
+  accountStatus?: string;
 
-    @IsString()
-    @IsOptional()
-    primaryUseCase?: string;
+  @IsString()
+  @IsOptional()
+  primaryUseCase?: string;
 
-    @IsString()
-    @IsOptional()
-    primaryPain?: string;
+  @IsString()
+  @IsOptional()
+  primaryPain?: string;
 
-    @IsBoolean()
-    @IsOptional()
-    strategicLogo?: boolean;
+  @IsBoolean()
+  @IsOptional()
+  strategicLogo?: boolean;
 }

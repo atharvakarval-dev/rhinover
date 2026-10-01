@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+
 import { removeDealContactService } from "@/services/deals/deals-service";
 import { RemoveDealContactRequestType, RemoveDealContactResponseType } from "@/services/deals/ideals-service";
 

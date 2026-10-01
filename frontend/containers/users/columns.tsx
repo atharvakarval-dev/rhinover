@@ -1,17 +1,16 @@
 import { ColumnDef } from "@tanstack/react-table"
 import { Trash2, Pencil, MoreHorizontal } from "lucide-react"
 
+import { DataTableColumnHeader } from "@/components/common/data-table/column-header"
+import { Icon } from "@/components/common/icon"
 import { Button } from "@/components/ui/button"
-
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { DataTableColumnHeader } from "@/components/common/data-table/column-header"
 import { ROW_ACTIONS } from "@/constants/data-table"
-import { Icon } from "@/components/common/icon"
 import { UserDetailType } from "@/services/users/iusers-service"
 import { formatDateAndTime } from "@/utils/date"
 
@@ -65,7 +64,7 @@ export const columns: ColumnDef<UserDetailType>[] = [
     id: "actions",
     cell: ({ row, table }) => {
       const payment = row.original
- 
+
       return (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
@@ -75,7 +74,7 @@ export const columns: ColumnDef<UserDetailType>[] = [
             </Button>
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" >
-            <DropdownMenuItem onClick={() => table.options.meta?.onAction(row.original, ROW_ACTIONS.EDIT) }>  
+            <DropdownMenuItem onClick={() => table.options.meta?.onAction(row.original, ROW_ACTIONS.EDIT) }>
               <Icon icon={Pencil}  />Edit
             </DropdownMenuItem>
             <DropdownMenuItem onClick={() => table.options.meta?.onAction(row.original, ROW_ACTIONS.DELETE) }>

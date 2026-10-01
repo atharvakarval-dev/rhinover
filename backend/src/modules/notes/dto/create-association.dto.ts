@@ -1,3 +1,3 @@
-import { NoteAssociationDto } from "./base-note.dto";
+import { NoteAssociationDto } from './base-note.dto';
 
-export class CreateAssociationDto extends NoteAssociationDto { }
+export class CreateAssociationDto extends NoteAssociationDto {}

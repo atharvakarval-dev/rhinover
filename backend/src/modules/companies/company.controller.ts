@@ -1,4 +1,15 @@
-import { Controller, Post, Body, Get, Param, UseGuards, Put, ParseIntPipe, Query } from '@nestjs/common';
+import {
+  Controller,
+  Delete,
+  Post,
+  Body,
+  Get,
+  Param,
+  UseGuards,
+  Put,
+  ParseIntPipe,
+  Query,
+} from '@nestjs/common';
 import { CompanyService } from './company.service';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { plainToInstance } from 'class-transformer';
@@ -24,71 +35,98 @@ import { TrackableType as EmailTrackableType } from '../emails/enums/trackable-t
 import { ListEmailByTrackableDto } from '../emails/dto/list-email-by-trackable.dto';
 import { ListEmailByTrackableResponseDto } from '../emails/dto/list-email-by-trackable.response.dto';
 
-
 @Controller('companies')
 @UseGuards(JwtAuthGuard)
 export class CompanyController {
-    constructor(
+  constructor(
+    private readonly companyService: CompanyService,
+    private readonly noteService: NoteService,
+    private readonly taskService: TaskService,
+    private readonly emailService: EmailService,
+  ) {}
 
-        private readonly companyService: CompanyService,
-        private readonly noteService: NoteService,
-        private readonly taskService: TaskService,
-        private readonly emailService: EmailService
-    ) { }
+  @Post()
+  async create(@Body() body: CreateCompanyDto) {
+    const createCompanyResponse = await this.companyService.create(body);
+    return plainToInstance(CreateCompanyResponseDto, createCompanyResponse);
+  }
 
-    @Post()
-    async create(@Body() body: CreateCompanyDto) {
-        const createCompanyResponse = await this.companyService.create(body);
-        return plainToInstance(CreateCompanyResponseDto, createCompanyResponse);
-    }
+  @Get('search')
+  async search(@Query() params: SearchCompanyDto) {
+    const searchResponse = await this.companyService.search(params);
+    return plainToInstance(SearchCompanyResponseDto, searchResponse);
+  }
 
-    @Get('search')
-    async search(@Query() params: SearchCompanyDto) {
-        const searchResponse = await this.companyService.search(params);
-        return plainToInstance(SearchCompanyResponseDto, searchResponse);
-    }
+  @Get()
+  async findAll(@Query() params: ListCompanyDto) {
+    const listResponse = await this.companyService.findAll(params);
+    return plainToInstance(ListCompanyResponseDto, listResponse);
+  }
 
-    @Get()
-    async findAll(@Query() params: ListCompanyDto) {
-        const listResponse = await this.companyService.findAll(params);
-        return plainToInstance(ListCompanyResponseDto, listResponse);
-    }
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    const company = await this.companyService.findOne(id);
+    return plainToInstance(CompanyResponseDto, company);
+  }
 
-    @Get(':id')
-    async findOne(@Param('id', ParseIntPipe) id: number) {
-        const company = await this.companyService.findOne(id);
-        return plainToInstance(CompanyResponseDto, company);
-    }
+  @Get(':id/rollups')
+  async getAccountRollups(@Param('id', ParseIntPipe) id: number) {
+    return this.companyService.getAccountRollup(id);
+  }
 
-    @Get(':id/rollups')
-    async getAccountRollups(@Param('id', ParseIntPipe) id: number) {
-        return this.companyService.getAccountRollup(id);
-    }
+  @Get(':id/notes')
+  async getNotes(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() params: ListNoteByTrackableDto,
+  ) {
+    const trackableNotesResponse = await this.noteService.findByTrackable(
+      id,
+      NoteTrackableType.COMPANY,
+      params,
+    );
+    return plainToInstance(
+      ListNoteByTrackableResponseDto,
+      trackableNotesResponse,
+    );
+  }
 
-    @Get(':id/notes')
-    async getNotes(@Param('id', ParseIntPipe) id: number, @Query() params: ListNoteByTrackableDto) {
-        const trackableNotesResponse = await this.noteService.findByTrackable(id, NoteTrackableType.COMPANY, params)
-        return plainToInstance(ListNoteByTrackableResponseDto, trackableNotesResponse)
-    }
+  @Get(':id/tasks')
+  async findTasks(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() params: ListTaskByTrackableDto,
+  ) {
+    const response = await this.taskService.findByTrackable(
+      id,
+      TaskTrackableType.COMPANY,
+      params,
+    );
+    return plainToInstance(ListTaskByTrackableResponseDto, response);
+  }
 
-    @Get(':id/tasks')
-    async findTasks(@Param('id', ParseIntPipe) id: number, @Query() params: ListTaskByTrackableDto) {
-        const response = await this.taskService.findByTrackable(id, TaskTrackableType.COMPANY, params);
-        return plainToInstance(ListTaskByTrackableResponseDto, response);
-    }
+  @Get(':id/emails')
+  async getEmails(
+    @Param('id', ParseIntPipe) id: number,
+    @Query() params: ListEmailByTrackableDto,
+  ) {
+    const response = await this.emailService.findByTrackable(
+      id,
+      EmailTrackableType.COMPANY,
+      params,
+    );
+    return plainToInstance(ListEmailByTrackableResponseDto, response);
+  }
 
-    @Get(':id/emails')
-    async getEmails(@Param('id', ParseIntPipe) id: number, @Query() params: ListEmailByTrackableDto) {
-        const response = await this.emailService.findByTrackable(id, EmailTrackableType.COMPANY, params);
-        return plainToInstance(ListEmailByTrackableResponseDto, response);
-    }
+  @Put(':id')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdateCompanyDto,
+  ) {
+    const updateCompanyResponse = await this.companyService.update(id, body);
+    return plainToInstance(UpdateCompanyResponseDto, updateCompanyResponse);
+  }
 
-    @Put(':id')
-    async update(
-        @Param('id', ParseIntPipe) id: number,
-        @Body() body: UpdateCompanyDto
-    ) {
-        const updateCompanyResponse = await this.companyService.update(id, body);
-        return plainToInstance(UpdateCompanyResponseDto, updateCompanyResponse);
-    }
+  @Delete(':id')
+  async remove(@Param('id', ParseIntPipe) id: number) {
+    return this.companyService.remove(id);
+  }
 }

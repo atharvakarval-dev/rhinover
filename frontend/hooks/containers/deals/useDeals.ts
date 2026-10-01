@@ -1,5 +1,7 @@
-import { debounce } from "lodash";
 import { useCallback, useState } from "react";
+
+import { debounce } from "lodash";
+
 import {
   SelectOption,
 } from "@/components/common/searchable-select";
@@ -22,7 +24,7 @@ export const useDeals = () => {
       setFilters({ ...filters, pipeline });
     }
 
-    return { 
+    return {
       handleFilterApply,
       handleDealSearch,
       handlePipelineChange,

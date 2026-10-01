@@ -1,9 +1,10 @@
 'use client'
 
-import { cn } from '@/lib/utils'
 import Link from 'next/link'
+
 import { Text } from '@/components/common/text'
 import { useTabs, type TabItem } from '@/hooks/components/common/useTabs'
+import { cn } from '@/lib/utils'
 
 interface TabsProps {
   tabs: TabItem[]
@@ -13,12 +14,12 @@ interface TabsProps {
   urlParam?: string // Query parameter name for URL-based navigation
 }
 
-export function TabLinks({ 
-  tabs, 
-  defaultTab, 
-  className, 
+export function TabLinks({
+  tabs,
+  defaultTab,
+  className,
   onTabChange,
-  urlParam = 'tab' 
+  urlParam = 'tab'
 }: TabsProps) {
   const {
     activeTab,
@@ -31,7 +32,7 @@ export function TabLinks({
 
   return (
     <div className={cn("relative", className)}>
-      <div 
+      <div
         ref={containerRef}
         className="flex border-b border-primary/20 dark:border-primary/30"
       >
@@ -60,7 +61,7 @@ export function TabLinks({
           </Link>
         ))}
       </div>
-      
+
       <div
         className="absolute bottom-0 h-0.5 bg-primary dark:bg-gray-100 transition-all duration-300 ease-in-out"
         style={{

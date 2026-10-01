@@ -6,13 +6,14 @@ import { useParams } from 'next/navigation';
 import { PAGINATION_DEFAULT } from '@/constants/data-table';
 import { useDealNotesApi } from "@/hooks/http-api/deals/useDealNotesApi";
 import { useNoteDeleteApi } from '@/hooks/http-api/notes/useNoteDeleteApi';
+import { DealNote } from '@/services/deals/ideals-service';
 
 export const useDealNotes = () => {
   const params: any = useParams();
   const [apiParams, setApiParams] = useState({
     id: params.id, take: 100, skip: PAGINATION_DEFAULT.skip
   })
-  const [notes, setNotes] = useState([]);
+  const [notes, setNotes] = useState<DealNote[]>([]);
 
   const { data, isLoading } = useDealNotesApi(apiParams);
   const { mutate: deleteNote } = useNoteDeleteApi((params) => {

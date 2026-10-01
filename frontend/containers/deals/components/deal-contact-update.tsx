@@ -1,14 +1,15 @@
 import React from 'react';
-import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 
-import SearchableSelectPanel from '@/components/common/searchable-select-panel';
-import { useDealContactUpdate } from '@/hooks/containers/deals/useDealContactUpdate';
-import { Text } from "@/components/common/text";
-import { Icon } from '@/components/common/icon';
 import { X } from 'lucide-react';
+
+import { Icon } from '@/components/common/icon';
+import SearchableSelectPanel from '@/components/common/searchable-select-panel';
 import { Tab } from '@/components/common/tab';
+import { Text } from "@/components/common/text";
 import { ContactDealForm } from '@/components/forms/contact-deal-form';
+import { Drawer, DrawerContent, DrawerTitle } from '@/components/ui/drawer';
 import { DEAL_CONTACT_ASSIGN_TAB_IDS, DEAL_CONTACT_ASSIGN_TABS } from '@/constants/deals';
+import { useDealContactUpdate } from '@/hooks/containers/deals/useDealContactUpdate';
 
 interface IProps {
     children: React.ReactNode;

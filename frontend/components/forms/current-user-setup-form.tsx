@@ -1,10 +1,11 @@
 'use client';
 
 import React from "react";
+
 import { FormContainer } from "@/components/common/form";
 import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
-import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/common/modal";
+import { Button } from "@/components/ui/button";
 import { useCurrentUserSetupForm } from "@/hooks/components/forms/useCurrentUserSetupForm";
 
 export const CurrentUserSetupForm = () => {
@@ -20,7 +21,7 @@ export const CurrentUserSetupForm = () => {
                     Submit
                 </Button>
             }
-        > 
+        >
             <FormTextInput
                 form={form}
                 name="name"

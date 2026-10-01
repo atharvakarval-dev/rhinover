@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+
 import { fetchContactTasksService } from "@/services/contacts/contacts-service";
 import { DealTasksListResponseType, DealTasksRequestParams } from "@/services/deals/ideals-service";
 

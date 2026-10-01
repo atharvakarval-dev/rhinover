@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 
-import { useOrganisationRegisterApi } from "@/hooks/http-api/organisation/useOrganisationRegisterApi";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import z from "zod";
+
+import { useOrganisationRegisterApi } from "@/hooks/http-api/organisation/useOrganisationRegisterApi";
 import { useCurrentUserDetailsApi } from "@/hooks/http-api/users/useCurrentUserDetailsFetchApi";
 import { setAuthToken } from "@/store/local-storage";
 
@@ -26,7 +27,7 @@ export const useCurrentUserSetupForm = () => {
     }, [userData, isLoading]);
 
     const {mutate: handleOrganisationRegistration, isPending} = useOrganisationRegisterApi((response) => {
-        if(!!response?.token) {
+        if(response?.token) {
             setAuthToken(response.token);
             setSetupPending(false);
         }
@@ -39,7 +40,7 @@ export const useCurrentUserSetupForm = () => {
         phoneNumber: '',
         website: '',
         industry: '',
-        teamSize: '',  
+        teamSize: '',
     },
     });
 

@@ -1,4 +1,15 @@
-import { Controller, Post, Body, Get, Param, Query, UseGuards, Put, ParseIntPipe, Delete } from '@nestjs/common';
+import {
+  Controller,
+  Post,
+  Body,
+  Get,
+  Param,
+  Query,
+  UseGuards,
+  Put,
+  ParseIntPipe,
+  Delete,
+} from '@nestjs/common';
 import { PipelineService } from './pipeline.service';
 import { CreatePipelineDto } from './dto/create-pipeline.dto';
 import { UpdatePipelineDto } from './dto/update-pipeline.dto';
@@ -16,44 +27,44 @@ import { RemovePipelineResponseDto } from './dto/remove-pipeline.response.dto';
 @Controller('pipelines')
 @UseGuards(JwtAuthGuard)
 export class PipelineController {
-    constructor(private readonly pipelineService: PipelineService) { }
+  constructor(private readonly pipelineService: PipelineService) {}
 
-    @Post()
-    async create(@Body() body: CreatePipelineDto) {
-        const createResponse = await this.pipelineService.create(body);
-        return plainToInstance(CreatePipelineResponseDto, createResponse);
-    }
+  @Post()
+  async create(@Body() body: CreatePipelineDto) {
+    const createResponse = await this.pipelineService.create(body);
+    return plainToInstance(CreatePipelineResponseDto, createResponse);
+  }
 
-    @Get('search')
-    async search(@Query() params: SearchPipelineDto) {
-        const pipelines = await this.pipelineService.search(params.query);
-        return plainToInstance(SearchPipelineResponseDto, { pipelines });
-    }
+  @Get('search')
+  async search(@Query() params: SearchPipelineDto) {
+    const pipelines = await this.pipelineService.search(params.query);
+    return plainToInstance(SearchPipelineResponseDto, { pipelines });
+  }
 
-    @Get()
-    async findAll(@Query() params: ListPipelineDto) {
-        const listResponse = await this.pipelineService.findAll(params);
-        return plainToInstance(ListPipelineResponseDto, listResponse);
-    }
+  @Get()
+  async findAll(@Query() params: ListPipelineDto) {
+    const listResponse = await this.pipelineService.findAll(params);
+    return plainToInstance(ListPipelineResponseDto, listResponse);
+  }
 
-    @Get(':id')
-    async findOne(@Param('id', ParseIntPipe) id: number) {
-        const pipeline = await this.pipelineService.findOne(id);
-        return plainToInstance(PipelineResponseDto, pipeline);
-    }
+  @Get(':id')
+  async findOne(@Param('id', ParseIntPipe) id: number) {
+    const pipeline = await this.pipelineService.findOne(id);
+    return plainToInstance(PipelineResponseDto, pipeline);
+  }
 
-    @Put(':id')
-    async update(
-        @Param('id', ParseIntPipe) id: number,
-        @Body() body: UpdatePipelineDto
-    ) {
-        const updateResponse = await this.pipelineService.update(id, body);
-        return plainToInstance(UpdatePipelineResponseDto, updateResponse);
-    }
+  @Put(':id')
+  async update(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: UpdatePipelineDto,
+  ) {
+    const updateResponse = await this.pipelineService.update(id, body);
+    return plainToInstance(UpdatePipelineResponseDto, updateResponse);
+  }
 
-    @Delete(':id')
-    async remove(@Param('id', ParseIntPipe) id: number) {
-        const removeResponse = await this.pipelineService.remove(id);
-        return plainToInstance(RemovePipelineResponseDto, removeResponse);
-    }
+  @Delete(':id')
+  async remove(@Param('id', ParseIntPipe) id: number) {
+    const removeResponse = await this.pipelineService.remove(id);
+    return plainToInstance(RemovePipelineResponseDto, removeResponse);
+  }
 }

@@ -1,5 +1,6 @@
-import ContactDetail from '@/containers/contacts/detail/detail';
 import { Suspense } from 'react';
+
+import ContactDetail from '@/containers/contacts/detail/detail';
 
 export default function Page() {
   return (

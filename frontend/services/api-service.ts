@@ -30,7 +30,7 @@ const handleRequest = async <TResponse, TRequest = object>(
     }
 
     const response = await api(apiConfig);
-    if(!!response.data.message) {
+    if(response.data.message) {
       toastMessage.success(response.data.message);
     }
 
@@ -38,7 +38,7 @@ const handleRequest = async <TResponse, TRequest = object>(
   } catch (exception) {
     if (exception instanceof AxiosError) {
       const dataObject = exception.response?.data;
-      if(!!dataObject?.message) {
+      if(dataObject?.message) {
         toastMessage.error(dataObject?.message);
       }
       if (exception?.status === 401) {

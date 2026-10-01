@@ -1,7 +1,6 @@
 import React from 'react';
 
 import { SearchableSelect, SearchableSelectProps } from '@/components/common/searchable-select';
-import { Text } from "@/components/common/text";
 import { useSearchableUserSelect } from '@/hooks/components/common/useSearchableUserSelect';
 
 export interface SearchableUserProps extends SearchableSelectProps {

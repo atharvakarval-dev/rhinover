@@ -1,4 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
+
 import { fetchDealDetailService } from "@/services/deals/deals-service";
 import { DealDetailResponseType } from "@/services/deals/ideals-service";
 
