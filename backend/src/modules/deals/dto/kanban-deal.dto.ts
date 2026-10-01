@@ -15,11 +15,11 @@ import { IsValidRange } from 'src/common/decorators/is-valid-range.decorator';
 
 @IsValidRange('from', 'to')
 class DateDto {
-  @ValidateIf((filterObject) => filterObject.to)
+  @ValidateIf((filterObject: DateDto) => Boolean(filterObject.to))
   @IsDateString()
   from?: Date;
 
-  @ValidateIf((filterObject) => filterObject.from)
+  @ValidateIf((filterObject: DateDto) => Boolean(filterObject.from))
   @IsDateString()
   to?: Date;
 }

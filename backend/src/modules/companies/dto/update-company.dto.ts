@@ -2,7 +2,6 @@ import {
   IsString,
   IsOptional,
   IsNumber,
-  IsIn,
   IsEnum,
   IsBoolean,
 } from 'class-validator';

@@ -174,7 +174,7 @@ describe('AssociationService', () => {
       service.findForRecord(AssociationObjectType.COMPANY, 21),
     ).resolves.toEqual([]);
     expect(contactRepository.findOne).toHaveBeenLastCalledWith({
-      where: { id: 12, organizationId: 7, deletedAt: expect.anything() },
+      where: { id: 12, organizationId: 7, deletedAt: IsNull() },
       select: ['id'],
     });
   });

@@ -55,7 +55,9 @@ export class SdkService {
   ) {}
 
   async generateApiKey(pipelineId?: number) {
-    const { id: userId, organizationId } = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const { id: userId, organizationId } = this.cls.get<CurrentUserContext>(
+      Auth.CURRENT_USER,
+    );
     const apiKey = `msk_${userId}_${organizationId}_${randomBytes(16).toString('hex')}`;
     const record = this.sdkApiKeyRepository.create({
       apiKey,

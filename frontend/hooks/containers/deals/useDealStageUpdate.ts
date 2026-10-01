@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 
 import { useParams } from "next/navigation";
 
+import { SelectPanenlOption } from "@/components/common/searchable-select-panel";
 import { DEAL_STAGE_NAMES } from "@/constants/crm";
 import { useDealUpdateApi } from "@/hooks/http-api/deals/useDealUpdateApi";
 import { useFetchDealDetailApi } from "@/hooks/http-api/deals/useFetchDealDetailApi";
@@ -25,11 +26,15 @@ export const useDealStageUpdate = () => {
     if (!data?.stages) {
       return [];
     }
-    return data.stages.map((stage) => ({ label: stage.name, value: stage.id }));
+    return data.stages.flatMap((stage) =>
+      typeof stage.id === "number"
+        ? [{ label: stage.name, value: stage.id }]
+        : [],
+    );
   }, [data]);
 
   const selectedStage = useMemo(() => {
-    if (!dealDetail?.stage) {
+    if (typeof dealDetail?.stage?.id !== "number") {
       return [];
     }
     return [{ value: dealDetail?.stage.id, label: dealDetail?.stage.name }];
@@ -41,10 +46,10 @@ export const useDealStageUpdate = () => {
    * directly.
    */
   const handleStageSelect = (
-    values: Array<{ value: number; label: string }>,
+    values: SelectPanenlOption[],
   ) => {
     const stage = values[0];
-    if (!stage) {
+    if (!stage || typeof stage.value !== "number") {
       return;
     }
     if (stage.label === DEAL_STAGE_NAMES.CLOSED_WON) {

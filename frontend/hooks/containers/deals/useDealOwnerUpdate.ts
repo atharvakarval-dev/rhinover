@@ -5,6 +5,7 @@ import { useParams } from "next/navigation";
 import { useDealUpdateApi } from "@/hooks/http-api/deals/useDealUpdateApi";
 import { useFetchDealDetailApi } from "@/hooks/http-api/deals/useFetchDealDetailApi";
 import { useUsersSearchApi } from "@/hooks/http-api/users/useUsersSearchApi";
+import { SelectPanenlOption } from "@/components/common/searchable-select-panel";
 
 export const useDealOwnerUpdate = () => {
   const { id: routeId } = useParams<{ id: string }>();
@@ -45,9 +46,10 @@ export const useDealOwnerUpdate = () => {
     ];
   }, [dealDetail]);
 
-  const handleUpdate = (values: Array<{ value: number }>) => {
-    if (!values[0]) {return;}
-    handleDealUpdate({ ownerId: values[0].value, id });
+  const handleUpdate = (values: SelectPanenlOption[]) => {
+    const ownerId = values[0]?.value;
+    if (typeof ownerId !== "number") {return;}
+    handleDealUpdate({ ownerId, id });
   };
 
   return {

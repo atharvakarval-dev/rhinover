@@ -9,7 +9,6 @@ import {
 } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
 import { User } from 'src/modules/users/entities/user.entity';
-import { Company } from 'src/modules/companies/entities/company.entity';
 import { Pipeline } from 'src/modules/pipelines/entities/pipeline.entity';
 import { Stage } from 'src/modules/pipelines/entities/stage.entity';
 import { Organization } from 'src/modules/organizations/entities/organization.entity';
