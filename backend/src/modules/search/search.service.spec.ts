@@ -41,6 +41,8 @@ describe('SearchService', () => {
   };
   const views = { createQueryBuilder: jest.fn() };
   const recent = { upsert: jest.fn() };
+  const tags = { upsert: jest.fn(), delete: jest.fn() };
+  const organizationUsers = { exist: jest.fn() };
   const cls = {
     get: jest.fn(() => ({ id: 12, organizationId: 41 })),
   } as unknown as ClsService;
@@ -50,6 +52,8 @@ describe('SearchService', () => {
     deals as never,
     views as never,
     recent as never,
+    tags as never,
+    organizationUsers as never,
     cls,
   );
 

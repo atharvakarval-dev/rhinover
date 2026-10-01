@@ -1,4 +1,4 @@
-import { api } from '@/config/http-api/http-api';
+import { api } from "@/config/http-api/http-api";
 
 export interface FilterRule {
   id: string;
@@ -9,18 +9,18 @@ export interface FilterRule {
 
 export interface FilterGroup {
   id: string;
-  operator: 'AND' | 'OR';
+  operator: "AND" | "OR";
   rules: Array<FilterRule | FilterGroup>;
 }
 
 export interface SavedView {
   id: number;
   name: string;
-  objectType: 'contact' | 'company' | 'deal';
+  objectType: "contact" | "company" | "deal";
   filters: FilterGroup;
   columns: string[];
-  sort: Array<{ field: string; direction: 'ASC' | 'DESC' }>;
-  visibility: 'private' | 'shared';
+  sort: Array<{ field: string; direction: "ASC" | "DESC" }>;
+  visibility: "private" | "shared";
   isDefault: boolean;
 }
 
@@ -32,7 +32,42 @@ export interface SavedViewRecords {
   columns: string[];
 }
 
-export const fetchSavedViews = async () => (await api.get<SavedView[]>('/search/views')).data;
-export const createSavedView = async (view: Omit<SavedView, 'id'>) => (await api.post<SavedView>('/search/views', view)).data;
-export const updateSavedView = async (id: number, view: Omit<SavedView, 'id'>) => (await api.put<SavedView>(`/search/views/${id}`, view)).data;
-export const fetchSavedViewRecords = async (id: number, take: number, skip: number) => (await api.get<SavedViewRecords>(`/search/views/${id}/records`, { params: { take, skip } })).data;
+export type BulkRecordAction = "assign" | "update" | "tag" | "delete";
+
+export const runBulkRecordAction = async (
+  objectType: SavedView["objectType"],
+  payload: {
+    ids: number[];
+    action: BulkRecordAction;
+    ownerId?: number;
+    field?: string;
+    value?: string;
+    tag?: string;
+    tagOperation?: "add" | "remove";
+  },
+) =>
+  (
+    await api.post<{ updated?: number; deleted?: number }>(
+      `/search/bulk/${objectType}`,
+      payload,
+    )
+  ).data;
+
+export const fetchSavedViews = async () =>
+  (await api.get<SavedView[]>("/search/views")).data;
+export const createSavedView = async (view: Omit<SavedView, "id">) =>
+  (await api.post<SavedView>("/search/views", view)).data;
+export const updateSavedView = async (
+  id: number,
+  view: Omit<SavedView, "id">,
+) => (await api.put<SavedView>(`/search/views/${id}`, view)).data;
+export const fetchSavedViewRecords = async (
+  id: number,
+  take: number,
+  skip: number,
+) =>
+  (
+    await api.get<SavedViewRecords>(`/search/views/${id}/records`, {
+      params: { take, skip },
+    })
+  ).data;

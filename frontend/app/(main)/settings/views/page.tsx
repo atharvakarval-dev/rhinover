@@ -18,6 +18,8 @@ import {
   createSavedView,
   fetchSavedViewRecords,
   fetchSavedViews,
+  runBulkRecordAction,
+  BulkRecordAction,
   FilterGroup,
   FilterRule,
   SavedView,
@@ -28,6 +30,18 @@ const fieldsByObject = {
   contact: ["name", "email", "ownerId", "createdAt"],
   company: ["name", "domain", "industry", "ownerId", "createdAt"],
   deal: ["name", "amount", "ownerId", "createdAt"],
+} as const;
+const bulkFieldsByObject = {
+  contact: [
+    "contactStatus",
+    "jobTitle",
+    "department",
+    "city",
+    "state",
+    "country",
+  ],
+  company: ["industry", "accountTier", "accountStatus", "targetSegment"],
+  deal: ["priority", "type", "nextStep"],
 } as const;
 const operators = [
   "contains",
@@ -68,6 +82,9 @@ export default function SavedViewsPage() {
   const [skip, setSkip] = useState(0);
   const [error, setError] = useState("");
   const [exportIds, setExportIds] = useState<number[]>([]);
+  const [bulkAction, setBulkAction] = useState<BulkRecordAction>("assign");
+  const [bulkField, setBulkField] = useState("contactStatus");
+  const [bulkValue, setBulkValue] = useState("");
 
   const { data: records = null } = useQuery({
     queryKey: ["saved-view-records", active?.id, skip],
@@ -165,6 +182,48 @@ export default function SavedViewsPage() {
       return next;
     });
 
+  const applyBulkAction = async () => {
+    if (!active || exportIds.length === 0) {
+      setError("Select at least one record first.");
+      return;
+    }
+    if (
+      bulkAction === "delete" &&
+      !window.confirm(`Archive ${exportIds.length} selected records?`)
+    ) {
+      return;
+    }
+    const payload =
+      bulkAction === "assign"
+        ? { ids: exportIds, action: bulkAction, ownerId: Number(bulkValue) }
+        : bulkAction === "update"
+          ? {
+              ids: exportIds,
+              action: bulkAction,
+              field: bulkField,
+              value: bulkValue,
+            }
+          : bulkAction === "tag"
+            ? {
+                ids: exportIds,
+                action: bulkAction,
+                tag: bulkValue,
+                tagOperation: "add" as const,
+              }
+            : { ids: exportIds, action: bulkAction };
+    try {
+      await runBulkRecordAction(objectType, payload);
+      setExportIds([]);
+      setBulkValue("");
+      setError("");
+      await queryClient.invalidateQueries({
+        queryKey: ["saved-view-records", active.id],
+      });
+    } catch {
+      setError("The bulk action could not be applied to the selected records.");
+    }
+  };
+
   return (
     <div className="mx-auto max-w-6xl space-y-4 p-4">
       <header>
@@ -223,6 +282,7 @@ export default function SavedViewsPage() {
                     setObjectType(next);
                     setColumns([...defaultColumns[next]]);
                     setFilters(createGroup());
+                    setBulkField(bulkFieldsByObject[next][0]);
                   }}
                 >
                   <SelectTrigger>
@@ -341,6 +401,65 @@ export default function SavedViewsPage() {
                 <Button variant="outline" onClick={exportCsv}>
                   Export selected / page
                 </Button>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 rounded border p-3">
+                <span className="text-sm">
+                  Bulk action ({exportIds.length} selected)
+                </span>
+                <Select
+                  value={bulkAction}
+                  onValueChange={(value) =>
+                    setBulkAction(value as BulkRecordAction)
+                  }
+                >
+                  <SelectTrigger className="w-40">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="assign">Assign owner</SelectItem>
+                    <SelectItem value="update">Update property</SelectItem>
+                    <SelectItem value="tag">Add tag</SelectItem>
+                    <SelectItem value="delete">Archive records</SelectItem>
+                  </SelectContent>
+                </Select>
+                {bulkAction === "update" && (
+                  <Select value={bulkField} onValueChange={setBulkField}>
+                    <SelectTrigger className="w-40">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {bulkFieldsByObject[objectType].map((field) => (
+                        <SelectItem key={field} value={field}>
+                          {field}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                )}
+                {bulkAction !== "delete" && (
+                  <Input
+                    className="w-48"
+                    value={bulkValue}
+                    onChange={(event) => setBulkValue(event.target.value)}
+                    placeholder={
+                      bulkAction === "assign"
+                        ? "Organization user ID"
+                        : bulkAction === "tag"
+                          ? "Tag"
+                          : "New value"
+                    }
+                  />
+                )}
+                <Button
+                  variant="outline"
+                  disabled={exportIds.length === 0}
+                  onClick={() => void applyBulkAction()}
+                >
+                  Apply
+                </Button>
+                <span className="text-xs text-muted-foreground">
+                  Sequence enrollment will be added with the sequence module.
+                </span>
               </div>
               <div className="overflow-auto">
                 <table className="w-full text-left text-sm">
