@@ -75,6 +75,20 @@ describe('AssociationService', () => {
     expect(associationRepository.save).not.toHaveBeenCalled();
   });
 
+  it('does not list a record owned by another organization', async () => {
+    contactRepository.findOne.mockResolvedValue(null);
+
+    await expect(
+      service.findForRecord(AssociationObjectType.CONTACT, 99),
+    ).rejects.toBeInstanceOf(NotFoundException);
+
+    expect(contactRepository.findOne).toHaveBeenCalledWith({
+      where: { id: 99, organizationId: 7 },
+      select: ['id'],
+    });
+    expect(associationRepository.find).not.toHaveBeenCalled();
+  });
+
   it('stores a validated association under the active organization', async () => {
     contactRepository.findOne.mockResolvedValue({ id: 12 });
     dealRepository.findOne.mockResolvedValue({ id: 31 });

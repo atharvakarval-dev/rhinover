@@ -1,4 +1,4 @@
-﻿import { Response } from '@/config/http-api/http-api.d';
+﻿import { Response } from "@/config/http-api/http-api.d";
 
 export interface FilterType {
   query?: string;
@@ -31,16 +31,17 @@ interface DealCompany {
 }
 
 export interface DealType {
-    id: number;
-    name: string;
-    currency: string;
-    amount: number;
-    closeDate: Date;
-    owner?: DealOwner;
-    companies?: DealCompany[];
-    contacts?: DealCompany[];
-    createdAt: Date;
-    updatedAt: Date;
+  id: number;
+  name: string;
+  currency: string;
+  amount: number;
+  priority?: "high" | "medium" | "low";
+  closeDate: Date;
+  owner?: DealOwner;
+  companies?: DealCompany[];
+  contacts?: DealCompany[];
+  createdAt: Date;
+  updatedAt: Date;
 }
 
 export interface StageDealsResponseType {
@@ -49,13 +50,13 @@ export interface StageDealsResponseType {
 }
 
 export interface StagesType {
-    id: number;
-    name: string;
-    deals: DealType[];
+  id: number;
+  name: string;
+  deals: DealType[];
 }
 
 export type DealsFetchResponseType = Response<{
-  stages: StagesType[]
+  stages: StagesType[];
 }>;
 
 export interface DealsCreateRequestType {
@@ -112,11 +113,11 @@ export type DealDetailResponseType = Response<{
   pipeline: {
     id: number;
     name: string;
-  },
+  };
   stage: {
     id: number;
     name: string;
-  },
+  };
   owner: {
     id: number;
     firstName: string;
@@ -124,12 +125,12 @@ export type DealDetailResponseType = Response<{
     email: string;
     countryCode: string;
     mobileNumber: string;
-  },
+  };
   currency: string;
   amount: number;
   closeDate: Date;
   type: string;
-  priority: string;
+  priority: "high" | "medium" | "low";
   createdAt: Date;
   updatedAt: Date;
   // Next steps
@@ -206,7 +207,9 @@ export interface UpdateDealContactRoleRequestType {
   isPrimary?: boolean;
 }
 
-export type UpdateDealContactRoleResponseType = Response<Record<string, unknown>>;
+export type UpdateDealContactRoleResponseType = Response<
+  Record<string, unknown>
+>;
 
 export interface DealNotesRequestParams {
   id: number;
@@ -215,37 +218,37 @@ export interface DealNotesRequestParams {
 }
 
 export interface Association {
-    deals?: Array<{
-      id: number;
-      name: string;
-    }>;
+  deals?: Array<{
+    id: number;
+    name: string;
+  }>;
 
-    contacts?: Array<{
-      id: number;
-      firstName: string;
-      lastName: string;
-    }>
+  contacts?: Array<{
+    id: number;
+    firstName: string;
+    lastName: string;
+  }>;
 
-    companies?: Array<{
-      id: number;
-      name: string;
-    }>;
+  companies?: Array<{
+    id: number;
+    name: string;
+  }>;
 }
 
 export interface DealNote {
+  id: number;
+  note: string;
+  createdBy: {
     id: number;
-    note: string;
-    createdBy: {
-      id: number;
-      firstName: string;
-      lastName: string;
-    };
-    createdAt: Date;
-    associations: Association;
-    files: Array<{
-      id: number;
-      originalName: string;
-    }>;
+    firstName: string;
+    lastName: string;
+  };
+  createdAt: Date;
+  associations: Association;
+  files: Array<{
+    id: number;
+    originalName: string;
+  }>;
 }
 
 export type DealNotesListResponseType = Response<{
@@ -305,4 +308,3 @@ export interface DealSearchResponseType {
   deals: DealSearchedDetailType[];
   total: number;
 }
-

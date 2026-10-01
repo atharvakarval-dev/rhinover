@@ -1,8 +1,8 @@
-﻿import { Response } from '@/config/http-api/http-api.d';
+﻿import { Response } from "@/config/http-api/http-api.d";
 
 export enum ContactStatus {
-    ACTIVE = 'Active',
-    INACTIVE = 'InActive'
+  ACTIVE = "Active",
+  INACTIVE = "InActive",
 }
 
 export interface FilterType {
@@ -37,44 +37,43 @@ export interface ContactsListRequestType {
 }
 
 export interface ContactDetailType {
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  contactNumber: string;
+  jobTitle?: string;
+  department?: string;
+  companyName?: string;
+  companyId?: number;
+  city?: string;
+  state?: string;
+  country?: string;
+  // Lead management
+  contactStatus?: string;
+  nurtureReason?: string;
+  reEngagementDate?: string;
+  disqualificationReason?: string;
+  disqualificationNotes?: string;
+  // Attribution
+  originalSource?: string;
+  originalSourceDetail?: string;
+  firstTouchCampaign?: string;
+  latestSource?: string;
+  latestSourceDetail?: string;
+  latestTouchCampaign?: string;
+  // Activity rollups
+  marketingTouchCount?: number;
+  lastMarketingActivityDate?: string;
+  lastMarketingActivityType?: string;
+  lastSalesActivityDate?: string;
+  nextActivityDate?: string;
+  createdAt: string;
+  owner?: {
     id: number;
     firstName: string;
     lastName: string;
-    email: string;
-    contactNumber: string;
-    jobTitle?: string;
-    department?: string;
-    company?: string;
-    companyName?: string;
-    companyId?: number;
-    city?: string;
-    state?: string;
-    country?: string;
-    // Lead management
-    contactStatus?: string;
-    nurtureReason?: string;
-    reEngagementDate?: string;
-    disqualificationReason?: string;
-    disqualificationNotes?: string;
-    // Attribution
-    originalSource?: string;
-    originalSourceDetail?: string;
-    firstTouchCampaign?: string;
-    latestSource?: string;
-    latestSourceDetail?: string;
-    latestTouchCampaign?: string;
-    // Activity rollups
-    marketingTouchCount?: number;
-    lastMarketingActivityDate?: string;
-    lastMarketingActivityType?: string;
-    lastSalesActivityDate?: string;
-    nextActivityDate?: string;
-    createdAt: string;
-    owner?: {
-        id: number;
-        firstName: string;
-        lastName: string;
-    };
+  };
 }
 
 export type ContactsListResponseType = Response<{
@@ -83,56 +82,57 @@ export type ContactsListResponseType = Response<{
 }>;
 
 export interface CreateContactRequestType {
-    firstName: string;
-    lastName?: string;
-    email: string;
-    contactNumber?: string;
-    jobTitle?: string;
-    department?: string;
-    company?: string;
-    city?: string;
-    state?: string;
-    country?: string;
-    contactStatus?: string;
-    originalSource?: string;
-    originalSourceDetail?: string;
-    ownerId: number;
+  firstName: string;
+  lastName?: string;
+  email: string;
+  contactNumber?: string;
+  jobTitle?: string;
+  department?: string;
+  companyName?: string;
+  companyId?: number;
+  city?: string;
+  state?: string;
+  country?: string;
+  contactStatus?: string;
+  originalSource?: string;
+  originalSourceDetail?: string;
+  ownerId: number;
 }
 
 export type CreateContactResponseType = Response<{
   contact: {
     id: number;
-  }
+  };
 }>;
 
 export interface UpdateContactRequestType {
-    id: number;
-    firstName?: string;
-    lastName?: string;
-    email?: string;
-    contactNumber?: string;
-    jobTitle?: string;
-    department?: string;
-    company?: string;
-    city?: string;
-    state?: string;
-    country?: string;
-    contactStatus?: string;
-    nurtureReason?: string;
-    reEngagementDate?: string;
-    disqualificationReason?: string;
-    disqualificationNotes?: string;
-    originalSource?: string;
-    originalSourceDetail?: string;
-    latestSource?: string;
-    latestSourceDetail?: string;
-    nextActivityDate?: string;
-    ownerId?: number;
+  id: number;
+  firstName?: string;
+  lastName?: string;
+  email?: string;
+  contactNumber?: string;
+  jobTitle?: string;
+  department?: string;
+  companyName?: string;
+  companyId?: number | null;
+  city?: string;
+  state?: string;
+  country?: string;
+  contactStatus?: string;
+  nurtureReason?: string;
+  reEngagementDate?: string;
+  disqualificationReason?: string;
+  disqualificationNotes?: string;
+  originalSource?: string;
+  originalSourceDetail?: string;
+  latestSource?: string;
+  latestSourceDetail?: string;
+  nextActivityDate?: string;
+  ownerId?: number;
 }
 
 export type UpdateContactResponseType = Response<Record<string, unknown>>;
 
 export interface ContactDetailRequestType {
-  id: string | undefined;
+  id: string | number | null | undefined;
 }
-

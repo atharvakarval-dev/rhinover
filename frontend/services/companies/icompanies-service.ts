@@ -1,8 +1,8 @@
-﻿import { Response } from '@/config/http-api/http-api.d';
+﻿import { Response } from "@/config/http-api/http-api.d";
 
 export enum CompanyStatus {
-    ACTIVE = 'Active',
-    INACTIVE = 'InActive'
+  ACTIVE = "Active",
+  INACTIVE = "InActive",
 }
 
 export interface FilterType {
@@ -24,31 +24,31 @@ export interface CompaniesListRequestType {
 }
 
 export interface CompanyOwnerType {
-    id: number;
-    firstName: string;
-    lastName: string;
-    email: string;
-    mobileNumber: string;
-    countryCode: string
+  id: number;
+  firstName: string;
+  lastName: string;
+  email: string;
+  mobileNumber: string;
+  countryCode: string;
 }
 
 export interface CompanyDetailType {
-    id: number;
-    name: string;
-    domain: string;
-    industry: string;
-    city: string;
-    state: string;
-    country: string;
-    employeeSize?: string;
-    targetSegment?: string;
-    accountTier?: string;
-    accountStatus?: string;
-    primaryUseCase?: string;
-    primaryPain?: string;
-    strategicLogo?: boolean;
-    owner: CompanyOwnerType;
-    createdAt: string;
+  id: number;
+  name: string;
+  domain: string;
+  industry?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  employeeSize?: string;
+  targetSegment?: string;
+  accountTier?: string;
+  accountStatus?: string;
+  primaryUseCase?: string;
+  primaryPain?: string;
+  strategicLogo?: boolean;
+  owner: CompanyOwnerType;
+  createdAt: string;
 }
 
 export type CompaniesListResponseType = Response<{
@@ -56,61 +56,62 @@ export type CompaniesListResponseType = Response<{
   total: number;
 }>;
 
-export type CompanySearchedDetailType = Response<{
+export interface CompanySearchedDetailType {
   id: number;
   name: string;
   domain: string;
-}>;
+}
 
 export type CompaniesSearchResponseType = Response<{
   companies: CompanySearchedDetailType[];
+  total: number;
 }>;
 
 export interface CreateCompanyRequestType {
-    name: string;
-    domain: string;
-    industry: string;
-    city: string;
-    state: string;
-    country: string;
-    employeeSize?: string;
-    targetSegment?: string;
-    accountTier?: string;
-    accountStatus?: string;
-    primaryUseCase?: string;
-    primaryPain?: string;
-    strategicLogo?: boolean;
-    ownerId: number;
+  name: string;
+  domain: string;
+  industry?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  employeeSize?: string;
+  targetSegment?: string;
+  accountTier?: string;
+  accountStatus?: string;
+  primaryUseCase?: string;
+  primaryPain?: string;
+  strategicLogo?: boolean;
+  ownerId: number;
 }
 
 export type CreateCompanyResponseType = Response<{
-    company: {
-      id: number
-    }
+  company: {
+    id: number;
+  };
 }>;
 
 export interface UpdateCompanyRequestType {
-    id: number;
-    name?: string;
-    domain?: string;
-    industry?: string;
-    city?: string;
-    state?: string;
-    country?: string;
-    employeeSize?: string;
-    targetSegment?: string;
-    accountTier?: string;
-    accountStatus?: string;
-    primaryUseCase?: string;
-    primaryPain?: string;
-    strategicLogo?: boolean;
-    ownerId?: number;
+  id: number;
+  name?: string;
+  domain?: string;
+  industry?: string;
+  city?: string;
+  state?: string;
+  country?: string;
+  employeeSize?: string;
+  targetSegment?: string;
+  accountTier?: string;
+  accountStatus?: string;
+  primaryUseCase?: string;
+  primaryPain?: string;
+  strategicLogo?: boolean;
+  ownerId?: number;
 }
 
 export type UpdateCompanyResponseType = Response<Record<string, unknown>>;
 
 export interface CompanyDetailRequestType {
-  id: string | undefined;
+  id: string | number | undefined;
 }
 
 export interface CompanyRollupsDealType {
@@ -134,4 +135,3 @@ export interface CompanyRollupsType {
 }
 
 export type CompanyRollupsResponseType = CompanyRollupsType;
-

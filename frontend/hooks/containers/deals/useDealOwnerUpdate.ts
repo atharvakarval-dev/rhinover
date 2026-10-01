@@ -7,30 +7,56 @@ import { useFetchDealDetailApi } from "@/hooks/http-api/deals/useFetchDealDetail
 import { useUsersSearchApi } from "@/hooks/http-api/users/useUsersSearchApi";
 
 export const useDealOwnerUpdate = () => {
-    const { id } = useParams();
-    const [open, setOpen] = useState(false);
-    const { data: dealDetail } = useFetchDealDetailApi(id);
-    const [searchQuery, setSearchQuery] = useState('');
-    const { mutate: handleDealUpdate } = useDealUpdateApi({ onSuccess: () => { setOpen(false) } });
+  const { id: routeId } = useParams<{ id: string }>();
+  const id = Number(routeId);
+  const [open, setOpen] = useState(false);
+  const { data: dealDetail } = useFetchDealDetailApi(id);
+  const [searchQuery, setSearchQuery] = useState("");
+  const { mutate: handleDealUpdate } = useDealUpdateApi({
+    onSuccess: () => {
+      setOpen(false);
+    },
+  });
 
-    const { data, isLoading: isSearching } = useUsersSearchApi({ query: searchQuery }, open);
+  const { data, isLoading: isSearching } = useUsersSearchApi(
+    { query: searchQuery },
+    open,
+  );
 
-    const usersList = useMemo(() => {
-        if(data?.users && data.users.length > 0) {
-            return data.users.map((user) => ({ value: user.id, label: `${user.firstName} ${user.lastName}` }));
-        }
-        return [];
-    }, [data]);
-
-    const selectedOwner = useMemo(() => {
-        if(!dealDetail?.owner) {return [];}
-        return [{ value: dealDetail?.owner.id, label: `${dealDetail?.owner.firstName} ${dealDetail?.owner.lastName}` }];
-
-    }, [dealDetail])
-
-    const handleUpdate = (values) => {
-        handleDealUpdate({ ownerId: values[0].value, id });
+  const usersList = useMemo(() => {
+    if (data?.users && data.users.length > 0) {
+      return data.users.map((user) => ({
+        value: user.id,
+        label: `${user.firstName} ${user.lastName}`,
+      }));
     }
+    return [];
+  }, [data]);
 
-    return { setSearchQuery, usersList, isSearching, selectedOwner, handleUpdate, open, setOpen }
-}
+  const selectedOwner = useMemo(() => {
+    if (!dealDetail?.owner) {
+      return [];
+    }
+    return [
+      {
+        value: dealDetail?.owner.id,
+        label: `${dealDetail?.owner.firstName} ${dealDetail?.owner.lastName}`,
+      },
+    ];
+  }, [dealDetail]);
+
+  const handleUpdate = (values: Array<{ value: number }>) => {
+    if (!values[0]) return;
+    handleDealUpdate({ ownerId: values[0].value, id });
+  };
+
+  return {
+    setSearchQuery,
+    usersList,
+    isSearching,
+    selectedOwner,
+    handleUpdate,
+    open,
+    setOpen,
+  };
+};

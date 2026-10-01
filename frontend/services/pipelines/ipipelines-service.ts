@@ -1,13 +1,13 @@
-import { Response } from '@/config/http-api/http-api.d';
+import { Response } from "@/config/http-api/http-api.d";
 
 export interface FilterType {
   query?: string;
 }
 
 export interface PipelineSearchedDetailType {
-    id: number;
-    name: string;
-    stages: StageType[];
+  id: number;
+  name: string;
+  stages: StageType[];
 }
 
 export interface PipelinesSearchResponseType {
@@ -29,9 +29,9 @@ export interface PipelineDetailType {
 }
 
 export interface PipelineType {
-    id: number;
-    name: string;
-    stages: StageType[];
+  id: number;
+  name: string;
+  stages: StageType[];
 }
 
 export interface PipelinesListRequestType {
@@ -71,7 +71,7 @@ export type UpdatePipelineResponseType = Response<{
 }>;
 
 export interface PipelineDetailRequestType {
-  id: number;
+  id?: number;
 }
 export interface PipelineDetailResponseType {
   id: string;

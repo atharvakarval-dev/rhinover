@@ -13,5 +13,5 @@ export const getTypeOrmConfig = (
   entities: [__dirname + '/../**/*.entity{.ts,.js}'],
   migrations: [__dirname + '/../migrations/*{.ts,.js}'],
   migrationsTableName: 'typeorm_migrations',
-  synchronize: true,
+  synchronize: false,
 });

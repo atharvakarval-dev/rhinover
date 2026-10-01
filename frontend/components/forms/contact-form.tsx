@@ -3,6 +3,7 @@ import { X } from "lucide-react";
 import { FormContainer } from "@/components/common/form";
 import { FormSearchableSelect } from "@/components/common/form/input-fields/form-searchable-select";
 import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
+import { SearchableCompanySelect } from "@/components/common/searchable-company-select";
 import { Icon } from "@/components/common/icon";
 import { SearchableUsereSelect } from "@/components/common/searchable-user-select";
 import { Text } from "@/components/common/text";
@@ -13,12 +14,20 @@ import { CreateContactResponseType } from "@/services/contacts/icontacts-service
 
 export interface ContactFormProps {
   onClose?: (data?: CreateContactResponseType) => void;
-  id: number | string | null
+  id: number | string | null | undefined;
 }
 
 export const ContactForm = (props: ContactFormProps) => {
-  const { form, onSubmit, open, contactDetail, setOpen, isPending, handleClose, isContactUpdating } =
-    useContactForm(props);
+  const {
+    form,
+    onSubmit,
+    open,
+    contactDetail,
+    setOpen,
+    isPending,
+    handleClose,
+    isContactUpdating,
+  } = useContactForm(props);
 
   return (
     <Drawer open={open} onClose={() => handleClose()} direction="right">
@@ -30,7 +39,9 @@ export const ContactForm = (props: ContactFormProps) => {
       <DrawerContent>
         <DrawerTitle hidden />
         <div className="bg-primary p-4 mb-4 flex justify-between">
-          <Text color="primaryForeground">{contactDetail?.id ? 'Edit Contact' : 'Create Contact'}</Text>
+          <Text color="primaryForeground">
+            {contactDetail?.id ? "Edit Contact" : "Create Contact"}
+          </Text>
           <Icon
             icon={X}
             size="sm"
@@ -44,7 +55,11 @@ export const ContactForm = (props: ContactFormProps) => {
             methods={form}
             onSubmit={form.handleSubmit(onSubmit)}
             footer={
-              <Button loading={isPending || isContactUpdating} fullWidth type="submit">
+              <Button
+                loading={isPending || isContactUpdating}
+                fullWidth
+                type="submit"
+              >
                 Save
               </Button>
             }
@@ -83,9 +98,19 @@ export const ContactForm = (props: ContactFormProps) => {
             />
             <FormTextInput
               form={form}
-              name="company"
+              name="companyName"
               label="Company"
               placeholder="Enter company name"
+            />
+            <FormSearchableSelect
+              enabled={open}
+              form={form}
+              name="associatedCompany"
+              label="Associated Company"
+              placeholder="Search companies"
+              mode="single"
+              allowClear
+              component={SearchableCompanySelect}
             />
             <FormTextInput
               form={form}
