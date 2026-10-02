@@ -74,10 +74,6 @@ jobs:
             pm2 start npm --name "rhinover-frontend" --cwd ~/Rhinover/frontend -- run start
             pm2 save
             
-            echo "Configuring Nginx..."
-            sudo cp ~/Rhinover/nginx.conf /etc/nginx/sites-available/default
-            sudo systemctl reload nginx
-            
             echo "Cleaning up..."
             rm ~/deploy.tar.gz
             
