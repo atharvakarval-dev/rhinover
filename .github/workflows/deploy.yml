@@ -26,7 +26,9 @@ jobs:
           sudo rm -rf /usr/local/bin/yarn /usr/bin/yarn /usr/local/bin/yarnpkg /usr/bin/yarnpkg /opt/hostedtoolcache/node/*/x64/bin/yarn
 
       - name: Install Dependencies
-        run: npm ci || npm install
+        run: |
+          rm package-lock.json || true
+          npm install
 
       - name: Build All Apps
         run: npx turbo run build
