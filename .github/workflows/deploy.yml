@@ -72,10 +72,6 @@ jobs:
             pm2 start "npm run start" --name "rhinover-frontend" --cwd ~/Rhinover/frontend --max-memory-restart 400M || pm2 restart rhinover-frontend
             pm2 save
             
-            echo "Configuring Nginx..."
-            sudo cp ~/Rhinover/nginx.conf /etc/nginx/sites-available/default
-            sudo systemctl restart nginx
-            
             echo "Cleaning up..."
             rm ~/deploy.tar.gz
             
