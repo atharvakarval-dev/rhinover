@@ -29,7 +29,7 @@ jobs:
         run: npm ci || npm install
 
       - name: Build Backend
-        run: npx turbo run build --filter backend
+        run: npx turbo run build --filter rhinover-backend
 
       - name: Create Deployment Archive
         run: |
