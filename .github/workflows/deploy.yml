@@ -65,9 +65,13 @@ jobs:
             tar -xzf ~/deploy.tar.gz
             
             echo "Starting PM2 processes..."
-            pm2 start backend/ecosystem.config.js || pm2 restart rhinover-backend
-            pm2 start "npm run start" --name "rhinover-landing" --cwd ~/Rhinover/landing --max-memory-restart 300M || pm2 restart rhinover-landing
-            pm2 start "npm run start" --name "rhinover-frontend" --cwd ~/Rhinover/frontend --max-memory-restart 400M || pm2 restart rhinover-frontend
+            # Delete all old PM2 processes to ensure no orphaned processes occupy ports
+            pm2 delete all || true
+            
+            # Start fresh
+            pm2 start backend/ecosystem.config.js --name "rhinover-backend" || true
+            pm2 start npm --name "rhinover-landing" --cwd ~/Rhinover/landing -- run start
+            pm2 start npm --name "rhinover-frontend" --cwd ~/Rhinover/frontend -- run start
             pm2 save
             
             echo "Cleaning up..."
