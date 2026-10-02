@@ -47,26 +47,36 @@ export const Navbar = () => {
         {/* Desktop Menu */}
         <div className="hidden md:flex items-center gap-8">
           {["Product", "Solutions", "How It Works", "Pricing", "Resources"].map(
-            (item) => (
-              <Link
-                key={item}
-                href={`#${item.toLowerCase().replace(/ /g, "-")}`}
-                className="text-sm font-medium text-spruce-900 hover:text-spruce-500 transition-colors"
-              >
-                {item}
-              </Link>
-            ),
+            (item) => {
+              const targetId = item.toLowerCase().replace(/ /g, "-");
+              return (
+                <a
+                  key={item}
+                  href={`#${targetId}`}
+                  onClick={(e) => {
+                    const el = document.getElementById(targetId);
+                    if (el) {
+                      e.preventDefault();
+                      el.scrollIntoView({ behavior: "smooth" });
+                    }
+                  }}
+                  className="text-sm font-medium text-spruce-900 hover:text-spruce-500 transition-colors"
+                >
+                  {item}
+                </a>
+              );
+            }
           )}
         </div>
 
         {/* CTA */}
         <div className="hidden md:flex items-center gap-4">
-          <Link
+          <a
             href="/login"
             className="text-sm font-medium text-spruce-900 hover:text-spruce-500 transition-colors"
           >
             Sign in
-          </Link>
+          </a>
           <Button
             onClick={() => (window.location.href = "/onboarding")}
             className="bg-verdant-300 text-spruce-900 hover:bg-verdant-300 hover:ring-4 hover:ring-verdant-300 rounded-full px-5 h-9 font-medium shadow-none transition-all"
@@ -103,16 +113,26 @@ export const Navbar = () => {
               "How It Works",
               "Pricing",
               "Resources",
-            ].map((item) => (
-              <Link
-                key={item}
-                href={`#${item.toLowerCase().replace(/ /g, "-")}`}
-                className="text-lg font-medium text-zinc-800 py-2 border-b border-gray-50"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {item}
-              </Link>
-            ))}
+            ].map((item) => {
+              const targetId = item.toLowerCase().replace(/ /g, "-");
+              return (
+                <a
+                  key={item}
+                  href={`#${targetId}`}
+                  className="text-lg font-medium text-zinc-800 py-2 border-b border-gray-50"
+                  onClick={(e) => {
+                    const el = document.getElementById(targetId);
+                    if (el) {
+                      e.preventDefault();
+                      el.scrollIntoView({ behavior: "smooth" });
+                    }
+                    setMobileMenuOpen(false);
+                  }}
+                >
+                  {item}
+                </a>
+              );
+            })}
             <div className="flex flex-col gap-3 mt-4">
               <Button
                 onClick={() => (window.location.href = "/login")}
