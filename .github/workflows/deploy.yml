@@ -56,15 +56,13 @@ jobs:
           host: ${{ secrets.EC2_HOST }}
           username: ${{ secrets.EC2_USERNAME }}
           key: ${{ secrets.EC2_SSH_KEY }}
+          command_timeout: 30m
           script: |
             set -e
             echo "Unpacking new code..."
             mkdir -p ~/Rhinover
             cd ~/Rhinover
             tar -xzf ~/deploy.tar.gz
-            
-            echo "Installing production runtime dependencies..."
-            npm ci --omit=dev || npm install --omit=dev
             
             echo "Starting PM2 processes..."
             pm2 start backend/ecosystem.config.js || pm2 restart rhinover-backend
