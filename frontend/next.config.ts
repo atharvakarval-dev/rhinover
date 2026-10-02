@@ -2,7 +2,10 @@ import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  assetPrefix: process.env.NODE_ENV === 'production' ? 'https://rhinover-app.netlify.app' : undefined,
+  assetPrefix: '/_frontend',
+  images: {
+    path: '/_frontend/_next/image',
+  },
   experimental: {
     externalDir: true,
   },

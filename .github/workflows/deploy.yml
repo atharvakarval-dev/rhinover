@@ -1,15 +1,9 @@
-name: Deploy Backend to EC2
+name: Deploy to EC2
 
 on:
   push:
     branches:
       - main
-    paths:
-      - 'backend/**'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'turbo.json'
-      - '.github/workflows/**'
   workflow_dispatch:
 
 jobs:
@@ -28,13 +22,13 @@ jobs:
       - name: Install Dependencies
         run: npm ci || npm install
 
-      - name: Build Backend
-        run: npx turbo run build --filter rhinover-backend
+      - name: Build All Apps
+        run: npx turbo run build
 
       - name: Create Deployment Archive
         run: |
-          # Compress the repository AFTER building on GitHub, excluding massive dev folders
-          tar -czvf /tmp/deploy.tar.gz --exclude=node_modules --exclude=.git --exclude=.next --exclude=frontend .
+          # Compress the repository AFTER building on GitHub, including .next output directories
+          tar -czvf /tmp/deploy.tar.gz --exclude=.git .
           mv /tmp/deploy.tar.gz deploy.tar.gz
 
       - name: Copy Archive to EC2
@@ -62,10 +56,15 @@ jobs:
             echo "Installing production runtime dependencies..."
             npm ci --omit=dev || npm install --omit=dev
             
-            echo "Restarting backend via PM2..."
-            cd backend
-            pm2 restart rhinover-backend || pm2 start ecosystem.config.js
+            echo "Starting PM2 processes..."
+            pm2 start backend/ecosystem.config.js || pm2 restart rhinover-backend
+            pm2 start "npm run start" --name "rhinover-landing" --cwd ~/Rhinover/landing --max-memory-restart 300M || pm2 restart rhinover-landing
+            pm2 start "npm run start" --name "rhinover-frontend" --cwd ~/Rhinover/frontend --max-memory-restart 400M || pm2 restart rhinover-frontend
             pm2 save
+            
+            echo "Configuring Nginx..."
+            sudo cp ~/Rhinover/nginx.conf /etc/nginx/sites-available/default
+            sudo systemctl restart nginx
             
             echo "Cleaning up..."
             rm ~/deploy.tar.gz
