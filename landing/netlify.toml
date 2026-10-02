@@ -1,5 +1,5 @@
 [build]
-  command = "cd .. && rm -rf node_modules frontend/node_modules landing/node_modules package-lock.json && npm install && turbo run build --filter landing"
+  command = "npm install && npm run build"
   publish = ".next"
 
 [build.environment]
