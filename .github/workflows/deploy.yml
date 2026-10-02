@@ -20,7 +20,10 @@ jobs:
           node-version: '20'
 
       - name: Disable Yarn to fix Next.js corepack bug
-        run: npm uninstall -g yarn || true
+        run: |
+          corepack disable yarn || true
+          npm uninstall -g yarn || true
+          sudo rm -rf /usr/local/bin/yarn /usr/bin/yarn /usr/local/bin/yarnpkg /usr/bin/yarnpkg /opt/hostedtoolcache/node/*/x64/bin/yarn
 
       - name: Install Dependencies
         run: npm ci || npm install
