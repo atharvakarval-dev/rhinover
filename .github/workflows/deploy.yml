@@ -19,11 +19,16 @@ jobs:
         with:
           node-version: '20'
 
+      - name: Disable Yarn to fix Next.js corepack bug
+        run: npm uninstall -g yarn || true
+
       - name: Install Dependencies
         run: npm ci || npm install
 
       - name: Build All Apps
         run: npx turbo run build
+        env:
+          COREPACK_ENABLE_STRICT: '0'
 
       - name: Create Deployment Archive
         run: |
