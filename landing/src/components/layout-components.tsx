@@ -49,9 +49,9 @@ export const Navbar = () => {
 
         {/* CTA */}
         <div className="hidden md:flex items-center gap-4">
-          <Link href="#" className="text-sm font-medium text-spruce-900 hover:text-spruce-500 transition-colors">
+          <a href="/login" className="text-sm font-medium text-spruce-900 hover:text-spruce-500 transition-colors">
             Sign in
-          </Link>
+          </a>
           <Button onClick={() => window.location.href = '/onboarding'} className="bg-verdant-300 text-spruce-900 hover:bg-verdant-300 hover:ring-4 hover:ring-verdant-300 rounded-full px-5 h-9 font-medium shadow-none transition-all">
             Build Your CRM
           </Button>
@@ -86,7 +86,7 @@ export const Navbar = () => {
               </Link>
             ))}
             <div className="flex flex-col gap-3 mt-4">
-              <Button variant="outline" className="w-full justify-center text-spruce-900 border-charcoal-100">Sign in</Button>
+              <Button onClick={() => window.location.href = '/login'} variant="outline" className="w-full justify-center text-spruce-900 border-charcoal-100">Sign in</Button>
               <Button onClick={() => window.location.href = '/onboarding'} className="w-full justify-center bg-verdant-300 text-spruce-900 font-medium">Build Your CRM</Button>
             </div>
           </motion.div>
