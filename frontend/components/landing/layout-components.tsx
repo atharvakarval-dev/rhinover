@@ -286,6 +286,7 @@ export const CTA = () => {
             Build a Custom CRM &rarr;
           </Button>
           <Button
+            onClick={() => (window.location.href = "/login")}
             size="lg"
             variant="outline"
             className="h-14 px-8 border-[#437278] text-[#ffffff] hover:bg-[#0b363b] text-lg rounded-[2px] transition-all bg-transparent"

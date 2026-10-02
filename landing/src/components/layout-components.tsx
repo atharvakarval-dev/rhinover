@@ -197,7 +197,7 @@ export const CTA = () => {
             Build a Custom CRM <ArrowRight className="w-5 h-5 ml-2" />
           </Button>
           <Button 
-            onClick={() => window.location.href = '/onboarding'} 
+            onClick={() => window.location.href = '/login'} 
             size="lg" 
             variant="outline" 
             className="w-full sm:w-auto border-[var(--color-spruce-700,#0b363b)] text-white hover:bg-white/5 hover:ring-4 hover:ring-[var(--color-spruce-700,#0b363b)]/50 rounded-[2px] px-10 text-[16px] font-[500] h-[56px] bg-[var(--color-spruce-800,#072b2f)] transition-all"
