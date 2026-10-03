@@ -20,7 +20,8 @@ export const useRegisterForm = () => {
   const router = useRouter();
 
   const { mutate: handleRegister, isPending } = useRegisterApi(() => {
-    router.push(ROUTES.LOGIN.url);
+    const email = form.getValues('email');
+    router.push(`${ROUTES.VERIFY_EMAIL.url}?email=${encodeURIComponent(email)}`);
   });
 
   const form = useForm<z.infer<typeof registerSchema>>({

@@ -1,10 +1,10 @@
-import { IsEmail, IsEnum } from 'class-validator';
-import { OtpType } from '../enums/otp-type.enum';
+import { IsEmail, IsIn } from 'class-validator';
+import { OtpType, OtpTypeValues } from '../enums/otp-type.enum';
 
 export class ResendOtpDto {
   @IsEmail()
   email: string;
 
-  @IsEnum(OtpType)
+  @IsIn(OtpTypeValues)
   type: OtpType;
 }

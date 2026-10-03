@@ -55,19 +55,40 @@ export class AuthService {
     const userParams = {
       ...register,
       password: hashedPassword,
-      isVerified: true,
-      isActive: true,
+      isVerified: false,
+      isActive: false,
     };
     if (existingUser) {
       Object.assign(existingUser, userParams);
+      await this.userRepository.save(existingUser);
     } else {
       newUser = this.userRepository.create(userParams);
+      await this.userRepository.save(newUser);
     }
-    await this.userRepository.save(existingUser || newUser);
+
+    // Create and send OTP for email verification
+    const user = existingUser || newUser;
+    const otp = await this.createOtp(user, OtpType.ACCOUNT_VERIFICATION);
+    const body = `
+            Hi ${user.firstName},
+            <br/><br/>
+            Thank you for registering with us. 
+            <br/><br/>
+            ${otp.otpCode} is the OTP to verify your account.
+            <br/><br/>
+            Thanks & Regards,
+            <br/>
+            MagnetCX Team
+        `;
+    void this.emailService.sendEmail(
+      user.email,
+      'MagnetCX - Verify your account',
+      body,
+    );
 
     return {
       message:
-        'Registration successful! You can now log in using your credentials.',
+        'Registration successful! We have sent an OTP to your email. Please verify your account.',
     };
   }
 

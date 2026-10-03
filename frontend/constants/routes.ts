@@ -34,6 +34,13 @@ export const ROUTES = {
             public: true,
         },
     },
+    VERIFY_EMAIL: {
+        url: '/verify-email',
+        breadcrumbLabel: 'Verify Email',
+        access: {
+            public: true,
+        },
+    },
     DEALS: {
         url: '/deals',
         breadcrumbLabel: 'Deals',

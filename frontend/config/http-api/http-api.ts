@@ -2,7 +2,7 @@ import axios from "axios";
 
 import { getAuthToken } from "@/store/local-storage";
 
-const baseURL = `${process.env.NEXT_PUBLIC_API_URL}/`;
+const baseURL = `${process.env.NEXT_PUBLIC_API_URL}/api/`;
 // const baseURL = 'https://440f6b8e-4d3e-45e7-85ab-d098f7b5803d.mock.pstmn.io';
 
 export const apiPlain = axios.create({
