@@ -11,6 +11,20 @@ import {
 import { IntegrationShowcase } from "@/components/ui/integration-showcase";
 import { SiGmail, SiNotion, SiZoom, SiStripe, SiMailchimp, SiZapier } from "react-icons/si";
 import { FaSlack, FaCalendarAlt } from "react-icons/fa";
+import { faqItems } from "@/lib/faqs";
+
+const faqPageSchema = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqItems.map((faq) => ({
+    "@type": "Question",
+    name: faq.q,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: faq.a,
+    },
+  })),
+};
 
 const integrations = [
   { name: "Slack", description: "Get real-time notifications about deals and activities.", icon: <FaSlack size={24} color="#E01E5A" /> },
@@ -26,6 +40,12 @@ const integrations = [
 export default function Home() {
   return (
     <main className="min-h-screen bg-white overflow-x-clip">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(faqPageSchema).replace(/</g, "\\u003c"),
+        }}
+      />
       <Navbar />
       <Hero />
       <ProblemSection />

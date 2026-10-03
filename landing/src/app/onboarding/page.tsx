@@ -77,7 +77,7 @@ export default function OnboardingPage() {
                 exit={{ opacity: 0, x: -20 }}
                 className="bg-white p-8 md:p-10 rounded-2xl shadow-sm border border-charcoal-100"
               >
-                <h2 className="text-3xl font-medium text-spruce-900 mb-2">How do you want to get started?</h2>
+                <h1 className="text-3xl font-medium text-spruce-900 mb-2">How do you want to get started?</h1>
                 <p className="text-spruce-mist mb-8">Choose the path that works best for your business.</p>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">

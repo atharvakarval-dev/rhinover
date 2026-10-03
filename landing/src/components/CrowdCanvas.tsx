@@ -281,7 +281,7 @@ const CrowdCanvas = ({ src, rows = 15, cols = 7 }: CrowdCanvasProps) => {
   }, [src, rows, cols]);
 
   return (
-    <canvas ref={canvasRef} className="absolute inset-0 h-full w-full pointer-events-none opacity-40 mix-blend-multiply dark:mix-blend-screen" />
+    <canvas aria-hidden="true" ref={canvasRef} className="absolute inset-0 h-full w-full pointer-events-none opacity-40 mix-blend-multiply dark:mix-blend-screen" />
   );
 };
 
