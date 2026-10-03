@@ -78,7 +78,7 @@ export const useResetPasswordForm = () => {
     const email = form.getValues("email");
     const body = {
       email,
-      type: "FORGOT_PASSWORD" as const,
+      type: "ForgotPassword" as const,
     };
     handleResendOtp(body);
   };

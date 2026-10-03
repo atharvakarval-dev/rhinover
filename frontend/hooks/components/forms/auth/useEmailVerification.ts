@@ -66,7 +66,7 @@ export const useEmailVerification = (props: EmailVerificationProps) => {
   const onResendOtp = () => {
     const body = {
       email: props.email,
-      type: "ACCOUNT_VERIFICATION" as const,
+      type: "AccountVerification" as const,
     };
     handleResendEmailVerificationOtp(body);
   };

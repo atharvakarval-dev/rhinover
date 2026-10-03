@@ -53,14 +53,14 @@ export type VerifyEmailResponseType = Response<{
 
 export interface ResendEmailVerificationOtpRequestType {
   email: string;
-  type: 'AccountVerification' | 'ACCOUNT_VERIFICATION' | 'ForgotPassword';
+  type: 'AccountVerification' | 'ACCOUNT_VERIFICATION' | 'ForgotPassword' | 'FORGOT_PASSWORD';
 }
 
 export type ResendEmailVerificationOtpResponseType = Response<Record<string, unknown>>;
 
 export interface ResendOtpRequestType {
   email: string;
-  type: 'AccountVerification' | 'ACCOUNT_VERIFICATION' | 'ForgotPassword';
+  type: 'AccountVerification' | 'ACCOUNT_VERIFICATION' | 'ForgotPassword' | 'FORGOT_PASSWORD';
 }
 
 export type ResendOtpResponseType = Response<Record<string, unknown>>;
