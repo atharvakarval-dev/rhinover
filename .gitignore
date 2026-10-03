@@ -39,3 +39,8 @@ yarn-error.log*
 
 # OS
 Thumbs.db
+
+# deployment archives
+*.tar.gz
+deploy.tar.gz
+live_site*.html
