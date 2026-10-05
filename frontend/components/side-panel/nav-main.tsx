@@ -1,7 +1,8 @@
 "use client"
 
 import { type LucideIcon } from "lucide-react"
-import { usePathname, useRouter } from "next/navigation"
+import { usePathname } from "next/navigation"
+import Link from "next/link"
 
 import {
   SidebarGroup,
@@ -24,7 +25,6 @@ export function NavMain({
     }[]
   }[]
 }) {
-  const router = useRouter()
   const pathname = usePathname()
 
   return (
@@ -35,10 +35,12 @@ export function NavMain({
             <SidebarMenuButton 
               tooltip={item.title}
               isActive={item.isActive || pathname === item.url || pathname.startsWith(`${item.url}/`)}
-              onClick={() => router.push(item.url)}
+              asChild
             >
-              {item.icon && <item.icon />}
-              <span>{item.title}</span>
+              <Link href={item.url}>
+                {item.icon && <item.icon />}
+                <span>{item.title}</span>
+              </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         ))}
