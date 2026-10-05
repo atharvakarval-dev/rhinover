@@ -3,6 +3,7 @@ module.exports = {
     {
       name: 'rhinover-backend',
       script: 'dist/main.js',
+      cwd: 'backend',
       exec_mode: 'cluster',
       instances: 1,
       autorestart: true,
