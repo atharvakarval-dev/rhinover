@@ -63,7 +63,7 @@ export const DatePickerInputBox: React.FC<DatePickerInputBoxProps> = ({
           </div>
         </div>
       </PopoverTrigger>
-      <PopoverContent>
+      <PopoverContent data-vaul-no-drag>
         <Calendar
           mode="single"
           selected={date ? new Date(date) : undefined}

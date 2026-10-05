@@ -66,7 +66,7 @@ export const DateRangePickerInputBox: React.FC<DateRangePickerInputBoxProps> = (
           </div>
         </div>
       </PopoverTrigger>
-      <PopoverContent className="w-auto p-0" align="start">
+      <PopoverContent className="w-auto p-0" align="start" data-vaul-no-drag>
         {/* <div className="flex justify-end pr-3 pt-3">
             <Icon
                 icon={X}

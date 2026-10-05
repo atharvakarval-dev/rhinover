@@ -13,6 +13,9 @@ export const apiPlain = axios.create({
 export const api = axios.create({
   baseURL,
   timeout: 30000,
+  paramsSerializer: {
+    indexes: null
+  }
 });
 
 api.interceptors.request.use(
