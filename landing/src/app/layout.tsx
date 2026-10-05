@@ -9,8 +9,8 @@ const poppins = Poppins({
 });
 
 export const metadata: Metadata = {
-  title: "Rhinover - The System Behind Your Growth",
-  description: "Rhinover is a modern business operating system and customizable CRM for growing businesses.",
+  title: "Rhinover | A CRM that fits your business",
+  description: "Keep leads, follow-ups, and team activity organized in a CRM that fits the way your business works. Start free or explore a custom setup.",
   metadataBase: new URL("https://rhinover.com"),
   alternates: {
     canonical: "/",

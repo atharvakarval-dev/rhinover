@@ -1,15 +1,12 @@
-﻿"use client";
+"use client";
 
 import React, { useState, useEffect } from "react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion";
 import { Button } from "./ui/button";
-import { Check, CheckCircle2, ChevronRight, BarChart3, Clock, Bell, Zap, Mail, Hand, Smartphone } from "lucide-react";
+import { Check, CheckCircle2, ChevronRight, BarChart3, Clock, Bell, Zap, Mail, Hand, Smartphone, ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Timeline, type TimelineItem } from "./ui/timeline";
-import { TestimonialsSection } from "./ui/testimonials-3";
-import { PricingCard, type PricingTier } from "./ui/pricing-card";
-import { Tab } from "./ui/pricing-tab";
 import { faqItems } from "@/lib/faqs";
+import Link from "next/link";
 
 const triggerAvatars = [
   { text: 'A', bg: 'bg-purple-500 text-white' },
@@ -334,152 +331,72 @@ export const AnalyticsSection = () => {
   );
 };
 
-const howItWorksItems: TimelineItem[] = [
-  {
-    id: "step-1",
-    label: "Phase 1",
-    title: "Tell us how you work",
-    content: "Define your teams, pipeline, processes and data to establish your foundation.",
-    isTop: true,
-  },
-  {
-    id: "step-2",
-    label: "Phase 2",
-    title: "Make Rhinover yours",
-    content: "Configure custom fields, workflows, automations, and third-party integrations.",
-    isTop: false,
-  },
-  {
-    id: "step-3",
-    label: "Phase 3",
-    title: "Launch your workspace",
-    content: "Bring your team into one connected system designed to manage rapid growth.",
-    isTop: true,
-  },
-  {
-    id: "step-4",
-    label: "Phase 4",
-    title: "Automate the busywork",
-    content: "Activate intelligent routing and hands-free data enrichment in the background.",
-    isTop: false,
-  },
-  {
-    id: "step-5",
-    label: "Phase 5",
-    title: "Uncover insights",
-    content: "Use real-time analytics and predictive modeling to spot trends instantly.",
-    isTop: true,
-  },
-  {
-    id: "step-6",
-    label: "Phase 6",
-    title: "Scale effortlessly",
-    content: "Expand to new markets without your operating system breaking a sweat.",
-    isTop: false,
-  }
-];
-
 export const HowItWorksSection = () => {
   return (
-    <Timeline
-      title="From setup to your system."
-      periodLabel="The Rhinover Way"
-      backgroundColor="#fffcf6"
-      textColor="#032125"
-      mutedTextColor="#354d51"
-      activeColor="#0a6de6"
-      imageUrl="https://images.unsplash.com/photo-1522071820081-009f0129c71c?auto=format&fit=crop&w=2850&q=80"
-      imageAlt="Team collaborating at work"
-      duration={1.2}
-      items={howItWorksItems}
-    />
-  );
-};
-
-export const SocialProofSection = () => {
-  return (
-    <section className="py-32 bg-[#fafafa] border-y border-[#ebebeb]">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <div className="text-center mb-24">
-          <p className="text-[#354d51] font-medium tracking-wider uppercase text-sm mb-4">Loved by growing teams</p>
-          <h2 className="text-4xl md:text-[56px] leading-[1.05] font-medium tracking-tight text-[#032125]">
-            Don&apos;t just take our word for it.
-          </h2>
+    <section id="how-it-works" className="scroll-mt-24 bg-[#fffcf6] px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
+      <div className="mx-auto max-w-[1100px]">
+        <div className="mb-10 max-w-2xl">
+          <p className="text-xs font-semibold uppercase tracking-[.15em] text-[#6f8974]">A straightforward start</p>
+          <h2 className="mt-4 text-3xl font-medium leading-tight tracking-[-.03em] text-[#032125] sm:text-5xl">Start simple. Get specific when you’re ready.</h2>
+          <p className="mt-4 text-base leading-7 text-[#63736a]">Choose a ready-to-use CRM, or tell us where your current process needs a better fit.</p>
         </div>
-        <TestimonialsSection />
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            ["01", "Show us how work moves", "Walk us through how a lead arrives, who follows up, and what happens next."],
+            ["02", "Choose what to improve", "Together, identify the handoffs, information, and tasks that matter most to your team."],
+            ["03", "Make a plan that fits", "Start with the free CRM or review a clear scope for a custom Rhinover setup."],
+          ].map(([number, title, description]) => <article key={number} className="border-t border-[#cbd8cb] pt-5"><span className="text-xs font-semibold tracking-[.12em] text-[#6e8a73]">{number}</span><h3 className="mt-4 text-lg font-medium text-[#163e39]">{title}</h3><p className="mt-2 text-sm leading-6 text-[#63736a]">{description}</p></article>)}
+        </div>
       </div>
     </section>
   );
 };
 
-const defaultTiers: PricingTier[] = [
-  {
-    name: "Launch",
-    description: "For small teams getting organized.",
-    price: { monthly: 29, yearly: 24 },
-    features: ["Basic Pipelines", "Contact Management", "Standard Reports", "Email Integration"],
-    ctaText: "Get Started",
-  },
-  {
-    name: "Growth",
-    description: "For teams building a repeatable sales process.",
-    price: { monthly: 79, yearly: 64 },
-    features: ["Custom Workflows", "Advanced Automations", "Custom Dashboards", "Third-party Integrations", "Team Permissions"],
-    ctaText: "Get Started",
-    popular: true,
-  },
-  {
-    name: "Scale",
-    description: "For businesses with complex workflows.",
-    price: { monthly: "Custom", yearly: "Custom" },
-    features: ["Unlimited Pipelines", "Advanced API Access", "Dedicated Success Manager", "Custom Implementation", "Enterprise SLA"],
-    ctaText: "Talk to Sales",
-  },
-];
-
-interface PricingSectionProps {
-  title?: string
-  subtitle?: string
-  tiers?: PricingTier[]
-  frequencies?: string[]
-}
-
-export const PricingSection = ({
-  title = "Start with the system you need. Grow from there.",
-  subtitle = "Simple, transparent pricing that scales with your team.",
-  tiers = defaultTiers,
-  frequencies = ["monthly", "yearly"],
-}: PricingSectionProps = {}) => {
-  const [selectedFrequency, setSelectedFrequency] = React.useState(frequencies[0])
-
+export const WorkflowBenefitsSection = () => {
   return (
-    <section className="flex flex-col items-center gap-10 py-32 bg-[#fffcf6]" id="pricing">
-      <div className="space-y-7 text-center">
-        <div className="space-y-4">
-          <h2 className="text-4xl md:text-[56px] leading-[1.05] font-medium tracking-tight text-[#032125] max-w-2xl mx-auto">{title}</h2>
-          <p className="text-[#354d51] text-lg">{subtitle}</p>
+    <section className="py-32 bg-[#fafafa] border-y border-[#ebebeb]">
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
+        <div className="text-center mb-24">
+          <p className="text-[#354d51] font-medium tracking-wider uppercase text-sm mb-4">Built around real work</p>
+          <h2 className="text-4xl md:text-[56px] leading-[1.05] font-medium tracking-tight text-[#032125]">
+            Start with the work that matters.
+          </h2>
         </div>
-        <div className="mx-auto flex w-fit rounded-full bg-[#ebebeb] p-1">
-          {frequencies.map((freq) => (
-            <Tab
-              key={freq}
-              text={freq}
-              selected={selectedFrequency === freq}
-              setSelected={setSelectedFrequency}
-              discount={freq === "yearly"}
-            />
-          ))}
+        <div className="grid gap-4 md:grid-cols-3">
+          {[
+            ["01", "Bring your leads together", "Replace scattered spreadsheets and inbox searches with one clear view of every opportunity."],
+            ["02", "Keep the next step visible", "Give your team a shared place to track ownership, progress, and follow-ups."],
+            ["03", "Shape the system as you grow", "Start with the essentials and identify where a custom workflow will make the biggest difference."],
+          ].map(([number, title, description]) => <article key={number} className="border border-[#e6ebe5] bg-white p-6 sm:p-8"><span className="text-xs font-semibold tracking-[.12em] text-[#6e8a73]">{number}</span><h3 className="mt-5 text-xl font-medium text-[#163e39]">{title}</h3><p className="mt-3 text-sm leading-6 text-[#63736a]">{description}</p></article>)}
         </div>
       </div>
+    </section>
+  );
+};
 
-      <div className="grid w-full max-w-5xl gap-6 sm:grid-cols-2 xl:grid-cols-3 px-6 mx-auto">
-        {tiers.map((tier) => (
-          <PricingCard
-            key={tier.name}
-            tier={tier}
-            paymentFrequency={selectedFrequency}
-          />
-        ))}
+export const PricingSection = () => {
+  return (
+    <section className="scroll-mt-24 bg-[#f7f9f5] px-5 py-20 sm:px-8 sm:py-24 lg:px-12" id="pricing">
+      <div className="mx-auto max-w-[1100px]">
+        <div className="mx-auto mb-10 max-w-2xl text-center">
+          <p className="text-xs font-semibold uppercase tracking-[.15em] text-[#6f8974]">Getting started</p>
+          <h2 className="mt-4 text-3xl font-medium leading-tight tracking-[-.03em] text-[#032125] sm:text-5xl">Choose the right way in.</h2>
+          <p className="mt-4 text-base leading-7 text-[#63736a]">Try the ready-to-use CRM at no cost, or talk with us about a system shaped around your business.</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-2">
+          <article className="flex flex-col border border-[#e2e9e1] bg-white p-7 sm:p-9">
+            <span className="text-xs font-semibold uppercase tracking-[.13em] text-[#6f8974]">Self-serve</span><h3 className="mt-4 text-2xl font-medium text-[#163e39]">Start free</h3>
+            <p className="mt-3 max-w-md text-sm leading-6 text-[#63736a]">Get your leads and daily sales work organized in Rhinover. Explore the product at your own pace.</p>
+            <ul className="mt-6 space-y-3 text-sm text-[#42584a]">{["A ready-to-use CRM workspace", "Keep leads, contacts, and deals together", "Start with the essentials"].map(item => <li key={item} className="flex items-center gap-2"><Check size={15} className="text-[#5a8b62]"/>{item}</li>)}</ul>
+            <Link href="/login" className="mt-8 inline-flex h-11 items-center justify-center gap-2 self-start rounded-full border border-[#b9c9bc] px-5 text-sm font-medium text-[#173e38] transition hover:bg-[#f5f8f3]">Explore the free CRM <ArrowRight size={15}/></Link>
+          </article>
+          <article className="flex flex-col border border-[#17443e] bg-[#032125] p-7 text-white sm:p-9">
+            <span className="text-xs font-semibold uppercase tracking-[.13em] text-[#abffae]">For a specific process</span><h3 className="mt-4 text-2xl font-medium">Build around your workflow</h3>
+            <p className="mt-3 max-w-md text-sm leading-6 text-[#b5c9c4]">Map how your team handles leads, handoffs, and follow-ups. We’ll help scope a Rhinover setup that fits.</p>
+            <ul className="mt-6 space-y-3 text-sm text-[#e0ebe5]">{["A conversation about your current process", "A clear recommendation for your needs", "Custom implementation scoped with you"].map(item => <li key={item} className="flex items-center gap-2"><Check size={15} className="text-[#abffae]"/>{item}</li>)}</ul>
+            <Link href="/onboarding" className="mt-8 inline-flex h-11 items-center justify-center gap-2 self-start rounded-full bg-[#abffae] px-5 text-sm font-semibold text-[#032125] transition hover:bg-[#95ed99]">Talk about a custom CRM <ArrowRight size={15}/></Link>
+          </article>
+        </div>
       </div>
     </section>
   )
@@ -487,19 +404,17 @@ export const PricingSection = ({
 
 export const FAQSection = () => {
   return (
-    <section className="py-32 bg-[#fffcf6] border-t border-[#ebebeb]">
-      <div className="max-w-3xl mx-auto px-6 md:px-12">
-        <h2 className="text-4xl md:text-[56px] leading-[1.05] font-medium tracking-tight text-[#032125] mb-16 text-center">
-          Frequently Asked Questions
-        </h2>
+    <section id="faqs" className="scroll-mt-20 border-t border-[#e3e7de] bg-[#fbfaf5] px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
+      <div className="mx-auto grid max-w-[1220px] gap-8 lg:grid-cols-[.7fr_1.3fr] lg:gap-16">
+        <div><p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#71886e] sm:text-[11px]">Good questions</p><h2 className="mt-4 max-w-[400px] text-[clamp(2rem,4.6vw,3.5rem)] font-medium leading-[1.03] tracking-[-.05em] text-[#12342b]">Before you move forward.</h2><p className="mt-4 max-w-[350px] text-[12px] leading-5 text-[#748073] sm:text-[13px] sm:leading-6">A few answers about starting with Rhinover and planning a custom setup.</p></div>
         
         <Accordion className="w-full">
           {faqItems.map((faq, i) => (
-            <AccordionItem key={i} value={`item-${i}`} className="border-[#ebebeb]">
-              <AccordionTrigger className="text-left text-[20px] text-[#032125] font-medium hover:no-underline hover:text-[#437278] py-6">
+              <AccordionItem key={i} value={`item-${i}`} className="border-[#dfe5da]">
+              <AccordionTrigger className="py-5 text-left text-[14px] font-medium text-[#1b3b30] hover:no-underline hover:text-[#a45a3c] sm:py-6 sm:text-base">
                 {faq.q}
               </AccordionTrigger>
-              <AccordionContent className="text-[#354d51] text-[16px] leading-[1.6] pb-6">
+              <AccordionContent className="pb-5 text-[12px] leading-6 text-[#69776a] sm:pb-6 sm:text-[13px]">
                 {faq.a}
               </AccordionContent>
             </AccordionItem>
@@ -512,37 +427,28 @@ export const FAQSection = () => {
 
 export const TwoWaysSection = () => {
   return (
-    <section className="py-24 bg-[#fffcf6] border-y border-[#ebebeb] font-sans">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        
-        <div className="grid md:grid-cols-2 gap-6">
-          {/* Option 1: Product */}
-          <div className="bg-[#fafafa] border border-[#ebebeb] p-10 rounded-[2px] hover:border-[#a1c2c6] transition-colors group flex flex-col items-start text-left">
-            <h3 className="text-3xl font-medium text-[#032125] mb-2">Use Rhinover</h3>
-            <div className="text-xl text-[#0b363b] font-medium mb-4">A CRM that's ready when you are.</div>
-            <p className="text-[#354d51] text-lg mb-8 leading-relaxed">
-              Manage leads, contacts, accounts, deals, tasks, pipelines and automation without building anything from scratch.
-            </p>
-            <div className="mt-auto">
-              <Button variant="outline" className="h-12 px-6 rounded-[2px] border-[#ebebeb] text-[#032125] group-hover:bg-[#032125] group-hover:text-white transition-all text-base">
-                Start Free &rarr;
-              </Button>
-            </div>
-          </div>
-
-          {/* Option 2: Service */}
-          <div className="bg-[#032125] border border-[#0b363b] p-10 rounded-[2px] hover:border-[#437278] transition-colors group flex flex-col items-start text-left">
-            <h3 className="text-3xl font-medium text-[#abffae] mb-2">Build with Rhinover</h3>
-            <div className="text-xl text-white font-medium mb-4">A CRM designed around your business.</div>
-            <p className="text-[#a1c2c6] text-lg mb-8 leading-relaxed">
-              We'll map your processes, configure the platform and build the workflows, integrations and modules your team actually needs.
-            </p>
-            <div className="mt-auto">
-              <Button onClick={() => window.location.href = '/onboarding'} className="h-12 px-6 rounded-[2px] bg-[#abffae] text-[#032125] hover:bg-[#abffae]/90 transition-all text-base">
-                Build a Custom CRM &rarr;
-              </Button>
-            </div>
-          </div>
+    <section id="solutions" className="scroll-mt-20 bg-[#f5f2e9] px-5 py-20 font-sans sm:px-8 sm:py-24 lg:px-12 lg:py-28">
+      <div className="mx-auto max-w-[1220px]">
+        <div className="mb-9 flex flex-col gap-3 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
+          <div><p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#71886e] sm:text-[11px]">Start where you are</p><h2 className="mt-3 max-w-[630px] text-[clamp(2rem,4.8vw,3.5rem)] font-medium leading-[1.03] tracking-[-.05em] text-[#12342b]">Start simple. Make it yours as you grow.</h2></div>
+          <p className="max-w-[350px] text-[12px] leading-5 text-[#748073] sm:text-[13px] sm:leading-6">Start organizing your sales work today. Bring us in when your process calls for something more specific.</p>
+        </div>
+        <div className="grid gap-3 min-[620px]:grid-cols-2 sm:gap-4">
+          <article className="flex min-w-0 flex-col rounded-sm border border-[#e1e3d9] bg-[#fbfaf5] p-5 sm:p-7 lg:p-9">
+            <div className="flex items-center justify-between gap-2"><span className="rounded-full bg-[#eaf0e3] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[.12em] text-[#63765b] sm:text-[9px]">Self-serve</span><span className="text-[9px] font-medium uppercase tracking-[.12em] text-[#9aa292]">01 / Start</span></div>
+            <h3 className="mt-6 text-[22px] font-medium tracking-[-.035em] text-[#15372c] sm:mt-8 sm:text-[28px]">Get your deals in order.</h3>
+            <p className="mt-3 max-w-[440px] text-[12px] leading-5 text-[#69776a] sm:text-[13px] sm:leading-6">Use Rhinover’s ready-to-go CRM to bring leads, deals and follow-ups into one shared view.</p>
+            <ul className="mt-5 space-y-2.5 text-[10px] text-[#526651] sm:mt-6 sm:text-[11px]">{["One place for open deals and next steps","Stage, value, close date and priority","Start free, at your own pace"].map((item)=><li key={item} className="flex items-start gap-2"><span className="mt-0.5 grid size-3.5 shrink-0 place-items-center rounded-full bg-[#e5eddf] text-[#5d7b5b]"><Check size={9}/></span>{item}</li>)}</ul>
+            <Link href="/register" className="group mt-7 inline-flex h-10 items-center justify-center gap-2 self-start rounded-full border border-[#bfcbbb] px-4 text-[10px] font-semibold text-[#315540] transition hover:bg-white sm:mt-8 sm:h-11 sm:px-5 sm:text-[11px]">Start with the free CRM <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5"/></Link>
+          </article>
+          <article className="relative flex min-w-0 flex-col overflow-hidden rounded-sm border border-[#123d34] bg-[#0b332d] p-5 text-[#f8f5e8] sm:p-7 lg:p-9">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 size-44 rounded-full border border-white/[.08] sm:size-56"/><div aria-hidden="true" className="pointer-events-none absolute -right-1 -top-5 size-32 rounded-full border border-white/[.07] sm:size-40"/>
+            <div className="relative flex items-center justify-between gap-2"><span className="rounded-full bg-[#d5dfbd]/15 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[.12em] text-[#d4ddbd] sm:text-[9px]">Built around your process</span><span className="text-[9px] font-medium uppercase tracking-[.12em] text-white/40">02 / Shape</span></div>
+            <h3 className="relative mt-6 text-[22px] font-medium tracking-[-.035em] sm:mt-8 sm:text-[28px]">Make the system fit.</h3>
+            <p className="relative mt-3 max-w-[440px] text-[12px] leading-5 text-[#c1cfc0] sm:text-[13px] sm:leading-6">Map your actual pipeline, handoffs and customer details. Then scope the Rhinover setup your team needs.</p>
+            <ul className="relative mt-5 space-y-2.5 text-[10px] text-[#e0e6d8] sm:mt-6 sm:text-[11px]">{["Begin with your team’s current workflow","Prioritize the steps that slow deals down","Agree on a practical custom scope"].map((item)=><li key={item} className="flex items-start gap-2"><span className="mt-0.5 grid size-3.5 shrink-0 place-items-center rounded-full bg-white/10 text-[#d6e4c1]"><Check size={9}/></span>{item}</li>)}</ul>
+            <Link href="/onboarding" className="group relative mt-7 inline-flex h-10 items-center justify-center gap-2 self-start rounded-full bg-[#dbe9b7] px-4 text-[10px] font-semibold text-[#193a30] transition hover:bg-[#ebf4d4] sm:mt-8 sm:h-11 sm:px-5 sm:text-[11px]">Explore a custom build <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5"/></Link>
+          </article>
         </div>
       </div>
     </section>

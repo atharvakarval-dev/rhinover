@@ -1,211 +1,97 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Button } from "./ui/button";
-import { ArrowRight, Menu, X, Sparkle } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import Link from "next/link";
+import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { ArrowRight, Menu, X } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
+import { Button } from "./ui/button";
+
+const navItems = [
+  { label: "Product", href: "#product" },
+  { label: "Solutions", href: "#solutions" },
+  { label: "How it works", href: "#how-it-works" },
+  { label: "FAQs", href: "#faqs" },
+];
 
 export const Navbar = () => {
-  const [isScrolled, setIsScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 20);
-    window.addEventListener("scroll", handleScroll);
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
   return (
-    <nav
-      className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
-        isScrolled
-          ? "bg-cream-warm/95 backdrop-blur-md border-b border-charcoal-100 py-3"
-          : "bg-transparent py-5"
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-6 md:px-12 flex items-center justify-between">
-        {/* Logo */}
-        <Link href="/" className="flex items-center gap-2 group">
-          <div className="flex items-center justify-center transform group-hover:rotate-12 transition-transform duration-300">
-            <Image src="/logos/logo-4.png" alt="Rhinover Logo" width={48} height={48} className="object-contain" />
-          </div>
-          <span className="text-xl font-medium tracking-tight text-[#0b363b]">Rhinover</span>
+    <nav className="fixed inset-x-0 top-0 z-50 border-b border-[#e9eee8] bg-[#fffcf6]/95 backdrop-blur-md">
+      <div className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between px-5 sm:px-8 lg:px-12">
+        <Link href="/" className="flex items-center gap-2" aria-label="Rhinover home">
+          <Image src="/logos/logo-4.png" alt="" width={48} height={22} className="h-[22px] w-12 object-contain" />
+          <span className="text-lg font-semibold tracking-tight text-[#0b363b]">Rhinover</span>
         </Link>
 
-        {/* Desktop Menu */}
-        <div className="hidden md:flex items-center gap-8">
-          {["Product", "Solutions", "How It Works", "Pricing", "Resources"].map((item) => (
-            <Link
-              key={item}
-              href={`#${item.toLowerCase().replace(/ /g, "-")}`}
-              className="text-sm font-medium text-spruce-900 hover:text-spruce-500 transition-colors"
-            >
-              {item}
-            </Link>
-          ))}
+        <div className="hidden items-center gap-8 md:flex">
+          {navItems.map((item) => <a key={item.label} href={item.href} className="text-[13px] font-medium text-[#42584a] transition-colors hover:text-[#032125]">{item.label}</a>)}
         </div>
 
-        {/* CTA */}
-        <div className="hidden md:flex items-center gap-4">
-          <a href="/login" className="text-sm font-medium text-spruce-900 hover:text-spruce-500 transition-colors">
-            Sign in
-          </a>
-          <Button onClick={() => window.location.href = '/onboarding'} className="bg-verdant-300 text-spruce-900 hover:bg-verdant-300 hover:ring-4 hover:ring-verdant-300 rounded-full px-5 h-9 font-medium shadow-none transition-all">
-            Build Your CRM
-          </Button>
+        <div className="hidden items-center gap-5 md:flex">
+          <Link href="/login" className="text-[13px] font-medium text-[#42584a] transition-colors hover:text-[#032125]">Sign in</Link>
+          <Link href="/register" className="inline-flex h-10 items-center gap-1 rounded-full bg-[#123e34] px-5 text-[12px] font-semibold text-white transition hover:bg-[#1b5144]">Start free <ArrowRight size={14}/></Link>
         </div>
 
-        {/* Mobile Toggle */}
-        <button
-          className="md:hidden p-2 text-zinc-600"
-          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-        >
-          {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+        <button aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"} aria-expanded={mobileMenuOpen} className="rounded-md p-2 text-[#25483d] hover:bg-[#eef3ed] md:hidden" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+          {mobileMenuOpen ? <X className="size-5"/> : <Menu className="size-5"/>}
         </button>
       </div>
 
-      {/* Mobile Menu */}
       <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            className="absolute top-full left-0 right-0 bg-white border-b border-gray-100 shadow-xl py-6 px-6 flex flex-col gap-4 md:hidden"
-          >
-            {["Product", "Solutions", "How It Works", "Pricing", "Resources"].map((item) => (
-              <Link
-                key={item}
-                href={`#${item.toLowerCase().replace(/ /g, "-")}`}
-                className="text-lg font-medium text-zinc-800 py-2 border-b border-gray-50"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                {item}
-              </Link>
-            ))}
-            <div className="flex flex-col gap-3 mt-4">
-              <Button onClick={() => window.location.href = '/login'} variant="outline" className="w-full justify-center text-spruce-900 border-charcoal-100">Sign in</Button>
-              <Button onClick={() => window.location.href = '/onboarding'} className="w-full justify-center bg-verdant-300 text-spruce-900 font-medium">Build Your CRM</Button>
-            </div>
-          </motion.div>
-        )}
+        {mobileMenuOpen && <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="absolute left-0 right-0 top-full flex flex-col gap-1 border-b border-[#e5ebe4] bg-[#fffcf6] px-5 py-4 shadow-lg md:hidden">
+          {navItems.map((item) => <a key={item.label} href={item.href} className="border-b border-[#edf0ea] py-3 text-sm font-medium text-[#25483d]" onClick={() => setMobileMenuOpen(false)}>{item.label}</a>)}
+          <div className="mt-3 grid grid-cols-2 gap-3">
+            <Button variant="outline" className="h-11 rounded-full border-[#b9c9bc] text-[#25483d]" onClick={() => { window.location.href = "/login"; setMobileMenuOpen(false); }}>Sign in</Button>
+            <Button className="h-11 rounded-full bg-[#123e34] text-white" onClick={() => { window.location.href = "/register"; setMobileMenuOpen(false); }}>Start free</Button>
+          </div>
+        </motion.div>}
       </AnimatePresence>
-
-      {/* Sticky Bottom CTA for Mobile */}
-      <div className="md:hidden fixed bottom-0 left-0 right-0 p-4 bg-cream-warm/95 backdrop-blur-md border-t border-charcoal-100 z-50">
-        <Button onClick={() => window.location.href = '/onboarding'} className="w-full bg-verdant-300 text-spruce-900 hover:bg-verdant-300 h-12 rounded-full font-medium shadow-none text-base">
-          Build Your CRM &rarr;
-        </Button>
-      </div>
     </nav>
   );
 };
 
-export const Footer = () => {
-  return (
-    <footer className="bg-spruce-abyss border-t border-spruce-900 pt-20 pb-10 px-6 md:px-12 text-white">
-      <div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-5 gap-12 md:gap-8">
-        <div className="col-span-1 md:col-span-2">
-          <Link href="/" className="flex items-center gap-2 mb-4 group">
-            <div className="flex items-center justify-center transform group-hover:rotate-12 transition-transform duration-300">
-              <Image src="/logos/logo-3.png" alt="Rhinover Logo" width={48} height={48} className="object-contain" />
-            </div>
-            <span className="text-2xl font-medium tracking-tight text-white">Rhinover</span>
-          </Link>
-          <p className="text-spruce-200 font-medium mb-6">The System Behind Your Growth</p>
-          <div className="flex gap-4">
-            {/* Social Icons Placeholder */}
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="w-8 h-8 rounded-full bg-zinc-200 flex items-center justify-center hover:bg-zinc-300 cursor-pointer transition-colors"></div>
-            ))}
-          </div>
+export const Footer = () => (
+  <footer className="bg-[#00191c] px-5 pb-8 pt-16 text-white sm:px-8 lg:px-12">
+    <div className="mx-auto grid max-w-[1200px] gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]">
+      <div>
+        <Link href="/" className="mb-4 inline-flex items-center gap-2">
+          <Image src="/logos/logo-3.png" alt="" width={48} height={22} className="h-[22px] w-12 object-contain" />
+          <span className="text-xl font-semibold tracking-tight">Rhinover</span>
+        </Link>
+        <p className="max-w-sm text-sm leading-6 text-[#a1c2c6]">Keep the details close. Make the next step clear.</p>
+      </div>
+      <div>
+        <h2 className="mb-4 text-sm font-semibold">Explore</h2>
+        <div className="flex flex-col items-start gap-3 text-sm text-[#a1c2c6]">
+          <a href="#product" className="hover:text-white">Product</a><a href="#solutions" className="hover:text-white">Solutions</a><a href="#how-it-works" className="hover:text-white">How it works</a><a href="#faqs" className="hover:text-white">FAQs</a>
         </div>
-        
-        <div>
-          <h4 className="font-semibold text-white mb-4">Product</h4>
-          <ul className="space-y-3">
-            {["Overview", "Features", "Automations", "Integrations", "Pricing"].map(i => (
-              <li key={i}><Link href="#" className="text-spruce-200 hover:text-white text-sm transition-colors">{i}</Link></li>
-            ))}
-          </ul>
+      </div>
+      <div>
+        <h2 className="mb-4 text-sm font-semibold">Get started</h2>
+        <div className="flex flex-col items-start gap-3 text-sm text-[#a1c2c6]">
+          <Link href="/register" className="hover:text-white">Start with the free CRM</Link><Link href="/onboarding" className="hover:text-white">Build a custom CRM</Link><Link href="/login" className="hover:text-white">Sign in</Link>
         </div>
-        
-        <div>
-          <h4 className="font-semibold text-white mb-4">Company</h4>
-          <ul className="space-y-3">
-            {["About Us", "Careers", "Blog", "Contact", "Partners"].map(i => (
-              <li key={i}><Link href="#" className="text-spruce-200 hover:text-white text-sm transition-colors">{i}</Link></li>
-            ))}
-          </ul>
-        </div>
+      </div>
+    </div>
+    <div className="mx-auto mt-12 flex max-w-[1200px] flex-col gap-3 border-t border-[#173b3d] pt-5 text-xs text-[#779194] sm:flex-row sm:items-center sm:justify-between">
+      <p>© {new Date().getFullYear()} Rhinover. All rights reserved.</p><p>A little more human, by design.</p>
+    </div>
+  </footer>
+);
 
-        <div>
-          <h4 className="font-semibold text-white mb-4">Legal</h4>
-          <ul className="space-y-3">
-            {["Privacy Policy", "Terms of Service", "Cookie Policy", "Security"].map(i => (
-              <li key={i}><Link href="#" className="text-spruce-200 hover:text-white text-sm transition-colors">{i}</Link></li>
-            ))}
-          </ul>
-        </div>
+export const CTA = () => (
+  <section className="relative overflow-hidden bg-[#032125] px-5 py-20 text-center sm:px-8 sm:py-24 lg:px-12">
+    <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(171,255,174,.12),transparent_58%)]" />
+    <div className="relative mx-auto max-w-[760px]">
+      <p className="mb-4 text-xs font-semibold uppercase tracking-[.16em] text-[#abffae]">Made for the conversations that move work forward</p>
+      <h2 className="text-3xl font-medium leading-tight tracking-[-.03em] text-white sm:text-5xl">Keep the conversation going.</h2>
+      <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-[#b5c9c4] sm:text-lg">Start with the people and deals you have today. Shape the rest around how your team works.</p>
+      <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+        <Link href="/register" className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#abffae] px-6 text-sm font-semibold text-[#032125] transition hover:bg-[#95ed99]">Start with the free CRM <ArrowRight size={16}/></Link>
+        <Link href="/onboarding" className="inline-flex h-12 items-center justify-center rounded-full border border-[#668280] px-6 text-sm font-medium text-white transition hover:bg-white/10">Explore a custom build</Link>
       </div>
-      <div className="max-w-7xl mx-auto mt-16 pt-8 border-t border-spruce-900 flex flex-col md:flex-row justify-between items-center gap-4 text-sm text-spruce-500">
-        <p>© {new Date().getFullYear()} Rhinover Inc. All rights reserved.</p>
-        <p>Built for growing teams.</p>
-      </div>
-    </footer>
-  );
-};
-
-export const CTA = () => {
-  return (
-    <section className="relative py-32 md:py-48 overflow-hidden bg-[var(--color-spruce-900,#032125)] text-white border-y border-[var(--color-spruce-700,#0b363b)] selection:bg-[var(--color-verdant-300,#abffae)] selection:text-[var(--color-spruce-900,#032125)]">
-      {/* Subtle Background Rhino Logo from the left */}
-      <div className="absolute left-0 top-1/2 -translate-y-1/2 opacity-5 pointer-events-none transform -translate-x-1/3 scale-[2.5] md:scale-[3] w-[400px] h-[400px]">
-        <Image 
-          src="/logos/logo-3.png" 
-          alt="Rhinover Background Logo" 
-          fill
-          className="object-contain"
-        />
-      </div>
-      
-      {/* Background gradients for premium feel */}
-      <div className="absolute top-0 right-0 w-[600px] h-[600px] bg-[radial-gradient(circle_at_center,_rgba(67,114,120,0.15),_transparent_60%)] pointer-events-none transform translate-x-1/3 -translate-y-1/3" />
-      <div className="absolute bottom-0 left-1/4 w-[800px] h-[400px] bg-[radial-gradient(ellipse_at_bottom,_rgba(171,255,174,0.05),_transparent_60%)] pointer-events-none" />
-
-      <div className="max-w-5xl mx-auto px-6 text-center relative z-10 flex flex-col items-center">
-        <div className="inline-flex items-center gap-[8px] px-[16px] py-[8px] rounded-[2px] bg-white/5 border border-white/10 text-[var(--color-verdant-300,#abffae)] text-[14px] font-[475] mb-[32px] backdrop-blur-md shadow-sm">
-          <Sparkle className="w-[16px] h-[16px]" strokeWidth={1.5} /> Ready to scale?
-        </div>
-        
-        <h2 className="text-4xl md:text-[64px] leading-[1.05] font-[475] tracking-[0.004em] mb-8 text-[var(--color-pure-white,#ffffff)]">
-          Build the system behind your growth.
-        </h2>
-        
-        <p className="text-[18px] md:text-[22px] text-[var(--color-spruce-200,#a1c2c6)] mb-12 max-w-3xl mx-auto leading-[1.4] font-[475]">
-          Start with Rhinover for free, or let us build a CRM around the exact way your business operates.
-        </p>
-        
-        <div className="flex flex-col sm:flex-row gap-[16px] justify-center items-center w-full sm:w-auto">
-          <Button 
-            onClick={() => window.location.href = '/onboarding'} 
-            size="lg" 
-            className="w-full sm:w-auto bg-[var(--color-verdant-300,#abffae)] text-[var(--color-spruce-900,#032125)] hover:bg-[var(--color-verdant-300,#abffae)] hover:ring-4 hover:ring-[var(--color-verdant-300,#abffae)]/30 rounded-[2px] px-10 text-[16px] font-[500] h-[56px] transition-all shadow-[0_0_20px_rgba(171,255,174,0.2)]"
-          >
-            Build a Custom CRM <ArrowRight className="w-5 h-5 ml-2" />
-          </Button>
-          <Button 
-            onClick={() => window.location.href = '/login'} 
-            size="lg" 
-            variant="outline" 
-            className="w-full sm:w-auto border-[var(--color-spruce-700,#0b363b)] text-white hover:bg-white/5 hover:ring-4 hover:ring-[var(--color-spruce-700,#0b363b)]/50 rounded-[2px] px-10 text-[16px] font-[500] h-[56px] bg-[var(--color-spruce-800,#072b2f)] transition-all"
-          >
-            Start Free
-          </Button>
-        </div>
-      </div>
-    </section>
-  );
-};
+    </div>
+  </section>
+);

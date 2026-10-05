@@ -27,6 +27,7 @@ import { DashboardModule } from './modules/dashboard/dashboard.module';
 import { AssociationModule } from './modules/associations/association.module';
 import { CustomPropertyModule } from './modules/custom-properties/custom-property.module';
 import { SearchModule } from './modules/search/search.module';
+import { EnquiryModule } from './modules/enquiries/enquiry.module';
 
 @Module({
   imports: [
@@ -59,6 +60,7 @@ import { SearchModule } from './modules/search/search.module';
     AssociationModule,
     CustomPropertyModule,
     SearchModule,
+    EnquiryModule,
   ],
   controllers: [AppController],
   providers: [AppService, BaseEntitySubscriber],
