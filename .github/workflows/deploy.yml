@@ -34,7 +34,7 @@ jobs:
         run: npx turbo run build
         env:
           COREPACK_ENABLE_STRICT: '0'
-          NEXT_PUBLIC_API_URL: 'https://rhinover.com/api'
+          NEXT_PUBLIC_API_URL: 'https://rhinover.com'
 
       - name: Create Deployment Archive
         run: |
