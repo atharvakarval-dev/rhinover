@@ -49,7 +49,7 @@ export const VerifyEmailForm = () => {
   };
 
 const handleResend = () => {
-    handleResendOtp({ email: form.getValues("email"), type: "AccountVerification" });
+    handleResendOtp({ email: form.getValues("email"), type: "ACCOUNT_VERIFICATION" });
   };
 
   return (
