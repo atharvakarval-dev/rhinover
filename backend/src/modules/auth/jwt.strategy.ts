@@ -21,17 +21,20 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   async validate(payload: { id: number; organizationId?: number }) {
-    if (!payload.organizationId || !Number.isInteger(payload.id)) {
+    if (!Number.isInteger(payload.id)) {
       throw new UnauthorizedException('Invalid authentication token.');
     }
-    const membership = await this.organizationUserRepository.findOne({
-      where: { userId: payload.id, organizationId: payload.organizationId },
-      select: ['userId'],
-    });
-    if (!membership)
-      throw new UnauthorizedException(
-        'Organization membership is no longer active.',
-      );
-    return { id: payload.id, organizationId: payload.organizationId };
+    
+    if (payload.organizationId) {
+      const membership = await this.organizationUserRepository.findOne({
+        where: { userId: payload.id, organizationId: payload.organizationId },
+        select: ['userId'],
+      });
+      if (!membership)
+        throw new UnauthorizedException(
+          'Organization membership is no longer active.',
+        );
+    }
+    return { id: payload.id, organizationId: payload.organizationId || -1 };
   }
 }
