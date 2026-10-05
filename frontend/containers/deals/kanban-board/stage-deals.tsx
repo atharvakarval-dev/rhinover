@@ -2,10 +2,11 @@
 
 import React, { FC } from "react";
 
-import { Draggable, Droppable } from "@hello-pangea/dnd";
+import { Draggable } from "@hello-pangea/dnd";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 
+import { StrictModeDroppable } from "@/components/common/strict-mode-droppable";
 import { Icon } from "@/components/common/icon";
 import { SelectOption } from "@/components/common/searchable-select";
 import { Text } from "@/components/common/text";
@@ -57,7 +58,7 @@ const StageDeals: FC<StageDealsProps> = (props) => {
         </DealCreateForm>
       </div>
       <div className="h-full">
-        <Droppable
+        <StrictModeDroppable
           ignoreContainerClipping
           droppableId={`${props.stage.id}`}
           direction="vertical"
@@ -128,7 +129,7 @@ const StageDeals: FC<StageDealsProps> = (props) => {
               )}
             </div>
           )}
-        </Droppable>
+        </StrictModeDroppable>
       </div>
     </div>
   );
