@@ -38,7 +38,7 @@ const data = {
       title: "Deals",
       url: ROUTES.DEALS.url,
       icon: Handshake,
-      isActive: true,
+
     },
     {
       title: "Contacts",
@@ -59,7 +59,7 @@ const data = {
       title: "Pipelines",
       url: ROUTES.PIPELINES.url,
       icon: Waypoints,
-      isActive: true,
+
     },
     {
       title: "Users",
