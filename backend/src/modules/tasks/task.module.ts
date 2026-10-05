@@ -23,7 +23,7 @@ import { TaskQueueService } from './task-queue.service';
     ContactModule,
     UserModule,
   ],
-  controllers: [TaskController, TaskAssociationController, TaskQueueController],
+  controllers: [TaskQueueController, TaskController, TaskAssociationController],
   providers: [TaskService, TaskAssociationService, TaskQueueService],
   exports: [TaskService],
 })
