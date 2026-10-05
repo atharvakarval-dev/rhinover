@@ -25,7 +25,7 @@ export class EmailSenderService {
   constructor(
     private readonly accountService: EmailAccountService,
     private readonly configService: ConfigService,
-  ) {}
+  ) { }
 
   async send(
     emailAccount: EmailAccount,
@@ -200,7 +200,7 @@ export class EmailSenderService {
     );
 
     return (
-      draftData.internetMessageId || `synthetic-${trackingTag}@magnetcx.com`
+      draftData.internetMessageId || `synthetic-${trackingTag}@rhinover.com`
     );
   }
 
@@ -316,7 +316,7 @@ export class EmailSenderService {
           emailAddress: { address },
         })),
         internetMessageHeaders: [
-          { name: 'X-MagnetCX-Tracking', value: trackingTag },
+          { name: 'X-Rhinover-Tracking', value: trackingTag },
         ],
         attachments: attachments.map((attachment) => ({
           '@odata.type': '#microsoft.graph.fileAttachment',

@@ -14,8 +14,8 @@ export class EmailService {
     this.sesClient = getSesClient(this.configService);
     this.senderEmail = configService.get<string>('AWS_SES_FROM_EMAIL') || '';
     this.senderName =
-      configService.get<string>('AWS_SES_FROM_NAME') || 'MagnetCX';
-    
+      configService.get<string>('AWS_SES_FROM_NAME') || 'Rhinover';
+
     this.logger.log(`Email service initialized with sender: ${this.senderName} <${this.senderEmail}>`);
   }
 

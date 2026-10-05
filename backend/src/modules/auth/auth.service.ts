@@ -39,7 +39,7 @@ export class AuthService {
     private userOtpRepository: Repository<UserOtp>,
     @InjectRepository(OrganizationUser)
     private organizationUserRepository: Repository<OrganizationUser>,
-  ) {}
+  ) { }
 
   async register(register: RegisterDto) {
     let newUser;
@@ -78,11 +78,11 @@ export class AuthService {
             <br/><br/>
             Thanks & Regards,
             <br/>
-            MagnetCX Team
+            Rhinover Team
         `;
     void this.emailService.sendEmail(
       user.email,
-      'MagnetCX - Verify your account',
+      'Rhinover - Verify your account',
       body,
     );
 
@@ -164,7 +164,7 @@ export class AuthService {
       where: { id: currentUser.id },
     });
     if (!user)
-      throw new NotFoundException("Couldn't find your MagnetCX Account.");
+      throw new NotFoundException("Couldn't find your Rhinover Account.");
 
     const isMatch = await bcrypt.compare(params.password, user.password);
     if (!isMatch)
@@ -181,7 +181,7 @@ export class AuthService {
       where: { email: params.email },
     });
     if (!user)
-      throw new NotFoundException("Couldn't find your MagnetCX Account.");
+      throw new NotFoundException("Couldn't find your Rhinover Account.");
 
     const otp = await this.createOtp(user, OtpType.FORGOT_PASSWORD);
     const body = `
@@ -193,11 +193,11 @@ export class AuthService {
             <br/><br/>
             Thanks & Regards,
             <br/>
-            MagnetCX Team
+            Rhinover Team
         `;
     void this.emailService.sendEmail(
       user.email,
-      'MagnetCX - OTP for Resetting Your Password',
+      'Rhinover - OTP for Resetting Your Password',
       body,
     );
 
@@ -246,7 +246,7 @@ export class AuthService {
       where: { email: params.email },
     });
     if (!user)
-      throw new NotFoundException("Couldn't find your MagnetCX Account.");
+      throw new NotFoundException("Couldn't find your Rhinover Account.");
 
     // Validate params.type strictly against OtpType enum
     if (!Object.values(OtpType).includes(params.type)) {
@@ -263,7 +263,7 @@ export class AuthService {
     let body: string;
 
     if (params.type === OtpType.ACCOUNT_VERIFICATION) {
-      subject = 'MagnetCX - Verify your account';
+      subject = 'Rhinover - Verify your account';
       body = `
                 Hi ${user.firstName},
                 <br/><br/>
@@ -273,10 +273,10 @@ export class AuthService {
                 <br/><br/>
                 Thanks & Regards,
                 <br/>
-                MagnetCX Team
+                Rhinover Team
             `;
     } else {
-      subject = 'MagnetCX - OTP for Resetting Your Password';
+      subject = 'Rhinover - OTP for Resetting Your Password';
       body = `
                 Hi ${user.firstName},
                 <br/><br/>
@@ -286,7 +286,7 @@ export class AuthService {
                 <br/><br/>
                 Thanks & Regards,
                 <br/>
-                MagnetCX Team
+                Rhinover Team
             `;
     }
 

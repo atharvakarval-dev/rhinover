@@ -31,7 +31,7 @@ export class UserService {
     private readonly emailService: EmailService,
     private readonly dataSource: DataSource,
     private configService: ConfigService,
-  ) {}
+  ) { }
 
   async me(): Promise<any> {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
@@ -107,7 +107,7 @@ export class UserService {
     const body = `
             Hi ${createUserParams.firstName},
             <br/><br/>
-            ${currentUserObj?.firstName} ${currentUserObj?.lastName} has added you on MagnetCX.
+            ${currentUserObj?.firstName} ${currentUserObj?.lastName} has added you on Rhinover.
             <br/><br/>
             You now have access to your workspace, team resources, and tools to get started immediately.
             <br/><br/>
@@ -123,11 +123,11 @@ export class UserService {
             <br/><br/>
             Thanks & Regards,
             <br/>
-            MagnetCX Team
+            Rhinover Team
         `;
     void this.emailService.sendEmail(
       createUserParams.email,
-      "MagnetCX - Access granted to your organization's workspace",
+      "Rhinover - Access granted to your organization's workspace",
       body,
     );
 
