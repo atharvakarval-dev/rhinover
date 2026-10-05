@@ -34,29 +34,30 @@ export const useDealsKanbanBoard = (props: DealsKanbanBoardProps) => {
     const toStageId = parseInt(result.destination.droppableId);
     const fromStageId = parseInt(result.source.droppableId);
 
-    let dealObj: any = null;
-    kanbanStageDeals.forEach((stage) => {
-      if (stage.id === fromStageId) {
-        dealObj = stage.deals.find((dl) => dl.id === dealId);
-      }
-    });
+    setStageDeals((prevStages) => {
+      let dealObj: any = null;
+      prevStages.forEach((stage) => {
+        if (stage.id === fromStageId) {
+          dealObj = stage.deals.find((dl) => dl.id === dealId);
+        }
+      });
 
-    const stages = kanbanStageDeals.map((stage) => {
-      const newStage = { ...stage };
-      if (stage.id === toStageId) {
-        const destIndex = result.destination?.index;
-        newStage.deals = [
-          ...stage.deals.slice(0, destIndex),
-          dealObj,
-          ...stage.deals.slice(destIndex, stage.deals.length),
-        ];
-      }
-      if (stage.id === fromStageId) {
-        newStage.deals = stage.deals.filter((dl) => dl.id !== dealId);
-      }
-      return newStage;
+      return prevStages.map((stage) => {
+        const newStage = { ...stage };
+        if (stage.id === toStageId) {
+          const destIndex = result.destination?.index;
+          newStage.deals = [
+            ...stage.deals.slice(0, destIndex),
+            dealObj,
+            ...stage.deals.slice(destIndex, stage.deals.length),
+          ];
+        }
+        if (stage.id === fromStageId) {
+          newStage.deals = stage.deals.filter((dl) => dl.id !== dealId);
+        }
+        return newStage;
+      });
     });
-    setStageDeals(stages);
 
     handleDealUpdate({
       id: dealId,
@@ -69,13 +70,14 @@ export const useDealsKanbanBoard = (props: DealsKanbanBoardProps) => {
     stageId: number,
     data: StageDealsResponseType,
   ) => {
-    const stages = kanbanStageDeals.map((stage) => {
-      if (stage.id === stageId) {
-        stage.deals = [...data.deals];
-      }
-      return { ...stage };
+    setStageDeals((prevStages) => {
+      return prevStages.map((stage) => {
+        if (stage.id === stageId) {
+          return { ...stage, deals: [...data.deals] };
+        }
+        return stage;
+      });
     });
-    setStageDeals(stages);
   };
 
   return { handleDragEnd, kanbanStageDeals, setKanbanStageDeals };
