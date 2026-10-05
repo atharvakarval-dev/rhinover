@@ -21,7 +21,8 @@ export const useDealsKanbanBoard = (props: DealsKanbanBoardProps) => {
       );
       return () => window.clearTimeout(timer);
     }
-  }, [props.pipeline.stages]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [props.pipeline.value]);
 
   const handleDragEnd = (result: DropResult) => {
     if (
