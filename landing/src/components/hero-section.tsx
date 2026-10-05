@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { LayoutGroup, motion } from "framer-motion";
 import { ArrowRight, CalendarDays, Check, ChevronRight, CircleDot, GripVertical, Search, SlidersHorizontal } from "lucide-react";
@@ -32,14 +32,14 @@ const startingDeals: SampleDeal[] = sampleDeals.slice(0, 3).map((deal, index) =>
   stageIndex: index,
 }));
 
-function DealCard({ deal, onMove, onStageChange }: { deal: SampleDeal; onMove: (dealId: string, pointerX: number) => void; onStageChange: (dealId: string, stageIndex: number) => void }) {
+function DealCard({ deal, onMove, onStageChange, canDrag }: { deal: SampleDeal; onMove: (dealId: string, pointerX: number) => void; onStageChange: (dealId: string, stageIndex: number) => void; canDrag: boolean }) {
   const won = deal.stageIndex === stages.length - 1;
 
   return (
     <motion.article
       layout
       layoutId={`rhinover-deal-${deal.id}`}
-      drag="x"
+      drag={canDrag ? "x" : false}
       dragMomentum={false}
       dragElastic={0.08}
       onDragEnd={(_, info) => onMove(deal.id, info.point.x)}
@@ -57,7 +57,7 @@ function DealCard({ deal, onMove, onStageChange }: { deal: SampleDeal; onMove: (
       }}
       whileDrag={{ scale: 1.035, rotate: 1.2, zIndex: 20, boxShadow: "0 16px 34px rgba(4,30,24,.2)" }}
       transition={{ layout: { type: "spring", stiffness: 245, damping: 27, mass: 0.82 } }}
-      className={`relative z-0 cursor-grab touch-pan-y rounded-sm border bg-white p-2.5 active:cursor-grabbing sm:p-3 ${won ? "border-[#bad0a9] ring-1 ring-[#dbe8d0]" : "border-[#e8eae3]"}`}
+      className={`relative z-0 rounded-sm border bg-white p-2.5 sm:p-3 ${canDrag ? "cursor-grab touch-pan-y active:cursor-grabbing" : "touch-auto"} ${won ? "border-[#bad0a9] ring-1 ring-[#dbe8d0]" : "border-[#e8eae3]"}`}
     >
       <div className="flex items-start gap-2">
         <span className={`grid size-7 shrink-0 place-items-center rounded-sm text-[8px] font-semibold tracking-wide sm:size-8 sm:text-[9px] ${deal.tint}`}>{deal.initials}</span>
@@ -78,7 +78,16 @@ function DealCard({ deal, onMove, onStageChange }: { deal: SampleDeal; onMove: (
 
 function PipelinePreview() {
   const [deals, setDeals] = useState(startingDeals);
+  const [canDrag, setCanDrag] = useState(false);
   const stageRefs = useRef<Array<HTMLElement | null>>([]);
+
+  useEffect(() => {
+    const finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const updatePointer = () => setCanDrag(finePointer.matches);
+    updatePointer();
+    finePointer.addEventListener("change", updatePointer);
+    return () => finePointer.removeEventListener("change", updatePointer);
+  }, []);
 
   const moveDealToPointerStage = (dealId: string, pointerX: number) => {
     const targetStage = stageRefs.current.findIndex((stage) => {
@@ -98,8 +107,8 @@ function PipelinePreview() {
   };
 
   return (
-    <div className="relative mx-auto w-full max-w-[790px]">
-      <div className="relative overflow-hidden rounded-sm border border-[#dfe3da] bg-[#f8f8f2]">
+    <div className="relative mx-auto min-w-0 w-full max-w-[790px]">
+      <div className="relative min-w-0 overflow-hidden rounded-sm border border-[#dfe3da] bg-[#f8f8f2]">
         <div className="flex h-9 items-center gap-1.5 border-b border-[#e7e9e1] bg-[#fcfcf9] px-3 sm:h-11 sm:px-4">
           <span className="size-2 rounded-full bg-[#db9a83]"/><span className="size-2 rounded-full bg-[#e5c66f]"/><span className="size-2 rounded-full bg-[#90ac83]"/>
           <div className="ml-2.5 flex h-6 min-w-0 flex-1 items-center gap-2 rounded-sm border border-[#eaede6] bg-white px-2.5 text-[9px] text-[#879087] sm:ml-4 sm:h-7 sm:px-3 sm:text-[10px]"><span className="size-1.5 shrink-0 rounded-full bg-[#75a07c]"/><span className="truncate">app.rhinover.com / deals</span></div>
@@ -126,18 +135,18 @@ function PipelinePreview() {
 
           <div className="mt-2.5 overflow-hidden sm:mt-3">
             <LayoutGroup id="rhinover-deal-pipeline">
-              <div className="flex snap-x snap-mandatory gap-1.5 overflow-x-auto pb-1.5 [scrollbar-color:#9ea995_transparent] [scrollbar-width:thin] sm:gap-2">
+              <div aria-label="Pipeline stages; scroll horizontally to see more" role="region" className="flex snap-x snap-mandatory gap-1.5 overflow-x-auto overscroll-x-contain pb-1.5 [scrollbar-color:#9ea995_transparent] [scrollbar-width:thin] sm:gap-2">
                 {stages.map((stage, stageIndex) => {
                   const stageDeals = deals.filter((deal) => deal.stageIndex === stageIndex);
 
                   return (
-                    <section ref={(node) => { stageRefs.current[stageIndex] = node; }} key={stage} className="w-[67%] min-w-[138px] max-w-[190px] shrink-0 snap-start sm:w-auto sm:min-w-0 sm:max-w-none sm:flex-1" aria-label={`${stage} stage`}>
+                    <section ref={(node) => { stageRefs.current[stageIndex] = node; }} key={stage} className="w-[67%] min-w-[138px] max-w-[190px] shrink-0 snap-start min-[850px]:w-auto min-[850px]:min-w-0 min-[850px]:max-w-none min-[850px]:flex-1" aria-label={`${stage} stage`}>
                       <div className="mb-1.5 flex min-h-6 items-center justify-between gap-1 px-0.5 sm:mb-2">
                         <h3 className="min-w-0 break-words text-[8px] font-semibold leading-[1.1] text-[#5b695d] sm:text-[9px]">{stage}</h3>
                         <span className="grid size-4 shrink-0 place-items-center rounded-sm bg-[#eaeee6] text-[7px] font-medium text-[#6c796c] sm:size-[18px]">{stageDeals.length.toString().padStart(2,"0")}</span>
                       </div>
                       <div className="relative flex min-h-[151px] flex-col gap-1.5 rounded-sm bg-[#eef0e9] p-1.5 sm:min-h-[179px] sm:gap-2 sm:rounded-sm sm:p-2">
-                        {stageDeals.map((deal) => <DealCard key={deal.id} deal={deal} onMove={moveDealToPointerStage} onStageChange={moveDealToStage}/>)}
+                        {stageDeals.map((deal) => <DealCard key={deal.id} deal={deal} onMove={moveDealToPointerStage} onStageChange={moveDealToStage} canDrag={canDrag}/>)}
                         {stageDeals.length === 0 && <div aria-hidden="true" className="grid min-h-[138px] place-items-center rounded-sm border border-dashed border-[#d9ded4]"><span className="inline-flex items-center gap-1 text-[8px] text-[#a0a99d]"><ArrowRight size={10}/>Drop a deal here</span></div>}
                       </div>
                     </section>
@@ -159,10 +168,10 @@ function PipelinePreview() {
 
 export const Hero = () => (
   <section id="product" className="relative overflow-hidden bg-[#f4f1e8] pt-[68px] text-[#17372d]">
-    <div className="mx-auto grid max-w-[1400px] items-center gap-10 px-5 pb-14 pt-12 sm:px-9 sm:pb-16 sm:pt-16 md:px-12 lg:min-h-[680px] lg:grid-cols-[.9fr_1.1fr] lg:gap-12 lg:px-14 lg:py-16">
-      <div className="relative z-10 mx-auto w-full max-w-[540px] lg:mx-0">
+    <div className="mx-auto grid min-w-0 grid-cols-1 max-w-[1400px] items-center gap-10 px-5 pb-14 pt-12 sm:px-9 sm:pb-16 sm:pt-16 md:px-12 min-[1400px]:min-h-[680px] min-[1400px]:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] min-[1400px]:gap-12 min-[1400px]:px-14 min-[1400px]:py-16">
+      <div className="relative z-10 mx-auto min-w-0 w-full max-w-[540px] min-[1400px]:mx-0">
         <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#74806e] sm:text-[11px]"><span className="h-px w-8 bg-[#a45a3c]" />A CRM for the human side of sales</p>
-        <h1 className="mt-6 max-w-[500px] text-[clamp(2.8rem,4.1vw,4rem)] font-medium leading-[1.02] tracking-[-.06em] text-[#12342b]">Every deal has a <span className="font-serif italic font-normal text-[#a45a3c]">person</span> behind it.</h1>
+        <h1 className="mt-6 max-w-[500px] text-[clamp(2.25rem,6.2vw,4rem)] font-medium leading-[1.02] tracking-[-.06em] text-[#12342b]">Every deal has a <span className="font-serif italic font-normal text-[#a45a3c]">person</span> behind it.</h1>
         <p className="mt-6 max-w-[440px] text-[14px] leading-7 text-[#5d6b5d] sm:text-base">Keep the people, context and next step together, so your team can pick up every conversation right where it left off.</p>
         <div className="mt-7 flex flex-col gap-3 min-[430px]:flex-row min-[430px]:flex-wrap">
           <Link href="/register" className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#123e34] px-6 text-[12px] font-semibold text-white transition hover:bg-[#1b5144] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#a5bd91]/60">Start with the free CRM <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" /></Link>
@@ -174,7 +183,7 @@ export const Hero = () => (
         </div>
       </div>
 
-      <div className="relative z-10 mx-auto w-full max-w-[790px] lg:mx-0 lg:justify-self-end">
+      <div className="relative z-10 mx-auto min-w-0 w-full max-w-[790px] min-[1400px]:mx-0 min-[1400px]:justify-self-end">
         <div className="mb-3 flex items-center justify-between gap-3 px-1"><p className="text-[9px] font-semibold uppercase tracking-[.14em] text-[#74806e] sm:text-[10px]">A clearer view of what comes next</p><span className="inline-flex shrink-0 items-center gap-1.5 text-[8px] font-medium uppercase tracking-[.1em] text-[#788373]"><span className="size-1.5 rounded-full bg-[#7c9c72]" />Product preview</span></div>
         <PipelinePreview />
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-[9px] text-[#7a8375]"><span>One shared view, from first conversation to close.</span><a href="#solutions" className="inline-flex items-center gap-1 font-medium text-[#315c42] transition hover:text-[#a45a3c]">See how it works <ArrowRight size={11} /></a></div>
