@@ -304,7 +304,7 @@ export class DashboardAnalyticsService {
     // Leaderboard
     const wonStageIds = await this.getClosedStageIds(orgId, 'Closed Won');
     const leaderboardQb = this.userRepository.createQueryBuilder('user')
-      .innerJoin('organization_users', 'ou', 'ou.userId = user.id')
+      .innerJoin('user.organizationUsers', 'ou')
       .where('ou.organizationId = :orgId', { orgId });
     const users = await leaderboardQb.getMany();
 
