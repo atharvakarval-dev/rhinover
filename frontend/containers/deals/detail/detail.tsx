@@ -89,16 +89,24 @@ const DealsDetail = () => {
                     <div className='flex-1'>
                         <DealPriorities />
                     </div>
-                    <Button
-                        variant="outline"
-                        disabled={isArchiving}
-                        onClick={() => archiveDeal(Number(params.id), {
-                            onSuccess: () => router.push(ROUTES.DEALS.url),
-                        })}
-                    >
-                        <Icon icon={Archive} size="sm" className="mr-2" />
-                        Archive deal
-                    </Button>
+                    <div className='flex items-center gap-2'>
+                        <Button
+                            variant="outline"
+                            onClick={() => setIsNurtureModalOpen(true)}
+                        >
+                            Enroll in Nurture
+                        </Button>
+                        <Button
+                            variant="outline"
+                            disabled={isArchiving}
+                            onClick={() => archiveDeal(Number(params.id), {
+                                onSuccess: () => router.push(ROUTES.DEALS.url),
+                            })}
+                        >
+                            <Icon icon={Archive} size="sm" className="mr-2" />
+                            Archive deal
+                        </Button>
+                    </div>
                 </div>
                 <hr className="my-4" />
                 <div className='flex'>
