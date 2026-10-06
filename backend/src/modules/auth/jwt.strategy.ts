@@ -24,7 +24,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     if (!Number.isInteger(payload.id)) {
       throw new UnauthorizedException('Invalid authentication token.');
     }
-    
+
     if (payload.organizationId) {
       const membership = await this.organizationUserRepository.findOne({
         where: { userId: payload.id, organizationId: payload.organizationId },

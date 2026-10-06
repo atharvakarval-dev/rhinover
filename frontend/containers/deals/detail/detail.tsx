@@ -21,6 +21,7 @@ import { useDealDetail } from '@/hooks/containers/deals/useDealDetail';
 import { useDealArchiveApi } from '@/hooks/http-api/deals/useDealArchiveApi';
 import { formatAmount } from '@/utils/currency';
 import { formatDateAndTime } from '@/utils/date';
+import { NurtureEnrollmentModal } from '@/components/nurture/NurtureEnrollmentModal';
 
 import DealCompanyUpdate from '../components/deal-company-update';
 import DealContactRoleUpdate from '../components/deal-contact-role-update';
@@ -30,19 +31,19 @@ import { DealPriorities } from '../components/deal-priority/deal-priorities';
 import DealStageUpdate from '../components/deal-stage-update';
 
 const EmailsTab = dynamic(() => import("../emails/email-tab"), {
-  loading: () => <Spinner variant="center" />,
+    loading: () => <Spinner variant="center" />,
 });
 
 const NotesTab = dynamic(() => import("../notes/notes-tab"), {
-  loading: () => <Spinner variant="center" />,
+    loading: () => <Spinner variant="center" />,
 });
 
 const ActivitiesTab = dynamic(() => import("../activities/activities-tab"), {
-  loading: () => <Spinner variant="center" />,
+    loading: () => <Spinner variant="center" />,
 });
 
 const TasksTab = dynamic(() => import("../tasks/tasks-tab"), {
-  loading: () => <Spinner variant="center" />,
+    loading: () => <Spinner variant="center" />,
 });
 
 const DealsDetail = () => {
@@ -50,8 +51,9 @@ const DealsDetail = () => {
     const params: any = useParams();
     const router = useRouter();
     const { mutate: archiveDeal, isPending: isArchiving } = useDealArchiveApi();
+    const [isNurtureModalOpen, setIsNurtureModalOpen] = React.useState(false);
 
-    if(isLoading) {
+    if (isLoading) {
         return <Spinner variant="center" />
     }
 
@@ -67,12 +69,12 @@ const DealsDetail = () => {
                         </DealUpdateForm>
                         <DealUpdateForm title='Update Amount' update={DEAL_FORM_FIELDS.amount}>
                             <div className='flex'>
-                                <LabelValue labelProps={{ size: 'sm' }} direction="horizontal" label="Amount:" value={`${data?.amount ? formatAmount(data?.amount, data?.currency) : '--'}`}  />
+                                <LabelValue labelProps={{ size: 'sm' }} direction="horizontal" label="Amount:" value={`${data?.amount ? formatAmount(data?.amount, data?.currency) : '--'}`} />
                             </div>
                         </DealUpdateForm>
                         <DealUpdateForm title='Update Close Date' update={DEAL_FORM_FIELDS.closeDate}>
                             <div className='flex mt-2'>
-                                <LabelValue labelProps={{ size: 'sm' }} direction="horizontal" label="Close Date:" value={data?.closeDate ? formatDateAndTime(data.closeDate) : '--'}  />
+                                <LabelValue labelProps={{ size: 'sm' }} direction="horizontal" label="Close Date:" value={data?.closeDate ? formatDateAndTime(data.closeDate) : '--'} />
                             </div>
                         </DealUpdateForm>
                         <DealUpdateForm title='Update Next Step' update={DEAL_FORM_FIELDS.nextStep}>
@@ -85,7 +87,7 @@ const DealsDetail = () => {
                         </DealUpdateForm>
                     </div>
                     <div className='flex-1'>
-                        <DealPriorities  />
+                        <DealPriorities />
                     </div>
                     <Button
                         variant="outline"
@@ -222,13 +224,20 @@ const DealsDetail = () => {
                             { id: DEAL_DETAIL_TABS.EMAILS, label: 'Emails' },
                         ]}
                     />
-                    {activeTabId ===  DEAL_DETAIL_TABS.ACTIVITIES && <ActivitiesTab />}
-                    {activeTabId ===  DEAL_DETAIL_TABS.NOTES && <NotesTab />}
-                    {activeTabId ===  DEAL_DETAIL_TABS.EMAILS && <EmailsTab />}
-                    {activeTabId ===  DEAL_DETAIL_TABS.TASKS && <TasksTab />}
+                    {activeTabId === DEAL_DETAIL_TABS.ACTIVITIES && <ActivitiesTab />}
+                    {activeTabId === DEAL_DETAIL_TABS.NOTES && <NotesTab />}
+                    {activeTabId === DEAL_DETAIL_TABS.EMAILS && <EmailsTab />}
+                    {activeTabId === DEAL_DETAIL_TABS.TASKS && <TasksTab />}
                 </div>
             </div>
             <CustomPropertyEditor objectType="deal" recordId={Number(params.id)} />
+
+            <NurtureEnrollmentModal
+                isOpen={isNurtureModalOpen}
+                onClose={() => setIsNurtureModalOpen(false)}
+                dealId={Number(params.id)}
+                defaultName={data?.name}
+            />
         </div>
     );
 }

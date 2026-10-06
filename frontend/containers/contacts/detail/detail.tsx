@@ -20,11 +20,14 @@ import ActivitiesTab from "@/containers/deals/activities/activities-tab";
 import { useContactDetail } from "@/hooks/containers/contacts/useContactDetail";
 import { useContactUpdateApi } from "@/hooks/http-api/contacts/useContactUpdateApi";
 import { formatDateAndTime } from "@/utils/date";
+import { NurtureEnrollmentModal } from "@/components/nurture/NurtureEnrollmentModal";
+import { Button } from "@/components/ui/button";
 
 const ContactDetail = () => {
   const params = useParams<{ id: string }>();
   const { data, isLoading } = useContactDetail();
   const { mutate: updateContact } = useContactUpdateApi();
+  const [isNurtureModalOpen, setIsNurtureModalOpen] = React.useState(false);
 
   const handleStatusChange = (
   values: SelectPanenlOption[],
@@ -63,6 +66,9 @@ const ContactDetail = () => {
           >
             {data.contactStatus || "No status"}
           </span>
+          <Button variant="outline" size="sm" onClick={() => setIsNurtureModalOpen(true)}>
+            Enroll in Nurture
+          </Button>
         </div>
         <hr className="my-4" />
         <div className="flex">
@@ -256,6 +262,13 @@ const ContactDetail = () => {
       </Card>
       <CustomPropertyEditor objectType="contact" recordId={Number(params.id)} />
       <ActivitiesTab trackableType="Contact" recordId={Number(params.id)} />
+      
+      <NurtureEnrollmentModal 
+        isOpen={isNurtureModalOpen} 
+        onClose={() => setIsNurtureModalOpen(false)} 
+        contactId={Number(params.id)} 
+        defaultName={`${data.firstName} ${data.lastName || ""}`.trim()} 
+      />
     </div>
   );
 };

@@ -16,7 +16,9 @@ export class EmailService {
     this.senderName =
       configService.get<string>('AWS_SES_FROM_NAME') || 'Rhinover';
 
-    this.logger.log(`Email service initialized with sender: ${this.senderName} <${this.senderEmail}>`);
+    this.logger.log(
+      `Email service initialized with sender: ${this.senderName} <${this.senderEmail}>`,
+    );
   }
 
   async sendEmail(to: string, subject: string, body: string) {

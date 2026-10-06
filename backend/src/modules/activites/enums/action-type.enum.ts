@@ -11,4 +11,8 @@ export enum ActionType {
   ASSIGN = 'Assign',
   REMOVE = 'Remove',
   MOVE = 'Move',
+  ENROLL = 'Enroll',
+  SNOOZE = 'Snooze',
+  COMPLETE = 'Complete',
+  EXIT = 'Exit',
 }

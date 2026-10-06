@@ -31,7 +31,7 @@ export class UserService {
     private readonly emailService: EmailService,
     private readonly dataSource: DataSource,
     private configService: ConfigService,
-  ) { }
+  ) {}
 
   async me(): Promise<any> {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);

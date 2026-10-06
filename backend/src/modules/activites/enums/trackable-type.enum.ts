@@ -8,4 +8,5 @@ export enum TrackableType {
   PIPELINE = 'Pipeline',
   TASK = 'Task',
   USER = 'User',
+  NURTURE_ENROLLMENT = 'NurtureEnrollment',
 }

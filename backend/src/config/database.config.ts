@@ -25,15 +25,25 @@ async function getIamAuthToken(
   const username = configService.get<string>('DB_USERNAME') ?? '';
 
   if (!hostname || !username) {
-    console.error('[DB Config] DB_HOST or DB_USERNAME not configured for IAM auth');
+    console.error(
+      '[DB Config] DB_HOST or DB_USERNAME not configured for IAM auth',
+    );
     return configService.get<string>('DB_PASSWORD') ?? undefined;
   }
 
   try {
-    console.log('[DB Config] Generating IAM auth token...', { region, hostname, port, username });
+    console.log('[DB Config] Generating IAM auth token...', {
+      region,
+      hostname,
+      port,
+      username,
+    });
     const signer = new Signer({ region, hostname, port, username });
     const token = await signer.getAuthToken();
-    console.log('[DB Config] IAM auth token generated successfully, length:', token.length);
+    console.log(
+      '[DB Config] IAM auth token generated successfully, length:',
+      token.length,
+    );
     cachedToken = token;
     tokenExpiry = now + 900000;
     return token;
@@ -47,7 +57,12 @@ export const getTypeOrmConfig = async (
   configService: ConfigService,
 ): Promise<TypeOrmModuleOptions> => {
   const password = await getIamAuthToken(configService);
-  console.log('[DB Config] Final password type:', typeof password, 'length:', password?.length);
+  console.log(
+    '[DB Config] Final password type:',
+    typeof password,
+    'length:',
+    password?.length,
+  );
 
   return {
     type: configService.get<'postgres' | 'mysql'>('DB_TYPE', 'postgres'),

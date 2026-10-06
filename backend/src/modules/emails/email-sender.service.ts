@@ -25,7 +25,7 @@ export class EmailSenderService {
   constructor(
     private readonly accountService: EmailAccountService,
     private readonly configService: ConfigService,
-  ) { }
+  ) {}
 
   async send(
     emailAccount: EmailAccount,

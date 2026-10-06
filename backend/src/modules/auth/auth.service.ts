@@ -39,7 +39,7 @@ export class AuthService {
     private userOtpRepository: Repository<UserOtp>,
     @InjectRepository(OrganizationUser)
     private organizationUserRepository: Repository<OrganizationUser>,
-  ) { }
+  ) {}
 
   async register(register: RegisterDto) {
     let newUser;

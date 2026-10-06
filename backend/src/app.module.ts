@@ -28,6 +28,7 @@ import { AssociationModule } from './modules/associations/association.module';
 import { CustomPropertyModule } from './modules/custom-properties/custom-property.module';
 import { SearchModule } from './modules/search/search.module';
 import { EnquiryModule } from './modules/enquiries/enquiry.module';
+import { NurtureModule } from './modules/nurtures/nurture.module';
 
 @Module({
   imports: [
@@ -61,6 +62,7 @@ import { EnquiryModule } from './modules/enquiries/enquiry.module';
     CustomPropertyModule,
     SearchModule,
     EnquiryModule,
+    NurtureModule,
   ],
   controllers: [AppController],
   providers: [AppService, BaseEntitySubscriber],
