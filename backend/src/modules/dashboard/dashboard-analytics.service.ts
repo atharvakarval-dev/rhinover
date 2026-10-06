@@ -329,7 +329,7 @@ export class DashboardAnalyticsService {
       
       const tasksQb = this.taskRepository.createQueryBuilder('task')
         .where('task.organizationId = :orgId', { orgId })
-        .andWhere('task.ownerId = :userId', { userId: user.id })
+        .andWhere('task.assignedTo = :userId', { userId: user.id })
         .andWhere('task.status = :status', { status: 'Completed' })
         .andWhere('task.updatedAt BETWEEN :start AND :end', { start, end });
       const tasksCompleted = await tasksQb.getCount();
