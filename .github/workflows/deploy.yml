@@ -69,6 +69,9 @@ jobs:
             cd ~/Rhinover
             tar -xzf ~/deploy.tar.gz
             
+            echo "Restoring environment variables..."
+            cp ~/shared/.env ~/Rhinover/backend/.env || echo "No shared .env found!"
+            
             echo "Starting PM2 processes..."
             
             # Start fresh
