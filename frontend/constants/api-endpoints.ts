@@ -28,5 +28,9 @@ export const apiEndpoints = {
   dashboardStats: '/dashboard/stats',
   dashboardNurtureContacts: '/dashboard/nurture-contacts',
   dashboardStaleDeals: '/dashboard/stale-deals',
+  dashboardAnalyticsKpis: '/dashboard/analytics/kpis',
+  dashboardAnalyticsFunnel: '/dashboard/analytics/funnel',
+  dashboardAnalyticsTrends: '/dashboard/analytics/trends',
+  dashboardAnalyticsInsights: '/dashboard/analytics/insights',
   nurture: '/nurture',
 } as const;

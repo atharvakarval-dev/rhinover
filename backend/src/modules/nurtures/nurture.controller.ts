@@ -7,6 +7,7 @@ import {
   Param,
   ParseIntPipe,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { NurtureService } from './nurture.service';
 import { CreateNurtureDto } from './dto/create-nurture.dto';
@@ -14,8 +15,10 @@ import { UpdateNurtureDto } from './dto/update-nurture.dto';
 import { ClsService } from 'nestjs-cls';
 import { CurrentUserContext } from '../../common/interfaces/current-user-context.interface';
 import { Auth } from '../../common/enums/auth.enum';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('nurture')
+@UseGuards(JwtAuthGuard)
 export class NurtureController {
   constructor(
     private readonly nurtureService: NurtureService,

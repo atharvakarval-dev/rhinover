@@ -1,4 +1,4 @@
-﻿import { Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, In, Not, Repository } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
@@ -70,34 +70,48 @@ export class DashboardService {
     return contacts;
   }
 
-  async getStaleDeals() {
+  async getStaleDeals(query?: any) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const thirtyDaysAgo = new Date();
     thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
 
-    const deals = await this.dealRepository
+    const qb = this.dealRepository
       .createQueryBuilder('deal')
       .where('deal.organizationId = :orgId', {
         orgId: currentUser.organizationId,
       })
+      .andWhere('deal.deleted_at IS NULL')
       .andWhere('deal.updatedAt < :date', { date: thirtyDaysAgo })
       .leftJoinAndSelect('deal.stage', 'stage')
       .leftJoinAndSelect('deal.owner', 'owner')
       .orderBy('deal.updatedAt', 'ASC')
-      .take(50)
-      .getMany();
+      .take(50);
+      
+    if (query?.pipelineId) {
+      qb.andWhere('deal.pipelineId = :pipelineId', { pipelineId: query.pipelineId });
+    }
+    if (query?.ownerId) {
+      qb.andWhere('deal.ownerId = :ownerId', { ownerId: query.ownerId });
+    }
 
-    return deals.map((deal) => ({
-      id: deal.id,
-      name: deal.name,
-      amount: deal.amount,
-      currency: deal.currency,
-      stageName: deal.stage?.name ?? null,
-      ownerName: deal.owner
-        ? `${deal.owner.firstName} ${deal.owner.lastName || ''}`
-        : null,
-      updatedAt: deal.updatedAt,
-    }));
+    const deals = await qb.getMany();
+    const now = new Date();
+
+    return deals.map((deal) => {
+      const daysInactive = Math.floor((now.getTime() - deal.updatedAt.getTime()) / (1000 * 3600 * 24));
+      return {
+        id: deal.id,
+        name: deal.name,
+        amount: deal.amount,
+        currency: deal.currency,
+        stageName: deal.stage?.name ?? null,
+        ownerName: deal.owner
+          ? `${deal.owner.firstName} ${deal.owner.lastName || ''}`
+          : null,
+        updatedAt: deal.updatedAt,
+        daysInactive,
+      };
+    });
   }
 
   private async getOpenDealsCount(orgId: number): Promise<number> {

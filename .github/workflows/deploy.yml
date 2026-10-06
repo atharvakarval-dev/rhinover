@@ -60,14 +60,16 @@ jobs:
           command_timeout: 30m
           script: |
             set -e
+            echo "Stopping old PM2 processes..."
+            pm2 delete all || true
+            
             echo "Unpacking new code..."
+            rm -rf ~/Rhinover
             mkdir -p ~/Rhinover
             cd ~/Rhinover
             tar -xzf ~/deploy.tar.gz
             
             echo "Starting PM2 processes..."
-            # Delete all old PM2 processes to ensure no orphaned processes occupy ports
-            pm2 delete all || true
             
             # Start fresh
             pm2 start backend/ecosystem.config.js --name "rhinover-backend" || true
