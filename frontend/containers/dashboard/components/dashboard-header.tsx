@@ -12,14 +12,14 @@ interface DashboardHeaderProps {
 
 export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ filters, onFilterChange }) => {
   return (
-    <div className="flex flex-col md:flex-row items-center justify-between mb-6 space-y-4 md:space-y-0 md:space-x-4 p-4 bg-card border rounded-md shadow-sm">
-      <div className="flex-1 w-full flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4">
+    <div className="flex flex-col md:flex-row items-center justify-between mb-8 space-y-4 md:space-y-0 md:space-x-6">
+      <div className="flex-1 w-full flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-4 bg-card p-3 rounded-xl border border-border/40 shadow-sm">
         <div className="w-full md:w-1/4">
           <Select
             value={filters.dateRange || 'THIS_WEEK'}
             onValueChange={(val) => onFilterChange({ dateRange: val })}
           >
-            <SelectTrigger>
+            <SelectTrigger className="border-border/30 bg-muted/20 hover:bg-muted/40 transition-colors h-10">
               <SelectValue placeholder="Date Range" />
             </SelectTrigger>
             <SelectContent>
@@ -39,6 +39,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ filters, onFil
             onSelectionChange={(selected: any[]) => onFilterChange({ pipelineId: selected[0]?.value })}
             mode="single"
             allowClear
+            className="border-border/30 bg-muted/20 hover:bg-muted/40 transition-colors h-10"
           />
         </div>
         
@@ -50,6 +51,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ filters, onFil
             onSelectionChange={(selected: any[]) => onFilterChange({ ownerId: selected[0]?.value })}
             mode="single"
             allowClear
+            className="border-border/30 bg-muted/20 hover:bg-muted/40 transition-colors h-10"
           />
         </div>
       </div>

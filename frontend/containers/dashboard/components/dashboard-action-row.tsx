@@ -77,17 +77,20 @@ export const DashboardActionRow: React.FC<DashboardActionRowProps> = ({ filters 
     if (tasks.length === 0) return <Text color="muted" className="p-4 text-center">{emptyMsg}</Text>;
 
     return (
-      <div className="space-y-2 mt-2">
-        {tasks.map(task => (
-          <div key={task.id} className="flex justify-between items-center p-2 rounded-md bg-muted/30 border border-border/50">
+      <div className="space-y-3">
+        {tasks.map((task: any) => (
+          <div key={task.id} className="flex justify-between items-center p-3 rounded-lg border border-border/40 bg-card hover:border-primary/30 hover:shadow-sm transition-all group">
             <div>
-              <Text weight="medium" size="sm" className={updateTask.isPending ? 'opacity-50' : ''}>{task.title}</Text>
-              <Text size="xs" color="muted">{formatDateAndTime(task.dueOn)} • {task.priority}</Text>
+              <Text weight="semibold" size="sm" className={`text-foreground group-hover:text-primary transition-colors ${updateTask.isPending ? 'opacity-50' : ''}`}>{task.title}</Text>
+              <div className="flex items-center space-x-2 text-[11px] text-muted-foreground mt-1">
+                <span className="flex items-center"><CalendarDays className="w-3 h-3 mr-1" />{formatDateAndTime(task.dueOn)}</span>
+                <span className="bg-muted/50 px-1.5 py-0.5 rounded border border-border/30">{task.priority}</span>
+              </div>
             </div>
             <button 
               onClick={() => handleCompleteTask(task.id)}
               disabled={updateTask.isPending}
-              className="text-muted-foreground hover:text-primary transition-colors p-1"
+              className="text-muted-foreground hover:text-success transition-colors p-1.5 rounded-full hover:bg-success/10"
               title="Mark as completed"
             >
               <CheckCircle2 className="w-5 h-5" />
@@ -99,34 +102,33 @@ export const DashboardActionRow: React.FC<DashboardActionRowProps> = ({ filters 
   };
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 mb-6">
+    <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 mb-8">
       {/* Tasks Widget */}
-      <Card className="p-4 flex flex-col h-[350px]">
-        <Text weight="medium" className="mb-4">My Tasks</Text>
-        <div className="flex justify-between items-center mb-4">
-          <Text weight="medium">My Tasks</Text>
-          <div className="flex space-x-2">
+      <Card className="p-0 flex flex-col h-[380px] border-border/40 shadow-sm overflow-hidden">
+        <div className="flex justify-between items-center p-4 border-b border-border/40 bg-muted/10">
+          <Text weight="semibold" className="text-foreground">My Tasks</Text>
+          <div className="flex space-x-1 bg-muted/50 p-1 rounded-md border border-border/30">
             <button 
               onClick={() => setTaskTab('overdue')}
-              className={`text-xs px-2 py-1 rounded-md ${taskTab === 'overdue' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}
+              className={`text-[11px] font-medium px-2.5 py-1 rounded-sm transition-colors ${taskTab === 'overdue' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
             >
-              Overdue ({overdueTasks.length})
+              Overdue <span className={`ml-1 ${overdueTasks.length > 0 ? 'text-destructive' : ''}`}>({overdueTasks.length})</span>
             </button>
             <button 
               onClick={() => setTaskTab('today')}
-              className={`text-xs px-2 py-1 rounded-md ${taskTab === 'today' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}
+              className={`text-[11px] font-medium px-2.5 py-1 rounded-sm transition-colors ${taskTab === 'today' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
             >
-              Today ({todayTasks.length})
+              Today <span className={`ml-1 ${todayTasks.length > 0 ? 'text-primary' : ''}`}>({todayTasks.length})</span>
             </button>
             <button 
               onClick={() => setTaskTab('upcoming')}
-              className={`text-xs px-2 py-1 rounded-md ${taskTab === 'upcoming' ? 'bg-primary text-primary-foreground' : 'bg-muted'}`}
+              className={`text-[11px] font-medium px-2.5 py-1 rounded-sm transition-colors ${taskTab === 'upcoming' ? 'bg-background shadow-sm text-foreground' : 'text-muted-foreground hover:text-foreground'}`}
             >
-              Upcoming
+              Upcoming ({upcomingTasks.length})
             </button>
           </div>
         </div>
-        <div className="flex-1 overflow-auto mt-2">
+        <div className="flex-1 overflow-auto p-4 bg-card/50">
           {taskTab === 'overdue' && renderTaskList(overdueTasks, "No overdue tasks")}
           {taskTab === 'today' && renderTaskList(todayTasks, "No tasks due today")}
           {taskTab === 'upcoming' && renderTaskList(upcomingTasks, "No upcoming tasks")}
@@ -134,73 +136,85 @@ export const DashboardActionRow: React.FC<DashboardActionRowProps> = ({ filters 
       </Card>
 
       {/* Nurture Queue Widget */}
-      <Card className="p-4 flex flex-col h-[350px]">
-        <div className="flex justify-between items-center mb-4">
-          <Text weight="medium">Nurture Queue</Text>
-          <Link href="/dashboard/nurture-queue" className="text-xs text-primary hover:underline">View All</Link>
+      <Card className="p-0 flex flex-col h-[380px] border-border/40 shadow-sm overflow-hidden">
+        <div className="flex justify-between items-center p-4 border-b border-border/40 bg-muted/10">
+          <Text weight="semibold" className="text-foreground">Nurture Queue</Text>
+          <Link href="/nurture-queue" className="text-[11px] font-medium text-primary hover:text-primary/80 transition-colors bg-primary/10 px-2 py-1 rounded-md">View All</Link>
         </div>
-        {nurtureLoading ? (
-          <div className="flex-1 flex justify-center items-center"><Spinner /></div>
-        ) : nurtureError ? (
-          <div className="flex-1 flex items-center justify-center text-destructive"><AlertCircle className="w-4 h-4 mr-2" />Failed to load nurture queue</div>
-        ) : !nurtureData?.items?.length ? (
-          <div className="flex-1 flex items-center justify-center">
-            <Text color="muted">No contacts due for follow-up.</Text>
-          </div>
-        ) : (
-          <div className="space-y-2 flex-1 overflow-auto">
-            {nurtureData.items.map((item: any) => (
-              <div key={item.id} className="flex justify-between items-center p-2 rounded-md bg-muted/30 border border-border/50">
-                <div>
-                  <Link href={`/dashboard/contacts/${item.contact?.id}`} className="hover:underline">
-                    <Text weight="medium" size="sm" className="text-primary">{item.contact?.firstName} {item.contact?.lastName || ''}</Text>
-                  </Link>
-                  <div className="flex items-center space-x-2 text-xs text-muted-foreground mt-0.5">
-                    <span className="flex items-center"><Clock className="w-3 h-3 mr-1" />{item.frequencyDays} days</span>
-                    <span>• {item.touchCount} touches</span>
+        <div className="flex-1 overflow-auto p-4 bg-card/50">
+          {nurtureLoading ? (
+            <div className="h-full flex justify-center items-center"><Spinner /></div>
+          ) : nurtureError ? (
+            <div className="h-full flex items-center justify-center text-destructive"><AlertCircle className="w-5 h-5 mr-2" />Failed to load nurture queue</div>
+          ) : !nurtureData?.items?.length ? (
+            <div className="h-full flex items-center justify-center">
+              <Text color="muted" size="sm">No contacts due for follow-up.</Text>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {nurtureData.items.map((item: any) => (
+                <div key={item.id} className="flex justify-between items-center p-3 rounded-lg border border-border/40 bg-card hover:border-primary/30 hover:shadow-sm transition-all group">
+                  <div>
+                    <Link href={`/contacts/${item.contact?.id}`} className="hover:underline">
+                      <Text weight="semibold" size="sm" className="text-foreground group-hover:text-primary transition-colors">{item.contact?.firstName} {item.contact?.lastName || ''}</Text>
+                    </Link>
+                    <div className="flex items-center space-x-3 text-[11px] text-muted-foreground mt-1">
+                      <span className="flex items-center"><Clock className="w-3 h-3 mr-1" />{item.frequencyDays} days</span>
+                      <span className="flex items-center"><CalendarDays className="w-3 h-3 mr-1" />{item.touchCount} touches</span>
+                    </div>
                   </div>
+                  {item.company && (
+                    <div className="bg-muted/50 px-2 py-1 rounded text-[11px] text-muted-foreground max-w-[100px] truncate border border-border/30">
+                      {item.company.name}
+                    </div>
+                  )}
                 </div>
-                {item.company && (
-                  <Text size="xs" color="muted" className="max-w-[100px] truncate">{item.company.name}</Text>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </Card>
 
       {/* Stale Deals Widget */}
-      <Card className="p-4 flex flex-col h-[350px]">
-        <div className="flex justify-between items-center mb-4">
-          <Text weight="medium">Stale Deals {'>'} 30 Days</Text>
-          <Link href="/dashboard/deals" className="text-xs text-primary hover:underline">View Deals</Link>
+      <Card className="p-0 flex flex-col h-[380px] border-border/40 shadow-sm overflow-hidden">
+        <div className="flex justify-between items-center p-4 border-b border-border/40 bg-muted/10">
+          <div className="flex items-center space-x-2">
+            <Text weight="semibold" className="text-foreground">Stale Deals</Text>
+            <span className="bg-destructive/10 text-destructive text-[10px] font-bold px-1.5 py-0.5 rounded-sm uppercase tracking-wider">{'>'} 30 Days</span>
+          </div>
+          <Link href="/deals" className="text-[11px] font-medium text-primary hover:text-primary/80 transition-colors bg-primary/10 px-2 py-1 rounded-md">View Deals</Link>
         </div>
-        {staleLoading ? (
-          <div className="flex-1 flex justify-center items-center"><Spinner /></div>
-        ) : staleError ? (
-          <div className="flex-1 flex items-center justify-center text-destructive"><AlertCircle className="w-4 h-4 mr-2" />Failed to load stale deals</div>
-        ) : !staleData?.deals?.length ? (
-          <div className="flex-1 flex items-center justify-center">
-            <Text color="muted">No stale deals found.</Text>
-          </div>
-        ) : (
-          <div className="space-y-2 flex-1 overflow-auto">
-            {staleData.deals.map((deal) => (
-              <div key={deal.id} className="flex flex-col p-2 rounded-md bg-muted/30 border border-border/50">
-                <div className="flex justify-between items-start mb-1">
-                  <Link href={`/dashboard/deals/${deal.id}`} className="hover:underline truncate max-w-[180px]">
-                    <Text weight="medium" size="sm" className="text-primary truncate">{deal.name}</Text>
-                  </Link>
-                  <Text weight="medium" size="sm">{formatAmount(deal.amount || 0, deal.currency || 'USD')}</Text>
+        <div className="flex-1 overflow-auto p-4 bg-card/50">
+          {staleLoading ? (
+            <div className="h-full flex justify-center items-center"><Spinner /></div>
+          ) : staleError ? (
+            <div className="h-full flex items-center justify-center text-destructive"><AlertCircle className="w-5 h-5 mr-2" />Failed to load stale deals</div>
+          ) : !staleData?.deals?.length ? (
+            <div className="h-full flex items-center justify-center">
+              <Text color="muted" size="sm">No stale deals found.</Text>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {staleData.deals.map((deal) => (
+                <div key={deal.id} className="flex flex-col p-3 rounded-lg border border-border/40 bg-card hover:border-destructive/30 hover:shadow-sm transition-all group">
+                  <div className="flex justify-between items-start mb-1.5">
+                    <Link href={`/deals/${deal.id}`} className="hover:underline truncate max-w-[180px]">
+                      <Text weight="semibold" size="sm" className="text-foreground group-hover:text-primary transition-colors truncate">{deal.name}</Text>
+                    </Link>
+                    <Text weight="bold" size="sm" className="text-foreground">{formatAmount(deal.amount || 0, deal.currency || 'USD')}</Text>
+                  </div>
+                  <div className="flex justify-between items-center mt-1">
+                    <Text size="xs" color="muted" className="truncate max-w-[150px]">{deal.stageName || 'No Stage'} • {deal.ownerName || 'Unassigned'}</Text>
+                    <div className="flex items-center text-destructive text-[11px] font-medium bg-destructive/5 px-2 py-0.5 rounded border border-destructive/10">
+                      <Clock className="w-3 h-3 mr-1" />
+                      {deal.daysInactive}d idle
+                    </div>
+                  </div>
                 </div>
-                <div className="flex justify-between items-center">
-                  <Text size="xs" color="muted">{deal.stageName || 'No Stage'} • {deal.ownerName || 'Unassigned'}</Text>
-                  <span className="bg-destructive/10 text-destructive border border-destructive/20 rounded-full px-2 py-0.5 text-[10px] font-medium">{deal.daysInactive} days idle</span>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+              ))}
+            </div>
+          )}
+        </div>
       </Card>
     </div>
   );

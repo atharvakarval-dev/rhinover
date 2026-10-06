@@ -21,24 +21,24 @@ export const fetchNurtureContactsService = (): Promise<NurtureContactsResponseTy
 export const fetchStaleDealsService = (
   params?: DashboardAnalyticsQuery
 ): Promise<StaleDealsResponseType> =>
-  handleRequest('get', apiEndpoints.dashboardStaleDeals, { params });
+  handleRequest('get', apiEndpoints.dashboardStaleDeals, params);
 
 export const fetchDashboardKpisService = (
   params?: DashboardAnalyticsQuery
 ): Promise<DashboardKpiResponseType> =>
-  handleRequest('get', apiEndpoints.dashboardAnalyticsKpis, { params });
+  handleRequest('get', apiEndpoints.dashboardAnalyticsKpis, params);
 
 export const fetchDashboardFunnelService = (
   params?: DashboardAnalyticsQuery
 ): Promise<DashboardFunnelResponseType> =>
-  handleRequest('get', apiEndpoints.dashboardAnalyticsFunnel, { params });
+  handleRequest('get', apiEndpoints.dashboardAnalyticsFunnel, params);
 
 export const fetchDashboardTrendsService = (
   params?: DashboardAnalyticsQuery
 ): Promise<DashboardTrendsResponseType> =>
-  handleRequest('get', apiEndpoints.dashboardAnalyticsTrends, { params });
+  handleRequest('get', apiEndpoints.dashboardAnalyticsTrends, params);
 
 export const fetchDashboardInsightsService = (
   params?: DashboardAnalyticsQuery
 ): Promise<DashboardInsightsResponseType> =>
-  handleRequest('get', apiEndpoints.dashboardAnalyticsInsights, { params });
+  handleRequest('get', apiEndpoints.dashboardAnalyticsInsights, params);
