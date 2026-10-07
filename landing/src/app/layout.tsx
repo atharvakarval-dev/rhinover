@@ -1,6 +1,17 @@
 import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
+import { JsonLd } from "@/components/json-ld";
+import {
+  BRAND,
+  DIFFERENTIATOR,
+  ENTITY_DEFINITION,
+  ENTITY_SHORT,
+  LOGO_URL,
+  SITE_URL,
+  TAGLINE,
+  readyToUseCapabilities,
+} from "@/lib/site";
 
 const poppins = Poppins({
   weight: ["300", "400", "500", "600", "700", "800"],
@@ -8,59 +19,70 @@ const poppins = Poppins({
   subsets: ["latin"],
 });
 
+// NOTE: Do not set `alternates.canonical` here. Child routes inherit it, which
+// previously canonicalised every page to "/". Pages set their own via pageMetadata().
 export const metadata: Metadata = {
-  title: "Rhinover | Customizable CRM & Business Operating System",
-  description: "Rhinover is a customizable CRM for growing businesses. Manage leads, contacts, deals, tasks and workflows—or have a CRM built around your business.",
-  metadataBase: new URL("https://rhinover.com"),
-  alternates: {
-    canonical: "/",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: "Rhinover | Customizable CRM & Business Operating System",
+    template: "%s | Rhinover",
   },
+  description:
+    "Rhinover is a customizable CRM for growing businesses. Manage leads, contacts, deals and follow-ups, or have a CRM built around the way your business works.",
+  applicationName: BRAND,
+  robots: { index: true, follow: true },
+  openGraph: { type: "website", siteName: BRAND, locale: "en_US" },
+  twitter: { card: "summary_large_image" },
+};
+
+const organizationGraph = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: BRAND,
+      url: SITE_URL,
+      logo: { "@type": "ImageObject", url: LOGO_URL },
+      slogan: TAGLINE,
+      description: ENTITY_SHORT,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: BRAND,
+      description: ENTITY_SHORT,
+      inLanguage: "en",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": `${SITE_URL}/#software`,
+      name: BRAND,
+      url: SITE_URL,
+      applicationCategory: "BusinessApplication",
+      applicationSubCategory: "Customer relationship management (CRM)",
+      operatingSystem: "Web browser",
+      description: `${ENTITY_DEFINITION} ${DIFFERENTIATOR}`,
+      featureList: [...readyToUseCapabilities],
+      publisher: { "@id": `${SITE_URL}/#organization` },
+      offers: {
+        "@type": "Offer",
+        name: "Free ready-to-use CRM",
+        price: "0",
+        priceCurrency: "USD",
+        url: `${SITE_URL}/register`,
+      },
+    },
+  ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="en"
-      className={`${poppins.variable} font-sans h-full antialiased`}
-    >
+    <html lang="en" className={`${poppins.variable} font-sans h-full antialiased`}>
       <body className="min-h-full flex flex-col">
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@graph": [
-                {
-                  "@type": "Organization",
-                  "@id": "https://rhinover.com/#organization",
-                  "name": "Rhinover",
-                  "url": "https://rhinover.com",
-                  "logo": "https://rhinover.com/icon.png",
-                  "description": "Rhinover is a customizable CRM and business operating system for growing businesses.",
-                  "sameAs": []
-                },
-                {
-                  "@type": "WebSite",
-                  "@id": "https://rhinover.com/#website",
-                  "url": "https://rhinover.com",
-                  "name": "Rhinover",
-                  "publisher": {
-                    "@id": "https://rhinover.com/#organization"
-                  }
-                },
-                {
-                  "@type": "SoftwareApplication",
-                  "@id": "https://rhinover.com/#software",
-                  "name": "Rhinover",
-                  "applicationCategory": "BusinessApplication",
-                  "operatingSystem": "Web",
-                  "description": "Customizable CRM and business operating system.",
-                  "url": "https://rhinover.com"
-                }
-              ]
-            }).replace(/</g, "\\u003c"),
-          }}
-        />
+        <JsonLd data={organizationGraph} />
         {children}
       </body>
     </html>

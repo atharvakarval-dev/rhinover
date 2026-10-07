@@ -172,14 +172,12 @@ export const Hero = () => (
       <div className="relative z-10 mx-auto min-w-0 w-full max-w-[540px] min-[1400px]:mx-0">
         <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#74806e] sm:text-[11px]"><span className="h-px w-8 bg-[#a45a3c]" />Rhinover — The System Behind Your Growth</p>
         <h1 className="mt-6 max-w-[500px] text-[clamp(2.25rem,6.2vw,4rem)] font-medium leading-[1.02] tracking-[-.06em] text-[#12342b]">A customizable CRM and business operating system.</h1>
-        <div className="mt-6 space-y-4 text-[14px] leading-7 text-[#5d6b5d] sm:text-base">
-          <p>Rhinover is a customizable CRM and business operating system for growing businesses. It brings leads, contacts, companies, deals, tasks, meetings, quotes and workflows into one connected system.</p>
-          <p>Unlike rigid CRM software, Rhinover can be configured around the way a business works. Businesses can start with the ready-to-use CRM for free, or work with Rhinover to build custom modules, workflows, integrations and automations around their specific processes.</p>
-          <p>Rhinover supports configurable pipelines, custom properties, workflow automation, reporting, integrations and custom CRM implementations.</p>
-        </div>
+        <p className="mt-6 max-w-[480px] text-[15px] leading-[1.7] text-[#5d6b5d] sm:text-[17px]">
+          Bring leads, deals, and daily workflows into one connected system. Start with the free CRM, or work with us to shape a custom workspace around your specific process.
+        </p>
         <div className="mt-7 flex flex-col gap-3 min-[430px]:flex-row min-[430px]:flex-wrap">
-          <Link href="/register" className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#123e34] px-6 text-[12px] font-semibold text-white transition hover:bg-[#1b5144] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#a5bd91]/60">Start with a flexible CRM <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" /></Link>
-          <Link href="/onboarding" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#b8c2b4] px-5 text-[12px] font-medium text-[#284639] transition hover:bg-white/70">Build your custom CRM <ChevronRight size={14} /></Link>
+          <Link href="/register" className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#123e34] px-6 text-[12px] font-semibold text-white transition hover:bg-[#1b5144] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#a5bd91]/60">Start with the free CRM <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" /></Link>
+          <Link href="/onboarding" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#b8c2b4] px-5 text-[12px] font-medium text-[#284639] transition hover:bg-white/70">Explore a custom build <ChevronRight size={14} /></Link>
         </div>
         <div className="mt-8 border-l-2 border-[#c77b59] pl-4">
           <p className="max-w-[350px] font-serif text-[15px] italic leading-6 text-[#586653]">Maya's team needs one more week. Check in after their Friday review.</p>
