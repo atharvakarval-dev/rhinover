@@ -40,7 +40,7 @@ export function CapabilitiesSection() {
     <section className="bg-white px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
       <div className="mx-auto max-w-[1220px]">
         <div className="mb-12 md:mb-16">
-          <p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#71886e] sm:text-[11px]">Everything you need</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#505f52] sm:text-[11px]">Everything you need</p>
           <h2 className="mt-3 max-w-[630px] text-[clamp(2rem,4.8vw,3.5rem)] font-medium leading-[1.03] tracking-[-.05em] text-[#12342b]">A system designed for flexibility.</h2>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 sm:gap-8 lg:gap-10">
@@ -51,7 +51,7 @@ export function CapabilitiesSection() {
               </span>
               <div className="mt-2">
                 <h3 className="text-[16px] font-semibold text-[#163e39]">{cap.title}</h3>
-                <p className="mt-2 text-[13px] leading-6 text-[#63736a]">{cap.description}</p>
+                <p className="mt-2 text-[13px] leading-6 text-[#505f52]">{cap.description}</p>
               </div>
             </article>
           ))}

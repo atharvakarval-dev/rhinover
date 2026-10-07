@@ -111,12 +111,12 @@ export default function OnboardingPage() {
 
       <main className="mx-auto grid w-full max-w-[1400px] items-start gap-10 px-5 pb-14 pt-7 sm:px-9 sm:pt-10 md:px-12 lg:grid-cols-[.9fr_1.1fr] lg:items-center lg:gap-14 lg:px-14 lg:pb-20 lg:pt-12">
         <section className="order-2 mx-auto w-full max-w-[540px] lg:order-1 lg:mx-0 lg:pb-8">
-          <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#74806e] sm:text-[11px]">
-            <span className="h-px w-8 bg-[#a45a3c]" />
+          <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#505f52] sm:text-[11px]">
+            <span className="h-px w-8 bg-[#8a4b32]" />
             A CRM for the human side of sales
           </p>
           <h1 className="mt-5 max-w-[520px] text-[clamp(2.4rem,4vw,3.8rem)] font-medium leading-[1.04] tracking-[-.055em] text-[#12342b]">
-            Let’s make your next step <span className="font-serif font-normal italic text-[#a45a3c]">clear.</span>
+            Let’s make your next step <span className="font-serif font-normal italic text-[#8a4b32]">clear.</span>
           </h1>
           <p className="mt-5 max-w-[440px] text-sm leading-7 text-[#5d6b5d] sm:text-base">
             Tell us a little about your team. We’ll help you find a setup that keeps every relationship and next step in view.
@@ -138,10 +138,10 @@ export default function OnboardingPage() {
           </div>
 
           <div className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 border-t border-[#dfe1d8] pt-5 text-xs text-[#526553] sm:text-sm">
-            <a className="inline-flex items-center gap-2 font-medium transition hover:text-[#a45a3c]" href="tel:+919518377949">
+            <a className="inline-flex items-center gap-2 font-medium transition hover:text-[#8a4b32]" href="tel:+919518377949">
               <Phone size={14} aria-hidden="true" /> +91 95183 77949
             </a>
-            <a className="inline-flex items-center gap-2 font-medium transition hover:text-[#a45a3c]" href="mailto:support@rhinover.com">
+            <a className="inline-flex items-center gap-2 font-medium transition hover:text-[#8a4b32]" href="mailto:support@rhinover.com">
               <Mail size={14} aria-hidden="true" /> support@rhinover.com
             </a>
           </div>
@@ -156,7 +156,7 @@ export default function OnboardingPage() {
           </div>
           {step < 2 && (
             <div className="flex items-center justify-between border-b border-[#e8e9e2] px-6 py-4 sm:px-8">
-              <span className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#74806e]">
+              <span className="text-[10px] font-semibold uppercase tracking-[.16em] text-[#505f52]">
                 Step {step + 1} <span className="px-1 text-[#b3b7ac]">/</span> 2
               </span>
               <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#879080]">
@@ -179,11 +179,11 @@ export default function OnboardingPage() {
 
               <div className="mt-6 grid gap-x-5 gap-y-5 sm:grid-cols-2">
                 <label className={labelClass}>
-                  Your name <span className="text-[#a45a3c]">*</span>
+                  Your name <span className="text-[#8a4b32]">*</span>
                   <input className={fieldClass} autoComplete="name" required value={enquiry.name} onChange={(event) => update("name", event.target.value)} placeholder="e.g. Priya Sharma" />
                 </label>
                 <label className={labelClass}>
-                  Work email <span className="text-[#a45a3c]">*</span>
+                  Work email <span className="text-[#8a4b32]">*</span>
                   <input className={fieldClass} type="email" autoComplete="email" required value={enquiry.email} onChange={(event) => update("email", event.target.value)} placeholder="you@company.com" />
                 </label>
                 <label className={labelClass}>
@@ -197,7 +197,7 @@ export default function OnboardingPage() {
               </div>
 
               <div className="mt-7 flex items-center justify-between border-t border-[#e8e9e2] pt-5">
-                <span className="text-[11px] text-[#879080]"><span className="text-[#a45a3c]">*</span> Required</span>
+                <span className="text-[11px] text-[#879080]"><span className="text-[#8a4b32]">*</span> Required</span>
                 <button type="submit" disabled={!stepOneValid} className={primaryButtonClass}>
                   Continue <ArrowRight size={15} aria-hidden="true" />
                 </button>
@@ -284,7 +284,7 @@ export default function OnboardingPage() {
               <p className="mx-auto mt-3 max-w-md text-sm leading-7 text-[#697568] sm:text-base">
                 Thanks, {enquiry.name.split(" ")[0]}. Your enquiry is with our team. We’ll be in touch soon to talk through what you need.
               </p>
-              <p className="mt-6 text-sm text-[#697568]">Need us sooner? <a className="font-medium text-[#315c42] hover:text-[#a45a3c]" href="tel:+919518377949">Call +91 95183 77949</a></p>
+              <p className="mt-6 text-sm text-[#697568]">Need us sooner? <a className="font-medium text-[#315c42] hover:text-[#8a4b32]" href="tel:+919518377949">Call +91 95183 77949</a></p>
               <Link href="/" className="mt-8 inline-flex min-h-11 items-center gap-1 rounded-full border border-[#b8c2b4] px-5 text-sm font-medium text-[#284639] transition hover:bg-white/70 focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#a5bd91]/60">
                 Back to Rhinover <ChevronRight size={14} aria-hidden="true" />
               </Link>

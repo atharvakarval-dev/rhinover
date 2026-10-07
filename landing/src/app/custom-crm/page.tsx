@@ -80,7 +80,7 @@ export default function CustomCRMPage() {
           <div className="grid md:grid-cols-2 gap-8 lg:gap-12">
             <div className="border border-[#e1e3d9] bg-[#fbfaf5] p-8 sm:p-10 rounded-xl relative overflow-hidden group">
               <div className="absolute top-0 right-0 p-6 opacity-10"><Database size={100} /></div>
-              <h3 className="text-[12px] font-semibold uppercase tracking-[.15em] text-[#a45a3c] mb-6">Standard CRM</h3>
+              <h3 className="text-[12px] font-semibold uppercase tracking-[.15em] text-[#8a4b32] mb-6">Standard CRM</h3>
               
               <div className="space-y-3 relative z-10">
                 <div className="bg-white border border-[#e1e3d9] p-4 rounded-lg shadow-sm flex items-center justify-between opacity-80">
@@ -92,7 +92,7 @@ export default function CustomCRMPage() {
                 <div className="bg-white border border-[#e1e3d9] p-4 rounded-lg shadow-sm flex items-center justify-between opacity-80">
                   <span className="font-medium text-[#12342b]">Deals</span>
                 </div>
-                <div className="border border-dashed border-[#a45a3c]/30 p-4 rounded-lg flex items-center justify-center bg-[#fdf0e9]/50">
+                <div className="border border-dashed border-[#8a4b32]/30 p-4 rounded-lg flex items-center justify-center bg-[#fdf0e9]/50">
                   <span className="text-[13px] text-[#863d1c] font-medium text-center">Where do properties, vehicles, or courses go?</span>
                 </div>
               </div>

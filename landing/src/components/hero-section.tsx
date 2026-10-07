@@ -36,7 +36,7 @@ function DealCard({ deal, onMove, onStageChange, canDrag }: { deal: SampleDeal; 
   const won = deal.stageIndex === stages.length - 1;
 
   return (
-    <motion.article
+    <motion.div
       layout
       layoutId={`rhinover-deal-${deal.id}`}
       drag={canDrag ? "x" : false}
@@ -63,16 +63,16 @@ function DealCard({ deal, onMove, onStageChange, canDrag }: { deal: SampleDeal; 
         <span className={`grid size-7 shrink-0 place-items-center rounded-sm text-[8px] font-semibold tracking-wide sm:size-8 sm:text-[9px] ${deal.tint}`}>{deal.initials}</span>
         <div className="min-w-0 flex-1 pt-0.5">
           <h4 className="truncate text-[10px] font-semibold tracking-[-.01em] text-[#19372f] sm:text-[11px]">{deal.name}</h4>
-          <p className="mt-0.5 truncate text-[8px] text-[#929b91]">{won ? "Closed won" : "Sample opportunity"}</p>
+          <p className="mt-0.5 truncate text-[8px] text-[#505f52]">{won ? "Closed won" : "Sample opportunity"}</p>
         </div>
         {won ? <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#e6efe0] text-[#5d8157]"><Check size={11}/></span> : <span aria-hidden="true" className="-mr-1 -mt-1 grid size-5 shrink-0 place-items-center text-[#9aa39a]"><GripVertical size={13}/></span>}
       </div>
       <div className="mt-2.5 flex items-end justify-between gap-1.5 border-t border-[#f0f1ec] pt-2">
-        <div className="min-w-0"><p className="text-[7px] uppercase tracking-[.1em] text-[#9aa198] sm:text-[8px]">Deal value</p><p className="mt-0.5 truncate text-[11px] font-semibold tracking-[-.02em] text-[#203d33] sm:text-xs">{deal.amount}</p></div>
+        <div className="min-w-0"><p className="text-[7px] uppercase tracking-[.1em] text-[#505f52] sm:text-[8px]">Deal value</p><p className="mt-0.5 truncate text-[11px] font-semibold tracking-[-.02em] text-[#203d33] sm:text-xs">{deal.amount}</p></div>
         <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-1 text-[7px] font-medium sm:px-2 sm:text-[8px] ${deal.priority === "High" ? "bg-[#fff0e8] text-[#a95635]" : "bg-[#eef3e9] text-[#54704d]"}`}><span className={`size-1 rounded-full ${deal.priority === "High" ? "bg-[#ca704d]" : "bg-[#72906a]"}`}/>{deal.priority}</span>
       </div>
-      <div className="mt-2 flex items-center gap-1 text-[8px] text-[#778279]"><CalendarDays size={10} className="shrink-0"/><span>Close {deal.close}</span></div>
-    </motion.article>
+      <div className="mt-2 flex items-center gap-1 text-[8px] text-[#505f52]"><CalendarDays size={10} className="shrink-0"/><span>Close {deal.close}</span></div>
+    </motion.div>
   );
 }
 
@@ -119,7 +119,7 @@ function PipelinePreview() {
           <div className="flex items-center justify-between gap-2">
             <div className="flex min-w-0 items-center gap-2 sm:gap-2.5">
               <div className="grid size-7 shrink-0 place-items-center rounded-sm bg-[#103d34] text-white sm:size-8"><CircleDot size={14} strokeWidth={1.7}/></div>
-              <div className="min-w-0"><p className="text-[8px] font-medium uppercase tracking-[.13em] text-[#8d978e] sm:text-[9px]">Sales workspace</p><h2 className="mt-0.5 truncate text-[12px] font-semibold tracking-[-.025em] text-[#17382e] sm:text-sm">The default pipeline</h2></div>
+              <div className="min-w-0"><p className="text-[8px] font-medium uppercase tracking-[.13em] text-[#505f52] sm:text-[9px]">Sales workspace</p><h2 className="mt-0.5 truncate text-[12px] font-semibold tracking-[-.025em] text-[#17382e] sm:text-sm">The default pipeline</h2></div>
             </div>
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
               <span aria-hidden="true" className="grid size-6 place-items-center rounded-sm border border-[#e7eae3] bg-white text-[#6f7b70] sm:size-7"><Search size={11}/></span>
@@ -129,7 +129,7 @@ function PipelinePreview() {
           </div>
 
           <div className="mt-2.5 flex items-center justify-between gap-2 rounded-sm border border-[#e5e9df] bg-white px-2.5 py-1.5 sm:mt-3 sm:px-3 sm:py-2">
-            <div className="min-w-0"><p className="text-[7px] uppercase tracking-[.12em] text-[#98a096] sm:text-[8px]">Pipeline</p><p className="mt-0.5 truncate text-[9px] font-medium text-[#314c3c] sm:text-[10px]">Default pipeline <ChevronRight className="ml-0.5 inline size-3 text-[#8d9b8d]"/></p></div>
+            <div className="min-w-0"><p className="text-[7px] uppercase tracking-[.12em] text-[#505f52] sm:text-[8px]">Pipeline</p><p className="mt-0.5 truncate text-[9px] font-medium text-[#314c3c] sm:text-[10px]">Default pipeline <ChevronRight className="ml-0.5 inline size-3 text-[#8d9b8d]"/></p></div>
             <span className="shrink-0 rounded-full bg-[#f0f3eb] px-2 py-1 text-[7px] font-medium text-[#657960] sm:text-[8px]">{deals.length} sample deals</span>
           </div>
 
@@ -170,8 +170,8 @@ export const Hero = () => (
   <section id="product" className="relative overflow-hidden bg-[#f4f1e8] pt-[80px] text-[#17372d]">
     <div className="mx-auto grid min-w-0 grid-cols-1 max-w-[1400px] items-center gap-14 px-5 pb-20 pt-12 sm:px-9 sm:pb-24 sm:pt-16 md:px-12 xl:min-h-[680px] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] xl:gap-16 xl:px-14 xl:py-20">
       <div className="relative z-10 mx-auto min-w-0 w-full max-w-[620px] xl:mx-0">
-        <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#74806e] sm:text-[11px]">
-          <span className="h-px w-8 bg-[#a45a3c]" />
+        <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#505f52] sm:text-[11px]">
+          <span className="h-px w-8 bg-[#8a4b32]" />
           Rhinover — The System Behind Your Growth
         </p>
         <h1 className="mt-6 text-[clamp(2.5rem,6.2vw,4.5rem)] font-medium leading-[1.02] tracking-[-.06em] text-[#12342b] [text-wrap:balance]">
@@ -196,7 +196,7 @@ export const Hero = () => (
           <div className="absolute -inset-4 rounded-xl bg-gradient-to-tr from-[#dbe8d0]/30 to-[#fff0e8]/30 blur-2xl opacity-70 pointer-events-none" />
           
           <div className="mb-4 flex items-center justify-between gap-3 px-1 relative z-10">
-            <p className="text-[9px] font-semibold uppercase tracking-[.14em] text-[#74806e] sm:text-[10px]">
+            <p className="text-[9px] font-semibold uppercase tracking-[.14em] text-[#505f52] sm:text-[10px]">
               A clearer view of what comes next
             </p>
             <span className="inline-flex shrink-0 items-center gap-1.5 text-[8px] font-medium uppercase tracking-[.1em] text-[#788373]">
@@ -210,7 +210,7 @@ export const Hero = () => (
           
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1 text-[9px] text-[#7a8375] relative z-10">
             <span>One shared view, from first conversation to close.</span>
-            <a href="#solutions" className="inline-flex items-center gap-1 font-medium text-[#315c42] transition hover:text-[#a45a3c]">
+            <a href="#solutions" className="inline-flex items-center gap-1 font-medium text-[#315c42] transition hover:text-[#8a4b32]">
               See how it works <ArrowRight size={11} />
             </a>
           </div>

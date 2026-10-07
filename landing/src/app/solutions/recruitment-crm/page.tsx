@@ -33,8 +33,8 @@ export default function RecruitmentCRMPage() {
       <section className="pt-[120px] pb-20 px-5 sm:px-8 lg:px-12 relative overflow-hidden bg-[#f4f1e8]">
         <div className="max-w-[1220px] mx-auto grid lg:grid-cols-[1.1fr_0.9fr] gap-12 lg:gap-16 items-center">
           <div>
-            <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#74806e] sm:text-[11px] mb-6">
-              <span className="h-px w-8 bg-[#a45a3c]" />
+            <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#505f52] sm:text-[11px] mb-6">
+              <span className="h-px w-8 bg-[#8a4b32]" />
               Industry Solution
             </p>
             <h1 className="text-[clamp(2.5rem,6.5vw,4.5rem)] font-medium leading-[1.02] tracking-[-.06em] text-[#12342b] mb-6 [text-wrap:balance]">
@@ -54,7 +54,7 @@ export default function RecruitmentCRMPage() {
           </div>
 
           <div className="bg-white border border-[#e1e3d9] rounded-xl p-8 shadow-xl shadow-[#12342b]/[0.03]">
-            <h3 className="text-[12px] font-semibold uppercase tracking-[.15em] text-[#74806e] mb-6">Key Capabilities for Recruiters</h3>
+            <h3 className="text-[12px] font-semibold uppercase tracking-[.15em] text-[#505f52] mb-6">Key Capabilities for Recruiters</h3>
             <div className="grid gap-6">
               {capabilities.map((cap, i) => (
                 <div key={i} className="flex gap-4 items-start">
@@ -91,12 +91,12 @@ export default function RecruitmentCRMPage() {
               <div className="p-4 sm:p-6">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-[9px] font-medium uppercase tracking-[.13em] text-[#939d91]">Frontend Engineer</p>
+                    <p className="text-[9px] font-medium uppercase tracking-[.13em] text-[#505f52]">Frontend Engineer</p>
                     <h3 className="mt-1 text-base font-semibold leading-snug tracking-[-.025em] text-[#17372d] sm:text-xl">Arjun Mehta</h3>
-                    <p className="mt-1 text-[10px] text-[#889287] sm:text-xs">Tech Placements <ChevronRight className="mx-0.5 inline size-3"/> Technical Round 2</p>
+                    <p className="mt-1 text-[10px] text-[#505f52] sm:text-xs">Tech Placements <ChevronRight className="mx-0.5 inline size-3"/> Technical Round 2</p>
                   </div>
                   <div className="shrink-0 rounded-xl bg-[#f3f5ef] px-3 py-2.5 sm:px-4">
-                    <p className="text-[8px] uppercase tracking-[.12em] text-[#8c9788]">Expected CTC</p>
+                    <p className="text-[8px] uppercase tracking-[.12em] text-[#505f52]">Expected CTC</p>
                     <p className="mt-0.5 text-sm font-semibold text-[#284837] sm:text-base">$125,000</p>
                   </div>
                 </div>
@@ -110,15 +110,15 @@ export default function RecruitmentCRMPage() {
                 <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-3">
                   {[["NOTICE PERIOD","4 Weeks"],["WILLING TO RELOCATE","Yes (Remote)"],["SOURCE","LinkedIn"],["RECRUITER","Sarah"]].map(([label,value])=>
                     <div key={label} className="min-w-0 rounded-sm border border-[#ecefe9] p-2.5 sm:p-3">
-                      <p className="text-[8px] font-medium tracking-[.1em] text-[#98a095]">{label}</p>
+                      <p className="text-[8px] font-medium tracking-[.1em] text-[#505f52]">{label}</p>
                       <p className="mt-1 truncate text-[10px] font-medium text-[#3b5745] sm:text-[11px]">{value}</p>
                     </div>
                   )}
                 </div>
                 <div className="mt-4 rounded-sm border border-[#e5eade] bg-[#f7f8f2] p-3 sm:p-4">
                   <div className="flex items-center justify-between gap-2">
-                    <p className="text-[8px] font-semibold uppercase tracking-[.12em] text-[#778777]">Next step</p>
-                    <span className="inline-flex shrink-0 items-center gap-1 text-[8px] text-[#7e8d7c]"><CalendarDays size={10}/> Thursday, 2pm</span>
+                    <p className="text-[8px] font-semibold uppercase tracking-[.12em] text-[#505f52]">Next step</p>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-[8px] text-[#505f52]"><CalendarDays size={10}/> Thursday, 2pm</span>
                   </div>
                   <p className="mt-1.5 text-[11px] font-medium text-[#244334] sm:text-xs">System Design Interview w/ Hiring Manager</p>
                 </div>
@@ -127,7 +127,7 @@ export default function RecruitmentCRMPage() {
                     <span className="grid size-7 shrink-0 place-items-center rounded-full bg-[#f0e4d9] text-[8px] font-semibold text-[#805b45]">AM</span>
                     <div className="min-w-0">
                       <p className="truncate text-[9px] font-medium text-[#435847]">arjun.m@example.com</p>
-                      <p className="truncate text-[8px] text-[#939b91]">Attached Resume.pdf</p>
+                      <p className="truncate text-[8px] text-[#505f52]">Attached Resume.pdf</p>
                     </div>
                   </div>
                   <div className="flex shrink-0 items-center gap-1.5 text-[#879185]">
@@ -139,7 +139,7 @@ export default function RecruitmentCRMPage() {
           </div>
 
           <div className="order-1 lg:order-2">
-            <p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#71886e] sm:text-[11px]">More than a CRM</p>
+            <p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#505f52] sm:text-[11px]">More than a CRM</p>
             <h2 className="mt-4 max-w-[520px] text-[clamp(2.15rem,5vw,3.8rem)] font-medium leading-[1.03] tracking-[-.055em] text-[#12342b]">
               Your hiring data, perfectly structured.
             </h2>
@@ -153,10 +153,10 @@ export default function RecruitmentCRMPage() {
                 ["03","All Context in One Place","Keep resumes, interview feedback, and emails linked to the candidate."],
               ].map(([number,title,description])=>
                 <div key={number} className="flex gap-3 border-t border-[#e3e7de] pt-3.5">
-                  <span className="pt-0.5 text-[9px] font-semibold tracking-[.12em] text-[#93a08e]">{number}</span>
+                  <span className="pt-0.5 text-[9px] font-semibold tracking-[.12em] text-[#505f52]">{number}</span>
                   <div>
                     <h3 className="text-[12px] font-semibold text-[#294638] sm:text-[13px]">{title}</h3>
-                    <p className="mt-1 max-w-[390px] text-[11px] leading-5 text-[#7b867b] sm:text-xs">{description}</p>
+                    <p className="mt-1 max-w-[390px] text-[11px] leading-5 text-[#505f52] sm:text-xs">{description}</p>
                   </div>
                 </div>
               )}

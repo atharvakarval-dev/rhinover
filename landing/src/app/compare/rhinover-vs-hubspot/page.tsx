@@ -33,10 +33,10 @@ export default function CompareHubSpotPage() {
       {/* Hero Section */}
       <section className="pt-[120px] pb-20 px-5 sm:px-8 lg:px-12 relative overflow-hidden bg-[#f4f1e8]">
         <div className="max-w-[1220px] mx-auto text-center">
-          <p className="flex items-center justify-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#74806e] sm:text-[11px] mb-6">
-            <span className="h-px w-8 bg-[#a45a3c]" />
+          <p className="flex items-center justify-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#505f52] sm:text-[11px] mb-6">
+            <span className="h-px w-8 bg-[#8a4b32]" />
             Comparison Guide
-            <span className="h-px w-8 bg-[#a45a3c]" />
+            <span className="h-px w-8 bg-[#8a4b32]" />
           </p>
           <h1 className="text-[clamp(2.5rem,6.5vw,4.5rem)] font-medium leading-[1.02] tracking-[-.06em] text-[#12342b] mb-6 [text-wrap:balance]">
             Rhinover vs HubSpot.

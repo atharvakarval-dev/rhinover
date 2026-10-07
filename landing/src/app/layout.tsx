@@ -18,6 +18,7 @@ const poppins = Poppins({
   weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-sans",
   subsets: ["latin"],
+  display: "swap",
 });
 
 // NOTE: Do not set `alternates.canonical` here. Child routes inherit it, which

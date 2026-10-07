@@ -23,10 +23,10 @@ export default function AboutPage() {
       {/* Hero Section */}
       <section className="bg-[#f4f1e8] pt-[120px] pb-24 px-5 sm:px-8 lg:px-12 border-b border-[#e1e3d9]">
         <div className="max-w-[1000px] mx-auto text-center">
-          <p className="flex items-center justify-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#74806e] sm:text-[11px] mb-6">
-            <span className="h-px w-8 bg-[#a45a3c]" />
+          <p className="flex items-center justify-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#505f52] sm:text-[11px] mb-6">
+            <span className="h-px w-8 bg-[#8a4b32]" />
             Company
-            <span className="h-px w-8 bg-[#a45a3c]" />
+            <span className="h-px w-8 bg-[#8a4b32]" />
           </p>
           <h1 className="text-[clamp(2.5rem,6.5vw,4.5rem)] font-medium leading-[1.02] tracking-[-.06em] text-[#12342b] mb-6">
             About Rhinover.
