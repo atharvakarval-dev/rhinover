@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Poppins } from "next/font/google";
 import "./globals.css";
 import { JsonLd } from "@/components/json-ld";
+import { Analytics } from "@/components/analytics";
 import {
   BRAND,
   DIFFERENTIATOR,
@@ -33,6 +34,12 @@ export const metadata: Metadata = {
   robots: { index: true, follow: true },
   openGraph: { type: "website", siteName: BRAND, locale: "en_US" },
   twitter: { card: "summary_large_image" },
+  verification: {
+    google: process.env.NEXT_PUBLIC_GSC_VERIFICATION || "YOUR_GSC_VERIFICATION_CODE",
+    other: {
+      "msvalidate.01": process.env.NEXT_PUBLIC_BING_VERIFICATION || "YOUR_BING_VERIFICATION_CODE",
+    },
+  },
 };
 
 const organizationGraph = {
@@ -84,6 +91,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full flex flex-col">
         <JsonLd data={organizationGraph} />
         {children}
+        <Analytics />
       </body>
     </html>
   );

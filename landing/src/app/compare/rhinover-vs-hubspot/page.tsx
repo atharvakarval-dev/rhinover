@@ -1,72 +1,91 @@
-import { Metadata } from "next";
 import { Navbar, Footer, CTA } from "@/components/layout-components";
+import { pageMetadata, breadcrumbJsonLd } from "@/lib/seo";
+import { JsonLd } from "@/components/json-ld";
+import { Check, X, ArrowRight, ChevronRight, CheckCircle2 } from "lucide-react";
+import Link from "next/link";
 
-export const metadata: Metadata = {
-  title: "Rhinover vs HubSpot: Which CRM fits a customizable business workflow?",
-  description: "An honest comparison of Rhinover and HubSpot for businesses needing custom workflows, self-service, and tailored implementations.",
-};
+export const metadata = pageMetadata({
+  title: "Rhinover vs HubSpot",
+  description: "An honest comparison of Rhinover and HubSpot for growing businesses. Understand which CRM fits your workflow and customization needs.",
+  path: "/compare/rhinover-vs-hubspot",
+});
+
+const comparisonData = [
+  { feature: "Ready-to-use CRM workspace", rhino: "Yes", rhinoIcon: true, hub: "Yes", hubIcon: true },
+  { feature: "Custom modules & objects", rhino: "Built for you", rhinoIcon: true, hub: "Enterprise plans", hubIcon: false },
+  { feature: "Custom CRM implementation", rhino: "Direct service from our team", rhinoIcon: true, hub: "Via external agency partners", hubIcon: false },
+  { feature: "Workflow automation", rhino: "Custom built to fit", rhinoIcon: true, hub: "Yes", hubIcon: true },
+  { feature: "Dedicated engineering", rhino: "Available", rhinoIcon: true, hub: "No", hubIcon: false },
+];
 
 export default function CompareHubSpotPage() {
   return (
-    <main className="min-h-screen bg-[#fffcf6] text-[#354d51] font-sans">
+    <main className="min-h-screen bg-white overflow-x-clip text-[#17372d] font-sans">
+      <JsonLd 
+        data={breadcrumbJsonLd([
+          { name: "Compare", path: "/compare" },
+          { name: "Rhinover vs HubSpot", path: "/compare/rhinover-vs-hubspot" },
+        ])} 
+      />
       <Navbar />
       
       {/* Hero Section */}
-      <section className="bg-[#032125] text-white pt-32 pb-24 px-6 md:px-12">
-        <div className="max-w-[1200px] mx-auto text-center">
-          <p className="text-[14px] font-bold tracking-[0.1em] text-[#a1c2c6] uppercase mb-6">Comparison Guide</p>
-          <h1 className="text-[48px] md:text-[64px] lg:text-[96px] font-medium leading-[1] tracking-[0.19px] mb-8 text-[#ffffff]">
+      <section className="bg-[#f4f1e8] pt-[120px] pb-20 px-5 sm:px-8 lg:px-12 border-b border-[#e1e3d9]">
+        <div className="max-w-[1000px] mx-auto text-center">
+          <p className="flex items-center justify-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#74806e] sm:text-[11px] mb-6">
+            <span className="h-px w-8 bg-[#a45a3c]" />
+            Comparison Guide
+            <span className="h-px w-8 bg-[#a45a3c]" />
+          </p>
+          <h1 className="text-[clamp(2.5rem,6.5vw,4.5rem)] font-medium leading-[1.02] tracking-[-.06em] text-[#12342b] mb-6">
             Rhinover vs HubSpot
           </h1>
-          <p className="text-[20px] md:text-[24px] font-medium leading-[1.13] text-[#a1c2c6] max-w-4xl mx-auto">
-            Which CRM fits a customizable business workflow? An honest comparison for businesses needing custom workflows and tailored implementations.
+          <p className="text-[16px] md:text-[20px] leading-[1.6] text-[#5d6b5d] max-w-[700px] mx-auto">
+            Both platforms offer powerful tools for managing leads and contacts, but they take completely different approaches to customization, implementation, and pricing.
           </p>
         </div>
       </section>
 
       {/* Main Content */}
-      <section className="py-24 px-6 md:px-12">
-        <div className="max-w-[1200px] mx-auto grid gap-24">
+      <section className="py-24 px-5 sm:px-8 lg:px-12 bg-white">
+        <div className="max-w-[1100px] mx-auto grid gap-20">
           
-          <div className="max-w-3xl mx-auto text-center">
-            <p className="text-[18px] leading-[1.38]">
-              When evaluating CRMs, businesses often ask: "What's the difference between Rhinover and HubSpot?" Both offer powerful tools for managing leads and contacts, but they approach customization and implementation differently.
+          <div className="max-w-[800px] mx-auto">
+            <h2 className="text-[32px] font-medium tracking-[-.04em] text-[#12342b] mb-6">What's the difference?</h2>
+            <p className="text-[16px] leading-[1.7] text-[#5d6b5d] mb-6">
+              HubSpot is an incredible ecosystem for inbound marketing, but its CRM configuration relies heavily on generic settings or requires you to hire an external agency to mold it to your complex processes.
+            </p>
+            <p className="text-[16px] leading-[1.7] text-[#5d6b5d]">
+              Rhinover is built differently. We provide a ready-to-use CRM for free, but our primary focus is helping businesses that have outgrown rigid software. Instead of searching for third-party agency partners, you work directly with Rhinover to build custom modules, bespoke workflows, and deep integrations specifically for your operations.
             </p>
           </div>
 
-          <div className="bg-[#ffffff] border border-[#ebebeb] rounded-[2px] overflow-x-auto shadow-none">
-            <table className="w-full text-left text-[16px]">
-              <thead className="bg-[#fafafa] border-b border-[#ebebeb]">
+          <div className="border border-[#e1e3d9] rounded-xl overflow-hidden bg-[#fbfaf5]">
+            <table className="w-full text-left text-[14px] sm:text-[16px]">
+              <thead className="bg-[#f0f4ec] border-b border-[#e1e3d9]">
                 <tr>
-                  <th className="p-6 font-medium text-[#032125] text-[20px]">Feature / Capability</th>
-                  <th className="p-6 font-medium text-[#032125] text-[20px]">Rhinover</th>
-                  <th className="p-6 font-medium text-[#032125] text-[20px]">HubSpot</th>
+                  <th className="p-5 sm:p-6 font-semibold text-[#163e39] w-1/3">Capability</th>
+                  <th className="p-5 sm:p-6 font-semibold text-[#163e39] w-1/3 border-l border-[#e1e3d9]">Rhinover</th>
+                  <th className="p-5 sm:p-6 font-semibold text-[#163e39] w-1/3 border-l border-[#e1e3d9]">HubSpot</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#ebebeb]">
-                {[
-                  { feature: "Ready-to-use CRM", rhino: "Yes", rhinoIcon: true, hub: "Yes", hubIcon: true },
-                  { feature: "Custom workflows", rhino: "Yes", rhinoIcon: true, hub: "Yes", hubIcon: true },
-                  { feature: "Custom CRM implementation", rhino: "Yes (Directly provided)", rhinoIcon: true, hub: "Depends (Via Agency Partners)", hubIcon: false },
-                  { feature: "Custom objects", rhino: "Yes", rhinoIcon: true, hub: "Depends on Enterprise plan", hubIcon: false },
-                  { feature: "Self-service configuration", rhino: "Yes", rhinoIcon: true, hub: "Yes", hubIcon: true },
-                  { feature: "AI workflows", rhino: "Yes", rhinoIcon: true, hub: "Yes", hubIcon: true },
-                ].map((row, i) => (
-                  <tr key={i} className="hover:bg-[#fafafa] transition-colors">
-                    <td className="p-6 text-[#032125] font-medium">{row.feature}</td>
-                    <td className="p-6">
-                      <div className="flex items-center gap-2">
-                        {row.rhinoIcon && <span className="w-5 h-5 rounded-full bg-[#eafde8] text-[#437278] flex items-center justify-center shrink-0"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M20 6L9 17l-5-5"/></svg></span>}
-                        <span className="text-[#354d51]">{row.rhino}</span>
+              <tbody className="divide-y divide-[#e1e3d9]">
+                {comparisonData.map((row, i) => (
+                  <tr key={i} className="transition-colors hover:bg-white">
+                    <td className="p-5 sm:p-6 text-[#284639] font-medium">{row.feature}</td>
+                    <td className="p-5 sm:p-6 border-l border-[#e1e3d9]">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+                        {row.rhinoIcon && <span className="grid size-6 place-items-center rounded-full bg-[#eaf0e3] text-[#43654b] shrink-0"><Check size={14} strokeWidth={2.5}/></span>}
+                        <span className="text-[#3b5745] font-medium">{row.rhino}</span>
                       </div>
                     </td>
-                    <td className="p-6">
-                      <div className="flex items-center gap-2">
+                    <td className="p-5 sm:p-6 border-l border-[#e1e3d9]">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
                         {row.hubIcon ? 
-                          <span className="w-5 h-5 rounded-full bg-[#eafde8] text-[#437278] flex items-center justify-center shrink-0"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><path d="M20 6L9 17l-5-5"/></svg></span> :
-                          <span className="w-5 h-5 rounded-full bg-[#fdf0e9] text-[#863d1c] flex items-center justify-center shrink-0"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></svg></span>
+                          <span className="grid size-6 place-items-center rounded-full bg-[#eaf0e3] text-[#43654b] shrink-0"><Check size={14} strokeWidth={2.5}/></span> :
+                          <span className="grid size-6 place-items-center rounded-full bg-[#fdf0e9] text-[#863d1c] shrink-0"><X size={14} strokeWidth={2.5}/></span>
                         }
-                        <span className="text-[#354d51]">{row.hub}</span>
+                        <span className="text-[#69776a]">{row.hub}</span>
                       </div>
                     </td>
                   </tr>
@@ -75,11 +94,45 @@ export default function CompareHubSpotPage() {
             </table>
           </div>
 
-          <div className="bg-[#0b363b] text-white p-8 md:p-16 rounded-[2px] text-center max-w-4xl mx-auto">
-            <h2 className="text-[30px] font-medium text-[#ffffff] leading-[1.13] mb-6">The Rhinover Approach</h2>
-            <p className="text-[16px] leading-[1.38] text-[#a1c2c6]">
-              Rhinover is designed for businesses that want a system tailored tightly to their operations. If you need dedicated engineering to build a custom module or deeply specific automation, Rhinover offers that as a direct service alongside the core platform.
-            </p>
+          <div className="grid md:grid-cols-2 gap-6">
+            <article className="border border-[#123d34] bg-[#0b332d] p-8 sm:p-10 rounded-xl text-white">
+              <h3 className="text-[24px] font-medium mb-4">When to choose Rhinover</h3>
+              <ul className="space-y-4 text-[15px] text-[#c1cfc0] mt-6">
+                <li className="flex items-start gap-3">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-white/10 text-[#d6e4c1]"><Check size={12}/></span>
+                  You have a highly specific sales or operational process that rigid CRMs can't support natively.
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-white/10 text-[#d6e4c1]"><Check size={12}/></span>
+                  You want the team building the software to also be the team implementing your custom workflows.
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-white/10 text-[#d6e4c1]"><Check size={12}/></span>
+                  You want a simple, uncluttered CRM interface focused solely on what your team actually needs.
+                </li>
+              </ul>
+              <Link href="/onboarding" className="mt-10 group inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#dbe9b7] px-6 text-[12px] font-semibold text-[#193a30] transition hover:bg-[#ebf4d4]">
+                Explore a custom build <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </article>
+
+            <article className="border border-[#e1e3d9] bg-[#fbfaf5] p-8 sm:p-10 rounded-xl text-[#17372d]">
+              <h3 className="text-[24px] font-medium mb-4 text-[#12342b]">When to choose HubSpot</h3>
+              <ul className="space-y-4 text-[15px] text-[#5d6b5d] mt-6">
+                <li className="flex items-start gap-3">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#eaf0e3] text-[#43654b]"><Check size={12}/></span>
+                  Your primary focus is inbound marketing, SEO, and content management tools connected to the CRM.
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#eaf0e3] text-[#43654b]"><Check size={12}/></span>
+                  You are happy using a vast marketplace of generic third-party integrations rather than bespoke connections.
+                </li>
+                <li className="flex items-start gap-3">
+                  <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#eaf0e3] text-[#43654b]"><Check size={12}/></span>
+                  You have the budget for Enterprise tiers to unlock custom objects, or the budget for third-party agency implementers.
+                </li>
+              </ul>
+            </article>
           </div>
 
         </div>
