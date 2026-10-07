@@ -167,28 +167,54 @@ function PipelinePreview() {
 }
 
 export const Hero = () => (
-  <section id="product" className="relative overflow-hidden bg-[#f4f1e8] pt-[68px] text-[#17372d]">
-    <div className="mx-auto grid min-w-0 grid-cols-1 max-w-[1400px] items-center gap-10 px-5 pb-14 pt-12 sm:px-9 sm:pb-16 sm:pt-16 md:px-12 min-[1400px]:min-h-[680px] min-[1400px]:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)] min-[1400px]:gap-12 min-[1400px]:px-14 min-[1400px]:py-16">
-      <div className="relative z-10 mx-auto min-w-0 w-full max-w-[540px] min-[1400px]:mx-0">
-        <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#74806e] sm:text-[11px]"><span className="h-px w-8 bg-[#a45a3c]" />Rhinover — The System Behind Your Growth</p>
-        <h1 className="mt-6 max-w-[500px] text-[clamp(2.25rem,6.2vw,4rem)] font-medium leading-[1.02] tracking-[-.06em] text-[#12342b]">A customizable CRM and business operating system.</h1>
-        <p className="mt-6 max-w-[480px] text-[15px] leading-[1.7] text-[#5d6b5d] sm:text-[17px]">
+  <section id="product" className="relative overflow-hidden bg-[#f4f1e8] pt-[80px] text-[#17372d]">
+    <div className="mx-auto grid min-w-0 grid-cols-1 max-w-[1400px] items-center gap-14 px-5 pb-20 pt-12 sm:px-9 sm:pb-24 sm:pt-16 md:px-12 xl:min-h-[680px] xl:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] xl:gap-16 xl:px-14 xl:py-20">
+      <div className="relative z-10 mx-auto min-w-0 w-full max-w-[620px] xl:mx-0">
+        <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#74806e] sm:text-[11px]">
+          <span className="h-px w-8 bg-[#a45a3c]" />
+          Rhinover — The System Behind Your Growth
+        </p>
+        <h1 className="mt-6 text-[clamp(2.5rem,6.2vw,4.5rem)] font-medium leading-[1.02] tracking-[-.06em] text-[#12342b] [text-wrap:balance]">
+          A customizable CRM and business operating system.
+        </h1>
+        <p className="mt-6 max-w-[500px] text-[15px] leading-[1.7] text-[#5d6b5d] sm:text-[17px]">
           Bring leads, deals, and daily workflows into one connected system. Start with the free CRM, or work with us to shape a custom workspace around your specific process.
         </p>
-        <div className="mt-7 flex flex-col gap-3 min-[430px]:flex-row min-[430px]:flex-wrap">
-          <Link href="/register" className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#123e34] px-6 text-[12px] font-semibold text-white transition hover:bg-[#1b5144] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#a5bd91]/60">Start with the free CRM <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" /></Link>
-          <Link href="/onboarding" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#b8c2b4] px-5 text-[12px] font-medium text-[#284639] transition hover:bg-white/70">Explore a custom build <ChevronRight size={14} /></Link>
-        </div>
-        <div className="mt-8 border-l-2 border-[#c77b59] pl-4">
-          <p className="max-w-[350px] font-serif text-[15px] italic leading-6 text-[#586653]">Maya's team needs one more week. Check in after their Friday review.</p>
-          <p className="mt-2 text-[9px] font-semibold uppercase tracking-[.13em] text-[#879080]">A useful next step, with the context still attached</p>
+        <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
+          <Link href="/register" className="group inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-[#123e34] px-7 text-[13px] font-semibold text-white transition hover:bg-[#1b5144] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#a5bd91]/60">
+            Start with the free CRM <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+          </Link>
+          <Link href="/onboarding" className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full border border-[#b8c2b4] bg-transparent px-6 text-[13px] font-medium text-[#284639] transition hover:bg-white/50">
+            Explore a custom build <ChevronRight size={14} />
+          </Link>
         </div>
       </div>
 
-      <div className="relative z-10 mx-auto min-w-0 w-full max-w-[790px] min-[1400px]:mx-0 min-[1400px]:justify-self-end">
-        <div className="mb-3 flex items-center justify-between gap-3 px-1"><p className="text-[9px] font-semibold uppercase tracking-[.14em] text-[#74806e] sm:text-[10px]">A clearer view of what comes next</p><span className="inline-flex shrink-0 items-center gap-1.5 text-[8px] font-medium uppercase tracking-[.1em] text-[#788373]"><span className="size-1.5 rounded-full bg-[#7c9c72]" />Product preview</span></div>
-        <PipelinePreview />
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 px-1 text-[9px] text-[#7a8375]"><span>One shared view, from first conversation to close.</span><a href="#solutions" className="inline-flex items-center gap-1 font-medium text-[#315c42] transition hover:text-[#a45a3c]">See how it works <ArrowRight size={11} /></a></div>
+      <div className="relative z-10 mx-auto min-w-0 w-full max-w-[790px] xl:mx-0 xl:justify-self-end mt-6 xl:mt-0">
+        <div className="relative">
+          {/* Subtle soft glow behind the preview to make it pop */}
+          <div className="absolute -inset-4 rounded-xl bg-gradient-to-tr from-[#dbe8d0]/30 to-[#fff0e8]/30 blur-2xl opacity-70 pointer-events-none" />
+          
+          <div className="mb-4 flex items-center justify-between gap-3 px-1 relative z-10">
+            <p className="text-[9px] font-semibold uppercase tracking-[.14em] text-[#74806e] sm:text-[10px]">
+              A clearer view of what comes next
+            </p>
+            <span className="inline-flex shrink-0 items-center gap-1.5 text-[8px] font-medium uppercase tracking-[.1em] text-[#788373]">
+              <span className="size-1.5 rounded-full bg-[#7c9c72]" />Product preview
+            </span>
+          </div>
+          
+          <div className="relative z-10 shadow-2xl shadow-[#12342b]/[0.03] rounded-sm ring-1 ring-black/5">
+            <PipelinePreview />
+          </div>
+          
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-2 px-1 text-[9px] text-[#7a8375] relative z-10">
+            <span>One shared view, from first conversation to close.</span>
+            <a href="#solutions" className="inline-flex items-center gap-1 font-medium text-[#315c42] transition hover:text-[#a45a3c]">
+              See how it works <ArrowRight size={11} />
+            </a>
+          </div>
+        </div>
       </div>
     </div>
   </section>
