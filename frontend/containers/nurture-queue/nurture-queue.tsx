@@ -53,10 +53,6 @@ const NurtureQueue = () => {
 
     return (
         <Container className="w-full h-full flex flex-col p-6 space-y-6">
-            <div>
-                <Text weight="medium" size="xl">Nurture Queue</Text>
-                <Text color="muted">Keep future opportunities moving without losing track of them.</Text>
-            </div>
 
             <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
                 <Card className="p-4 flex flex-col items-center justify-center">
