@@ -183,10 +183,10 @@ export const AnalyticsSection = () => {
           
           <div className="flex flex-col items-start text-left">
             <h2 className="text-4xl md:text-[56px] leading-[1.05] font-medium tracking-tight mb-6 text-[#032125]">
-              Generate complex CRM workflows with <span className="text-[#123a88]">AI</span>.
+              Describe a workflow in plain language.
             </h2>
             <p className="text-[#354d51] text-[18px] leading-[1.6] mb-8 max-w-lg">
-              Define your teams, pipeline, processes and data, and let our agents build the integrations and schemas automatically.
+              Rhinover turns it into a workflow you can review, edit and activate.
             </p>
             <div className="flex items-center gap-4">
               <Button className="rounded-full bg-[#abffae] hover:bg-[#abffae]/90 text-[#032125] px-6 py-2 shadow-[0_0_0_4px_rgba(171,255,174,0)] hover:shadow-[0_0_0_4px_rgba(171,255,174,0.3)] transition-all font-medium">
@@ -212,7 +212,7 @@ export const AnalyticsSection = () => {
               </span>
             </div>
             <span className="text-[10px] text-[#354d51] font-mono font-medium">
-              3 agents Â· 0 errors
+              Ready
             </span>
           </div>
 
@@ -312,16 +312,16 @@ export const AnalyticsSection = () => {
               <motion.div key={workflows} initial={{ scale: 1.05 }} animate={{ scale: 1 }} className="text-[16px] text-[#032125] font-mono font-medium">{workflows.toLocaleString()}</motion.div>
             </div>
             <div>
-              <div className="text-[9px] text-[#354d51] tracking-[0.09em] mb-[3px] font-bold">TOKENS</div>
-              <div className="text-[16px] text-[#032125] font-mono font-medium">4.2M</div>
+              <div className="text-[9px] text-[#354d51] tracking-[0.09em] mb-[3px] font-bold">STATUS</div>
+              <div className="text-[16px] text-[#032125] font-mono font-medium">Active</div>
             </div>
             <div>
-              <div className="text-[9px] text-[#354d51] tracking-[0.09em] mb-[3px] font-bold">AVG LATENCY</div>
-              <div className="text-[16px] text-[#032125] font-mono font-medium">342ms</div>
+              <div className="text-[9px] text-[#354d51] tracking-[0.09em] mb-[3px] font-bold">LAST RUN</div>
+              <div className="text-[16px] text-[#032125] font-mono font-medium">Just now</div>
             </div>
             <div className="ml-auto text-right">
               <div className="text-[9px] text-[#354d51] tracking-[0.09em] mb-[3px] font-bold">STACK</div>
-              <div className="text-[10px] text-[#0a6de6] font-mono font-medium">Claude Â· Pinecone</div>
+              <div className="text-[10px] text-[#0a6de6] font-mono font-medium">Production</div>
             </div>
           </div>
           </div>
