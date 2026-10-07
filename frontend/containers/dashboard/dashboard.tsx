@@ -26,7 +26,7 @@ const Dashboard = () => {
   const { data: insightsData, isLoading: insightsLoading, isError: insightsError } = useDashboardInsightsApi(filters);
 
   return (
-    <Container className="w-full h-full pb-10">
+    <Container className="w-full min-h-full h-fit pb-10">
       <DashboardHeader filters={filters} onFilterChange={handleFilterChange} />
       
       <DashboardKpiRow data={kpiData} isLoading={kpiLoading} isError={kpiError} />
