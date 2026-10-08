@@ -12,56 +12,38 @@ export class UpdateCompanyDto {
   @IsOptional()
   ownerId?: number;
 
-  @IsString()
-  @IsOptional()
+    @IsOptional()
   name?: string;
 
-  @IsString()
-  @IsOptional()
+    @IsOptional()
   domain?: string;
 
-  @IsString()
-  @IsOptional()
+    @IsOptional()
   industry?: string;
 
-  @IsString()
-  @IsOptional()
+    @IsOptional()
   city?: string;
 
-  @IsString()
-  @IsOptional()
+    @IsOptional()
   state?: string;
 
-  @IsString()
-  @IsOptional()
+    @IsOptional()
   country?: string;
 
   // Firmographic & segmentation
-  @IsString()
-  @IsOptional()
+    @IsOptional()
   employeeSize?: string;
 
-  @IsString()
-  @IsOptional()
+    @IsOptional()
   targetSegment?: string;
 
-  @IsString()
-  @IsOptional()
+    @IsOptional()
   accountTier?: string;
 
   @IsEnum(AccountStatus)
   @IsOptional()
   accountStatus?: string;
 
-  @IsString()
-  @IsOptional()
-  primaryUseCase?: string;
-
-  @IsString()
-  @IsOptional()
-  primaryPain?: string;
-
-  @IsBoolean()
-  @IsOptional()
+            @IsOptional()
   strategicLogo?: boolean;
 }

@@ -69,36 +69,12 @@ export class Deal extends BaseEntity {
   nextStepDate: Date;
 
   // Qualification
-  @Column({ name: 'primary_use_case', nullable: true })
-  primaryUseCase: string;
 
-  @Column({ name: 'pain_desired_outcome', type: 'text', nullable: true })
-  painDesiredOutcome: string;
 
-  @Column({ nullable: true })
-  urgency: string;
+    // Technical / Contract
 
-  @Column({ name: 'decision_maker_access', default: false })
-  decisionMakerAccess: boolean;
 
-  @Column({ name: 'budget_strategic_value', nullable: true })
-  budgetStrategicValue: string;
 
-  @Column({ name: 'partnership_capacity', nullable: true })
-  partnershipCapacity: string;
-
-  // Technical / Contract
-  @Column({ name: 'technical_requirements', type: 'text', nullable: true })
-  technicalRequirements: string;
-
-  @Column({ name: 'engagement_type', nullable: true })
-  engagementType: string;
-
-  @Column({ name: 'proposal_date', type: 'date', nullable: true })
-  proposalDate: Date;
-
-  @Column({ name: 'contract_date', type: 'date', nullable: true })
-  contractDate: Date;
 
   @Column({ name: 'closed_lost_reason', nullable: true })
   closedLostReason: string;

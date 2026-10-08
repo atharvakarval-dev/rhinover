@@ -77,27 +77,22 @@ export class DealResponseDto {
   @Expose()
   name: string;
 
-  @Expose()
-  @Type(() => PipelineDto)
+    @Type(() => PipelineDto)
   pipeline: PipelineDto;
 
-  @Expose()
-  @Type(() => StageDto)
+    @Type(() => StageDto)
   stage: StageDto;
 
-  @Expose()
-  @Type(() => OwnerDto)
+    @Type(() => OwnerDto)
   owner?: OwnerDto;
 
   @Expose()
   currency: string;
 
-  @Expose()
-  @Type(() => Number)
+    @Type(() => Number)
   amount: number;
 
-  @Expose()
-  @Type(() => Date)
+    @Type(() => Date)
   closeDate: Date;
 
   @Expose()
@@ -110,43 +105,16 @@ export class DealResponseDto {
   @Expose()
   nextStep: string;
 
-  @Expose()
-  @Type(() => Date)
+    @Type(() => Date)
   nextStepDate: Date;
 
   // Qualification
-  @Expose()
-  primaryUseCase: string;
-
-  @Expose()
-  painDesiredOutcome: string;
-
-  @Expose()
-  urgency: string;
-
-  @Expose()
-  decisionMakerAccess: boolean;
-
-  @Expose()
-  budgetStrategicValue: string;
-
-  @Expose()
-  partnershipCapacity: string;
+            @Expose()
 
   // Technical / Contract
-  @Expose()
-  technicalRequirements: string;
+        @Type(() => Date)
 
-  @Expose()
-  engagementType: string;
-
-  @Expose()
-  @Type(() => Date)
-  proposalDate: Date;
-
-  @Expose()
-  @Type(() => Date)
-  contractDate: Date;
+    @Type(() => Date)
 
   @Expose()
   closedLostReason: string;
@@ -157,11 +125,9 @@ export class DealResponseDto {
   @Expose()
   updatedAt: Date;
 
-  @Expose()
-  @Type(() => CompanyDto)
+    @Type(() => CompanyDto)
   companies?: CompanyDto[];
 
-  @Expose()
-  @Type(() => ContactDto)
+    @Type(() => ContactDto)
   contacts?: ContactDto[];
 }

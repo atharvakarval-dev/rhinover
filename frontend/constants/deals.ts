@@ -58,8 +58,6 @@ export enum DEAL_FORM_FIELDS {
   companies = "companies",
   owner = "owner",
   nextStep = "nextStep",
-  qualification = "qualification",
-  technical = "technical",
 }
 
 export enum DEAL_CONTACT_ASSIGN_TAB_IDS {

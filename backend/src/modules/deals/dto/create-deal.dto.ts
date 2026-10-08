@@ -10,8 +10,7 @@ import {
 } from 'class-validator';
 
 export class CreateDealDto {
-  @IsString()
-  @IsNotEmpty()
+    @IsNotEmpty()
   name: string;
 
   @IsInt()
@@ -26,79 +25,34 @@ export class CreateDealDto {
   @IsOptional()
   ownerId?: number;
 
-  @IsString()
-  @IsOptional()
+    @IsOptional()
   currency?: string;
 
   @IsNumber()
   @IsOptional()
   amount?: number;
 
-  @IsDateString()
-  @IsOptional()
+    @IsOptional()
   closeDate?: Date;
 
-  @IsString()
-  @IsOptional()
+    @IsOptional()
   type?: string;
 
-  @IsString()
-  @IsOptional()
+    @IsOptional()
   priority?: string;
 
   // Next Steps
-  @IsString()
-  @IsOptional()
+    @IsOptional()
   nextStep?: string;
 
-  @IsDateString()
-  @IsOptional()
+    @IsOptional()
   nextStepDate?: Date;
 
   // Qualification
-  @IsString()
-  @IsOptional()
-  primaryUseCase?: string;
-
-  @IsString()
-  @IsOptional()
-  painDesiredOutcome?: string;
-
-  @IsString()
-  @IsOptional()
-  urgency?: string;
-
-  @IsBoolean()
-  @IsOptional()
-  decisionMakerAccess?: boolean;
-
-  @IsString()
-  @IsOptional()
-  budgetStrategicValue?: string;
-
-  @IsString()
-  @IsOptional()
-  partnershipCapacity?: string;
+                        @IsOptional()
 
   // Technical / Contract
-  @IsString()
-  @IsOptional()
-  technicalRequirements?: string;
-
-  @IsString()
-  @IsOptional()
-  engagementType?: string;
-
-  @IsDateString()
-  @IsOptional()
-  proposalDate?: Date;
-
-  @IsDateString()
-  @IsOptional()
-  contractDate?: Date;
-
-  @IsString()
-  @IsOptional()
+                    @IsOptional()
   closedLostReason?: string;
 
   @IsArray()

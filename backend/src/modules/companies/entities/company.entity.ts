@@ -53,11 +53,6 @@ export class Company extends BaseEntity {
   @Column({ name: 'account_status', nullable: true })
   accountStatus: string;
 
-  @Column({ name: 'primary_use_case', nullable: true })
-  primaryUseCase: string;
-
-  @Column({ name: 'primary_pain', type: 'text', nullable: true })
-  primaryPain: string;
 
   @Column({ name: 'strategic_logo', default: false })
   strategicLogo: boolean;

@@ -147,38 +147,7 @@ const DealsDetail = () => {
                             <LabelValue label='Next Step Date' value={data?.nextStepDate ? formatDateAndTime(data.nextStepDate) : '--'} className='mb-2' />
                         </div>
 
-                        <div className='mt-4'>
-                            <div className="flex justify-between items-center">
-                                <Text weight="medium" >Qualification</Text>
-                                <DealUpdateForm title='Update Qualification' update={DEAL_FORM_FIELDS.qualification}>
-                                    <Icon icon={Pencil} size="xs" className="cursor-pointer" />
-                                </DealUpdateForm>
-                            </div>
-                            <hr className="my-2" />
-                            <LabelValue label='Primary Use Case' value={data?.primaryUseCase || '--'} className='mb-2' />
-                            <LabelValue label='Pain / Desired Outcome' value={data?.painDesiredOutcome || '--'} className='mb-2' />
-                            <LabelValue label='Urgency' value={data?.urgency || '--'} className='mb-2' />
-                            <LabelValue label='Decision Maker Access' value={data?.decisionMakerAccess === null || data?.decisionMakerAccess === undefined ? '--' : data.decisionMakerAccess ? 'Yes' : 'No'} className='mb-2' />
-                            <LabelValue label='Budget / Strategic Value' value={data?.budgetStrategicValue || '--'} className='mb-2' />
-                            <LabelValue label='Partnership Capacity' value={data?.partnershipCapacity || '--'} className='mb-2' />
-                        </div>
 
-                        <div className='mt-4'>
-                            <div className="flex justify-between items-center">
-                                <Text weight="medium" >Technical / Contract</Text>
-                                <DealUpdateForm title='Update Technical Details' update={DEAL_FORM_FIELDS.technical}>
-                                    <Icon icon={Pencil} size="xs" className="cursor-pointer" />
-                                </DealUpdateForm>
-                            </div>
-                            <hr className="my-2" />
-                            <LabelValue label='Systems / Technical Requirements' value={data?.technicalRequirements || '--'} className='mb-2' />
-                            <LabelValue label='Engagement Type' value={data?.engagementType || '--'} className='mb-2' />
-                            <LabelValue label='Proposal Date' value={data?.proposalDate ? formatDateAndTime(data.proposalDate) : '--'} className='mb-2' />
-                            <LabelValue label='Contract Date' value={data?.contractDate ? formatDateAndTime(data.contractDate) : '--'} className='mb-2' />
-                            {data?.closedLostReason ? (
-                                <LabelValue label='Closed Lost Reason' value={data.closedLostReason} className='mb-2' />
-                            ) : null}
-                        </div>
                         <div className='mt-4'>
                             <div className="flex justify-between items-center">
                                 <Text weight="medium" >Contact(s) Information</Text>

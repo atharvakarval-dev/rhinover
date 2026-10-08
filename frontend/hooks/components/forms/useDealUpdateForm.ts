@@ -33,16 +33,7 @@ interface DealUpdateFormValues {
   stage?: Choice<number>[];
   nextStep?: string;
   nextStepDate?: string;
-  primaryUseCase?: string;
-  painDesiredOutcome?: string;
-  urgency?: Choice<string>[];
-  decisionMakerAccess?: Choice<"yes" | "no">[];
-  budgetStrategicValue?: string;
-  partnershipCapacity?: string;
-  technicalRequirements?: string;
-  engagementType?: Choice<string>[];
-  proposalDate?: string;
-  contractDate?: string;
+  
 }
 
 const selectField = () =>
@@ -136,20 +127,7 @@ const dealUpdateSchema = (update: string) => {
       nextStep: z.string().optional(),
       nextStepDate: z.string().optional(),
     }),
-    ...(update === "qualification" && {
-      primaryUseCase: z.string().optional(),
-      painDesiredOutcome: z.string().optional(),
-      urgency: selectField().optional(),
-      decisionMakerAccess: selectField().optional(),
-      budgetStrategicValue: z.string().optional(),
-      partnershipCapacity: z.string().optional(),
-    }),
-    ...(update === "technical" && {
-      technicalRequirements: z.string().optional(),
-      engagementType: selectField().optional(),
-      proposalDate: z.string().optional(),
-      contractDate: z.string().optional(),
-    }),
+    
   });
 };
 
@@ -181,29 +159,7 @@ export const useDealUpdateForm = (props: DealUpdateFormProps) => {
       stage: [],
       nextStep: data?.nextStep || "",
       nextStepDate: data?.nextStepDate || "",
-      primaryUseCase: data?.primaryUseCase || "",
-      painDesiredOutcome: data?.painDesiredOutcome || "",
-      urgency: data?.urgency
-        ? [{ label: data.urgency, value: data.urgency }]
-        : [],
-      decisionMakerAccess:
-        data?.decisionMakerAccess === null ||
-        data?.decisionMakerAccess === undefined
-          ? []
-          : [
-              {
-                label: data.decisionMakerAccess ? "Yes" : "No",
-                value: data.decisionMakerAccess ? "yes" : "no",
-              },
-            ],
-      budgetStrategicValue: data?.budgetStrategicValue || "",
-      partnershipCapacity: data?.partnershipCapacity || "",
-      technicalRequirements: data?.technicalRequirements || "",
-      engagementType: data?.engagementType
-        ? [{ label: data.engagementType, value: data.engagementType }]
-        : [],
-      proposalDate: data?.proposalDate || "",
-      contractDate: data?.contractDate || "",
+      
     },
   });
 
@@ -312,28 +268,7 @@ export const useDealUpdateForm = (props: DealUpdateFormProps) => {
             : undefined,
         };
         break;
-      case DEAL_FORM_FIELDS.qualification:
-        payload = {
-          primaryUseCase: values.primaryUseCase || "",
-          painDesiredOutcome: values.painDesiredOutcome || "",
-          urgency: values.urgency?.[0]?.value || "",
-          decisionMakerAccess: values.decisionMakerAccess?.[0]?.value === "yes",
-          budgetStrategicValue: values.budgetStrategicValue || "",
-          partnershipCapacity: values.partnershipCapacity || "",
-        };
-        break;
-      case DEAL_FORM_FIELDS.technical:
-        payload = {
-          technicalRequirements: values.technicalRequirements || "",
-          engagementType: values.engagementType?.[0]?.value || "",
-          proposalDate: values.proposalDate
-            ? buildUtcDate(values.proposalDate).toISOString()
-            : undefined,
-          contractDate: values.contractDate
-            ? buildUtcDate(values.contractDate).toISOString()
-            : undefined,
-        };
-        break;
+      
       default:
         break;
     }

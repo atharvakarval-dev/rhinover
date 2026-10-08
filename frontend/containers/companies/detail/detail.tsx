@@ -205,16 +205,7 @@ const CompanyDetail = () => {
               value={data.employeeSize || "--"}
               className="mb-2"
             />
-            <LabelValue
-              label="Primary Use Case"
-              value={data.primaryUseCase || "--"}
-              className="mb-2"
-            />
-            <LabelValue
-              label="Primary Pain"
-              value={data.primaryPain || "--"}
-              className="mb-2"
-            />
+            
             <LabelValue
               label="Strategic Logo"
               value={data.strategicLogo ? "Yes" : "No"}
