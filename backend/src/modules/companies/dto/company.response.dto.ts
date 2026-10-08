@@ -55,10 +55,11 @@ export class CompanyResponseDto {
   @Expose()
   accountStatus: string;
 
-      @Expose()
+  @Expose()
   strategicLogo: boolean;
 
-    @Type(() => OwnerDto)
+  @Expose()
+  @Type(() => OwnerDto)
   owner?: OwnerDto;
 
   @Expose()

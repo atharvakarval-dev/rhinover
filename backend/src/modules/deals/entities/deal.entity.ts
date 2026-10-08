@@ -70,11 +70,7 @@ export class Deal extends BaseEntity {
 
   // Qualification
 
-
-    // Technical / Contract
-
-
-
+  // Technical / Contract
 
   @Column({ name: 'closed_lost_reason', nullable: true })
   closedLostReason: string;

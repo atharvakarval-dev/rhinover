@@ -77,22 +77,27 @@ export class DealResponseDto {
   @Expose()
   name: string;
 
-    @Type(() => PipelineDto)
+  @Expose()
+  @Type(() => PipelineDto)
   pipeline: PipelineDto;
 
-    @Type(() => StageDto)
+  @Expose()
+  @Type(() => StageDto)
   stage: StageDto;
 
-    @Type(() => OwnerDto)
+  @Expose()
+  @Type(() => OwnerDto)
   owner?: OwnerDto;
 
   @Expose()
   currency: string;
 
-    @Type(() => Number)
+  @Expose()
+  @Type(() => Number)
   amount: number;
 
-    @Type(() => Date)
+  @Expose()
+  @Type(() => Date)
   closeDate: Date;
 
   @Expose()
@@ -105,16 +110,13 @@ export class DealResponseDto {
   @Expose()
   nextStep: string;
 
-    @Type(() => Date)
+  @Expose()
+  @Type(() => Date)
   nextStepDate: Date;
 
   // Qualification
-            @Expose()
 
   // Technical / Contract
-        @Type(() => Date)
-
-    @Type(() => Date)
 
   @Expose()
   closedLostReason: string;
@@ -125,9 +127,11 @@ export class DealResponseDto {
   @Expose()
   updatedAt: Date;
 
-    @Type(() => CompanyDto)
+  @Expose()
+  @Type(() => CompanyDto)
   companies?: CompanyDto[];
 
-    @Type(() => ContactDto)
+  @Expose()
+  @Type(() => ContactDto)
   contacts?: ContactDto[];
 }

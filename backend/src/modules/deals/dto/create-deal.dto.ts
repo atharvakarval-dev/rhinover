@@ -10,7 +10,8 @@ import {
 } from 'class-validator';
 
 export class CreateDealDto {
-    @IsNotEmpty()
+  @IsString()
+  @IsNotEmpty()
   name: string;
 
   @IsInt()
@@ -25,34 +26,41 @@ export class CreateDealDto {
   @IsOptional()
   ownerId?: number;
 
-    @IsOptional()
+  @IsString()
+  @IsOptional()
   currency?: string;
 
   @IsNumber()
   @IsOptional()
   amount?: number;
 
-    @IsOptional()
+  @IsDateString()
+  @IsOptional()
   closeDate?: Date;
 
-    @IsOptional()
+  @IsString()
+  @IsOptional()
   type?: string;
 
-    @IsOptional()
+  @IsString()
+  @IsOptional()
   priority?: string;
 
   // Next Steps
-    @IsOptional()
+  @IsString()
+  @IsOptional()
   nextStep?: string;
 
-    @IsOptional()
+  @IsDateString()
+  @IsOptional()
   nextStepDate?: Date;
 
   // Qualification
-                        @IsOptional()
 
   // Technical / Contract
-                    @IsOptional()
+
+  @IsString()
+  @IsOptional()
   closedLostReason?: string;
 
   @IsArray()
