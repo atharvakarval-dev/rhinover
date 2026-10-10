@@ -47,26 +47,26 @@ export function NavUser() {
               <DropdownMenuTrigger className="cursor-pointer" asChild>
                 <SidebarMenuButton
                   size="lg"
-                  className="rounded-[2px] hover:bg-spruce-700/50 text-spruce-200 hover:text-white transition-colors"
+                  className="rounded-[2px] bg-spruce-800/40 hover:bg-spruce-700/60 border border-spruce-700/50 text-spruce-200 hover:text-white transition-colors p-2 group"
                 >
-                  <Avatar className="h-8 w-8 rounded-[2px] border border-spruce-500/40">
+                  <Avatar className="h-8 w-8 rounded-[2px] border border-verdant-400/30">
                     <AvatarImage
                       src={currentUserDetail?.avatar}
                       alt={`${currentUserDetail?.firstName} ${currentUserDetail?.lastName}`}
                     />
-                    <AvatarFallback className="rounded-[2px] bg-spruce-700 text-verdant-300 font-[475] text-xs">
+                    <AvatarFallback className="rounded-[2px] bg-gradient-to-br from-spruce-700 to-spruce-800 text-verdant-300 font-semibold text-xs">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-[475] text-pure-white text-xs">
+                  <div className="grid flex-1 text-left text-sm leading-tight min-w-0">
+                    <span className="truncate font-medium text-pure-white text-[12.5px]">
                       {`${currentUserDetail?.firstName || ''} ${currentUserDetail?.lastName || ''}`.trim() || 'User Account'}
                     </span>
-                    <span className="truncate text-[11px] text-spruce-200">
+                    <span className="truncate text-[10.5px] text-spruce-300/80">
                       {currentUserDetail?.email || ''}
                     </span>
                   </div>
-                  <ChevronsUpDown className="ml-auto size-4 text-spruce-200" />
+                  <ChevronsUpDown className="ml-auto size-3.5 text-spruce-300 group-hover:text-pure-white transition-colors shrink-0" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
             )}

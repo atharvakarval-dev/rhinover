@@ -3,17 +3,17 @@
 import * as React from "react"
 
 import {
-  Waypoints,
-  Handshake,
-  Building,
-  Contact,
-  Users,
-  BookCheck,
-  LayoutDashboard,
-  UsersRound,
+  BarChart3,
+  CircleDollarSign,
+  Workflow,
+  Building2,
+  Contact2,
+  ListTodo,
+  Sparkles,
+  UserCog,
 } from "lucide-react"
 
-import { NavMain } from "@/components/side-panel/nav-main"
+import { NavMain, type NavSection } from "@/components/side-panel/nav-main"
 import { NavUser } from "@/components/side-panel/nav-user"
 import { ProductName } from "@/components/side-panel/product-name"
 import {
@@ -25,52 +25,64 @@ import {
 } from "@/components/ui/sidebar"
 import { ROUTES } from "@/constants/routes"
 
-const data = {
-  navMain: [
-    {
-      title: "Dashboard",
-      url: ROUTES.DASHBOARD.url,
-      icon: LayoutDashboard,
-    },
-    {
-      title: "Deals",
-      url: ROUTES.DEALS.url,
-      icon: Handshake,
-
-    },
-    {
-      title: "Contacts",
-      url: ROUTES.CONTACTS.url,
-      icon: Contact,
-    },
-    {
-      title: "Companies",
-      url: ROUTES.COMPANIES.url,
-      icon: Building
-    },
-    {
-      title: "Tasks",
-      url: ROUTES.TASKS.url,
-      icon: BookCheck,
-    },
-    {
-      title: "Pipelines",
-      url: ROUTES.PIPELINES.url,
-      icon: Waypoints,
-
-    },
-    {
-      title: "Users",
-      url: ROUTES.USERS.url,
-      icon: Users,
-    },
-    {
-      title: "Nurture Queue",
-      url: ROUTES.NURTURE_QUEUE.url,
-      icon: UsersRound,
-    },
-  ],
-}
+const navSections: NavSection[] = [
+  {
+    label: "Overview",
+    items: [
+      {
+        title: "Dashboard",
+        url: ROUTES.DASHBOARD.url,
+        icon: BarChart3,
+      },
+      {
+        title: "Deals",
+        url: ROUTES.DEALS.url,
+        icon: CircleDollarSign,
+      },
+      {
+        title: "Pipelines",
+        url: ROUTES.PIPELINES.url,
+        icon: Workflow,
+      },
+    ],
+  },
+  {
+    label: "CRM Records",
+    items: [
+      {
+        title: "Companies",
+        url: ROUTES.COMPANIES.url,
+        icon: Building2,
+      },
+      {
+        title: "Contacts",
+        url: ROUTES.CONTACTS.url,
+        icon: Contact2,
+      },
+    ],
+  },
+  {
+    label: "Execution",
+    items: [
+      {
+        title: "Tasks",
+        url: ROUTES.TASKS.url,
+        icon: ListTodo,
+      },
+      {
+        title: "Nurture Queue",
+        url: ROUTES.NURTURE_QUEUE.url,
+        icon: Sparkles,
+        badge: "Auto",
+      },
+      {
+        title: "Users",
+        url: ROUTES.USERS.url,
+        icon: UserCog,
+      },
+    ],
+  },
+]
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
@@ -79,7 +91,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <ProductName />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <NavMain sections={navSections} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser />
