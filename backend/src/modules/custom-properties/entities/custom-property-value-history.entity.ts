@@ -15,13 +15,13 @@ export class CustomPropertyValueHistory extends BaseEntity {
   @Column({ name: 'object_type', type: 'varchar', length: 32 })
   objectType: CustomPropertyObjectType;
 
-  @Column({ name: 'contact_id', nullable: true })
+  @Column({ name: 'contact_id', type: 'integer', nullable: true })
   contactId: number | null;
 
-  @Column({ name: 'company_id', nullable: true })
+  @Column({ name: 'company_id', type: 'integer', nullable: true })
   companyId: number | null;
 
-  @Column({ name: 'deal_id', nullable: true })
+  @Column({ name: 'deal_id', type: 'integer', nullable: true })
   dealId: number | null;
 
   @Column({ name: 'property_id' })
