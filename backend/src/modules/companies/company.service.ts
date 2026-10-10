@@ -5,6 +5,7 @@
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ILike, In, IsNull, Repository } from 'typeorm';
+import { DataSource } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
 import { Company } from './entities/company.entity';
 import { Deal } from '../deals/entities/deal.entity';
@@ -15,6 +16,8 @@ import { CurrentUserContext } from 'src/common/interfaces/current-user-context.i
 import { ListCompanyDto } from './dto/list-company.dto';
 import { SearchCompanyDto } from './dto/search-company.dto';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
+import { CustomPropertyService } from '../custom-properties/custom-property.service';
+import { CustomPropertyObjectType } from '../custom-properties/custom-property.enums';
 
 @Injectable()
 export class CompanyService {
@@ -26,17 +29,26 @@ export class CompanyService {
     @InjectRepository(OrganizationUser)
     private readonly organizationUserRepository: Repository<OrganizationUser>,
     private readonly cls: ClsService,
+    private readonly dataSource: DataSource,
+    private readonly customPropertyService: CustomPropertyService,
   ) {}
 
   async create(createCompanyParams: CreateCompanyDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
-    await this.validateOwner(
-      createCompanyParams.ownerId,
-      currentUser.organizationId,
-    );
-    const company = await this.companyRepository.save({
-      ...createCompanyParams,
-      organizationId: currentUser.organizationId,
+    const { customValues = {}, ...companyParams } = createCompanyParams;
+    await this.validateOwner(companyParams.ownerId, currentUser.organizationId);
+    const company = await this.dataSource.transaction(async (manager) => {
+      const savedCompany = await manager.getRepository(Company).save({
+        ...companyParams,
+        organizationId: currentUser.organizationId,
+      });
+      await this.customPropertyService.saveRecordValuesInTransaction(
+        manager,
+        CustomPropertyObjectType.COMPANY,
+        savedCompany.id,
+        customValues,
+      );
+      return savedCompany;
     });
     return { message: 'Company has been created successfully.', company };
   }
@@ -107,15 +119,24 @@ export class CompanyService {
 
   async update(id: number, updateCompanyParams: UpdateCompanyDto) {
     const company = await this.findById(id);
-    if (updateCompanyParams.ownerId !== undefined) {
+    const { customValues = {}, ...companyParams } = updateCompanyParams;
+    if (companyParams.ownerId !== undefined) {
       const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
       await this.validateOwner(
-        updateCompanyParams.ownerId,
+        companyParams.ownerId,
         currentUser.organizationId,
       );
     }
-    Object.assign(company, updateCompanyParams);
-    await this.companyRepository.save(company);
+    await this.dataSource.transaction(async (manager) => {
+      Object.assign(company, companyParams);
+      await manager.getRepository(Company).save(company);
+      await this.customPropertyService.saveRecordValuesInTransaction(
+        manager,
+        CustomPropertyObjectType.COMPANY,
+        company.id,
+        customValues,
+      );
+    });
     return { message: 'Company has been updated successfully.' };
   }
 

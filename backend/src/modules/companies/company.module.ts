@@ -8,10 +8,12 @@ import { NoteModule } from '../notes/note.module';
 import { TaskModule } from '../tasks/task.module';
 import { EmailModule } from '../emails/email.module';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
+import { CustomPropertyModule } from '../custom-properties/custom-property.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Company, Deal, OrganizationUser]),
+    CustomPropertyModule,
     forwardRef(() => NoteModule),
     forwardRef(() => TaskModule),
     forwardRef(() => EmailModule),

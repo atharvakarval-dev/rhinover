@@ -141,13 +141,6 @@ export default function CustomPropertiesPage() {
 
   return (
     <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 p-6">
-      <header>
-        <h1 className="text-2xl font-semibold">Custom properties</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Add tenant specific fields to contacts, companies, and deals.
-        </p>
-      </header>
-
       {error && (
         <p
           role="alert"

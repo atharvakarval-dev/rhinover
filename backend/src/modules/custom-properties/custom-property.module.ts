@@ -6,8 +6,15 @@ import { Deal } from '../deals/entities/deal.entity';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 import { CustomPropertyController } from './custom-property.controller';
 import { CustomPropertyService } from './custom-property.service';
+import { PropertyValidationService } from './property-validation.service';
 import { CustomProperty } from './entities/custom-property.entity';
 import { CustomPropertyValue } from './entities/custom-property-value.entity';
+import {
+  CustomPropertyCompanyValue,
+  CustomPropertyContactValue,
+  CustomPropertyDealValue,
+} from './entities/custom-property-record-value.entity';
+import { CustomPropertyValueHistory } from './entities/custom-property-value-history.entity';
 import { PropertyGroup } from './entities/property-group.entity';
 
 @Module({
@@ -15,6 +22,10 @@ import { PropertyGroup } from './entities/property-group.entity';
     TypeOrmModule.forFeature([
       CustomProperty,
       CustomPropertyValue,
+      CustomPropertyContactValue,
+      CustomPropertyCompanyValue,
+      CustomPropertyDealValue,
+      CustomPropertyValueHistory,
       PropertyGroup,
       Contact,
       Company,
@@ -23,7 +34,7 @@ import { PropertyGroup } from './entities/property-group.entity';
     ]),
   ],
   controllers: [CustomPropertyController],
-  providers: [CustomPropertyService],
+  providers: [CustomPropertyService, PropertyValidationService],
   exports: [CustomPropertyService],
 })
 export class CustomPropertyModule {}

@@ -4,10 +4,15 @@ import {
   IsNumber,
   IsEnum,
   IsBoolean,
+  IsObject,
 } from 'class-validator';
 import { AccountStatus } from '../../../common/enums/crm.enum';
 
 export class UpdateCompanyDto {
+  @IsObject()
+  @IsOptional()
+  customValues?: Record<string, unknown>;
+
   @IsNumber()
   @IsOptional()
   ownerId?: number;

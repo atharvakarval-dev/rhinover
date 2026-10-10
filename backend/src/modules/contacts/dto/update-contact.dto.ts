@@ -5,10 +5,15 @@ import {
   IsNumber,
   IsDateString,
   IsEnum,
+  IsObject,
 } from 'class-validator';
 import { ContactStatus } from '../../../common/enums/crm.enum';
 
 export class UpdateContactDto {
+  @IsObject()
+  @IsOptional()
+  customValues?: Record<string, unknown>;
+
   @IsNumber()
   @IsOptional()
   ownerId?: number;

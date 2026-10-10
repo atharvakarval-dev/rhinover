@@ -52,6 +52,22 @@ export class CustomPropertyController {
     return this.service.values(objectType, recordId);
   }
 
+  @Get('records/:objectType/:recordId/history')
+  history(
+    @Param('objectType', new ParseEnumPipe(CustomPropertyObjectType))
+    objectType: CustomPropertyObjectType,
+    @Param('recordId', ParseIntPipe) recordId: number,
+    @Query('take') take?: string,
+    @Query('beforeId') beforeId?: string,
+  ) {
+    return this.service.history(
+      objectType,
+      recordId,
+      take ? Number(take) : undefined,
+      beforeId ? Number(beforeId) : undefined,
+    );
+  }
+
   @Patch('records/:objectType/:recordId')
   setValues(
     @Param('objectType', new ParseEnumPipe(CustomPropertyObjectType))

@@ -1,18 +1,20 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { ClsService } from 'nestjs-cls';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, EntityManager, EntityTarget, Repository } from 'typeorm';
 import { Auth } from '../../common/enums/auth.enum';
 import { CurrentUserContext } from '../../common/interfaces/current-user-context.interface';
 import { Company } from '../companies/entities/company.entity';
 import { Contact } from '../contacts/entities/contact.entity';
 import { Deal } from '../deals/entities/deal.entity';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
+import { OrganizationRole } from '../organizations/enums/organization-role.enum';
 import { CreateCustomPropertyDto } from './dto/create-custom-property.dto';
 import { CreatePropertyGroupDto } from './dto/create-property-group.dto';
 import { SetCustomPropertyValuesDto } from './dto/set-custom-property-values.dto';
@@ -20,9 +22,26 @@ import { CustomProperty } from './entities/custom-property.entity';
 import { PropertyGroup } from './entities/property-group.entity';
 import { CustomPropertyValue } from './entities/custom-property-value.entity';
 import {
+  CustomPropertyCompanyValue,
+  CustomPropertyContactValue,
+  CustomPropertyDealValue,
+  CustomPropertyRecordValue,
+} from './entities/custom-property-record-value.entity';
+import { CustomPropertyValueHistory } from './entities/custom-property-value-history.entity';
+import { PropertyValidationService } from './property-validation.service';
+import {
   CustomPropertyFieldType as FieldType,
   CustomPropertyObjectType as ObjectType,
 } from './custom-property.enums';
+
+const valueEntities: Record<
+  ObjectType,
+  EntityTarget<CustomPropertyRecordValue>
+> = {
+  [ObjectType.CONTACT]: CustomPropertyContactValue,
+  [ObjectType.COMPANY]: CustomPropertyCompanyValue,
+  [ObjectType.DEAL]: CustomPropertyDealValue,
+};
 
 @Injectable()
 export class CustomPropertyService {
@@ -37,6 +56,7 @@ export class CustomPropertyService {
     private readonly membershipRepository: Repository<OrganizationUser>,
     private readonly dataSource: DataSource,
     private readonly cls: ClsService,
+    private readonly propertyValidation: PropertyValidationService,
   ) {}
 
   async list(objectType?: ObjectType) {
@@ -54,6 +74,7 @@ export class CustomPropertyService {
 
   async createGroup(dto: CreatePropertyGroupDto) {
     const user = this.currentUser();
+    await this.requireSchemaAdmin(user.id, user.organizationId);
     try {
       return await this.groupRepository.save({
         organizationId: user.organizationId,
@@ -69,6 +90,7 @@ export class CustomPropertyService {
 
   async createProperty(dto: CreateCustomPropertyDto) {
     const user = this.currentUser();
+    await this.requireSchemaAdmin(user.id, user.organizationId);
     const key = dto.key
       .trim()
       .toLowerCase()
@@ -105,9 +127,7 @@ export class CustomPropertyService {
         where: { organizationId: user.organizationId, objectType },
         order: { position: 'ASC', label: 'ASC' },
       }),
-      this.valueRepository.find({
-        where: { organizationId: user.organizationId, objectType, recordId },
-      }),
+      this.readValues(objectType, user.organizationId, recordId),
     ]);
     const valueMap = new Map(stored.map((row) => [row.propertyId, row.value]));
     return {
@@ -127,32 +147,117 @@ export class CustomPropertyService {
   ) {
     const user = this.currentUser();
     await this.ensureRecord(objectType, recordId, user.organizationId);
-    const properties = await this.propertyRepository.find({
+    await this.dataSource.transaction((manager) =>
+      this.setValuesInTransaction(manager, objectType, recordId, dto.values),
+    );
+    return this.values(objectType, recordId);
+  }
+
+  async history(
+    objectType: ObjectType,
+    recordId: number,
+    take = 50,
+    beforeId?: number,
+  ) {
+    const user = this.currentUser();
+    await this.ensureRecord(objectType, recordId, user.organizationId);
+    if (!this.isReferentialStorageEnabled())
+      return { events: [], nextBeforeId: null };
+    const recordColumn = {
+      [ObjectType.CONTACT]: 'history.contactId',
+      [ObjectType.COMPANY]: 'history.companyId',
+      [ObjectType.DEAL]: 'history.dealId',
+    }[objectType];
+    const limit = Math.min(Math.max(Math.trunc(take) || 50, 1), 100);
+    const query = this.dataSource
+      .getRepository(CustomPropertyValueHistory)
+      .createQueryBuilder('history')
+      .where('history.organizationId = :organizationId', {
+        organizationId: user.organizationId,
+      })
+      .andWhere('history.objectType = :objectType', { objectType })
+      .andWhere(`${recordColumn} = :recordId`, { recordId })
+      .orderBy('history.id', 'DESC')
+      .take(limit);
+    if (Number.isInteger(beforeId) && beforeId! > 0)
+      query.andWhere('history.id < :beforeId', { beforeId });
+    const events = await query.getMany();
+    return {
+      events,
+      nextBeforeId:
+        events.length === limit ? events[events.length - 1].id : null,
+    };
+  }
+
+  async setValuesInTransaction(
+    manager: EntityManager,
+    objectType: ObjectType,
+    recordId: number,
+    values: Record<string, unknown>,
+  ) {
+    const user = this.currentUser();
+    this.validatePayloadSize(values);
+    const recordEntity = {
+      [ObjectType.CONTACT]: Contact,
+      [ObjectType.COMPANY]: Company,
+      [ObjectType.DEAL]: Deal,
+    }[objectType];
+    if (!recordEntity)
+      throw new BadRequestException('Unsupported custom property object.');
+    const record = await manager.getRepository(recordEntity).findOne({
+      where: { id: recordId, organizationId: user.organizationId },
+      select: ['id'] as never,
+    });
+    if (!record) throw new NotFoundException('Record not found.');
+
+    const properties = await manager.getRepository(CustomProperty).find({
       where: { organizationId: user.organizationId, objectType },
     });
     const byKey = new Map(
       properties.map((property) => [property.key, property]),
     );
-    for (const key of Object.keys(dto.values)) {
+    for (const key of Object.keys(values)) {
       if (!byKey.has(key))
         throw new BadRequestException(`Unknown custom property: ${key}`);
     }
 
-    const current = await this.valueRepository.find({
-      where: { organizationId: user.organizationId, objectType, recordId },
-    });
-    const merged = new Map(current.map((row) => [row.propertyId, row.value]));
-    for (const [key, value] of Object.entries(dto.values)) {
+    const current = await this.readValuesInTransaction(
+      manager,
+      objectType,
+      user.organizationId,
+      recordId,
+    );
+    const existingByProperty = new Map(
+      current.map((row) => [row.propertyId, row.value]),
+    );
+    const merged = new Map(existingByProperty);
+    if (process.env.CUSTOM_PROPERTY_DB_UNIQUENESS !== 'true') {
+      for (const [key, value] of Object.entries(values)) {
+        const property = byKey.get(key)!;
+        if (property.unique && !isEmpty(value))
+          await this.ensureUnique(
+            property,
+            recordId,
+            value,
+            user.organizationId,
+            manager,
+          );
+      }
+    }
+
+    for (const [key, value] of Object.entries(values)) {
       const property = byKey.get(key)!;
-      this.validateValue(property, value);
+      this.propertyValidation.validate(property, value);
       if (property.fieldType === FieldType.USER && !isEmpty(value)) {
-        const membership = await this.membershipRepository.findOne({
-          where: {
-            organizationId: user.organizationId,
-            userId: value as number,
-          },
-          select: ['id'],
-        });
+        const membership = await manager
+          .getRepository(OrganizationUser)
+          .findOne({
+            where: {
+              organizationId: user.organizationId,
+              userId: value as number,
+            },
+            select: ['id'],
+          });
         if (!membership)
           throw new BadRequestException(
             `${property.label} must be an organization user.`,
@@ -165,37 +270,114 @@ export class CustomPropertyService {
         throw new BadRequestException(`${property.label} is required.`);
     }
 
-    for (const [key, value] of Object.entries(dto.values)) {
-      const property = byKey.get(key)!;
-      if (property.unique && !isEmpty(value))
-        await this.ensureUnique(property, recordId, value, user.organizationId);
-    }
-
-    await this.dataSource.transaction(async (manager) => {
-      const repository = manager.getRepository(CustomPropertyValue);
-      for (const [key, value] of Object.entries(dto.values)) {
+    const legacyRepository = manager.getRepository(CustomPropertyValue);
+    const referentialRepository = this.isReferentialStorageEnabled()
+      ? this.valueRepositoryFor(manager, objectType)
+      : null;
+    const historyRepository = this.isReferentialStorageEnabled()
+      ? manager.getRepository(CustomPropertyValueHistory)
+      : null;
+    try {
+      for (const [key, value] of Object.entries(values)) {
         const property = byKey.get(key)!;
+        const hadPreviousValue = existingByProperty.has(property.id);
+        const previousValue = existingByProperty.get(property.id);
         if (value === null || value === undefined || value === '') {
-          await repository.delete({
+          await legacyRepository.delete({
             organizationId: user.organizationId,
             objectType,
             recordId,
             propertyId: property.id,
           });
+          if (referentialRepository) {
+            await referentialRepository.delete({
+              organizationId: user.organizationId,
+              objectType,
+              recordId,
+              propertyId: property.id,
+            });
+          }
+          if (hadPreviousValue && historyRepository) {
+            await historyRepository.save(
+              this.historyEntry(
+                user.organizationId,
+                user.id,
+                objectType,
+                recordId,
+                property.id,
+                previousValue,
+                null,
+              ),
+            );
+          }
         } else {
-          await repository.save({
-            organizationId: user.organizationId,
-            objectType,
-            recordId,
-            propertyId: property.id,
-            value,
-            createdBy: user.id,
-            updatedBy: user.id,
-          });
+          if (!hadPreviousValue || !valuesEqual(previousValue, value)) {
+            const row = {
+              organizationId: user.organizationId,
+              objectType,
+              recordId,
+              propertyId: property.id,
+              value,
+              createdBy: user.id,
+              updatedBy: user.id,
+            };
+            await legacyRepository.upsert(row, [
+              'organizationId',
+              'objectType',
+              'recordId',
+              'propertyId',
+            ]);
+            if (referentialRepository) {
+              await referentialRepository.upsert(row, [
+                'organizationId',
+                'recordId',
+                'propertyId',
+              ]);
+            }
+            if (historyRepository) {
+              await historyRepository.save(
+                this.historyEntry(
+                  user.organizationId,
+                  user.id,
+                  objectType,
+                  recordId,
+                  property.id,
+                  hadPreviousValue ? previousValue : null,
+                  value,
+                ),
+              );
+            }
+          }
         }
       }
-    });
-    return this.values(objectType, recordId);
+    } catch (error) {
+      if (this.isUniqueViolation(error))
+        throw new ConflictException(
+          'A unique custom property already has this value.',
+        );
+      if (isValueTooLong(error))
+        throw new BadRequestException(
+          'Unique custom-property values are limited to 2000 bytes.',
+        );
+      throw error;
+    }
+  }
+
+  async saveRecordValuesInTransaction(
+    manager: EntityManager,
+    objectType: ObjectType,
+    recordId: number,
+    values: Record<string, unknown>,
+  ) {
+    if (process.env.CUSTOM_PROPERTY_RECORD_WRITES !== 'true') {
+      if (Object.keys(values).length > 0) {
+        throw new BadRequestException(
+          'Custom property values are not enabled on record writes yet.',
+        );
+      }
+      return;
+    }
+    return this.setValuesInTransaction(manager, objectType, recordId, values);
   }
 
   private currentUser(): CurrentUserContext {
@@ -203,6 +385,31 @@ export class CustomPropertyService {
     if (!user)
       throw new BadRequestException('Organization context is missing.');
     return user;
+  }
+
+  private async requireSchemaAdmin(userId: number, organizationId: number) {
+    const membership = await this.membershipRepository.findOne({
+      where: { userId, organizationId },
+      select: ['role'],
+    });
+    if (membership?.role !== OrganizationRole.ADMIN) {
+      throw new ForbiddenException(
+        'Only organization admins can change property definitions.',
+      );
+    }
+  }
+
+  private validatePayloadSize(values: Record<string, unknown>) {
+    const keys = Object.keys(values);
+    if (keys.length > 100) {
+      throw new BadRequestException(
+        'A request can update at most 100 custom properties.',
+      );
+    }
+    const serialized = JSON.stringify(values);
+    if (Buffer.byteLength(serialized, 'utf8') > 256 * 1024) {
+      throw new BadRequestException('Custom property payload exceeds 256 KB.');
+    }
   }
 
   private validateDefinition(dto: CreateCustomPropertyDto) {
@@ -220,131 +427,8 @@ export class CustomPropertyService {
       throw new BadRequestException(
         'Options are only supported for select fields.',
       );
-  }
-
-  private validateValue(property: CustomProperty, value: unknown) {
-    if (isEmpty(value)) return;
-    const validation = property.validation ?? {};
-    switch (property.fieldType) {
-      case FieldType.NUMBER:
-      case FieldType.CURRENCY:
-        if (typeof value !== 'number' || !Number.isFinite(value))
-          throw new BadRequestException(`${property.label} must be a number.`);
-        this.checkBounds(property, value, validation);
-        break;
-      case FieldType.DATE:
-        if (typeof value !== 'string' || Number.isNaN(Date.parse(value)))
-          throw new BadRequestException(
-            `${property.label} must be a valid date.`,
-          );
-        break;
-      case FieldType.BOOLEAN:
-        if (typeof value !== 'boolean')
-          throw new BadRequestException(
-            `${property.label} must be true or false.`,
-          );
-        break;
-      case FieldType.USER: {
-        if (typeof value !== 'number' || !Number.isInteger(value))
-          throw new BadRequestException(
-            `${property.label} must be a valid user.`,
-          );
-        break;
-      }
-      case FieldType.SELECT:
-        if (typeof value !== 'string' || !property.options.includes(value))
-          throw new BadRequestException(
-            `${property.label} has an invalid option.`,
-          );
-        break;
-      case FieldType.MULTI_SELECT:
-        if (
-          !Array.isArray(value) ||
-          value.some(
-            (item) =>
-              typeof item !== 'string' || !property.options.includes(item),
-          )
-        )
-          throw new BadRequestException(
-            `${property.label} has an invalid option.`,
-          );
-        break;
-      case FieldType.URL:
-        if (typeof value !== 'string' || !isValidUrl(value))
-          throw new BadRequestException(
-            `${property.label} must be a valid URL.`,
-          );
-        this.checkText(property, value, validation);
-        break;
-      case FieldType.TEXT:
-        if (typeof value !== 'string')
-          throw new BadRequestException(`${property.label} must be text.`);
-        this.checkText(property, value, validation);
-        break;
-    }
-  }
-
-  private checkBounds(
-    property: CustomProperty,
-    value: number,
-    validation: Record<string, unknown>,
-  ) {
-    if (typeof validation.min === 'number' && value < validation.min)
-      throw new BadRequestException(`${property.label} is below its minimum.`);
-    if (typeof validation.max === 'number' && value > validation.max)
-      throw new BadRequestException(`${property.label} exceeds its maximum.`);
-  }
-
-  private checkText(
-    property: CustomProperty,
-    value: string,
-    validation: Record<string, unknown>,
-  ) {
-    if (
-      typeof validation.minLength === 'number' &&
-      value.length < validation.minLength
-    )
-      throw new BadRequestException(`${property.label} is too short.`);
-    if (
-      typeof validation.maxLength === 'number' &&
-      value.length > validation.maxLength
-    )
-      throw new BadRequestException(`${property.label} is too long.`);
-    if (typeof validation.pattern === 'string') {
-      try {
-        if (!new RegExp(validation.pattern).test(value))
-          throw new BadRequestException(
-            `${property.label} has an invalid format.`,
-          );
-      } catch (error) {
-        if (error instanceof BadRequestException) throw error;
-        throw new BadRequestException(
-          'Property validation pattern is invalid.',
-        );
-      }
-    }
-  }
-
-  private async ensureUnique(
-    property: CustomProperty,
-    recordId: number,
-    value: unknown,
-    organizationId: number,
-  ) {
-    const rows = await this.valueRepository.find({
-      where: {
-        organizationId,
-        objectType: property.objectType,
-        propertyId: property.id,
-      },
-      select: ['recordId', 'value'],
-    });
-    if (
-      rows.some(
-        (row) => row.recordId !== recordId && valuesEqual(row.value, value),
-      )
-    )
-      throw new ConflictException(`${property.label} must be unique.`);
+    if (dto.options && new Set(dto.options).size !== dto.options.length)
+      throw new BadRequestException('Select options must be unique.');
   }
 
   private async ensureGroup(id: number, organizationId: number) {
@@ -352,6 +436,93 @@ export class CustomPropertyService {
       where: { id, organizationId },
     });
     if (!group) throw new BadRequestException('Invalid custom property group.');
+  }
+
+  private async ensureUnique(
+    property: CustomProperty,
+    recordId: number,
+    value: unknown,
+    organizationId: number,
+    manager: EntityManager,
+  ) {
+    const rows = await this.readValuesInTransaction(
+      manager,
+      property.objectType,
+      organizationId,
+      undefined,
+    );
+    if (
+      rows.some(
+        (row) =>
+          row.propertyId === property.id &&
+          row.recordId !== recordId &&
+          valuesEqual(row.value, value),
+      )
+    )
+      throw new ConflictException(`${property.label} must be unique.`);
+  }
+
+  private isReferentialStorageEnabled() {
+    return process.env.CUSTOM_PROPERTY_REFERENTIAL_STORAGE === 'true';
+  }
+
+  private valueRepositoryFor(manager: EntityManager, objectType: ObjectType) {
+    return manager.getRepository(valueEntities[objectType]);
+  }
+
+  private async readValues(
+    objectType: ObjectType,
+    organizationId: number,
+    recordId: number,
+  ) {
+    if (!this.isReferentialStorageEnabled()) {
+      return this.valueRepository.find({
+        where: { organizationId, objectType, recordId },
+      });
+    }
+    return this.dataSource.getRepository(valueEntities[objectType]).find({
+      where: { organizationId, objectType, recordId },
+    });
+  }
+
+  private async readValuesInTransaction(
+    manager: EntityManager,
+    objectType: ObjectType,
+    organizationId: number,
+    recordId: number | undefined,
+  ) {
+    const where =
+      recordId === undefined
+        ? { organizationId, objectType }
+        : { organizationId, objectType, recordId };
+    if (!this.isReferentialStorageEnabled()) {
+      return manager.getRepository(CustomPropertyValue).find({ where });
+    }
+    return this.valueRepositoryFor(manager, objectType).find({ where });
+  }
+
+  private historyEntry(
+    organizationId: number,
+    userId: number,
+    objectType: ObjectType,
+    recordId: number,
+    propertyId: number,
+    oldValue: unknown,
+    newValue: unknown,
+  ) {
+    return {
+      organizationId,
+      objectType,
+      contactId: objectType === ObjectType.CONTACT ? recordId : null,
+      companyId: objectType === ObjectType.COMPANY ? recordId : null,
+      dealId: objectType === ObjectType.DEAL ? recordId : null,
+      propertyId,
+      oldValue,
+      newValue,
+      source: 'ui',
+      createdBy: userId,
+      updatedBy: userId,
+    };
   }
 
   private async ensureRecord(
@@ -387,15 +558,15 @@ function isEmpty(value: unknown) {
   return value === null || value === undefined || value === '';
 }
 
-function valuesEqual(left: unknown, right: unknown) {
-  return JSON.stringify(left) === JSON.stringify(right);
+function isValueTooLong(error: unknown) {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'code' in error &&
+    (error as { code: string }).code === '22001'
+  );
 }
 
-function isValidUrl(value: string) {
-  try {
-    const url = new URL(value);
-    return url.protocol === 'http:' || url.protocol === 'https:';
-  } catch {
-    return false;
-  }
+function valuesEqual(left: unknown, right: unknown) {
+  return JSON.stringify(left) === JSON.stringify(right);
 }

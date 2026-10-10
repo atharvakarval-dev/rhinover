@@ -7,9 +7,14 @@ import {
   IsArray,
   IsInt,
   IsBoolean,
+  IsObject,
 } from 'class-validator';
 
 export class CreateDealDto {
+  @IsObject()
+  @IsOptional()
+  customValues?: Record<string, unknown>;
+
   @IsString()
   @IsNotEmpty()
   name: string;

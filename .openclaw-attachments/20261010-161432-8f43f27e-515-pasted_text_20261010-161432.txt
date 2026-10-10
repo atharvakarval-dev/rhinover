@@ -1,0 +1,153 @@
+I’ll trace the custom-properties flow from this settings page into the backend and the CRM forms/API, then I’ll turn that into a phased production plan with the key decisions and acceptance criteria. I’ll keep this at planning level, not change code.
+
+Search complete: Trace custom property integration
+
+Searched codebase for "custom properties end-to-end trace CRM contacts companies deals", 25 results
+
+Searched codebase for "backend module/entity/migrations/DTO/controller/service/auth tenant scoping", 24 results
+
+Searched for files matching `**/custom-properties*`, 1 match
+
+Searched for files matching `**/auth*`, 7 matches
+
+Searched for files matching `**/tenant*`, no matches
+
+Searched for files matching `**/contact*`, 10 matches
+
+Searched for files matching `**/company*`, 7 matches
+
+Searched for files matching `**/deal*`, 28 matches
+
+Searched for regex `custom.*property|customProperties|custom_fields`, 119 results
+
+Searched for regex `tenant.*scoping|auth.*tenant|tenant.*scope`, 12 results
+
+Searched for files matching `**/custom-properties/**`, 11 matches
+
+Searched for files matching `**/*property*.{service,controller,module,entity,enum,dto}*`, 11 matches
+
+No matches found. Your search pattern might be excluded completely by either the search.exclude settings or .*ignore files.
+If you believe that it should have results, you can check into the .*ignore files and the exclude setting (here are some excluded patterns for reference:[**/node_modules,**/bower_components,**/*.code-search,**/.dart_tool]).
+Then if you want to include those files you can call the tool again by setting "includeIgnoredFiles" to true.
+
+Searched for regex `CustomPropertyService|CustomPropertyController|CustomPropertyModule`, 21 results
+
+Searched for files matching `**/contacts/**/*property*.*`, no matches
+
+Searched for files matching `**/companies/**/*property*.*`, no matches
+
+Searched for files matching `**/deals/**/*property*.*`, no matches
+
+Searched for regex `contact.*property|company.*property|deal.*property|custom property`, 5 results
+
+Searched for files matching `**/migrations/**/*custom*property*.*`, no matches
+
+Searched for files matching `**/search/**/*property*.*`, no matches
+
+The current implementation already has the core primitives: tenant-scoped definitions, typed value validation, and an editor on contact/company/deal detail pages. I’m checking the CRM’s existing query/filter and permission patterns next, because “HubSpot-level” depends on making fields work in everyday list, search, import, and automation flows, not just storing them.
+
+Search complete: Check CRM integration patterns
+
+Searched codebase for "CRM RBAC organization roles contact company deal filtering search sorting", 19 results
+
+Searched codebase for "bulk update CSV import export activity audit logging API tests", 22 results
+
+Searched codebase for "custom property definitions values integration list search bulk import export", 16 results
+
+Searched for files matching `**/*rbac*`, no matches
+
+Searched for files matching `**/*role*`, 3 matches
+
+Searched for files matching `**/*filter*`, 1 match
+
+Searched for files matching `**/*sort*`, no matches
+
+Searched for files matching `**/*bulk*`, 1 match
+
+Searched for files matching `**/*csv*`, no matches
+
+Searched for files matching `**/*audit*`, 1 match
+
+Searched for files matching `**/*custom*property*`, 10 matches
+
+Searched for regex `RBAC|role|permission|organization.*role`, 181 results
+
+Searched for regex `contact|company|deal.*filter|search|sort`, 1001 results
+
+Searched for regex `bulk.*update|CSV.*import|CSV.*export`, 8 results
+
+Searched for regex `audit.*log|activity.*log`, 4 results
+
+Searched for files matching `**/docs/**`, no matches
+
+Searched for files matching `**/audit/**`, no matches
+
+Searched for regex `custom_property|custom.*property.*value`, 32 results
+
+Searched for files matching `**/*dto*`, 168 matches
+
+Searched for files matching `**/*api*test*`, no matches
+
+Read , lines 1 to 260
+
+Read 
+
+Read 
+
+Read , lines 1 to 280
+
+Read , lines 430 to 520
+
+Read 
+
+Read , lines 60 to 147
+
+Read , lines 34 to 75
+
+**Current State**
+You already have a useful foundation: tenant-scoped property definitions and values, server-side type validation, and a custom-property editor on contact, company, and deal detail pages. The project tracker explicitly lists property editing/archive, dynamic list columns and filters, import mapping, and a development seed as outstanding. The current service also checks “unique” values by scanning rows in application code, so concurrent updates can still create duplicates.
+
+Relevant code: `custom-property.service.ts`, settings page/settings/properties/page.tsx), record editor, and Phase 2 tracker.
+
+“HubSpot-level” is a substantial product scope, so I’d target a complete, dependable custom-property system across the CRM rather than trying to clone every HubSpot feature at once.
+
+**Recommended Plan**
+1. **Production hardening**
+   - Define who can manage property definitions and who can edit values. The API currently uses JWT authentication, while the audit notes that object-level permissions are not generally enforced. Require the appropriate organization role for schema changes.
+   - Make property writes transactionally safe. Enforce uniqueness at the database level or with a concurrency-safe database strategy; the current application-side scan is not sufficient.
+   - Define lifecycle rules before adding edit/delete: archive properties rather than deleting data; allow safe label/help-text changes; treat key, type, and option changes as controlled migrations.
+   - Strengthen DTO validation for options and validation rules, and add tenant-consistency checks and tests. The property-value table uses a polymorphic `recordId`, so ordinary foreign keys cannot guarantee the referenced record belongs to the same organization.
+   - Add audit history for definition changes and value changes.
+
+2. **Finish property management**
+   - Add APIs and UI for editing, reordering, archiving, and restoring properties and groups.
+   - Scope groups to an object type, or explicitly decide that groups are shared across Contacts, Companies, and Deals.
+   - Support field descriptions, defaults, visibility, and clearer validation configuration.
+   - Define what happens when a property becomes required: existing records need a migration or remediation path, not a surprise failure during a later edit.
+
+3. **Integrate with everyday record work**
+   - Use one shared field renderer and validation contract across create, edit, and detail screens.
+   - Show fields in their groups and honor ordering, defaults, required state, and permissions.
+   - Save custom values as part of the record create/update workflow where possible, so users do not need a second save after creating a record.
+   - Cover Contacts, Companies, and Deals consistently, including existing API and SDK record-ingestion paths.
+
+4. **Make properties work in lists and views**
+   - Add custom-property columns, sorting, filtering, and saved-view support to CRM lists.
+   - Reuse the existing server-side filter and saved-view model, with allow-listed fields and operators. Never interpolate a property key directly into SQL.
+   - Add custom-property values to bulk updates and CSV exports.
+   - Benchmark before scaling this surface: current values are stored as JSONB rows, which is flexible, but typed filtering and indexing need deliberate design.
+
+5. **Add import and integration support**
+   - Extend CSV import mapping to match columns to custom properties, validate rows, preview errors, and support safe retry/upsert behavior.
+   - Define a versioned API contract for reading and writing custom fields through the SDK and other integrations.
+   - Emit auditable events for property and value changes so future integrations can sync reliably.
+
+6. **Add automation and reporting**
+   - Once list filtering and value changes are dependable, let workflow rules trigger on custom-property changes and evaluate property-based conditions.
+   - Add properties to report dimensions and metrics only where type and aggregation semantics are well-defined.
+   - Keep workflow execution asynchronous and observable; don’t put long-running integration work inside record-save requests.
+
+**Release Gates**
+For each phase, add tests for tenant isolation, authorization, field validation, uniqueness under concurrency, archived-property behavior, and legacy records. Add end-to-end tests proving a property can be created, populated through normal CRM workflows, filtered in a list, included in export/import, and accessed only by the correct organization. Track latency and query plans for large filtered lists before enabling broad use.
+
+I’d sequence this as **hardening → complete schema management → record workflows → lists and saved views → import/API integrations → automation/reporting**. That puts data integrity and permissions ahead of the features that multiply the impact of any underlying defect.

@@ -12,6 +12,7 @@ import { CustomProperty } from '../src/modules/custom-properties/entities/custom
 import { CustomPropertyValue } from '../src/modules/custom-properties/entities/custom-property-value.entity';
 import { PropertyGroup } from '../src/modules/custom-properties/entities/property-group.entity';
 import { OrganizationUser } from '../src/modules/organizations/entities/organization-user.entity';
+import { PropertyValidationService } from '../src/modules/custom-properties/property-validation.service';
 
 describe('CustomPropertyController tenant isolation (e2e)', () => {
   let app: INestApplication<App>;
@@ -27,6 +28,7 @@ describe('CustomPropertyController tenant isolation (e2e)', () => {
       controllers: [CustomPropertyController],
       providers: [
         CustomPropertyService,
+        PropertyValidationService,
         {
           provide: getRepositoryToken(CustomProperty),
           useValue: { find: jest.fn().mockResolvedValue([]) },

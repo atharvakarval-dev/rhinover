@@ -25,6 +25,8 @@ import { Company } from '../companies/entities/company.entity';
 import { Contact } from '../contacts/entities/contact.entity';
 import { RecordAssociation } from '../associations/entities/record-association.entity';
 import { AssociationObjectType } from '../associations/association-object-type.enum';
+import { CustomPropertyService } from '../custom-properties/custom-property.service';
+import { CustomPropertyObjectType } from '../custom-properties/custom-property.enums';
 
 interface DealChangeSet {
   old: Partial<Deal>;
@@ -49,11 +51,17 @@ export class DealService {
     private readonly contactRepository: Repository<Contact>,
     private readonly activityService: ActivityService,
     private readonly dataSource: DataSource,
+    private readonly customPropertyService: CustomPropertyService,
   ) {}
 
   async create(createDealParams: CreateDealDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
-    const { companyIds, contactIds, ...dealData } = createDealParams;
+    const {
+      companyIds,
+      contactIds,
+      customValues = {},
+      ...dealData
+    } = createDealParams;
     await this.validateReferences(createDealParams, currentUser.organizationId);
 
     await this.dataSource.transaction(async (manager) => {
@@ -65,6 +73,12 @@ export class DealService {
       });
 
       await manager.save(deal);
+      await this.customPropertyService.saveRecordValuesInTransaction(
+        manager,
+        CustomPropertyObjectType.DEAL,
+        deal.id,
+        customValues,
+      );
 
       const recordAssociations = [
         ...(companyIds ?? []).map((companyId) => ({
@@ -169,18 +183,19 @@ export class DealService {
 
   async update(id: number, updateDealParams: UpdateDealDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const { customValues = {}, ...dealParams } = updateDealParams;
     const deal = await this.findById(id);
     await this.validateReferences(
       {
-        ...updateDealParams,
-        pipelineId: updateDealParams.pipelineId ?? deal.pipelineId,
-        stageId: updateDealParams.stageId ?? deal.stageId,
+        ...dealParams,
+        pipelineId: dealParams.pipelineId ?? deal.pipelineId,
+        stageId: dealParams.stageId ?? deal.stageId,
       },
       currentUser.organizationId,
     );
 
     const changes: DealChangeSet = { old: {}, new: {} };
-    const updateEntries = Object.entries(updateDealParams) as Array<
+    const updateEntries = Object.entries(dealParams) as Array<
       [keyof Deal, unknown]
     >;
     updateEntries.forEach(([key, value]) => {
@@ -211,8 +226,14 @@ export class DealService {
     }
 
     await this.dataSource.transaction(async (manager) => {
-      Object.assign(deal, updateDealParams);
+      Object.assign(deal, dealParams);
       await manager.save(deal);
+      await this.customPropertyService.saveRecordValuesInTransaction(
+        manager,
+        CustomPropertyObjectType.DEAL,
+        deal.id,
+        customValues,
+      );
       await this.activityService.create(activity, manager);
     });
     return { message: 'Deal has been updated successfully.' };

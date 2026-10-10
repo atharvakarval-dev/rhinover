@@ -18,6 +18,8 @@ import { OrganizationUser } from '../organizations/entities/organization-user.en
 import { BadRequestException } from '@nestjs/common';
 import { RecordAssociation } from '../associations/entities/record-association.entity';
 import { AssociationObjectType } from '../associations/association-object-type.enum';
+import { CustomPropertyService } from '../custom-properties/custom-property.service';
+import { CustomPropertyObjectType } from '../custom-properties/custom-property.enums';
 
 @Injectable()
 export class ContactService {
@@ -30,18 +32,20 @@ export class ContactService {
     private readonly organizationUserRepository: Repository<OrganizationUser>,
     private readonly dataSource: DataSource,
     private readonly cls: ClsService,
+    private readonly customPropertyService: CustomPropertyService,
   ) {}
 
   async create(createContactParams: CreateContactDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const { customValues = {}, ...contactParams } = createContactParams;
     await this.validateReferences(
-      createContactParams.ownerId,
-      createContactParams.companyId,
+      contactParams.ownerId,
+      contactParams.companyId,
       currentUser.organizationId,
     );
     const existing = await this.contactRepository.findOne({
       where: {
-        email: createContactParams.email,
+        email: contactParams.email,
         organizationId: currentUser.organizationId,
         deletedAt: IsNull(),
       },
@@ -49,16 +53,22 @@ export class ContactService {
     if (existing) throw new ConflictException('Email already exists.');
     const contact = await this.dataSource.transaction(async (manager) => {
       const savedContact = await manager.getRepository(Contact).save({
-        ...createContactParams,
+        ...contactParams,
         organizationId: currentUser.organizationId,
       });
-      if (createContactParams.companyId) {
+      await this.customPropertyService.saveRecordValuesInTransaction(
+        manager,
+        CustomPropertyObjectType.CONTACT,
+        savedContact.id,
+        customValues,
+      );
+      if (contactParams.companyId) {
         await manager.getRepository(RecordAssociation).save({
           organizationId: currentUser.organizationId,
           recordType: AssociationObjectType.CONTACT,
           recordId: savedContact.id,
           associatedType: AssociationObjectType.COMPANY,
-          associatedId: createContactParams.companyId,
+          associatedId: contactParams.companyId,
           createdBy: currentUser.id,
         });
       }
@@ -164,18 +174,16 @@ export class ContactService {
   async update(id: number, updateContactParams: UpdateContactDto) {
     const contact = await this.findById(id);
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const { customValues = {}, ...contactParams } = updateContactParams;
     await this.validateReferences(
-      updateContactParams.ownerId,
-      updateContactParams.companyId,
+      contactParams.ownerId,
+      contactParams.companyId,
       currentUser.organizationId,
     );
-    if (
-      updateContactParams.email &&
-      updateContactParams.email !== contact.email
-    ) {
+    if (contactParams.email && contactParams.email !== contact.email) {
       const existing = await this.contactRepository.findOne({
         where: {
-          email: updateContactParams.email,
+          email: contactParams.email,
           organizationId: contact.organizationId,
           deletedAt: IsNull(),
         },
@@ -184,9 +192,15 @@ export class ContactService {
         throw new ConflictException('Email already exists.');
     }
     await this.dataSource.transaction(async (manager) => {
-      Object.assign(contact, updateContactParams);
+      Object.assign(contact, contactParams);
       await manager.getRepository(Contact).save(contact);
-      if (updateContactParams.companyId !== undefined) {
+      await this.customPropertyService.saveRecordValuesInTransaction(
+        manager,
+        CustomPropertyObjectType.CONTACT,
+        contact.id,
+        customValues,
+      );
+      if (contactParams.companyId !== undefined) {
         const associationRepository = manager.getRepository(RecordAssociation);
         await associationRepository.delete({
           organizationId: currentUser.organizationId,
@@ -194,13 +208,13 @@ export class ContactService {
           recordId: contact.id,
           associatedType: AssociationObjectType.COMPANY,
         });
-        if (updateContactParams.companyId !== null) {
+        if (contactParams.companyId !== null) {
           await associationRepository.save({
             organizationId: currentUser.organizationId,
             recordType: AssociationObjectType.CONTACT,
             recordId: contact.id,
             associatedType: AssociationObjectType.COMPANY,
-            associatedId: updateContactParams.companyId,
+            associatedId: contactParams.companyId,
             createdBy: currentUser.id,
           });
         }

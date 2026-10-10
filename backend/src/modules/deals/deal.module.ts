@@ -19,6 +19,7 @@ import { EmailModule } from '../emails/email.module';
 import { Pipeline } from '../pipelines/entities/pipeline.entity';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 import { RecordAssociation } from '../associations/entities/record-association.entity';
+import { CustomPropertyModule } from '../custom-properties/custom-property.module';
 
 @Module({
   imports: [
@@ -37,6 +38,7 @@ import { RecordAssociation } from '../associations/entities/record-association.e
     forwardRef(() => TaskModule),
     forwardRef(() => EmailModule),
     ActivityModule,
+    CustomPropertyModule,
   ],
   controllers: [DealController, DealCompanyController, DealContactController],
   providers: [DealService, DealCompanyService, DealContactService],

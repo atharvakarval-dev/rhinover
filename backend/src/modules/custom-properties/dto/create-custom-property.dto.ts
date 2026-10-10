@@ -1,4 +1,6 @@
 import {
+  ArrayMaxSize,
+  IsArray,
   IsBoolean,
   IsEnum,
   IsInt,
@@ -34,6 +36,10 @@ export class CreateCustomPropertyDto {
   groupId?: number;
 
   @IsOptional()
+  @IsArray()
+  @ArrayMaxSize(100)
+  @IsString({ each: true })
+  @MaxLength(120, { each: true })
   options?: string[];
 
   @IsOptional()
