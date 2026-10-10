@@ -161,15 +161,15 @@ export default function CustomPropertiesPage() {
   return (
     <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
       {/* Customer.io Architectural Header */}
-      <div className="pb-2 border-b border-charcoal-100">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-wide uppercase bg-spruce-mist text-spruce-800 border border-spruce-200 mb-2">
-          <Braces className="w-3 h-3 text-spruce-700" />
+      <div className="pb-3 border-b border-charcoal-100">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-[11px] font-semibold tracking-wider uppercase bg-spruce-900/5 text-spruce-700 border border-spruce-700/20 mb-2.5">
+          <Braces className="w-3.5 h-3.5 text-spruce-700" />
           Schema Extensibility & Data Modeling
         </div>
-        <h1 className="text-3xl lg:text-4xl font-normal tracking-tight text-spruce-950 font-display">
-          Custom <span className="text-[#863d1c]">Properties</span> & Field <span className="text-[#123a88]">Architecture</span>
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-spruce-900">
+          Custom Properties & Field Architecture
         </h1>
-        <p className="text-sm text-spruce-800/70 mt-1 max-w-2xl font-light leading-relaxed">
+        <p className="text-sm text-spruce-600 mt-1.5 max-w-2xl font-normal leading-relaxed">
           Define domain-specific attributes for contacts, companies, and deals to capture key qualification criteria across your pipeline.
         </p>
       </div>

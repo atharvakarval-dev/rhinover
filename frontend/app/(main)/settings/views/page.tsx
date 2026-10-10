@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { ListFilter } from "lucide-react";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
@@ -227,14 +228,15 @@ export default function SavedViewsPage() {
   return (
     <div className="mx-auto max-w-6xl space-y-6">
       {/* Customer.io Architectural Header */}
-      <div className="pb-2 border-b border-charcoal-100">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-wide uppercase bg-spruce-mist text-spruce-800 border border-spruce-200 mb-2">
+      <div className="pb-3 border-b border-charcoal-100">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-[11px] font-semibold tracking-wider uppercase bg-spruce-900/5 text-spruce-700 border border-spruce-700/20 mb-2.5">
+          <ListFilter className="w-3.5 h-3.5 text-spruce-700" />
           Segment & Filter Architecture
         </div>
-        <h1 className="text-3xl lg:text-4xl font-normal tracking-tight text-spruce-950 font-display">
-          Saved <span className="text-[#863d1c]">Views</span> & Smart <span className="text-[#123a88]">Segments</span>
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-spruce-900">
+          Saved Views & Smart Segments
         </h1>
-        <p className="text-sm text-spruce-800/70 mt-1 max-w-2xl font-light leading-relaxed">
+        <p className="text-sm text-spruce-600 mt-1.5 max-w-2xl font-normal leading-relaxed">
           Build shared organizational views or private query presets with compound boolean filters, custom columns, and batch pipeline actions.
         </p>
       </div>

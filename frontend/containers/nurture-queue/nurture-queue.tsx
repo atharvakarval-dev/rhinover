@@ -56,14 +56,14 @@ const NurtureQueue = () => {
             {/* Customer.io Architectural Header */}
             <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 border-b border-charcoal-100">
                 <div>
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-wide uppercase bg-spruce-mist text-spruce-800 border border-spruce-200 mb-2">
-                        <HeartPulse className="w-3 h-3 text-spruce-700" />
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-[11px] font-semibold tracking-wider uppercase bg-spruce-900/5 text-spruce-700 border border-spruce-700/20 mb-2.5">
+                        <HeartPulse className="w-3.5 h-3.5 text-spruce-700" />
                         Relationship Health & Resuscitation
                     </div>
-                    <h1 className="text-3xl lg:text-4xl font-normal tracking-tight text-spruce-950 font-display">
-                        Algorithmic <span className="text-[#863d1c]">Nurture</span> & Touchpoint <span className="text-[#123a88]">Cadence</span>
+                    <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-spruce-900">
+                        Algorithmic Nurture & Touchpoint Cadence
                     </h1>
-                    <p className="text-sm text-spruce-800/70 mt-1 max-w-2xl font-light leading-relaxed">
+                    <p className="text-sm text-spruce-600 mt-1.5 max-w-2xl leading-relaxed">
                         Automated relationship resuscitation queue. Surface at-risk connections, manage smart follow-up intervals, and prevent deal decay.
                     </p>
                 </div>
@@ -71,33 +71,53 @@ const NurtureQueue = () => {
 
             {/* Customer.io Metric Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                <div className="bg-pure-white p-4 rounded-[2px] border border-charcoal-100 transition-all duration-200 hover:shadow-[0_0_0_2px_#abffae]">
-                    <div className="text-[11px] uppercase tracking-wider font-medium text-spruce-600">Due Today / Overdue</div>
-                    <div className="text-2xl font-normal text-spruce-950 mt-1 font-display">{dueData?.total || 0}</div>
-                    <div className="text-[11px] text-zest-800 mt-1 flex items-center gap-1 font-medium">
+                <div className="bg-pure-white p-4 rounded-[2px] border border-charcoal-100 transition-all duration-200 hover:border-spruce-300 shadow-2xs">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[11px] uppercase tracking-wider font-semibold text-spruce-600">Due Today / Overdue</span>
+                        <div className="w-6 h-6 rounded-[2px] bg-zest-blush text-zest-700 flex items-center justify-center">
+                            <Clock className="w-3.5 h-3.5" />
+                        </div>
+                    </div>
+                    <div className="text-2xl font-bold text-spruce-900 mt-2 font-display">{dueData?.total || 0}</div>
+                    <div className="text-[11px] text-zest-700 mt-1.5 flex items-center gap-1.5 font-medium">
                         <span className="w-1.5 h-1.5 rounded-full bg-zest-600"></span>
                         Requires immediate touchpoint
                     </div>
                 </div>
 
-                <div className="bg-pure-white p-4 rounded-[2px] border border-charcoal-100 transition-all duration-200 hover:shadow-[0_0_0_2px_#abffae]">
-                    <div className="text-[11px] uppercase tracking-wider font-medium text-spruce-600">Upcoming Cadence</div>
-                    <div className="text-2xl font-normal text-spruce-950 mt-1 font-display">{upcomingData?.total || 0}</div>
-                    <div className="text-[11px] text-spruce-700 mt-1">Scheduled next 7-14 days</div>
+                <div className="bg-pure-white p-4 rounded-[2px] border border-charcoal-100 transition-all duration-200 hover:border-spruce-300 shadow-2xs">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[11px] uppercase tracking-wider font-semibold text-spruce-600">Upcoming Cadence</span>
+                        <div className="w-6 h-6 rounded-[2px] bg-wave-frost text-wave-700 flex items-center justify-center">
+                            <Calendar className="w-3.5 h-3.5" />
+                        </div>
+                    </div>
+                    <div className="text-2xl font-bold text-spruce-900 mt-2 font-display">{upcomingData?.total || 0}</div>
+                    <div className="text-[11px] text-spruce-500 mt-1.5">Scheduled next 7-14 days</div>
                 </div>
 
-                <div className="bg-pure-white p-4 rounded-[2px] border border-charcoal-100 transition-all duration-200 hover:shadow-[0_0_0_2px_#abffae]">
-                    <div className="text-[11px] uppercase tracking-wider font-medium text-spruce-600">Snoozed Queue</div>
-                    <div className="text-2xl font-normal text-spruce-950 mt-1 font-display">{snoozedData?.total || 0}</div>
-                    <div className="text-[11px] text-spruce-700 mt-1">Intentionally delayed</div>
+                <div className="bg-pure-white p-4 rounded-[2px] border border-charcoal-100 transition-all duration-200 hover:border-spruce-300 shadow-2xs">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[11px] uppercase tracking-wider font-semibold text-spruce-600">Snoozed Queue</span>
+                        <div className="w-6 h-6 rounded-[2px] bg-charcoal-mist text-spruce-700 flex items-center justify-center">
+                            <Clock className="w-3.5 h-3.5" />
+                        </div>
+                    </div>
+                    <div className="text-2xl font-bold text-spruce-900 mt-2 font-display">{snoozedData?.total || 0}</div>
+                    <div className="text-[11px] text-spruce-500 mt-1.5">Intentionally delayed</div>
                 </div>
 
-                <div className="bg-pure-white p-4 rounded-[2px] border border-charcoal-100 transition-all duration-200 hover:shadow-[0_0_0_2px_#abffae]">
-                    <div className="text-[11px] uppercase tracking-wider font-medium text-spruce-600">High Priority Tier</div>
-                    <div className="text-2xl font-normal text-spruce-950 mt-1 font-display">
+                <div className="bg-pure-white p-4 rounded-[2px] border border-charcoal-100 transition-all duration-200 hover:border-spruce-300 shadow-2xs">
+                    <div className="flex items-center justify-between">
+                        <span className="text-[11px] uppercase tracking-wider font-semibold text-spruce-600">High Priority Tier</span>
+                        <div className="w-6 h-6 rounded-[2px] bg-verdant-whisper text-spruce-900 flex items-center justify-center">
+                            <Sparkles className="w-3.5 h-3.5 text-spruce-700" />
+                        </div>
+                    </div>
+                    <div className="text-2xl font-bold text-spruce-900 mt-2 font-display">
                         {allData?.items.filter(i => i.priority === 'HIGH').length || 0}
                     </div>
-                    <div className="text-[11px] text-spruce-700 mt-1">High ARR account weighting</div>
+                    <div className="text-[11px] text-spruce-500 mt-1.5">High ARR account weighting</div>
                 </div>
             </div>
 
@@ -105,20 +125,38 @@ const NurtureQueue = () => {
             <div className="flex items-center gap-2">
                 {(['due', 'upcoming', 'snoozed', 'all'] as const).map(tab => {
                     const isActive = activeTab === tab;
+                    const labels: Record<string, string> = {
+                        due: 'Due Today',
+                        upcoming: 'Upcoming',
+                        snoozed: 'Snoozed',
+                        all: 'All Contacts',
+                    };
+                    const count =
+                        tab === 'due' ? dueData?.total :
+                        tab === 'upcoming' ? upcomingData?.total :
+                        tab === 'snoozed' ? snoozedData?.total :
+                        allData?.total;
+
                     return (
-                        <Button
+                        <button
                             key={tab}
-                            variant={isActive ? 'default' : 'outline'}
+                            type="button"
                             onClick={() => setActiveTab(tab)}
-                            className={`rounded-full px-4 h-8 text-xs font-[475] transition-all duration-150 ${
+                            className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-[4px] text-xs font-medium transition-all duration-150 cursor-pointer ${
                                 isActive 
-                                    ? 'bg-spruce-900 text-cream-50 hover:bg-spruce-950 shadow-none' 
-                                    : 'bg-pure-white text-spruce-800 border-charcoal-100 hover:border-spruce-700'
+                                    ? 'bg-spruce-900 text-pure-white shadow-xs' 
+                                    : 'bg-pure-white text-spruce-700 border border-charcoal-100 hover:border-spruce-300 hover:text-spruce-900'
                             }`}
                         >
-                            {tab.charAt(0).toUpperCase() + tab.slice(1)}
-                            {tab === 'due' && dueData?.total ? ` (${dueData.total})` : ''}
-                        </Button>
+                            <span>{labels[tab]}</span>
+                            {count !== undefined && (
+                                <span className={`text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${
+                                    isActive ? 'bg-pure-white/20 text-pure-white' : 'bg-charcoal-100 text-spruce-600'
+                                }`}>
+                                    {count}
+                                </span>
+                            )}
+                        </button>
                     );
                 })}
             </div>

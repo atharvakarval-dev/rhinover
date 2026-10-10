@@ -2,6 +2,7 @@
 
 import { ChevronsUpDown, LogOut, LockIcon, Settings } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -25,6 +26,7 @@ import { ChangePasswordForm } from "../forms/change-password-form";
 import { Spinner } from "../ui/spinner";
 
 export function NavUser() {
+  const router = useRouter();
   const { isMobile } = useSidebar();
   const {
     currentUserDetail,
@@ -110,14 +112,12 @@ export function NavUser() {
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator className="bg-charcoal-100 my-1" />
-              <DropdownMenuItem asChild>
-                <Link
-                  href={ROUTES.SETTINGS.url}
-                  className="flex items-center gap-2.5 px-2.5 py-2 text-sm text-spruce-900 hover:bg-charcoal-mist hover:text-spruce-950 font-medium cursor-pointer rounded-[2px] transition-colors"
-                >
-                  <Settings className="size-4 text-spruce-500" />
-                  <span>Settings</span>
-                </Link>
+              <DropdownMenuItem
+                onClick={() => router.push(ROUTES.SETTINGS.url)}
+                className="flex items-center gap-2.5 px-2.5 py-2 text-sm text-spruce-900 hover:bg-charcoal-mist hover:text-spruce-950 font-medium cursor-pointer rounded-[2px] transition-colors"
+              >
+                <Settings className="size-4 text-spruce-500" />
+                <span>Settings</span>
               </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => setChangePassword(true)}

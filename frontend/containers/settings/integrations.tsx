@@ -25,25 +25,25 @@ const IntegrationsSettings = () => {
   return (
     <div className="w-full max-w-3xl mx-auto space-y-6">
       {/* Customer.io Architectural Header */}
-      <div className="pb-2 border-b border-charcoal-100">
-        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-wide uppercase bg-spruce-mist text-spruce-800 border border-spruce-200 mb-2">
-          <PlugZap className="w-3 h-3 text-spruce-700" />
+      <div className="pb-3 border-b border-charcoal-100">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-[11px] font-semibold tracking-wider uppercase bg-spruce-900/5 text-spruce-700 border border-spruce-700/20 mb-2.5">
+          <PlugZap className="w-3.5 h-3.5 text-spruce-700" />
           Third-Party Connectors
         </div>
-        <h1 className="text-3xl lg:text-4xl font-normal tracking-tight text-spruce-950 font-display">
-          Calendly & Scheduling <span className="text-[#863d1c]">Sync</span>
+        <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-spruce-900">
+          Calendly & Scheduling Sync
         </h1>
-        <p className="text-sm text-spruce-800/70 mt-1 max-w-xl font-light leading-relaxed">
+        <p className="text-sm text-spruce-600 mt-1.5 max-w-xl font-normal leading-relaxed">
           Connect your organization's Calendly instance to automatically record meetings, parse attendee emails, and log interactions into deal timelines.
         </p>
       </div>
 
-      <div className="bg-pure-white p-6 rounded-[2px] border border-charcoal-100 space-y-6">
+      <div className="bg-pure-white p-6 rounded-[2px] border border-charcoal-100 shadow-2xs space-y-6">
         <div>
-          <h2 className="text-base font-normal text-spruce-950 font-display">
+          <h2 className="text-base font-semibold text-spruce-900">
             Calendly Personal Access Token
           </h2>
-          <p className="text-xs text-spruce-700/80 font-light mt-1">
+          <p className="text-xs text-spruce-600 font-normal mt-1">
             Generate an API token in your Calendly Integrations portal with read permissions. Tokens are encrypted at rest with AES-256.
           </p>
         </div>

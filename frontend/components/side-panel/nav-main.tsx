@@ -1,7 +1,7 @@
 "use client"
 
 import { type LucideIcon } from "lucide-react"
-import { usePathname } from "next/navigation"
+import { usePathname, useRouter } from "next/navigation"
 import Link from "next/link"
 
 import {
@@ -33,6 +33,7 @@ interface NavMainProps {
 
 export function NavMain({ sections, items }: NavMainProps) {
   const pathname = usePathname()
+  const router = useRouter()
 
   // Normalize into sections if flat items are provided
   const normalizedSections: NavSection[] = sections || [
@@ -90,6 +91,9 @@ export function NavMain({ sections, items }: NavMainProps) {
                   >
                     <Link
                       href={item.url}
+                      onClick={() => {
+                        router.push(item.url);
+                      }}
                       className="flex items-center gap-3 w-full group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:gap-0 group-data-[collapsible=icon]:size-full"
                     >
                       {/* Verdant luminous active indicator on the left edge */}
