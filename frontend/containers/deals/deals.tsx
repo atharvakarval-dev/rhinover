@@ -33,19 +33,28 @@ const Deals: React.FC = () => {
   } = useDeals();
 
   return (
-    <Container className="w-full h-full">
-      <div className='grid grid-cols-12'>
-        <div className="col-span-3">
+    <Container className="w-full h-full pb-8">
+      {/* Page Title & Context */}
+      <div className="mb-6">
+        <h1 className="text-2xl sm:text-3xl font-[475] tracking-tight text-spruce-900 leading-tight">
+          Pipeline <span className="text-[#863d1c]">Stages</span> & Deal Velocity
+        </h1>
+        <p className="text-xs sm:text-sm font-[475] text-spruce-mist mt-1">
+          Drag cards across stages to advance deals through your revenue lifecycle.
+        </p>
+      </div>
+
+      {/* Toolbar Controls */}
+      <div className="bg-pure-white border border-charcoal-100 rounded-[2px] p-3 mb-6 flex flex-col md:flex-row items-center gap-3">
+        <div className="w-full md:w-1/3">
           <TextInputSearch
             disabled={filters.pipeline.length === 0}
             onChange={(e) => handleDealSearch(e.target.value)}
-            onClear={() =>
-              handleDealSearch('')
-            }
-            placeholder='Search Deal by name'
+            onClear={() => handleDealSearch('')}
+            placeholder="Search deals by name…"
           />
         </div>
-        <div className="col-span-3 col-start-9">
+        <div className="w-full md:w-1/3 md:ml-auto flex items-center gap-2">
           <SearchablePipelineSelect
             enabled
             enableDefaultSelect
@@ -55,21 +64,22 @@ const Deals: React.FC = () => {
             onLoading={setPipelineLoading}
             mode="single"
             allowClear={false}
+            className="w-full rounded-[2px] border-charcoal-100 bg-pure-white font-[475]"
           />
-        </div>
-        <div className='col-span-1 pl-1'>
           <FilterDrawer
             filters={filterConfig}
             onApply={handleFilterApply}
           />
         </div>
       </div>
+
+      {/* Board Stage Area */}
       {pipelineLoading ? (
-        <div className="w-full h-full flex justify-center items-center">
+        <div className="w-full h-96 flex justify-center items-center bg-pure-white border border-charcoal-100 rounded-[2px]">
           <Spinner />
         </div>
       ) : (
-        <div className="h-full overflow-hidden flex flex-1 flex-grow mt-4">
+        <div className="h-[calc(100vh-250px)] min-h-[500px] overflow-hidden flex flex-1 flex-grow">
           {filters.pipeline[0]?.stages && (
             <KanbanBoard pipeline={filters.pipeline[0]} />
           )}

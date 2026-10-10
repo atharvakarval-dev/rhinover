@@ -15,24 +15,24 @@ interface PriorityTagProps {
 
 export const priorityClasses = {
   default: {
-    background: "hover:bg-muted",
-    dot: "bg-muted-foreground",
-    text: "text-muted-foreground",
+    background: "bg-charcoal-mist border border-charcoal-100 text-spruce-mist",
+    dot: "bg-spruce-mist",
+    text: "text-spruce-mist",
   },
   [DEAL_PRIORITIES.HIGH]: {
-    background: "bg-destructive/30 hover:bg-destructive/30",
-    dot: "bg-destructive",
-    text: "text-destructive/90",
+    background: "bg-[#fdf0e9] border border-[#863d1c]/25 text-[#863d1c]",
+    dot: "bg-[#863d1c]",
+    text: "text-[#863d1c]",
   },
   [DEAL_PRIORITIES.MEDIUM]: {
-    background: "bg-warning/20 hover:bg-warning/30",
-    dot: "bg-warning",
-    text: "text-warning/90",
+    background: "bg-[#fff9e6] border border-[#83611c]/25 text-[#83611c]",
+    dot: "bg-[#83611c]",
+    text: "text-[#83611c]",
   },
   [DEAL_PRIORITIES.LOW]: {
-    background: "bg-success/20 hover:bg-success/30",
-    dot: "bg-success",
-    text: "text-success",
+    background: "bg-[#eafde8] border border-[#abffae]/60 text-[#032125]",
+    dot: "bg-[#41a251]",
+    text: "text-[#032125]",
   },
 };
 
@@ -49,12 +49,12 @@ const PriorityTag = ({
     <div
       onClick={onClick}
       className={cn(
-        "flex cursor-pointer items-center px-2 py-1 rounded-sm mr-2",
+        "flex cursor-pointer items-center px-2 py-0.5 rounded-[2px] mr-2 text-xs font-[475] transition-all",
         classes.background,
       )}
     >
-      <div className={cn("rounded-4xl h-2 w-2 mr-2", classes.dot)} />
-      <Text className={classes.text}>{DEAL_PRIORITY_LABELS[priority]}</Text>
+      <div className={cn("size-1.5 rounded-[2px] mr-1.5", classes.dot)} />
+      <span className={classes.text}>{DEAL_PRIORITY_LABELS[priority]}</span>
     </div>
   );
 };
@@ -62,7 +62,7 @@ const PriorityTag = ({
 export const DealPriorities = () => {
   const { dealDetail, handleUpdate } = useDealPriorityUpdate();
   return (
-    <div className="flex justify-end">
+    <div className="flex justify-end gap-1">
       {DEAL_PRIORITY_LIST.map((priority) => (
         <PriorityTag
           key={priority.value}

@@ -74,8 +74,8 @@ export function DataTable<TData, TValue>({
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-12">
-        <div className="col-span-4">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+        <div className="w-full sm:max-w-sm">
           {search?.enabled && (
             <TextInputSearch
               placeholder={search.placeholder}
@@ -87,92 +87,99 @@ export function DataTable<TData, TValue>({
             />
           )}
         </div>
-        <div className="col-start-9 col-span-4 flex justify-end">
+        <div className="flex items-center gap-2 justify-end">
           {tableHeaderButtons}
         </div>
       </div>
-    <div className="overflow-auto rounded-md border max-h-[calc(100vh-200px)]">
-      <Table>
-        <TableHeader>
-          {table.getHeaderGroups().map((headerGroup) => (
-            <TableRow key={headerGroup.id}>
-              {headerGroup.headers.map((header) => {
-                return (
-                  <TableHead key={header.id}>
-                    <Text as="div" weight="medium">
+
+      <div className="overflow-auto rounded-[2px] border border-charcoal-100 bg-pure-white max-h-[calc(100vh-230px)] shadow-none">
+        <Table className="border-0">
+          <TableHeader>
+            {table.getHeaderGroups().map((headerGroup) => (
+              <TableRow key={headerGroup.id}>
+                {headerGroup.headers.map((header) => {
+                  return (
+                    <TableHead key={header.id}>
                       {header.isPlaceholder
                         ? null
                         : flexRender(
                             header.column.columnDef.header,
                             header.getContext()
                           )}
-                    </Text>
-                  </TableHead>
-                )
-              })}
-            </TableRow>
-          ))}
-        </TableHeader>
-        <TableBody>
-          {table.getRowModel().rows?.length ? (
-            table.getRowModel().rows.map((row) => (
-              <TableRow
-                key={row.id}
-                data-state={row.getIsSelected() && "selected"}
-              >
-                {row.getVisibleCells().map((cell) => (
-                  <TableCell key={cell.id}>
-                    <Text as="div">
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </Text>
-                  </TableCell>
-                ))}
+                    </TableHead>
+                  )
+                })}
               </TableRow>
-            ))
-          ) : (
-            <TableRow>
-              <TableCell colSpan={columns.length} className="h-24 text-center">
-                {loading ? <Spinner variant="center"  /> : <Text>No results.</Text>}
-              </TableCell>
-            </TableRow>
-          )}
-        </TableBody>
-      </Table>
-    </div>
-    <div className="flex items-center justify-end space-x-2">
+            ))}
+          </TableHeader>
+          <TableBody>
+            {table.getRowModel().rows?.length ? (
+              table.getRowModel().rows.map((row) => (
+                <TableRow
+                  key={row.id}
+                  data-state={row.getIsSelected() && "selected"}
+                >
+                  {row.getVisibleCells().map((cell) => (
+                    <TableCell key={cell.id}>
+                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                    </TableCell>
+                  ))}
+                </TableRow>
+              ))
+            ) : (
+              <TableRow>
+                <TableCell colSpan={columns.length} className="h-32 text-center">
+                  {loading ? (
+                    <Spinner variant="center" />
+                  ) : (
+                    <div className="flex flex-col items-center justify-center text-spruce-mist">
+                      <span className="text-sm font-[475]">No matching records found.</span>
+                    </div>
+                  )}
+                </TableCell>
+              </TableRow>
+            )}
+          </TableBody>
+        </Table>
+      </div>
+
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1 text-xs text-spruce-mist font-[475]">
         {pagination ? (
           <>
-            <div className="flex items-center gap-2 text-sm text-muted-foreground">
-              <Text as="span">
-                Page {(Math.floor(pagination.skip / pagination.take) + 1) || 0}
-                of {(Math.ceil(pagination.total / pagination.take)) || 0}
-              </Text>
-              <Text as="span">
-                ({pagination.total || 0} total items)
-              </Text>
+            <div className="flex items-center gap-2">
+              <span>
+                Page <span className="font-medium text-spruce-900">{(Math.floor(pagination.skip / pagination.take) + 1) || 0}</span> of <span className="font-medium text-spruce-900">{(Math.ceil(pagination.total / pagination.take)) || 0}</span>
+              </span>
+              <span>
+                • ({pagination.total || 0} total records)
+              </span>
             </div>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                const newskip = Math.max(0, pagination.skip - pagination.take);
-                pagination.onPaginationChange(newskip, pagination.take);
-              }}
-              disabled={pagination.skip === 0}
-            >
-              Previous
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                const newskip = pagination.skip + pagination.take;
-                pagination.onPaginationChange(newskip, pagination.take);
-              }}
-              disabled={pagination.skip + pagination.take >= pagination.total}
-            >
-              Next
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const newskip = Math.max(0, pagination.skip - pagination.take);
+                  pagination.onPaginationChange(newskip, pagination.take);
+                }}
+                disabled={pagination.skip === 0}
+                className="h-8 px-4 text-xs font-[475]"
+              >
+                &larr; Previous
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  const newskip = pagination.skip + pagination.take;
+                  pagination.onPaginationChange(newskip, pagination.take);
+                }}
+                disabled={pagination.skip + pagination.take >= pagination.total}
+                className="h-8 px-4 text-xs font-[475]"
+              >
+                Next &rarr;
+              </Button>
+            </div>
           </>
         ) : null}
       </div>

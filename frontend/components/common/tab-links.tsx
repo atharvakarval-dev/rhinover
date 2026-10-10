@@ -34,36 +34,41 @@ export function TabLinks({
     <div className={cn("relative", className)}>
       <div
         ref={containerRef}
-        className="flex border-b border-primary/20 dark:border-primary/30"
+        className="flex border-b border-charcoal-100 gap-2"
       >
-        {tabs.map((tab) => (
-          <Link
-            key={tab.id}
-            ref={(el) => {
-              tabRefs.current[tab.id] = el
-            }}
-            href={getTabHref(tab)}
-            onClick={() => handleTabClick(tab)}
-            className={cn(
-              "relative px-6 py-3 group",
-              "hover:text-gray-900 dark:hover:text-gray-100",
-              "focus:outline-none"
-            )}
-          >
-            <Text
-              variant="body"
-              weight="medium"
-              className="hover:text-foreground/70 dark:hover:text-gray-100"
-              color={activeTab === tab.id ? "default" : "muted"}
+        {tabs.map((tab) => {
+          const isActive = activeTab === tab.id;
+          return (
+            <Link
+              key={tab.id}
+              ref={(el) => {
+                tabRefs.current[tab.id] = el
+              }}
+              href={getTabHref(tab)}
+              onClick={() => handleTabClick(tab)}
+              className={cn(
+                "relative px-4 py-2.5 transition-colors focus:outline-none rounded-[2px]",
+                isActive
+                  ? "text-spruce-900 font-medium"
+                  : "text-spruce-mist hover:text-spruce-900 hover:bg-charcoal-mist/80"
+              )}
             >
-              {tab.label}
-            </Text>
-          </Link>
-        ))}
+              <Text
+                variant="body"
+                className={cn(
+                  "transition-colors",
+                  isActive ? "text-spruce-900 font-medium" : "text-spruce-mist"
+                )}
+              >
+                {tab.label}
+              </Text>
+            </Link>
+          );
+        })}
       </div>
 
       <div
-        className="absolute bottom-0 h-0.5 bg-primary dark:bg-gray-100 transition-all duration-300 ease-in-out"
+        className="absolute bottom-0 h-[2px] bg-spruce-900 transition-all duration-200 ease-in-out"
         style={{
           left: `${indicatorStyle.left}px`,
           width: `${indicatorStyle.width}px`,

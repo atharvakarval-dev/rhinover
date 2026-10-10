@@ -10,7 +10,7 @@ import { useNurtureDueApi, useAllNurtureApi, useNurtureUpcomingApi, useNurtureSn
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Sheet, SheetContent, SheetHeader, SheetTitle } from '@/components/ui/sheet';
-import { MoreHorizontal, Phone, Mail, Calendar, CheckCircle, XCircle } from 'lucide-react';
+import { MoreHorizontal, Phone, Mail, Calendar, CheckCircle, XCircle, HeartPulse, Clock, Sparkles } from 'lucide-react';
 import { format, isPast, isToday } from 'date-fns';
 
 const NurtureQueue = () => {
@@ -46,102 +46,172 @@ const NurtureQueue = () => {
     const getRecommendation = (nurture: any) => {
         if (!nurture.nextNurtureAt) return 'Set next action';
         const nextDate = new Date(nurture.nextNurtureAt);
-        if (isPast(nextDate) && !isToday(nextDate)) return 'Overdue! Follow up immediately';
+        if (isPast(nextDate) && !isToday(nextDate)) return 'Overdue: Follow up immediately';
         if (isToday(nextDate)) return 'Contact today';
-        return 'Wait';
+        return 'Cadence waiting';
     };
 
     return (
-        <Container className="w-full h-full flex flex-col p-6 space-y-6">
-
-            <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-4">
-                <Card className="p-4 flex flex-col items-center justify-center">
-                    <Text size="xl" weight="semibold">{dueData?.total || 0}</Text>
-                    <Text size="sm" color="muted">Due Today/Overdue</Text>
-                </Card>
-                <Card className="p-4 flex flex-col items-center justify-center">
-                    <Text size="xl" weight="semibold">{upcomingData?.total || 0}</Text>
-                    <Text size="sm" color="muted">Upcoming</Text>
-                </Card>
-                <Card className="p-4 flex flex-col items-center justify-center">
-                    <Text size="xl" weight="semibold">{snoozedData?.total || 0}</Text>
-                    <Text size="sm" color="muted">Snoozed</Text>
-                </Card>
-                <Card className="p-4 flex flex-col items-center justify-center">
-                    <Text size="xl" weight="semibold">{allData?.items.filter(i => i.priority === 'HIGH').length || 0}</Text>
-                    <Text size="sm" color="muted">High Priority</Text>
-                </Card>
+        <div className="w-full flex flex-col space-y-6">
+            {/* Customer.io Architectural Header */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 border-b border-charcoal-100">
+                <div>
+                    <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-wide uppercase bg-spruce-mist text-spruce-800 border border-spruce-200 mb-2">
+                        <HeartPulse className="w-3 h-3 text-spruce-700" />
+                        Relationship Health & Resuscitation
+                    </div>
+                    <h1 className="text-3xl lg:text-4xl font-normal tracking-tight text-spruce-950 font-display">
+                        Algorithmic <span className="text-[#863d1c]">Nurture</span> & Touchpoint <span className="text-[#123a88]">Cadence</span>
+                    </h1>
+                    <p className="text-sm text-spruce-800/70 mt-1 max-w-2xl font-light leading-relaxed">
+                        Automated relationship resuscitation queue. Surface at-risk connections, manage smart follow-up intervals, and prevent deal decay.
+                    </p>
+                </div>
             </div>
 
-            <div className="flex items-center space-x-2 border-b">
-                {(['due', 'upcoming', 'snoozed', 'all'] as const).map(tab => (
-                    <Button
-                        key={tab}
-                        variant={activeTab === tab ? 'default' : 'ghost'}
-                        onClick={() => setActiveTab(tab)}
-                        className="rounded-none border-b-2 border-transparent data-[state=active]:border-primary"
-                        data-state={activeTab === tab ? 'active' : 'inactive'}
-                    >
-                        {tab.charAt(0).toUpperCase() + tab.slice(1)}
-                    </Button>
-                ))}
+            {/* Customer.io Metric Cards */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+                <div className="bg-pure-white p-4 rounded-[2px] border border-charcoal-100 transition-all duration-200 hover:shadow-[0_0_0_2px_#abffae]">
+                    <div className="text-[11px] uppercase tracking-wider font-medium text-spruce-600">Due Today / Overdue</div>
+                    <div className="text-2xl font-normal text-spruce-950 mt-1 font-display">{dueData?.total || 0}</div>
+                    <div className="text-[11px] text-zest-800 mt-1 flex items-center gap-1 font-medium">
+                        <span className="w-1.5 h-1.5 rounded-full bg-zest-600"></span>
+                        Requires immediate touchpoint
+                    </div>
+                </div>
+
+                <div className="bg-pure-white p-4 rounded-[2px] border border-charcoal-100 transition-all duration-200 hover:shadow-[0_0_0_2px_#abffae]">
+                    <div className="text-[11px] uppercase tracking-wider font-medium text-spruce-600">Upcoming Cadence</div>
+                    <div className="text-2xl font-normal text-spruce-950 mt-1 font-display">{upcomingData?.total || 0}</div>
+                    <div className="text-[11px] text-spruce-700 mt-1">Scheduled next 7-14 days</div>
+                </div>
+
+                <div className="bg-pure-white p-4 rounded-[2px] border border-charcoal-100 transition-all duration-200 hover:shadow-[0_0_0_2px_#abffae]">
+                    <div className="text-[11px] uppercase tracking-wider font-medium text-spruce-600">Snoozed Queue</div>
+                    <div className="text-2xl font-normal text-spruce-950 mt-1 font-display">{snoozedData?.total || 0}</div>
+                    <div className="text-[11px] text-spruce-700 mt-1">Intentionally delayed</div>
+                </div>
+
+                <div className="bg-pure-white p-4 rounded-[2px] border border-charcoal-100 transition-all duration-200 hover:shadow-[0_0_0_2px_#abffae]">
+                    <div className="text-[11px] uppercase tracking-wider font-medium text-spruce-600">High Priority Tier</div>
+                    <div className="text-2xl font-normal text-spruce-950 mt-1 font-display">
+                        {allData?.items.filter(i => i.priority === 'HIGH').length || 0}
+                    </div>
+                    <div className="text-[11px] text-spruce-700 mt-1">High ARR account weighting</div>
+                </div>
             </div>
 
-            <Card className="flex-1 overflow-hidden">
+            {/* Pill Filter Navigation */}
+            <div className="flex items-center gap-2">
+                {(['due', 'upcoming', 'snoozed', 'all'] as const).map(tab => {
+                    const isActive = activeTab === tab;
+                    return (
+                        <Button
+                            key={tab}
+                            variant={isActive ? 'default' : 'outline'}
+                            onClick={() => setActiveTab(tab)}
+                            className={`rounded-full px-4 h-8 text-xs font-[475] transition-all duration-150 ${
+                                isActive 
+                                    ? 'bg-spruce-900 text-cream-50 hover:bg-spruce-950 shadow-none' 
+                                    : 'bg-pure-white text-spruce-800 border-charcoal-100 hover:border-spruce-700'
+                            }`}
+                        >
+                            {tab.charAt(0).toUpperCase() + tab.slice(1)}
+                            {tab === 'due' && dueData?.total ? ` (${dueData.total})` : ''}
+                        </Button>
+                    );
+                })}
+            </div>
+
+            {/* Table Card */}
+            <div className="w-full bg-pure-white rounded-[2px] border border-charcoal-100 overflow-hidden">
                 {isLoading ? (
-                    <div className="p-8 flex justify-center"><Spinner /></div>
+                    <div className="p-12 flex justify-center"><Spinner /></div>
                 ) : data?.items?.length === 0 ? (
-                    <div className="p-12 text-center">
-                        <Text size="lg" weight="medium" className="mb-2">You're all caught up.</Text>
-                        <Text color="muted">No nurture contacts need attention right now in this view.</Text>
+                    <div className="p-16 text-center">
+                        <div className="w-12 h-12 rounded-full bg-verdant-100 text-verdant-800 flex items-center justify-center mx-auto mb-3">
+                            <CheckCircle className="w-6 h-6 text-verdant-700" />
+                        </div>
+                        <h3 className="text-lg font-normal text-spruce-950 font-display">Queue Complete</h3>
+                        <p className="text-sm text-spruce-700 mt-1 max-w-sm mx-auto font-light">
+                            No contacts require resuscitation in this view. All relationship cadences are currently on schedule.
+                        </p>
                     </div>
                 ) : (
-                    <div className="overflow-auto max-h-[600px]">
+                    <div className="overflow-x-auto">
                         <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Contact / Deal</TableHead>
-                                    <TableHead>Reason</TableHead>
-                                    <TableHead>Priority</TableHead>
-                                    <TableHead>Score</TableHead>
-                                    <TableHead>Next Nurture</TableHead>
-                                    <TableHead>Recommended Action</TableHead>
-                                    <TableHead className="text-right">Actions</TableHead>
+                            <TableHeader className="bg-charcoal-mist/60">
+                                <TableRow className="border-b border-charcoal-100 hover:bg-transparent">
+                                    <TableHead className="text-[11px] font-medium uppercase tracking-wider text-spruce-700">Contact / Deal</TableHead>
+                                    <TableHead className="text-[11px] font-medium uppercase tracking-wider text-spruce-700">Cadence Trigger</TableHead>
+                                    <TableHead className="text-[11px] font-medium uppercase tracking-wider text-spruce-700">Priority</TableHead>
+                                    <TableHead className="text-[11px] font-medium uppercase tracking-wider text-spruce-700">Health Score</TableHead>
+                                    <TableHead className="text-[11px] font-medium uppercase tracking-wider text-spruce-700">Next Action Date</TableHead>
+                                    <TableHead className="text-[11px] font-medium uppercase tracking-wider text-spruce-700">Algorithmic Guidance</TableHead>
+                                    <TableHead className="text-right text-[11px] font-medium uppercase tracking-wider text-spruce-700">Actions</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 {data?.items?.map((item) => (
-                                    <TableRow key={item.id} className="cursor-pointer hover:bg-muted/50" onClick={() => setSelectedNurture(item)}>
+                                    <TableRow 
+                                        key={item.id} 
+                                        className="cursor-pointer border-b border-charcoal-100 last:border-0 hover:bg-cream-100/50 transition-colors" 
+                                        onClick={() => setSelectedNurture(item)}
+                                    >
                                         <TableCell>
-                                            <Text weight="medium">
+                                            <div className="font-[475] text-sm text-spruce-950">
                                                 {item.contact ? `${item.contact.firstName} ${item.contact.lastName}` : (item.deal ? item.deal.name : 'Unknown')}
-                                            </Text>
-                                            <Text size="sm" color="muted">{item.company?.name}</Text>
+                                            </div>
+                                            <div className="text-xs text-spruce-600 font-light">{item.company?.name || 'Independent Account'}</div>
                                         </TableCell>
-                                        <TableCell>{item.reason || 'Not specified'}</TableCell>
+                                        <TableCell className="text-xs text-spruce-800">{item.reason || 'Quarterly Check-in'}</TableCell>
                                         <TableCell>
-                                            <span className={`px-2 py-1 rounded text-xs ${item.priority === 'HIGH' ? 'bg-red-100 text-red-700' : 'bg-gray-100'}`}>
+                                            <span className={`inline-flex items-center px-2 py-0.5 rounded-[2px] text-[11px] font-medium ${
+                                                item.priority === 'HIGH' 
+                                                    ? 'bg-zest-blush text-zest-800 border border-zest-200' 
+                                                    : 'bg-charcoal-mist text-spruce-800 border border-charcoal-200'
+                                            }`}>
                                                 {item.priority}
                                             </span>
                                         </TableCell>
-                                        <TableCell>{item.score}</TableCell>
                                         <TableCell>
-                                            {item.nextNurtureAt ? format(new Date(item.nextNurtureAt), 'MMM d, yyyy') : '-'}
+                                            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-verdant-whisper text-spruce-900 border border-verdant-200 text-xs font-mono">
+                                                <Sparkles className="w-2.5 h-2.5 text-verdant-700" />
+                                                {item.score}
+                                            </div>
+                                        </TableCell>
+                                        <TableCell className="text-xs text-spruce-800 font-mono">
+                                            {item.nextNurtureAt ? format(new Date(item.nextNurtureAt), 'MMM d, yyyy') : '—'}
                                         </TableCell>
                                         <TableCell>
-                                            <Text size="sm" weight="medium" className="text-primary">{getRecommendation(item)}</Text>
+                                            <span className="inline-flex items-center px-2.5 py-1 rounded-[2px] text-xs font-[475] bg-verdant-100/70 text-spruce-950 border border-verdant-300">
+                                                {getRecommendation(item)}
+                                            </span>
                                         </TableCell>
                                         <TableCell className="text-right">
                                             <DropdownMenu>
                                                 <DropdownMenuTrigger asChild>
-                                                    <Button variant="ghost" size="icon" onClick={e => e.stopPropagation()}><MoreHorizontal className="w-4 h-4" /></Button>
+                                                    <Button 
+                                                        variant="ghost" 
+                                                        size="icon" 
+                                                        className="h-8 w-8 rounded-full hover:bg-spruce-100" 
+                                                        onClick={e => e.stopPropagation()}
+                                                    >
+                                                        <MoreHorizontal className="w-4 h-4 text-spruce-700" />
+                                                    </Button>
                                                 </DropdownMenuTrigger>
-                                                <DropdownMenuContent align="end">
-                                                    <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleComplete(item.id); }}>
-                                                        <CheckCircle className="w-4 h-4 mr-2" /> Complete Nurture
+                                                <DropdownMenuContent align="end" className="rounded-[2px] border-charcoal-100">
+                                                    <DropdownMenuItem 
+                                                        className="text-xs font-[475]"
+                                                        onClick={(e) => { e.stopPropagation(); handleComplete(item.id); }}
+                                                    >
+                                                        <CheckCircle className="w-4 h-4 mr-2 text-verdant-600" /> Complete Touchpoint
                                                     </DropdownMenuItem>
-                                                    <DropdownMenuItem onClick={(e) => { e.stopPropagation(); handleExit(item.id); }}>
-                                                        <XCircle className="w-4 h-4 mr-2" /> Exit Nurture
+                                                    <DropdownMenuItem 
+                                                        className="text-xs font-[475] text-zest-800"
+                                                        onClick={(e) => { e.stopPropagation(); handleExit(item.id); }}
+                                                    >
+                                                        <XCircle className="w-4 h-4 mr-2 text-zest-700" /> Exit Nurture Cadence
                                                     </DropdownMenuItem>
                                                 </DropdownMenuContent>
                                             </DropdownMenu>
@@ -152,61 +222,82 @@ const NurtureQueue = () => {
                         </Table>
                     </div>
                 )}
-            </Card>
+            </div>
 
+            {/* Customer.io Slide-over Sheet */}
             <Sheet open={!!selectedNurture} onOpenChange={(open) => !open && setSelectedNurture(null)}>
-                <SheetContent className="w-[400px] sm:w-[540px]">
-                    <SheetHeader>
-                        <SheetTitle>Nurture Details</SheetTitle>
+                <SheetContent className="w-[400px] sm:w-[540px] bg-pure-white p-6 border-l border-charcoal-100">
+                    <SheetHeader className="pb-4 border-b border-charcoal-100">
+                        <div className="text-[11px] uppercase tracking-wider font-medium text-spruce-600">Nurture Details</div>
+                        <SheetTitle className="text-2xl font-normal text-spruce-950 font-display mt-1">
+                            {selectedNurture?.contact ? `${selectedNurture.contact.firstName} ${selectedNurture.contact.lastName}` : (selectedNurture?.deal ? selectedNurture.deal.name : 'Unknown')}
+                        </SheetTitle>
+                        {selectedNurture?.company && (
+                            <p className="text-xs text-spruce-700 font-light">{selectedNurture.company.name}</p>
+                        )}
                     </SheetHeader>
                     {selectedNurture && (
                         <div className="mt-6 space-y-6">
-                            <div>
-                                <Text size="xl" weight="semibold">
-                                    {selectedNurture.contact ? `${selectedNurture.contact.firstName} ${selectedNurture.contact.lastName}` : (selectedNurture.deal ? selectedNurture.deal.name : 'Unknown')}
-                                </Text>
-                                {selectedNurture.company && <Text color="muted">{selectedNurture.company.name}</Text>}
-                            </div>
-
                             <div className="flex space-x-2">
-                                <Button size="sm" variant="outline"><Phone className="w-4 h-4 mr-2" /> Call</Button>
-                                <Button size="sm" variant="outline"><Mail className="w-4 h-4 mr-2" /> Email</Button>
-                                <Button size="sm" variant="outline"><Calendar className="w-4 h-4 mr-2" /> Snooze</Button>
+                                <Button size="sm" variant="outline" className="rounded-full gap-1.5 text-xs font-[475]">
+                                    <Phone className="w-3.5 h-3.5" /> Call
+                                </Button>
+                                <Button size="sm" variant="outline" className="rounded-full gap-1.5 text-xs font-[475]">
+                                    <Mail className="w-3.5 h-3.5" /> Email
+                                </Button>
+                                <Button size="sm" variant="outline" className="rounded-full gap-1.5 text-xs font-[475]">
+                                    <Calendar className="w-3.5 h-3.5" /> Reschedule
+                                </Button>
                             </div>
 
-                            <Card className="p-4 bg-muted/50">
-                                <Text weight="medium" className="mb-2">Why Nurture?</Text>
+                            <div className="p-4 rounded-[2px] bg-cream-100/60 border border-charcoal-100">
+                                <div className="text-xs font-medium uppercase tracking-wider text-spruce-700 mb-3">Cadence Intelligence</div>
                                 <div className="grid grid-cols-2 gap-4">
                                     <div>
-                                        <Text size="sm" color="muted">Reason</Text>
-                                        <Text size="sm">{selectedNurture.reason || 'None'}</Text>
+                                        <div className="text-[11px] text-spruce-600">Trigger Reason</div>
+                                        <div className="text-sm font-[475] text-spruce-950 mt-0.5">{selectedNurture.reason || 'Periodic Review'}</div>
                                     </div>
                                     <div>
-                                        <Text size="sm" color="muted">Priority</Text>
-                                        <Text size="sm">{selectedNurture.priority}</Text>
+                                        <div className="text-[11px] text-spruce-600">Priority Tier</div>
+                                        <div className="text-sm font-[475] text-spruce-950 mt-0.5">{selectedNurture.priority}</div>
                                     </div>
                                     <div>
-                                        <Text size="sm" color="muted">Score</Text>
-                                        <Text size="sm">{selectedNurture.score}</Text>
+                                        <div className="text-[11px] text-spruce-600">Health Index</div>
+                                        <div className="text-sm font-[475] text-spruce-950 mt-0.5 font-mono">{selectedNurture.score}</div>
                                     </div>
                                     <div>
-                                        <Text size="sm" color="muted">Next Action</Text>
-                                        <Text size="sm">{selectedNurture.nextNurtureAt ? format(new Date(selectedNurture.nextNurtureAt), 'MMM d, yyyy') : '-'}</Text>
+                                        <div className="text-[11px] text-spruce-600">Target Contact Date</div>
+                                        <div className="text-sm font-[475] text-spruce-950 mt-0.5 font-mono">
+                                            {selectedNurture.nextNurtureAt ? format(new Date(selectedNurture.nextNurtureAt), 'MMM d, yyyy') : '—'}
+                                        </div>
                                     </div>
                                 </div>
-                            </Card>
+                            </div>
 
                             <div>
-                                <Text weight="medium" className="mb-2">Recommended Action</Text>
-                                <Text size="sm" className="bg-primary/10 text-primary p-3 rounded-md">
+                                <div className="text-xs font-medium uppercase tracking-wider text-spruce-700 mb-2">Prescribed Next Step</div>
+                                <div className="p-3.5 rounded-[2px] bg-verdant-100/60 border border-verdant-300 text-sm font-[475] text-spruce-950">
                                     {getRecommendation(selectedNurture)}
-                                </Text>
+                                </div>
+                            </div>
+
+                            <div className="pt-4 border-t border-charcoal-100 flex gap-2">
+                                <Button
+                                    fullWidth
+                                    className="rounded-full bg-verdant-300 hover:bg-verdant-400 text-spruce-950 font-medium shadow-none hover:shadow-[0_0_0_3px_#abffae]"
+                                    onClick={() => {
+                                        handleComplete(selectedNurture.id);
+                                        setSelectedNurture(null);
+                                    }}
+                                >
+                                    Mark Touchpoint Complete
+                                </Button>
                             </div>
                         </div>
                     )}
                 </SheetContent>
             </Sheet>
-        </Container>
+        </div>
     );
 };
 

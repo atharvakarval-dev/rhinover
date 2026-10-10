@@ -45,163 +45,199 @@ const PipelineDetail = () => {
   }
 
   return (
-    <div className="w-full h-full">
-      <Card className="mb-4">
-        <div className="flex">
+    <div className="w-full flex flex-col space-y-6">
+      {/* Customer.io Pipeline Header Card */}
+      <div className="bg-pure-white p-6 rounded-[2px] border border-charcoal-100">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex-1">
-            <div className="flex justify-between items-center">
-              <div className="flex items-center">
-                <Text weight="semibold">Pipeline:</Text>
-                {!pipelineEdit && (
-                  <Text className="ml-2">{pipelineDetail?.name}</Text>
-                )}
-                {pipelineEdit && (
-                  <div className="ml-2">
-                    <Input
-                      value={pipelineName}
-                      onChange={(e) => setPipelineName(e.target.value)}
-                    />
-                  </div>
-                )}
-              </div>
-              {pipelineEdit ? (
-                <Icon
-                  icon={X}
-                  className="ml-2 cursor-pointer"
-                  onClick={() => setPipelineEdit(false)}
-                />
+            <div className="text-[11px] font-medium tracking-wide uppercase text-spruce-600 mb-1">
+              Funnel Blueprint
+            </div>
+            <div className="flex items-center gap-3">
+              {!pipelineEdit ? (
+                <h2 className="text-2xl font-normal tracking-tight text-spruce-950 font-display">
+                  {pipelineDetail?.name}
+                </h2>
               ) : (
-                <Icon
-                  icon={Pencil}
-                  className="ml-2 cursor-pointer"
-                  onClick={() => setPipelineEdit(true)}
-                />
+                <div className="max-w-md w-full">
+                  <Input
+                    value={pipelineName}
+                    onChange={(e) => setPipelineName(e.target.value)}
+                    placeholder="Pipeline name..."
+                    className="h-10 text-lg font-medium"
+                  />
+                </div>
               )}
             </div>
           </div>
-        </div>
-      </Card>
-      <div className="flex">
-        <div className="flex flex-col flex-3">
-          <Card>
-            <Text weight="medium" className="mb-2">
-              Stages
-            </Text>
-            <Text variant="caption" color="muted" className="mb-4">
-              Drag stages to reorder them
-            </Text>
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead className="w-12" />
-                    <TableHead>
-                      <Text weight="medium">Stage Name</Text>
-                    </TableHead>
-                    <TableHead>
-                      <Text weight="medium">Probablity</Text>
-                    </TableHead>
-                    <TableHead className="w-12" />
-                  </TableRow>
-                </TableHeader>
-                <TableBody ref={stagesList}>
-                  {stages.map((stage, index) => (
-                    <TableRow key={`${stage.id}-${index}`}>
-                      <TableCell className="text-center">
-                        {pipelineEdit && (
-                          <div className="drag-handle cursor-grab active:cursor-grabbing inline-flex p-1 rounded hover:bg-primary/20 transition-colors">
-                            <Icon
-                              icon={GripVertical}
-                              className="text-muted-foreground"
-                              size="sm"
-                            />
-                          </div>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {pipelineEdit ? (
-                          <Input
-                            value={stage.name}
-                            onChange={(e) =>
-                              handleStageNameChange(index, e.target.value)
-                            }
-                            className="h-8"
-                          />
-                        ) : (
-                          <Text>{stage.name}</Text>
-                        )}
-                      </TableCell>
-                      <TableCell>
-                        {pipelineEdit ? (
-                          <Input
-                            value={stage.probability || ""}
-                            onChange={(e) =>
-                              handleStageProbabilityChange(
-                                index,
-                                e.target.value,
-                              )
-                            }
-                            className="h-8 w-20"
-                            placeholder="0%"
-                            type="number"
-                            min={0}
-                            max={100}
-                          />
-                        ) : (
-                          <Text>{stage.probability}</Text>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        {pipelineEdit && stages.length > 2 ? (
-                          <Icon
-                            icon={Trash}
-                            onClick={() => handleRemoveStage(index)}
-                            className="cursor-pointer text-muted-foreground hover:text-destructive transition-colors"
-                            size="sm"
-                          />
-                        ) : null}
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          </Card>
-          {pipelineEdit && (
-            <div className="flex justify-end mt-4 mb-20">
+
+          <div className="flex items-center gap-2">
+            {pipelineEdit ? (
               <Button
                 variant="outline"
                 size="sm"
-                onClick={handleAddStage}
-                className="flex items-center"
+                className="rounded-full gap-1.5"
+                onClick={() => setPipelineEdit(false)}
               >
-                <Icon icon={PlusCircle} size="sm" className="mr-2" />
-                Add Stage
+                <Icon icon={X} size="sm" />
+                Done Editing
               </Button>
-            </div>
-          )}
+            ) : (
+              <Button
+                variant="outline"
+                size="sm"
+                className="rounded-full gap-1.5"
+                onClick={() => setPipelineEdit(true)}
+              >
+                <Icon icon={Pencil} size="sm" />
+                Edit Blueprint
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* Bottom Bar for Save/Cancel with sliding effect */}
+      {/* Stages Configuration Section */}
+      <div className="bg-pure-white p-6 rounded-[2px] border border-charcoal-100">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 className="text-base font-normal text-spruce-950 font-display">
+              Funnel Stage Sequence & Conversion Probabilities
+            </h3>
+            <p className="text-xs text-spruce-700 font-light mt-0.5">
+              Drag to arrange sequence order. Win probabilities dynamically compute weighted pipeline value.
+            </p>
+          </div>
+
+          {pipelineEdit && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleAddStage}
+              className="rounded-full gap-1.5 h-8 text-xs font-[475]"
+            >
+              <Icon icon={PlusCircle} size="sm" />
+              Add Next Stage
+            </Button>
+          )}
+        </div>
+
+        <div className="rounded-[2px] border border-charcoal-100 overflow-hidden">
+          <Table>
+            <TableHeader className="bg-charcoal-mist/60">
+              <TableRow className="border-b border-charcoal-100 hover:bg-transparent">
+                <TableHead className="w-12 text-center" />
+                <TableHead className="text-[11px] font-medium uppercase tracking-wider text-spruce-700">
+                  Stage Name
+                </TableHead>
+                <TableHead className="w-40 text-[11px] font-medium uppercase tracking-wider text-spruce-700">
+                  Win Probability (%)
+                </TableHead>
+                <TableHead className="w-16 text-center" />
+              </TableRow>
+            </TableHeader>
+            <TableBody ref={stagesList}>
+              {stages.map((stage, index) => (
+                <TableRow
+                  key={`${stage.id}-${index}`}
+                  className="border-b border-charcoal-100 last:border-0 hover:bg-cream-100/50 transition-colors"
+                >
+                  <TableCell className="text-center">
+                    {pipelineEdit && (
+                      <div className="drag-handle cursor-grab active:cursor-grabbing inline-flex p-1.5 rounded-[2px] hover:bg-spruce-100 text-spruce-600 transition-colors">
+                        <Icon icon={GripVertical} size="sm" />
+                      </div>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    {pipelineEdit ? (
+                      <Input
+                        value={stage.name}
+                        onChange={(e) =>
+                          handleStageNameChange(index, e.target.value)
+                        }
+                        className="h-8 text-sm"
+                      />
+                    ) : (
+                      <div className="flex items-center gap-2">
+                        <span className="w-5 h-5 rounded-full bg-spruce-100 text-spruce-800 text-[10px] font-semibold flex items-center justify-center">
+                          {index + 1}
+                        </span>
+                        <span className="text-sm font-[475] text-spruce-950">
+                          {stage.name}
+                        </span>
+                      </div>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    {pipelineEdit ? (
+                      <div className="flex items-center gap-1.5">
+                        <Input
+                          value={stage.probability || ""}
+                          onChange={(e) =>
+                            handleStageProbabilityChange(index, e.target.value)
+                          }
+                          className="h-8 w-20 text-sm"
+                          placeholder="0"
+                          type="number"
+                          min={0}
+                          max={100}
+                        />
+                        <span className="text-xs text-spruce-600">%</span>
+                      </div>
+                    ) : (
+                      <div className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-xs font-medium bg-verdant-100/80 text-verdant-800 border border-verdant-300">
+                        {stage.probability}%
+                      </div>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    {pipelineEdit && stages.length > 2 ? (
+                      <Icon
+                        icon={Trash}
+                        onClick={() => handleRemoveStage(index)}
+                        className="cursor-pointer text-spruce-400 hover:text-zest-700 transition-colors"
+                        size="sm"
+                      />
+                    ) : null}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </div>
+      </div>
+
+      {/* Floating Bottom Bar with 4px Verdant halo */}
       <div
-        className={`fixed bottom-0 left-0 right-0 bg-background border-t shadow-lg z-50 p-4 transition-transform duration-300 ease-in-out ${
+        className={`fixed bottom-0 left-0 right-0 bg-pure-white/95 backdrop-blur-md border-t border-charcoal-100 shadow-[0_-4px_24px_rgba(0,25,28,0.06)] z-50 p-4 transition-transform duration-300 ease-in-out ${
           hasChanges ? "translate-y-0" : "translate-y-full"
         }`}
       >
-        <div className="flex flex-row gap-2 justify-end max-w-7xl mx-auto">
-          <Button variant="outline" onClick={handleCancelChanges}>
-            Cancel
-          </Button>
-          <Button
-            loading={isPending}
-            onClick={() => {
-              handleSaveStages();
-              // TODO: Add API call here to save stages
-            }}
-          >
-            Save Changes
-          </Button>
+        <div className="flex flex-row items-center justify-between max-w-7xl mx-auto px-4">
+          <div className="text-xs text-spruce-700">
+            Unsaved changes to pipeline stages. Click Save Changes to commit.
+          </div>
+          <div className="flex items-center gap-3">
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full px-5"
+              onClick={handleCancelChanges}
+            >
+              Cancel
+            </Button>
+            <Button
+              size="sm"
+              className="rounded-full px-6 bg-verdant-300 hover:bg-verdant-400 text-spruce-950 font-medium shadow-none hover:shadow-[0_0_0_3px_#abffae]"
+              loading={isPending}
+              onClick={() => {
+                handleSaveStages();
+              }}
+            >
+              Save Changes
+            </Button>
+          </div>
         </div>
       </div>
     </div>

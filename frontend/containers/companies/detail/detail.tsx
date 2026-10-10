@@ -87,19 +87,29 @@ const CompanyDetail = () => {
     : [];
 
   return (
-    <div className="w-full h-full p-4">
-      <Card className="mb-4">
-        <div className="flex justify-between items-center mb-4">
-          <Text weight="medium" size="lg">
-            {data.name}
-          </Text>
+    <div className="w-full flex flex-col space-y-6">
+      <div className="bg-pure-white p-6 rounded-[2px] border border-charcoal-100">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-charcoal-100">
+          <div>
+            <div className="text-[11px] font-medium tracking-wide uppercase text-spruce-600 mb-1">
+              Organization Account
+            </div>
+            <h1 className="text-2xl lg:text-3xl font-normal tracking-tight text-spruce-950 font-display">
+              {data.name}
+            </h1>
+          </div>
           <span
-            className={`text-xs px-2 py-1 rounded-md ${data.accountStatus === "Customer" ? "bg-emerald-100 text-emerald-700" : data.accountStatus === "Nurture" ? "bg-purple-100 text-purple-700" : "bg-muted text-muted-foreground"}`}
+            className={`inline-flex items-center px-3 py-1 rounded-[2px] text-xs font-medium ${
+              data.accountStatus === "Customer"
+                ? "bg-verdant-100/80 text-verdant-900 border border-verdant-300"
+                : data.accountStatus === "Nurture"
+                  ? "bg-spruce-mist text-spruce-900 border border-spruce-200"
+                  : "bg-charcoal-mist text-spruce-700 border border-charcoal-200"
+            }`}
           >
-            {data.accountStatus || "No status"}
+            {data.accountStatus || "No status assigned"}
           </span>
         </div>
-        <hr className="my-4" />
         <div className="flex">
           <div className="flex-1 mr-4">
             <div className="flex justify-between items-center mb-2">
@@ -236,7 +246,7 @@ const CompanyDetail = () => {
           value={data.createdAt ? formatDateAndTime(data.createdAt) : "--"}
           className="mb-2"
         />
-      </Card>
+      </div>
       <CustomPropertyEditor objectType="company" recordId={Number(params.id)} />
       <ActivitiesTab trackableType="Company" recordId={Number(params.id)} />
     </div>

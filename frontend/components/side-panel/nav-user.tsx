@@ -34,6 +34,8 @@ export function NavUser() {
     setChangePassword,
   } = useNavUser();
 
+  const initials = `${currentUserDetail?.firstName?.[0] || 'U'}${currentUserDetail?.lastName?.[0] || ''}`;
+
   return (
     <>
       <SidebarMenu>
@@ -45,65 +47,70 @@ export function NavUser() {
               <DropdownMenuTrigger className="cursor-pointer" asChild>
                 <SidebarMenuButton
                   size="lg"
-                  className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                  className="rounded-[2px] hover:bg-spruce-700/50 text-spruce-200 hover:text-white transition-colors"
                 >
-                  <Avatar className="h-8 w-8 rounded-lg">
+                  <Avatar className="h-8 w-8 rounded-[2px] border border-spruce-500/40">
                     <AvatarImage
                       src={currentUserDetail?.avatar}
                       alt={`${currentUserDetail?.firstName} ${currentUserDetail?.lastName}`}
                     />
-                    <AvatarFallback className="rounded-lg text-sidebar-accent-foreground">{`${currentUserDetail?.firstName[0]}${currentUserDetail?.lastName[0]}`}</AvatarFallback>
+                    <AvatarFallback className="rounded-[2px] bg-spruce-700 text-verdant-300 font-[475] text-xs">
+                      {initials}
+                    </AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">{`${currentUserDetail?.firstName} ${currentUserDetail?.lastName}`}</span>
-                    <span className="truncate text-xs">
-                      {currentUserDetail?.email}
+                    <span className="truncate font-[475] text-pure-white text-xs">
+                      {`${currentUserDetail?.firstName || ''} ${currentUserDetail?.lastName || ''}`.trim() || 'User Account'}
+                    </span>
+                    <span className="truncate text-[11px] text-spruce-200">
+                      {currentUserDetail?.email || ''}
                     </span>
                   </div>
-                  <ChevronsUpDown className="ml-auto size-4" />
+                  <ChevronsUpDown className="ml-auto size-4 text-spruce-200" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
             )}
             <DropdownMenuContent
-              className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-lg"
+              className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-[2px] border border-charcoal-100 bg-pure-white text-spruce-900 shadow-none"
               side={isMobile ? "bottom" : "right"}
               align="end"
               sideOffset={4}
             >
               <DropdownMenuLabel className="p-0 font-normal">
-                <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                  <Avatar className="h-8 w-8 rounded-lg">
+                <div className="flex items-center gap-2 px-2 py-2 text-left text-sm bg-charcoal-mist border-b border-charcoal-100">
+                  <Avatar className="h-8 w-8 rounded-[2px] border border-charcoal-100">
                     <AvatarImage
                       src={currentUserDetail?.avatar}
                       alt={`${currentUserDetail?.firstName} ${currentUserDetail?.lastName}`}
                     />
-                    <AvatarFallback className="rounded-lg">
-                      {`${currentUserDetail?.firstName[0]}${currentUserDetail?.lastName[0]}`}
+                    <AvatarFallback className="rounded-[2px] bg-spruce-900 text-verdant-300 font-[475] text-xs">
+                      {initials}
                     </AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-medium">
-                      {`${currentUserDetail?.firstName} ${currentUserDetail?.lastName}`}
+                    <span className="truncate font-[475] text-spruce-900">
+                      {`${currentUserDetail?.firstName || ''} ${currentUserDetail?.lastName || ''}`.trim() || 'User Account'}
                     </span>
-                    <span className="truncate text-xs">
+                    <span className="truncate text-xs text-spruce-mist">
                       {currentUserDetail?.email}
                     </span>
                   </div>
                 </div>
               </DropdownMenuLabel>
-              <DropdownMenuSeparator />
+              <DropdownMenuSeparator className="bg-charcoal-100" />
               <DropdownMenuItem asChild>
-                <Link href={ROUTES.SETTINGS.url}>
-                  <Settings className="mr-2 h-4 w-4" />
+                <Link href={ROUTES.SETTINGS.url} className="cursor-pointer">
+                  <Settings className="mr-2 h-4 w-4 text-spruce-mist" />
                   Settings
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setChangePassword(true)}>
-                <LockIcon />
+              <DropdownMenuItem onClick={() => setChangePassword(true)} className="cursor-pointer">
+                <LockIcon className="mr-2 h-4 w-4 text-spruce-mist" />
                 Change Password
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleLogout}>
-                <LogOut />
+              <DropdownMenuSeparator className="bg-charcoal-100" />
+              <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-zest-700 hover:text-zest-700">
+                <LogOut className="mr-2 h-4 w-4" />
                 Logout
               </DropdownMenuItem>
             </DropdownMenuContent>

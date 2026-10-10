@@ -4,28 +4,32 @@ import { cva, type VariantProps } from 'class-variance-authority';
 
 import { cn } from '@/lib/utils';
 
-const containerVariants = cva('bg-background text-foreground flex flex-col rounded-xl border shadow-xs', {
+const containerVariants = cva('bg-transparent text-foreground flex flex-col rounded-[2px]', {
   variants: {
-    //* padding
     pad: {
-      sm: 'p-3', // 0.75rem
-      md: 'p-4', // 1rem
-      lg: 'p-5', // 1.25rem
+      none: 'p-0',
+      sm: 'p-3',
+      md: 'p-5',
+      lg: 'p-6',
+      xl: 'p-8',
     },
     br: {
-      default: 'rounded', //0.25rem
-      lg: 'rounded-lg', //0.5 rem
-      xl: 'rounded-xl', //0.75 rem, 12px
-      '2xl': 'rounded-2xl', // 1rem, 16px
+      default: 'rounded-[2px]',
+      none: 'rounded-none',
+      sm: 'rounded-[2px]',
+      lg: 'rounded-[2px]',
+      xl: 'rounded-[2px]',
+      '2xl': 'rounded-[2px]',
     },
     variant: {
-      default: 'border-none', // in application almost all cards has no border
-      elevated: 'shadow-md',
-      bordered: 'border',
+      default: 'border-none',
+      elevated: 'bg-card border border-charcoal-100 shadow-none',
+      bordered: 'border border-charcoal-100',
+      tinted: 'bg-charcoal-mist border border-charcoal-100',
     },
   },
   defaultVariants: {
-    pad: 'lg',
+    pad: 'none',
     br: 'default',
     variant: 'default',
   },
@@ -34,5 +38,5 @@ const containerVariants = cva('bg-background text-foreground flex flex-col round
 interface ContainerProps extends React.ComponentProps<'div'>, VariantProps<typeof containerVariants> {}
 
 export const Container = ({ className, pad, br, variant, ...props }: ContainerProps) => {
-  return <div data-slot="card" className={cn(containerVariants({ pad, variant, br }), className)} {...props} />;
+  return <div data-slot="container" className={cn(containerVariants({ pad, variant, br }), className)} {...props} />;
 };

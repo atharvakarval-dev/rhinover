@@ -16,7 +16,7 @@ export interface SearchInputProps extends React.InputHTMLAttributes<HTMLInputEle
 }
 
 export const TextInputSearch = forwardRef<HTMLInputElement, SearchInputProps>((
-  { onClear,containerClassName, value, onChange, isLoading = false, debounceMs = 500, ...props },
+  { onClear, containerClassName, value, onChange, isLoading = false, debounceMs = 500, ...props },
   ref
 ) => {
   const [inputValue, setInputValue] = useState(value || '');
@@ -44,13 +44,13 @@ export const TextInputSearch = forwardRef<HTMLInputElement, SearchInputProps>((
   return (
     <div
       className={cn(
-        'flex items-center w-full border rounded-sm transition px-3 py-1 h-9',
-        'focus-within:border-ring focus-within:ring-primary/20 focus-within:ring-[3px]',
+        'flex items-center w-full border border-charcoal-100 bg-pure-white rounded-[2px] transition-all px-3 h-10',
+        'focus-within:border-spruce-700 focus-within:shadow-[0_0_0_4px_#abffae]',
         containerClassName,
       )}
       id="text-input-search"
     >
-      <div>
+      <div className="text-spruce-mist mr-2">
         {isLoading ? (
           <Icon icon={Loader2} size="sm" className="animate-spin" />
         ) : (
@@ -59,14 +59,14 @@ export const TextInputSearch = forwardRef<HTMLInputElement, SearchInputProps>((
       </div>
       <Input
         ref={ref}
-        className="border-none pr-1 focus-visible:ring-0 focus-visible:ring-offset-0"
+        className="border-none shadow-none focus-visible:shadow-none bg-transparent p-0 h-full text-spruce-900 font-[475] placeholder:text-spruce-mist/60 text-sm"
         value={inputValue}
         onChange={handleInputChange}
         id="text-input-search"
         {...props}
       />
-      <div className="min-w-4">
-        {!!inputValue && <X size={16} className="cursor-pointer hover:opacity-80 transition" onClick={handleClear} />}
+      <div className="min-w-4 text-spruce-mist">
+        {!!inputValue && <X size={15} className="cursor-pointer hover:text-spruce-900 transition" onClick={handleClear} />}
       </div>
     </div>
   );

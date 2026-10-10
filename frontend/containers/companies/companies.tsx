@@ -46,7 +46,19 @@ const Companies = () => {
   });
 
   return (
-    <Container className="w-full h-full">
+    <Container className="w-full h-full pb-8">
+      {/* Page Header */}
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-[475] tracking-tight text-spruce-900 leading-tight">
+            Accounts & <span className="text-[#863d1c]">Organizations</span>
+          </h1>
+          <p className="text-xs sm:text-sm font-[475] text-spruce-mist mt-1">
+            Directory of managed company records, account owners, and pipeline involvement.
+          </p>
+        </div>
+      </div>
+
       <DataTable
         columns={columns}
         pagination={{
@@ -61,15 +73,11 @@ const Companies = () => {
         search={{
           enabled: true,
           onSearch: handleSearch,
-          placeholder: "Search company by name",
+          placeholder: "Search companies by name…",
         }}
         tableHeaderButtons={
-          <div className="flex">
+          <div className="flex items-center">
             <CompanyForm id={editItemId} onClose={handleUpdateSuccess} />
-            {/* <FilterDrawer
-                            filters={filters}
-                            onApply={handleFilterApply}
-                        /> */}
           </div>
         }
       />

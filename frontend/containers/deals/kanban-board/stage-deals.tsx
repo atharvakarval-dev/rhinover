@@ -34,14 +34,19 @@ export interface StageDealsProps {
 
 const StageDeals: FC<StageDealsProps> = (props) => {
   const { handleLoadMore, filters } = useStageDeals(props);
+  const dealCount = props.stage?.deals?.length || 0;
 
   return (
-    <div className="h-full min-w-75 bg-foreground/5 px-2 overflow-hidden rounded">
-      <div className="flex items-center justify-between bg-primary/10 p-2 my-2 rounded">
-        <div className="w-full">
-          <Text variant="body" className="truncate">
+    <div className="h-full min-w-75 bg-charcoal-mist border border-charcoal-100 px-2.5 py-1.5 overflow-hidden rounded-[2px] flex flex-col">
+      {/* Column Header */}
+      <div className="flex items-center justify-between bg-pure-white border border-charcoal-100 px-3 py-2 my-1.5 rounded-[2px]">
+        <div className="flex items-center gap-2 truncate">
+          <span className="text-sm font-[475] text-spruce-900 truncate">
             {props.stage.name}
-          </Text>
+          </span>
+          <span className="text-[11px] font-[475] text-spruce-mist bg-charcoal-mist px-1.5 py-0.2 rounded-[2px] border border-charcoal-100">
+            {dealCount}
+          </span>
         </div>
         <DealCreateForm
           defaultPipeline={[
@@ -52,12 +57,14 @@ const StageDeals: FC<StageDealsProps> = (props) => {
             },
           ]}
           defaultStage={[{ value: props.stage.id, label: props.stage.name }]}
-          triggerClassName="p-0 h-0"
+          triggerClassName="p-0 h-7 w-7 rounded-full hover:bg-charcoal-mist text-spruce-900 border-0 shadow-none"
         >
           <Icon icon={Plus} size="sm" className="cursor-pointer" />
         </DealCreateForm>
       </div>
-      <div className="h-full">
+
+      {/* Column Droppable Area */}
+      <div className="h-full flex-1 overflow-hidden">
         <StrictModeDroppable
           ignoreContainerClipping
           droppableId={`${props.stage.id}`}
@@ -67,7 +74,9 @@ const StageDeals: FC<StageDealsProps> = (props) => {
             <div
               ref={provided.innerRef}
               {...provided.droppableProps}
-              className={`h-full pb-20 transition-colors duration-200 overflow-auto`}
+              className={`h-full pb-20 transition-colors duration-200 overflow-y-auto px-0.5 ${
+                snapshot.isDraggingOver ? "bg-verdant-whisper/40" : ""
+              }`}
             >
               {props.stage?.deals?.map((deal, index) => (
                 <Draggable
@@ -80,51 +89,38 @@ const StageDeals: FC<StageDealsProps> = (props) => {
                       ref={prvd.innerRef}
                       {...prvd.draggableProps}
                       {...prvd.dragHandleProps}
-                      className="bg-background p-2 mb-2 rounded"
+                      className={`bg-pure-white p-3 mb-2 rounded-[2px] border border-charcoal-100 transition-all ${
+                        snapshot.isDragging
+                          ? "shadow-[0_0_0_4px_#abffae] border-spruce-700/50"
+                          : "hover:border-spruce-700/40 hover:shadow-[0_0_0_4px_rgba(171,255,174,0.4)]"
+                      }`}
                     >
-                      <Link href={`${ROUTES.DEALS.url}/${deal.id}`}>
-                        <Text color="primary">{deal.name}</Text>
+                      <Link href={`${ROUTES.DEALS.url}/${deal.id}`} className="block">
+                        <span className="text-sm font-[475] text-spruce-900 hover:text-spruce-700 line-clamp-2">
+                          {deal.name}
+                        </span>
                       </Link>
-                      <div className="flex flex-1 mt-2">
-                        <div>
-                          <Text variant="caption" weight="semibold">
-                            Amount:
-                          </Text>
-                        </div>
-                        <div className="flex flex-1 ml-2">
-                          <Text variant="caption">
-                            {deal.amount
-                              ? formatAmount(deal.amount, deal.currency)
-                              : "--"}
-                          </Text>
-                        </div>
+
+                      <div className="flex items-center justify-between mt-2.5 pt-2 border-t border-charcoal-100 text-xs">
+                        <span className="font-[475] text-spruce-900 text-xs">
+                          {deal.amount ? formatAmount(deal.amount, deal.currency) : "--"}
+                        </span>
+                        <DealPriorityTag priority={deal.priority} />
                       </div>
-                      <div className="flex flex-1 mt-2 items-center">
-                        <div>
-                          <Text variant="caption" weight="semibold">
-                            Close Date:
-                          </Text>
+
+                      {deal.closeDate && (
+                        <div className="mt-1 text-[11px] text-spruce-mist font-[475]">
+                          Close: {formatDateAndTime(deal.closeDate)}
                         </div>
-                        <div className="flex flex-1 ml-2 items-center justify-between">
-                          <Text variant="caption">
-                            {formatDateAndTime(deal.closeDate)}
-                          </Text>
-                          <DealPriorityTag priority={deal.priority} />
-                        </div>
-                      </div>
+                      )}
                     </div>
                   )}
                 </Draggable>
               ))}
-              {/* {filters.take < data?.total ? (
-                                <div className='flex justify-center mt-4 cursor-pointer' onClick={handleLoadMore}>
-                                    <Text color="primary">Load More</Text>
-                                </div>
-                            ) : null} */}
               {provided.placeholder}
               {snapshot.isDraggingOver && (
-                <div className="flex h-full items-center justify-center ">
-                  <Text color="muted">Add in this stage</Text>
+                <div className="flex h-16 items-center justify-center border border-dashed border-verdant-300 rounded-[2px] bg-verdant-whisper/50 my-2">
+                  <span className="text-xs font-[475] text-spruce-900">Drop deal here</span>
                 </div>
               )}
             </div>

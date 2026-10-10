@@ -69,7 +69,7 @@ const TYPES: FieldType[] = [
   "user",
 ];
 const selectClassName =
-  "flex h-9 w-full rounded-sm border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none transition focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-primary/20";
+  "flex h-9 w-full rounded-[2px] border border-charcoal-100 bg-pure-white px-3 py-1 text-sm outline-none transition focus-visible:shadow-[0_0_0_4px_#abffae] focus-visible:border-verdant-400";
 
 function labelForObject(type: ObjectType) {
   return OBJECTS.find((item) => item.value === type)?.label ?? type;
@@ -159,36 +159,38 @@ export default function CustomPropertiesPage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-6">
-      <header className="space-y-1">
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <SlidersHorizontal className="size-4" aria-hidden="true" />
-          Settings
+    <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+      {/* Customer.io Architectural Header */}
+      <div className="pb-2 border-b border-charcoal-100">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-wide uppercase bg-spruce-mist text-spruce-800 border border-spruce-200 mb-2">
+          <Braces className="w-3 h-3 text-spruce-700" />
+          Schema Extensibility & Data Modeling
         </div>
-        <h1 className="text-2xl font-semibold tracking-tight">Custom properties</h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
-          Add fields to contacts, companies, and deals to keep the information
-          your team needs in one place.
+        <h1 className="text-3xl lg:text-4xl font-normal tracking-tight text-spruce-950 font-display">
+          Custom <span className="text-[#863d1c]">Properties</span> & Field <span className="text-[#123a88]">Architecture</span>
+        </h1>
+        <p className="text-sm text-spruce-800/70 mt-1 max-w-2xl font-light leading-relaxed">
+          Define domain-specific attributes for contacts, companies, and deals to capture key qualification criteria across your pipeline.
         </p>
-      </header>
+      </div>
 
       {error && (
         <p
           role="alert"
-          className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
+          className="rounded-[2px] border border-zest-300 bg-zest-blush px-4 py-3 text-sm text-zest-800"
         >
           {error}
         </p>
       )}
 
       <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
-        <Card className="gap-0 p-0">
-          <CardHeader className="border-b p-5">
-            <div className="flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">
+        <Card className="gap-0 p-0 rounded-[2px] border-charcoal-100 bg-pure-white shadow-none">
+          <CardHeader className="border-b border-charcoal-100 p-5">
+            <div className="flex size-10 items-center justify-center rounded-[2px] bg-spruce-mist text-spruce-800 border border-spruce-200">
               <Layers3 className="size-5" aria-hidden="true" />
             </div>
-            <CardTitle className="mt-3 text-base">Property groups</CardTitle>
-            <CardDescription>
+            <CardTitle className="mt-3 text-base font-normal text-spruce-950 font-display">Property groups</CardTitle>
+            <CardDescription className="text-xs text-spruce-700 font-light">
               Organize related fields into sections on your records.
             </CardDescription>
           </CardHeader>
@@ -204,7 +206,11 @@ export default function CustomPropertiesPage() {
                 placeholder="e.g. Customer details"
               />
             </label>
-            <Button type="submit" disabled={saving} className="gap-2">
+            <Button 
+              type="submit" 
+              disabled={saving} 
+              className="rounded-full gap-2 bg-verdant-300 hover:bg-verdant-400 text-spruce-950 font-medium shadow-none hover:shadow-[0_0_0_3px_#abffae]"
+            >
               <Plus className="size-4" aria-hidden="true" />
               Add group
             </Button>
@@ -423,6 +429,6 @@ export default function CustomPropertiesPage() {
           </div>
         )}
       </Card>
-    </main>
+    </div>
   );
 }

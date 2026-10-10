@@ -52,21 +52,21 @@ export const BreadcrumbUrl = () => {
 
   return (
     <Breadcrumb>
-      <BreadcrumbList>
+      <BreadcrumbList className="text-xs font-[475]">
         {breadcrumbs.map((crumb, index) => (
           <React.Fragment key={index}>
             <BreadcrumbItem>
               {crumb.isCurrentPage ? (
                 <BreadcrumbPage>
-                  <Text>{crumb.label}</Text>
+                  <span className="text-spruce-900 font-medium">{crumb.label}</span>
                 </BreadcrumbPage>
               ) : (
-                <BreadcrumbLink href={crumb.href}>
-                  <Text color="primary">{crumb.label}</Text>
+                <BreadcrumbLink href={crumb.href} className="text-spruce-mist hover:text-spruce-900 transition-colors">
+                  <span>{crumb.label}</span>
                 </BreadcrumbLink>
               )}
             </BreadcrumbItem>
-            {index < breadcrumbs.length - 1 && <BreadcrumbSeparator />}
+            {index < breadcrumbs.length - 1 && <BreadcrumbSeparator className="text-spruce-mist/40" />}
           </React.Fragment>
         ))}
       </BreadcrumbList>

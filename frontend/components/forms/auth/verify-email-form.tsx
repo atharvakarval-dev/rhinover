@@ -7,7 +7,6 @@ import { z } from "zod";
 
 import { FormContainer } from "@/components/common/form";
 import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
-import { Text } from "@/components/common/text";
 import { Button } from "@/components/ui/button";
 import { ROUTES } from "@/constants/routes";
 import { useEmailVerificationApi } from "@/hooks/http-api/auth/useEmailVerificationApi";
@@ -48,7 +47,7 @@ export const VerifyEmailForm = () => {
     handleVerifyEmail(values);
   };
 
-const handleResend = () => {
+  const handleResend = () => {
     handleResendOtp({ email: form.getValues("email"), type: "ACCOUNT_VERIFICATION" });
   };
 
@@ -57,37 +56,46 @@ const handleResend = () => {
       methods={form}
       onSubmit={form.handleSubmit(onSubmit)}
       footer={
-        <Button loading={isVerifying} fullWidth type="submit">
-          Verify
+        <Button
+          loading={isVerifying}
+          variant="verdant"
+          size="lg"
+          fullWidth
+          type="submit"
+          className="mt-3 text-sm font-medium"
+        >
+          Confirm & Complete Verification &rarr;
         </Button>
       }
     >
-      <FormTextInput
-        form={form}
-        name="email"
-        label="Email"
-        placeholder="Enter your email address"
-        required
-        disabled
-      />
-      <FormTextInput
-        form={form}
-        name="otpCode"
-        label="OTP Code"
-        placeholder="Enter 6-digit OTP"
-        required
-        maxLength={6}
-      />
-      <div className="flex justify-end mt-2">
-        <Button
-          type="button"
-          variant="ghost"
-          size="sm"
-          onClick={handleResend}
-          className="text-sm"
-        >
-          Resend OTP
-        </Button>
+      <div className="space-y-3.5">
+        <FormTextInput
+          form={form}
+          name="email"
+          label="Email Address"
+          placeholder="name@company.com"
+          required
+          disabled
+        />
+        <FormTextInput
+          form={form}
+          name="otpCode"
+          label="Verification Code (OTP)"
+          placeholder="Enter 6-digit code"
+          required
+          maxLength={6}
+        />
+        <div className="flex justify-end pt-1">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={handleResend}
+            className="text-xs text-spruce-mist hover:text-spruce-900 rounded-full"
+          >
+            Resend Verification Code
+          </Button>
+        </div>
       </div>
     </FormContainer>
   );

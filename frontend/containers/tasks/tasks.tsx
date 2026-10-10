@@ -34,7 +34,19 @@ const Tasks = () => {
   });
 
   return (
-    <Container className="w-full h-full">
+    <Container className="w-full h-full pb-8">
+      {/* Page Header */}
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-[475] tracking-tight text-spruce-900 leading-tight">
+            Action Items & <span className="text-[#0a6de6]">Tasks</span>
+          </h1>
+          <p className="text-xs sm:text-sm font-[475] text-spruce-mist mt-1">
+            Track follow-ups, calls, reminders, and cross-team execution items.
+          </p>
+        </div>
+      </div>
+
       <DataTable
         columns={columns}
         pagination={{
@@ -49,29 +61,30 @@ const Tasks = () => {
         search={{
           enabled: true,
           onSearch: handleSearch,
-          placeholder: "Search tasks by title",
+          placeholder: "Search tasks by title…",
         }}
         tableHeaderButtons={
-          <div className="flex">
+          <div className="flex items-center gap-2">
             <Button
               type="button"
               variant={listParams.filter?.mine ? "default" : "outline"}
               aria-pressed={Boolean(listParams.filter?.mine)}
               onClick={() =>
-                handleFilterApply({ mine: !listParams.filter?.mine })
+                handleFilterApply({
+                  ...listParams.filter,
+                  mine: !listParams.filter?.mine,
+                })
               }
+              className="h-9 px-4 text-xs font-[475] rounded-full"
             >
-              My tasks
+              {listParams.filter?.mine ? "Assigned to Me" : "All Team Tasks"}
             </Button>
+            <TaskQueuesPanel availableTasks={data?.tasks || []} />
             <TaskCreateDrawer />
           </div>
         }
       />
-      <TaskUpdateDrawer
-        id={typeof editItemId === "number" ? editItemId : 0}
-        onUpdateSuccess={handleUpdateSuccess}
-      />
-      <TaskQueuesPanel availableTasks={data?.tasks ?? []} />
+      <TaskUpdateDrawer id={Number(editItemId) || 0} onUpdateSuccess={handleUpdateSuccess} />
     </Container>
   );
 };

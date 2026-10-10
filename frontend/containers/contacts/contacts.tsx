@@ -46,7 +46,19 @@ const Contacts = () => {
   });
 
   return (
-    <Container className="w-full h-full">
+    <Container className="w-full h-full pb-8">
+      {/* Page Header */}
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-[475] tracking-tight text-spruce-900 leading-tight">
+            Client & Partner <span className="text-[#123a88]">Contacts</span>
+          </h1>
+          <p className="text-xs sm:text-sm font-[475] text-spruce-mist mt-1">
+            People intelligence, communication history, and nurture touchpoints across your network.
+          </p>
+        </div>
+      </div>
+
       <DataTable
         columns={columns}
         pagination={{
@@ -61,10 +73,10 @@ const Contacts = () => {
         search={{
           enabled: true,
           onSearch: handleSearch,
-          placeholder: "Search contact by name, email, phone number",
+          placeholder: "Search contacts by name, email, phone…",
         }}
         tableHeaderButtons={
-          <div className="flex">
+          <div className="flex items-center">
             <ContactForm id={editItemId} onClose={handleUpdateSuccess} />
           </div>
         }

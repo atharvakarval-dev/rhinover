@@ -128,7 +128,7 @@ export function CommandPalette() {
     const controller = new AbortController();
     const timer = window.setTimeout(() => {
       api
-        .get<SearchResponse>("/search", {
+        .get<SearchResponse>("search", {
           params: { q: query.trim() },
           signal: controller.signal,
         })
@@ -146,7 +146,7 @@ export function CommandPalette() {
       return;
     }
     api
-      .get<RecentRecord[]>("/search/recent")
+      .get<RecentRecord[]>("search/recent")
       .then(({ data }) => setRecent(data))
       .catch(() => setRecent([]));
   }, [open, query]);
@@ -200,60 +200,74 @@ export function CommandPalette() {
   }));
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogContent
-        className="top-[20%] translate-y-0 p-0 sm:max-w-xl"
-        showCloseButton={false}
+    <>
+      <button
+        onClick={() => setOpen(true)}
+        type="button"
+        className="flex items-center gap-2 rounded-full border border-charcoal-100 bg-pure-white px-3.5 py-1.5 text-xs text-spruce-mist hover:text-spruce-900 hover:border-spruce-700/40 hover:shadow-[0_0_0_4px_#abffae] transition-all cursor-pointer font-[475]"
       >
-        <DialogHeader className="sr-only">
-          <DialogTitle>Search and quick actions</DialogTitle>
-          <DialogDescription>
-            Search CRM records or open a workspace page.
-          </DialogDescription>
-        </DialogHeader>
-        <div className="flex items-center gap-3 border-b px-4">
-          <Search className="size-4 text-muted-foreground" />
-          <Input
-            autoFocus
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search records, settings, and actions…"
-            className="border-0 shadow-none focus-visible:ring-0"
-          />
-          <kbd className="rounded border px-1.5 text-xs text-muted-foreground">
-            ESC
-          </kbd>
-        </div>
-        <div className="max-h-[60vh] overflow-y-auto p-2">
-          {items.length > 0 ? (
-            items.map((item) => (
-              <PaletteButton key={item.href} item={item} onChoose={choose} />
-            ))
-          ) : (
-            <p className="px-3 py-8 text-center text-sm text-muted-foreground">
-              No matching records
-            </p>
-          )}
-          {!query.trim() && recentItems.length > 0 && (
-            <>
-              <p className="px-3 pb-1 pt-3 text-xs font-medium uppercase text-muted-foreground">
-                Recently viewed
+        <Search className="size-3.5 text-spruce-mist" />
+        <span className="hidden sm:inline">Search records, actions…</span>
+        <kbd className="rounded-[2px] bg-charcoal-mist border border-charcoal-100 px-1.5 py-0.5 text-[10px] text-spruce-mist font-mono">
+          ⌘K
+        </kbd>
+      </button>
+
+      <Dialog open={open} onOpenChange={setOpen}>
+        <DialogContent
+          className="top-[18%] translate-y-0 p-0 sm:max-w-xl rounded-[2px] border border-charcoal-100 bg-pure-white shadow-none"
+          showCloseButton={false}
+        >
+          <DialogHeader className="sr-only">
+            <DialogTitle>Search and quick actions</DialogTitle>
+            <DialogDescription>
+              Search CRM records or open a workspace page.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex items-center gap-3 border-b border-charcoal-100 px-4 py-1">
+            <Search className="size-4 text-spruce-mist" />
+            <Input
+              autoFocus
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search records, settings, and actions…"
+              className="border-0 shadow-none focus-visible:shadow-none bg-transparent text-spruce-900 font-[475]"
+            />
+            <kbd className="rounded-[2px] border border-charcoal-100 bg-charcoal-mist px-1.5 py-0.5 text-[10px] text-spruce-mist font-mono">
+              ESC
+            </kbd>
+          </div>
+          <div className="max-h-[60vh] overflow-y-auto p-2">
+            {items.length > 0 ? (
+              items.map((item) => (
+                <PaletteButton key={item.href} item={item} onChoose={choose} />
+              ))
+            ) : (
+              <p className="px-3 py-8 text-center text-sm text-spruce-mist font-[475]">
+                No matching records
               </p>
-              {recentItems.slice(0, 8).map((item, index) => (
-                <PaletteButton
-                  key={`${item.href}-${index}`}
-                  item={item}
-                  onChoose={choose}
-                />
-              ))}
-            </>
-          )}
-        </div>
-        <div className="border-t px-4 py-2 text-xs text-muted-foreground">
-          Use Ctrl+K or ⌘K to open search
-        </div>
-      </DialogContent>
-    </Dialog>
+            )}
+            {!query.trim() && recentItems.length > 0 && (
+              <>
+                <p className="px-3 pb-1 pt-3 text-[11px] font-[475] uppercase tracking-wider text-spruce-mist">
+                  Recently viewed
+                </p>
+                {recentItems.slice(0, 8).map((item, index) => (
+                  <PaletteButton
+                    key={`${item.href}-${index}`}
+                    item={item}
+                    onChoose={choose}
+                  />
+                ))}
+              </>
+            )}
+          </div>
+          <div className="border-t border-charcoal-100 px-4 py-2.5 text-xs text-spruce-mist bg-charcoal-mist/50">
+            Use <span className="text-spruce-900 font-mono">Ctrl+K</span> or <span className="text-spruce-900 font-mono">⌘K</span> to open search
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }
 
@@ -268,13 +282,13 @@ function PaletteButton({
   return (
     <Button
       variant="ghost"
-      className="h-auto w-full justify-start gap-3 px-3 py-2 text-left"
+      className="h-auto w-full justify-start gap-3 px-3 py-2 text-left rounded-[2px] hover:bg-charcoal-mist text-spruce-900 font-[475]"
       onClick={() => onChoose(item)}
     >
-      <Icon className="size-4 shrink-0 text-muted-foreground" />
+      <Icon className="size-4 shrink-0 text-spruce-500" />
       <span className="min-w-0 flex-1">
-        <span className="block truncate">{item.label}</span>
-        <span className="block truncate text-xs font-normal text-muted-foreground">
+        <span className="block truncate text-sm text-spruce-900">{item.label}</span>
+        <span className="block truncate text-xs text-spruce-mist font-normal">
           {item.detail}
         </span>
       </span>

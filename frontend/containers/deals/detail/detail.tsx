@@ -58,70 +58,101 @@ const DealsDetail = () => {
     }
 
     return (
-        <div className="w-full h-full">
-            <Card className='mb-4'>
-                <div className='flex'>
-                    <div>
+        <div className="w-full flex flex-col space-y-6">
+            {/* Top Deal Header Card */}
+            <div className="bg-pure-white p-6 rounded-[2px] border border-charcoal-100">
+                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
+                    <div className="space-y-3 flex-1">
+                        <div className="text-[11px] font-medium tracking-wide uppercase text-spruce-600">
+                            Opportunity Record
+                        </div>
                         <DealUpdateForm title='Update Name' update={DEAL_FORM_FIELDS.name}>
-                            <div className="flex justify-between items-center mb-2">
-                                <Text weight="medium" color="primary">{data?.name}</Text>
-                            </div>
+                            <h1 className="text-2xl lg:text-3xl font-normal tracking-tight text-spruce-950 font-display cursor-pointer hover:text-spruce-700 transition-colors">
+                                {data?.name}
+                            </h1>
                         </DealUpdateForm>
-                        <DealUpdateForm title='Update Amount' update={DEAL_FORM_FIELDS.amount}>
-                            <div className='flex'>
-                                <LabelValue labelProps={{ size: 'sm' }} direction="horizontal" label="Amount:" value={`${data?.amount ? formatAmount(data?.amount, data?.currency) : '--'}`} />
-                            </div>
-                        </DealUpdateForm>
-                        <DealUpdateForm title='Update Close Date' update={DEAL_FORM_FIELDS.closeDate}>
-                            <div className='flex mt-2'>
-                                <LabelValue labelProps={{ size: 'sm' }} direction="horizontal" label="Close Date:" value={data?.closeDate ? formatDateAndTime(data.closeDate) : '--'} />
-                            </div>
-                        </DealUpdateForm>
-                        <DealUpdateForm title='Update Next Step' update={DEAL_FORM_FIELDS.nextStep}>
-                            <div className='flex mt-2'>
-                                <LabelValue labelProps={{ size: 'sm' }} direction="horizontal" label="Next Step:" value={data?.nextStep || '--'} />
-                            </div>
-                            <div className='flex mt-1'>
-                                <LabelValue labelProps={{ size: 'sm' }} direction="horizontal" label="Next Step Date:" value={data?.nextStepDate ? formatDateAndTime(data.nextStepDate) : '--'} />
-                            </div>
-                        </DealUpdateForm>
+
+                        <div className="flex flex-wrap items-center gap-6 pt-1">
+                            <DealUpdateForm title='Update Amount' update={DEAL_FORM_FIELDS.amount}>
+                                <div className="cursor-pointer">
+                                    <span className="text-xs text-spruce-600 block">Deal Value</span>
+                                    <span className="text-lg font-medium text-spruce-950">
+                                        {data?.amount ? formatAmount(data?.amount, data?.currency) : '--'}
+                                    </span>
+                                </div>
+                            </DealUpdateForm>
+
+                            <div className="h-8 w-px bg-charcoal-100" />
+
+                            <DealUpdateForm title='Update Close Date' update={DEAL_FORM_FIELDS.closeDate}>
+                                <div className="cursor-pointer">
+                                    <span className="text-xs text-spruce-600 block">Target Close</span>
+                                    <span className="text-sm font-[475] text-spruce-900 font-mono">
+                                        {data?.closeDate ? formatDateAndTime(data.closeDate) : '--'}
+                                    </span>
+                                </div>
+                            </DealUpdateForm>
+
+                            <div className="h-8 w-px bg-charcoal-100" />
+
+                            <DealUpdateForm title='Update Next Step' update={DEAL_FORM_FIELDS.nextStep}>
+                                <div className="cursor-pointer">
+                                    <span className="text-xs text-spruce-600 block">Next Action</span>
+                                    <span className="text-sm font-[475] text-spruce-900">
+                                        {data?.nextStep || '--'}
+                                    </span>
+                                </div>
+                            </DealUpdateForm>
+                        </div>
                     </div>
-                    <div className='flex-1'>
-                        <DealPriorities />
-                    </div>
-                    <div className='flex items-center gap-2'>
-                        <Button
-                            variant="outline"
-                            onClick={() => setIsNurtureModalOpen(true)}
-                        >
-                            Enroll in Nurture
-                        </Button>
-                        <Button
-                            variant="outline"
-                            disabled={isArchiving}
-                            onClick={() => archiveDeal(Number(params.id), {
-                                onSuccess: () => router.push(ROUTES.DEALS.url),
-                            })}
-                        >
-                            <Icon icon={Archive} size="sm" className="mr-2" />
-                            Archive deal
-                        </Button>
+
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+                        <div className="bg-cream-100/60 p-3 rounded-[2px] border border-charcoal-100">
+                            <DealPriorities />
+                        </div>
+                        <div className="flex items-center gap-2">
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="rounded-full text-xs font-[475] border-charcoal-200 hover:border-spruce-700"
+                                onClick={() => setIsNurtureModalOpen(true)}
+                            >
+                                Enroll in Nurture
+                            </Button>
+                            <Button
+                                variant="outline"
+                                size="sm"
+                                className="rounded-full text-xs font-[475] text-zest-800 border-charcoal-200 hover:border-zest-700"
+                                disabled={isArchiving}
+                                onClick={() => archiveDeal(Number(params.id), {
+                                    onSuccess: () => router.push(ROUTES.DEALS.url),
+                                })}
+                            >
+                                <Icon icon={Archive} size="sm" className="mr-1.5" />
+                                Archive Deal
+                            </Button>
+                        </div>
                     </div>
                 </div>
-                <hr className="my-4" />
-                <div className='flex'>
+
+                <div className="h-px bg-charcoal-100 my-4" />
+
+                <div className="flex flex-wrap items-center gap-4">
                     <DealUpdateForm title='Update Pipeline' update={DEAL_FORM_FIELDS.pipeline}>
-                        <div className='flex mr-4 hover:text-primary/10'>
-                            <LabelValue labelProps={{ size: 'sm' }} valueProps={{ color: 'primary' }} direction="horizontal" label='Pipeline:' value={data?.pipeline.name} />
+                        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] bg-spruce-mist border border-spruce-200 cursor-pointer hover:bg-spruce-100 transition-colors">
+                            <span className="text-xs text-spruce-600">Pipeline:</span>
+                            <span className="text-xs font-medium text-spruce-900">{data?.pipeline.name}</span>
                         </div>
                     </DealUpdateForm>
+
                     <DealStageUpdate>
-                        <div className='flex'>
-                            <LabelValue labelProps={{ size: 'sm' }} valueProps={{ color: 'primary' }} direction="horizontal" label='Stage:' value={data?.stage.name} />
+                        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-[2px] bg-verdant-100/70 border border-verdant-300 cursor-pointer hover:bg-verdant-200/80 transition-colors">
+                            <span className="text-xs text-spruce-700">Stage:</span>
+                            <span className="text-xs font-medium text-spruce-950">{data?.stage.name}</span>
                         </div>
                     </DealStageUpdate>
                 </div>
-            </Card>
+            </div>
             <div className='flex'>
                 <div className='flex-1 mr-4'>
                     <Card className='mb-2'>

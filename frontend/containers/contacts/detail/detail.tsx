@@ -55,22 +55,33 @@ const ContactDetail = () => {
     : [];
 
   return (
-    <div className="w-full h-full p-4">
-      <Card className="mb-4">
-        <div className="flex justify-between items-center mb-4">
-          <Text weight="medium" size="lg">
-            {data.firstName} {data.lastName || ""}
-          </Text>
-          <span
-            className={`text-xs px-2 py-1 rounded-md ${data.contactStatus ? CONTACT_STATUS_BADGE_CLASS[data.contactStatus] : "bg-muted text-muted-foreground"}`}
-          >
-            {data.contactStatus || "No status"}
-          </span>
-          <Button variant="outline" size="sm" onClick={() => setIsNurtureModalOpen(true)}>
-            Enroll in Nurture
-          </Button>
+    <div className="w-full flex flex-col space-y-6">
+      <div className="bg-pure-white p-6 rounded-[2px] border border-charcoal-100">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-charcoal-100">
+          <div>
+            <div className="text-[11px] font-medium tracking-wide uppercase text-spruce-600 mb-1">
+              Individual Stakeholder Record
+            </div>
+            <h1 className="text-2xl lg:text-3xl font-normal tracking-tight text-spruce-950 font-display">
+              {data.firstName} {data.lastName || ""}
+            </h1>
+          </div>
+          <div className="flex items-center gap-3">
+            <span
+              className={`inline-flex items-center px-3 py-1 rounded-[2px] text-xs font-medium ${data.contactStatus ? CONTACT_STATUS_BADGE_CLASS[data.contactStatus] : "bg-charcoal-mist text-spruce-700 border border-charcoal-200"}`}
+            >
+              {data.contactStatus || "No status assigned"}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full text-xs font-[475] border-charcoal-200 hover:border-spruce-700"
+              onClick={() => setIsNurtureModalOpen(true)}
+            >
+              Enroll in Nurture
+            </Button>
+          </div>
         </div>
-        <hr className="my-4" />
         <div className="flex">
           <div className="flex-1 mr-4">
             <div className="flex justify-between items-center mb-2">
@@ -259,7 +270,7 @@ const ContactDetail = () => {
           value={data.createdAt ? formatDateAndTime(data.createdAt) : "--"}
           className="mb-2"
         />
-      </Card>
+      </div>
       <CustomPropertyEditor objectType="contact" recordId={Number(params.id)} />
       <ActivitiesTab trackableType="Contact" recordId={Number(params.id)} />
       

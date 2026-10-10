@@ -13,20 +13,27 @@ export const ForgotPasswordForm = () => {
       methods={form}
       onSubmit={form.handleSubmit(onSubmit)}
       footer={
-        <>
-          <Button loading={isPending} fullWidth type="submit">
-            Submit
-          </Button>
-        </>
+        <Button
+          loading={isPending}
+          variant="verdant"
+          size="lg"
+          fullWidth
+          type="submit"
+          className="mt-2 text-sm font-medium"
+        >
+          Send Reset Instructions &rarr;
+        </Button>
       }
     >
-      <FormTextInput
-        form={form}
-        name="email"
-        label="Email"
-        placeholder="Enter your email address"
-        required
-      />
+      <div className="space-y-4">
+        <FormTextInput
+          form={form}
+          name="email"
+          label="Account Email"
+          placeholder="name@company.com"
+          required
+        />
+      </div>
     </FormContainer>
-  )
-}
+  );
+};

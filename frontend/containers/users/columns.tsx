@@ -45,14 +45,34 @@ export const columns: ColumnDef<UserDetailType>[] = [
     accessorKey: "role",
     header: "Role",
     cell: ({ row }) => {
-      return row.original.role;
+      return (
+        <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-xs font-medium bg-spruce-mist text-spruce-900 border border-spruce-200">
+          {row.original.role}
+        </span>
+      );
     },
   },
   {
     accessorKey: "isActive",
     header: "Status",
     cell: ({ row }) => {
-      return row.original.isActive ? "Active" : "In Active";
+      const active = row.original.isActive;
+      return (
+        <span
+          className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[2px] text-xs font-medium ${
+            active
+              ? "bg-verdant-100/80 text-verdant-800 border border-verdant-300"
+              : "bg-charcoal-mist text-spruce-700 border border-charcoal-200"
+          }`}
+        >
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${
+              active ? "bg-verdant-500" : "bg-charcoal-400"
+            }`}
+          />
+          {active ? "Active" : "Inactive"}
+        </span>
+      );
     },
   },
   {
@@ -68,12 +88,12 @@ export const columns: ColumnDef<UserDetailType>[] = [
       return (
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
+            <Button variant="ghost" className="h-8 w-8 p-0 rounded-full hover:bg-spruce-100">
               <span className="sr-only">Open menu</span>
               <MoreHorizontal className="h-4 w-4" />
             </Button>
           </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
+          <DropdownMenuContent align="end" className="rounded-[2px] border-charcoal-100">
             <DropdownMenuItem
               onClick={() =>
                 table.options.meta?.onAction?.(row.original, ROW_ACTIONS.EDIT)

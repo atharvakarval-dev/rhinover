@@ -225,18 +225,24 @@ export default function SavedViewsPage() {
   };
 
   return (
-    <div className="mx-auto max-w-6xl space-y-4 p-4">
-      <header>
-        <h1 className="text-2xl font-semibold">Saved views</h1>
-        <p className="text-sm text-muted-foreground">
-          Build shared or private record views with nested filters and reusable
-          columns.
+    <div className="mx-auto max-w-6xl space-y-6">
+      {/* Customer.io Architectural Header */}
+      <div className="pb-2 border-b border-charcoal-100">
+        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-wide uppercase bg-spruce-mist text-spruce-800 border border-spruce-200 mb-2">
+          Segment & Filter Architecture
+        </div>
+        <h1 className="text-3xl lg:text-4xl font-normal tracking-tight text-spruce-950 font-display">
+          Saved <span className="text-[#863d1c]">Views</span> & Smart <span className="text-[#123a88]">Segments</span>
+        </h1>
+        <p className="text-sm text-spruce-800/70 mt-1 max-w-2xl font-light leading-relaxed">
+          Build shared organizational views or private query presets with compound boolean filters, custom columns, and batch pipeline actions.
         </p>
-      </header>
+      </div>
+
       <div className="grid gap-4 lg:grid-cols-[240px_1fr]">
-        <Card className="space-y-2 p-4">
+        <div className="bg-pure-white p-4 rounded-[2px] border border-charcoal-100 space-y-2">
           <Button
-            className="w-full"
+            className="w-full rounded-full bg-verdant-300 hover:bg-verdant-400 text-spruce-950 font-medium shadow-none hover:shadow-[0_0_0_3px_#abffae]"
             onClick={() => {
               setActive(null);
               setName("");
@@ -248,20 +254,26 @@ export default function SavedViewsPage() {
               setSkip(0);
             }}
           >
-            New view
+            New View
           </Button>
-          {views.map((view) => (
-            <Button
-              key={view.id}
-              variant={active?.id === view.id ? "default" : "ghost"}
-              className="w-full justify-start"
-              onClick={() => chooseView(view)}
-            >
-              {view.name}
-              {view.isDefault ? " · Default" : ""}
-            </Button>
-          ))}
-        </Card>
+          <div className="pt-2 space-y-1">
+            {views.map((view) => (
+              <Button
+                key={view.id}
+                variant={active?.id === view.id ? "default" : "ghost"}
+                className={`w-full justify-start rounded-full text-xs font-[475] ${
+                  active?.id === view.id
+                    ? "bg-spruce-900 text-cream-50 hover:bg-spruce-950"
+                    : "text-spruce-800 hover:bg-spruce-100"
+                }`}
+                onClick={() => chooseView(view)}
+              >
+                {view.name}
+                {view.isDefault ? " · Default" : ""}
+              </Button>
+            ))}
+          </div>
+        </div>
         <div className="space-y-4">
           <Card className="space-y-4 p-4">
             <div className="grid gap-3 sm:grid-cols-2">
@@ -378,14 +390,20 @@ export default function SavedViewsPage() {
                 ))}
               </div>
             </div>
-            <div className="flex gap-2">
-              <Button onClick={() => void save()}>Save view</Button>
+            <div className="flex gap-2 pt-2">
+              <Button 
+                onClick={() => void save()}
+                className="rounded-full px-6 bg-verdant-300 hover:bg-verdant-400 text-spruce-950 font-medium shadow-none hover:shadow-[0_0_0_3px_#abffae]"
+              >
+                Save View
+              </Button>
               {active && (
                 <Button
                   variant="outline"
+                  className="rounded-full px-5 text-xs font-[475]"
                   onClick={() => void loadRecords(active, 0)}
                 >
-                  Refresh results
+                  Refresh Results
                 </Button>
               )}
             </div>

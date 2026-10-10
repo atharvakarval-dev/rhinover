@@ -1,43 +1,46 @@
 import React from "react";
 
-import { Text } from "@/components/common/text";
 import { cn } from "@/lib/utils";
 
 export const StatusBadge: React.FC<{
   status: string;
   variant?: "success" | "error" | "warning" | "info";
   className?: string;
-}> = React.memo(({ status, variant = "info", className }) => {
-  const backgroundVariants = {
-    success: "bg-success/10",
-    error: "bg-destructive/10",
-    warning: "bg-yellow-400/10",
-    info: "bg-primary/10",
+  showDot?: boolean;
+}> = React.memo(({ status, variant = "info", className, showDot = true }) => {
+  const badgeConfig = {
+    success: {
+      bg: "bg-[#eafde8] text-[#032125] border-[#abffae]/60",
+      dot: "bg-[#41a251]",
+    },
+    error: {
+      bg: "bg-[#fdf0e9] text-[#863d1c] border-[#863d1c]/25",
+      dot: "bg-[#863d1c]",
+    },
+    warning: {
+      bg: "bg-[#fff9e6] text-[#83611c] border-[#83611c]/25",
+      dot: "bg-[#83611c]",
+    },
+    info: {
+      bg: "bg-[#e2f4ff] text-[#123a88] border-[#123a88]/20",
+      dot: "bg-[#0a6de6]",
+    },
   };
 
-  const textColorVariants = {
-    success: "success" as const,
-    error: "danger" as const,
-    warning: "default" as const, // Using default since warning isn't available in Text component
-    info: "primary" as const,
-  };
+  const current = badgeConfig[variant];
 
   return (
     <span
       className={cn(
-        "inline-flex items-center px-2 py-1 rounded-full",
-        backgroundVariants[variant],
+        "inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[2px] text-xs font-[475] border tracking-[0.01em]",
+        current.bg,
         className
       )}
     >
-      <Text
-        as="span"
-        variant="caption"
-        weight="medium"
-        color={textColorVariants[variant]}
-      >
-        {status}
-      </Text>
+      {showDot && (
+        <span className={cn("size-1.5 rounded-[2px] shrink-0", current.dot)} />
+      )}
+      <span>{status}</span>
     </span>
   );
 });
