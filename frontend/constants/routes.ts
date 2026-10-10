@@ -125,6 +125,13 @@ export const ROUTES = {
             public: true,
         },
     },
+    SETTINGS: {
+        url: '/settings',
+        breadcrumbLabel: 'Settings',
+        access: {
+            public: true,
+        },
+    },
     SETTINGS_INTEGRATIONS: {
         url: '/settings/integrations',
         breadcrumbLabel: 'Integrations Settings',

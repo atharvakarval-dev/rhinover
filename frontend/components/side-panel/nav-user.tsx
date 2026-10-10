@@ -93,7 +93,7 @@ export function NavUser() {
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <DropdownMenuItem asChild>
-                <Link href={ROUTES.SETTINGS_INTEGRATIONS.url}>
+                <Link href={ROUTES.SETTINGS.url}>
                   <Settings className="mr-2 h-4 w-4" />
                   Settings
                 </Link>
