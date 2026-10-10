@@ -118,7 +118,7 @@ export class Contact extends BaseEntity {
   @Column({ name: 'owner_id' })
   ownerId: number;
 
-  @Column({ name: 'company_id', nullable: true })
+  @Column({ name: 'company_id', type: 'integer', nullable: true })
   companyId: number | null;
 
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
