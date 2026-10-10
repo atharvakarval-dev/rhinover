@@ -25,7 +25,7 @@ export class EmailSenderService {
   constructor(
     private readonly accountService: EmailAccountService,
     private readonly configService: ConfigService,
-  ) {}
+  ) { }
 
   async send(
     emailAccount: EmailAccount,
@@ -162,7 +162,7 @@ export class EmailSenderService {
     references: string[],
   ): Promise<string> {
     const token = await this.accountService.getValidToken(account);
-    const trackingTag = `magnet-${Date.now()}-${randomUUID()}`;
+    const trackingTag = `Rhinover-${Date.now()}-${randomUUID()}`;
     const { message } = this.buildMicrosoftPayload(
       params,
       attachments,
