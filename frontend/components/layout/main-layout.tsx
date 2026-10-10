@@ -31,14 +31,14 @@ export default function Page({ children }: IProps) {
 
   return (
     <SidebarProvider className="bg-[#fffcf6] min-h-screen" defaultOpen={true}>
-      <AppSidebar className="border-r border-[#032125]/20 bg-[#032125]" />
+      <AppSidebar />
       <SidebarInset className="bg-[#fffcf6] h-screen overflow-hidden flex flex-col">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-[#ebebeb] bg-[#fffcf6]/90 px-6 backdrop-blur-xs transition-[width,height] ease-linear">
+        <header className="flex h-13 shrink-0 items-center justify-between border-b border-charcoal-100 bg-pure-white px-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-[width,height] ease-linear">
           <div className="flex items-center gap-3">
-            <SidebarTrigger className="-ml-1 rounded-full p-1.5 text-[#354d51] hover:bg-[#032125]/5 hover:text-[#032125] transition-colors" />
+            <SidebarTrigger className="size-8 rounded-[4px] border border-charcoal-100/80 bg-pure-white hover:bg-spruce-900/5 hover:border-spruce-700/30 text-spruce-700 hover:text-spruce-900 transition-all flex items-center justify-center cursor-pointer shadow-xs" />
             <Separator
               orientation="vertical"
-              className="mr-2 h-4 bg-[#ebebeb]"
+              className="h-4 w-px bg-charcoal-100 mx-0.5"
             />
             <BreadcrumbUrl />
           </div>

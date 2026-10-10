@@ -39,7 +39,7 @@ export function NavUser() {
   return (
     <>
       <SidebarMenu>
-        <SidebarMenuItem>
+        <SidebarMenuItem className="group-data-[collapsible=icon]:flex group-data-[collapsible=icon]:justify-center">
           <DropdownMenu>
             {isLoading ? (
               <Spinner />
@@ -47,9 +47,21 @@ export function NavUser() {
               <DropdownMenuTrigger className="cursor-pointer" asChild>
                 <SidebarMenuButton
                   size="lg"
-                  className="rounded-[2px] bg-spruce-800/40 hover:bg-spruce-700/60 border border-spruce-700/50 text-spruce-200 hover:text-white transition-colors p-2 group"
+                  tooltip={{
+                    children: (
+                      <div className="flex flex-col gap-0.5 py-0.5">
+                        <span className="font-semibold text-pure-white text-xs">
+                          {`${currentUserDetail?.firstName || ''} ${currentUserDetail?.lastName || ''}`.trim() || 'User Account'}
+                        </span>
+                        <span className="text-[10px] text-spruce-200">
+                          {currentUserDetail?.email || ''}
+                        </span>
+                      </div>
+                    ),
+                  }}
+                  className="rounded-[2px] bg-spruce-800/40 hover:bg-spruce-700/60 border border-spruce-700/50 text-spruce-200 hover:text-white transition-colors p-2 group group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:mx-auto"
                 >
-                  <Avatar className="h-8 w-8 rounded-[2px] border border-verdant-400/30">
+                  <Avatar className="h-8 w-8 rounded-[2px] border border-verdant-400/30 shrink-0">
                     <AvatarImage
                       src={currentUserDetail?.avatar}
                       alt={`${currentUserDetail?.firstName} ${currentUserDetail?.lastName}`}
@@ -58,60 +70,69 @@ export function NavUser() {
                       {initials}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="grid flex-1 text-left text-sm leading-tight min-w-0">
+                  <div className="grid flex-1 text-left text-sm leading-tight min-w-0 group-data-[collapsible=icon]:hidden">
                     <span className="truncate font-medium text-pure-white text-[12.5px]">
                       {`${currentUserDetail?.firstName || ''} ${currentUserDetail?.lastName || ''}`.trim() || 'User Account'}
                     </span>
-                    <span className="truncate text-[10.5px] text-spruce-300/80">
+                    <span className="truncate text-[10.5px] text-spruce-200/80">
                       {currentUserDetail?.email || ''}
                     </span>
                   </div>
-                  <ChevronsUpDown className="ml-auto size-3.5 text-spruce-300 group-hover:text-pure-white transition-colors shrink-0" />
+                  <ChevronsUpDown className="ml-auto size-3.5 text-spruce-200 group-hover:text-pure-white transition-colors shrink-0 group-data-[collapsible=icon]:hidden" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
             )}
             <DropdownMenuContent
-              className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-[2px] border border-charcoal-100 bg-pure-white text-spruce-900 shadow-none"
+              className="w-(--radix-dropdown-menu-trigger-width) min-w-56 rounded-[2px] border border-charcoal-100 bg-pure-white text-spruce-900 shadow-xl z-50 p-1"
               side={isMobile ? "bottom" : "right"}
               align="end"
-              sideOffset={4}
+              sideOffset={8}
             >
               <DropdownMenuLabel className="p-0 font-normal">
-                <div className="flex items-center gap-2 px-2 py-2 text-left text-sm bg-charcoal-mist border-b border-charcoal-100">
-                  <Avatar className="h-8 w-8 rounded-[2px] border border-charcoal-100">
+                <div className="flex items-center gap-2.5 px-3 py-2.5 text-left text-sm bg-charcoal-mist border-b border-charcoal-100 rounded-t-[2px]">
+                  <Avatar className="h-8 w-8 rounded-[2px] border border-charcoal-100 shrink-0">
                     <AvatarImage
                       src={currentUserDetail?.avatar}
                       alt={`${currentUserDetail?.firstName} ${currentUserDetail?.lastName}`}
                     />
-                    <AvatarFallback className="rounded-[2px] bg-spruce-900 text-verdant-300 font-[475] text-xs">
+                    <AvatarFallback className="rounded-[2px] bg-spruce-900 text-verdant-300 font-semibold text-xs">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="grid flex-1 text-left text-sm leading-tight">
-                    <span className="truncate font-[475] text-spruce-900">
+                  <div className="grid flex-1 text-left text-sm leading-tight min-w-0">
+                    <span className="truncate font-semibold text-spruce-900 text-[13px]">
                       {`${currentUserDetail?.firstName || ''} ${currentUserDetail?.lastName || ''}`.trim() || 'User Account'}
                     </span>
-                    <span className="truncate text-xs text-spruce-mist">
-                      {currentUserDetail?.email}
+                    <span className="truncate text-xs text-spruce-500 font-normal">
+                      {currentUserDetail?.email || ''}
                     </span>
                   </div>
                 </div>
               </DropdownMenuLabel>
-              <DropdownMenuSeparator className="bg-charcoal-100" />
+              <DropdownMenuSeparator className="bg-charcoal-100 my-1" />
               <DropdownMenuItem asChild>
-                <Link href={ROUTES.SETTINGS.url} className="cursor-pointer">
-                  <Settings className="mr-2 h-4 w-4 text-spruce-mist" />
-                  Settings
+                <Link
+                  href={ROUTES.SETTINGS.url}
+                  className="flex items-center gap-2.5 px-2.5 py-2 text-sm text-spruce-900 hover:bg-charcoal-mist hover:text-spruce-950 font-medium cursor-pointer rounded-[2px] transition-colors"
+                >
+                  <Settings className="size-4 text-spruce-500" />
+                  <span>Settings</span>
                 </Link>
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => setChangePassword(true)} className="cursor-pointer">
-                <LockIcon className="mr-2 h-4 w-4 text-spruce-mist" />
-                Change Password
+              <DropdownMenuItem
+                onClick={() => setChangePassword(true)}
+                className="flex items-center gap-2.5 px-2.5 py-2 text-sm text-spruce-900 hover:bg-charcoal-mist hover:text-spruce-950 font-medium cursor-pointer rounded-[2px] transition-colors"
+              >
+                <LockIcon className="size-4 text-spruce-500" />
+                <span>Change Password</span>
               </DropdownMenuItem>
-              <DropdownMenuSeparator className="bg-charcoal-100" />
-              <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-zest-700 hover:text-zest-700">
-                <LogOut className="mr-2 h-4 w-4" />
-                Logout
+              <DropdownMenuSeparator className="bg-charcoal-100 my-1" />
+              <DropdownMenuItem
+                onClick={handleLogout}
+                className="flex items-center gap-2.5 px-2.5 py-2 text-sm text-zest-700 hover:bg-zest-blush font-medium cursor-pointer rounded-[2px] transition-colors"
+              >
+                <LogOut className="size-4 text-zest-700" />
+                <span>Logout</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { Container } from '@/components/common/container';
 import { DashboardAnalyticsQuery } from '@/services/dashboard/idashboard-service';
 import { useDashboardKpisApi, useDashboardFunnelApi, useDashboardTrendsApi, useDashboardInsightsApi } from '@/hooks/http-api/dashboard/useDashboardAnalyticsApi';
@@ -16,9 +16,18 @@ const Dashboard = () => {
     dateRange: 'THIS_WEEK',
   });
 
-  const handleFilterChange = (newFilters: Partial<DashboardAnalyticsQuery>) => {
-    setFilters(prev => ({ ...prev, ...newFilters }));
-  };
+  const handleFilterChange = useCallback((newFilters: Partial<DashboardAnalyticsQuery>) => {
+    setFilters(prev => {
+      let hasChanged = false;
+      for (const key in newFilters) {
+        if (prev[key as keyof DashboardAnalyticsQuery] !== newFilters[key as keyof DashboardAnalyticsQuery]) {
+          hasChanged = true;
+          break;
+        }
+      }
+      return hasChanged ? { ...prev, ...newFilters } : prev;
+    });
+  }, []);
 
   const { data: kpiData, isLoading: kpiLoading, isError: kpiError } = useDashboardKpisApi(filters);
   const { data: funnelData, isLoading: funnelLoading, isError: funnelError } = useDashboardFunnelApi(filters);

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { SearchableUserProps } from "@/components/common/searchable-user-select";
 import { useCurrentUserDetailsApi } from "@/hooks/http-api/users/useCurrentUserDetailsFetchApi";
@@ -15,20 +15,29 @@ export const useSearchableUserSelect = (props: SearchableUserProps) => {
 
   const { data: currentUserDetail } = useCurrentUserDetailsApi();
 
+  const onSelectionChangeRef = useRef(onSelectionChange);
+  useEffect(() => {
+    onSelectionChangeRef.current = onSelectionChange;
+  });
+
+  const hasAutoSelectedRef = useRef(false);
+
   useEffect(() => {
     if (
+      !hasAutoSelectedRef.current &&
       selected.length === 0 &&
       currentUserDetail &&
       currentUserDetail.id
     ) {
-      onSelectionChange([
+      hasAutoSelectedRef.current = true;
+      onSelectionChangeRef.current([
         {
           value: currentUserDetail.id,
           label: `${currentUserDetail.firstName} ${currentUserDetail.lastName}`,
         },
       ]);
     }
-  }, [currentUserDetail, onSelectionChange, selected.length]);
+  }, [currentUserDetail, selected.length]);
 
   const usersSearchResult = useMemo(() => {
     if (data?.users && data.users.length > 0) {

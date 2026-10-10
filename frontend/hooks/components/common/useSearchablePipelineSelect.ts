@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { SearchablePipelineProps } from "@/components/common/searchable-pipeline-select";
 import { usePipelinesSearchApi } from "@/hooks/http-api/pipelines/usePipelineSearchApi";
@@ -13,23 +13,37 @@ export const useSearchablePipelineSelect = (props: SearchablePipelineProps) => {
     enabled,
   );
 
+  const onSelectionChangeRef = useRef(onSelectionChange);
   useEffect(() => {
-    if (onLoading) {
-      onLoading(isSearching);
+    onSelectionChangeRef.current = onSelectionChange;
+  });
+
+  const onLoadingRef = useRef(onLoading);
+  useEffect(() => {
+    onLoadingRef.current = onLoading;
+  });
+
+  useEffect(() => {
+    if (onLoadingRef.current) {
+      onLoadingRef.current(isSearching);
     }
-  }, [isSearching, onLoading]);
+  }, [isSearching]);
+
+  const hasSelectedDefaultRef = useRef(false);
 
   useEffect(() => {
     if (
       enableDefaultSelect &&
+      !hasSelectedDefaultRef.current &&
       data?.pipelines &&
       data.pipelines.length > 0
     ) {
+      hasSelectedDefaultRef.current = true;
       const locallyStoredPipeline = getStoredPipeline();
       if (locallyStoredPipeline) {
-        onSelectionChange([locallyStoredPipeline]);
+        onSelectionChangeRef.current([locallyStoredPipeline]);
       } else {
-        onSelectionChange([
+        onSelectionChangeRef.current([
           {
             value: data.pipelines[0].id,
             label: data.pipelines[0].name,
@@ -38,7 +52,7 @@ export const useSearchablePipelineSelect = (props: SearchablePipelineProps) => {
         ]);
       }
     }
-  }, [data, enableDefaultSelect, onSelectionChange]);
+  }, [data, enableDefaultSelect]);
 
   const pipelinesSearchResult = useMemo(() => {
     if (data?.pipelines && data.pipelines.length > 0) {

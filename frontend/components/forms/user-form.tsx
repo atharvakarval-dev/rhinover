@@ -42,21 +42,23 @@ export const UserForm = (props: UserFormProps) => {
 
       <DrawerContent className="bg-pure-white border-l border-charcoal-100 max-w-lg w-full">
         <DrawerTitle hidden />
-        <div className="bg-spruce-900 px-6 py-4 flex items-center justify-between border-b border-spruce-800">
-          <div>
-            <div className="text-[10px] font-medium tracking-wide uppercase text-verdant-300">
+        <div className="bg-spruce-900 px-6 py-4 flex items-center justify-between border-b border-spruce-700/60 shadow-[inset_0_-1px_0_rgba(161,194,198,0.08)]">
+          <div className="flex flex-col gap-0.5">
+            <div className="flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[0.14em] uppercase text-verdant-300">
+              <span className="size-1.5 rounded-full bg-verdant-300 shadow-[0_0_6px_#abffae]" />
               Identity & Access Management
             </div>
-            <div className="text-base font-normal text-cream-50 font-display">
+            <h2 className="text-base font-semibold text-pure-white tracking-[-0.01em]">
               {props.id ? "Edit Team Member" : "Provision New User"}
-            </div>
+            </h2>
           </div>
           <button
             type="button"
-            className="p-1 rounded-full text-spruce-300 hover:text-cream-50 hover:bg-spruce-800 transition-colors"
+            className="size-8 rounded-[4px] border border-spruce-700/80 bg-spruce-800 text-pure-white hover:bg-spruce-700 hover:border-verdant-400/50 transition-all flex items-center justify-center cursor-pointer shadow-xs"
             onClick={handleClose}
+            aria-label="Close"
           >
-            <X className="w-4 h-4" />
+            <X className="size-4 text-pure-white stroke-[2.5]" />
           </button>
         </div>
 

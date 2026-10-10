@@ -11,6 +11,14 @@ interface DashboardHeaderProps {
 }
 
 export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ filters, onFilterChange }) => {
+  const handlePipelineChange = React.useCallback((selected: any[]) => {
+    onFilterChange({ pipelineId: selected[0]?.value });
+  }, [onFilterChange]);
+
+  const handleOwnerChange = React.useCallback((selected: any[]) => {
+    onFilterChange({ ownerId: selected[0]?.value });
+  }, [onFilterChange]);
+
   return (
     <div className="mb-8 space-y-6">
       {/* Editorial Headline with Keyword Accents */}
@@ -65,7 +73,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ filters, onFil
             enableDefaultSelect
             placeholder="All Pipelines"
             selected={filters.pipelineId ? [{ value: filters.pipelineId, label: 'Selected Pipeline' }] : []}
-            onSelectionChange={(selected: any[]) => onFilterChange({ pipelineId: selected[0]?.value })}
+            onSelectionChange={handlePipelineChange}
             mode="single"
             allowClear
             className="border-charcoal-100 bg-pure-white hover:border-spruce-700/40 transition-colors h-10 rounded-[2px] text-spruce-900 font-[475]"
@@ -77,7 +85,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ filters, onFil
             enabled
             placeholder="All Owners (Entire Team)"
             selected={filters.ownerId ? [{ value: filters.ownerId, label: 'Selected Owner' }] : []}
-            onSelectionChange={(selected: any[]) => onFilterChange({ ownerId: selected[0]?.value })}
+            onSelectionChange={handleOwnerChange}
             mode="single"
             allowClear
             className="border-charcoal-100 bg-pure-white hover:border-spruce-700/40 transition-colors h-10 rounded-[2px] text-spruce-900 font-[475]"

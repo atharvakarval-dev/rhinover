@@ -86,14 +86,14 @@ const navSections: NavSection[] = [
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
-    <Sidebar collapsible="icon" variant="floating" {...props}>
-      <SidebarHeader>
+    <Sidebar collapsible="icon" variant="sidebar" {...props}>
+      <SidebarHeader className="h-13 shrink-0 flex flex-col justify-center border-b border-spruce-700/40 px-2 py-0 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-spruce-700/30">
         <ProductName />
       </SidebarHeader>
-      <SidebarContent>
+      <SidebarContent className="py-2">
         <NavMain sections={navSections} />
       </SidebarContent>
-      <SidebarFooter>
+      <SidebarFooter className="border-t border-spruce-700/40 pt-2 group-data-[collapsible=icon]:border-spruce-700/30">
         <NavUser />
       </SidebarFooter>
       <SidebarRail />

@@ -1,8 +1,20 @@
 import React, { useMemo } from 'react';
-
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import {
+  BarChart3,
+  Building2,
+  ChevronRight,
+  CircleDollarSign,
+  Contact2,
+  ListTodo,
+  Settings,
+  Sparkles,
+  UserCog,
+  Workflow,
+  type LucideIcon,
+} from "lucide-react";
 
-import { Text } from "@/components/common/text";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -12,6 +24,18 @@ import {
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
 import { ROUTES } from '@/constants/routes';
+
+const ROUTE_ICONS: Record<string, LucideIcon> = {
+  dashboard: BarChart3,
+  deals: CircleDollarSign,
+  pipelines: Workflow,
+  companies: Building2,
+  contacts: Contact2,
+  tasks: ListTodo,
+  'nurture-queue': Sparkles,
+  users: UserCog,
+  settings: Settings,
+};
 
 export const BreadcrumbUrl = () => {
   const pathName = usePathname();
@@ -26,24 +50,24 @@ export const BreadcrumbUrl = () => {
       // Find route config for this path
       const route = Object.values(ROUTES).find((r) => {
         const routeUrl = typeof r.url === 'string' ? r.url : '';
-
-        // Exact match
         if (routeUrl === path) {return true;}
-
-        // Match dynamic segments (e.g., /deals/:id matches /deals/123)
         if (routeUrl.includes(':')) {
           const pattern = routeUrl.replace(/:\w+/g, '[^/]+');
-          const regex = new RegExp(`^${pattern}$`);
-          return regex.test(path);
+          return new RegExp(`^${pattern}$`).test(path);
         }
-
         return false;
       });
 
+      const icon = ROUTE_ICONS[segment.toLowerCase()];
+      const isId = /^\d+$/.test(segment) || segment.length > 20;
+      const rawLabel = route?.breadcrumbLabel || segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ');
+      const label = isId ? `#${segment.slice(0, 8)}` : rawLabel;
+
       return {
-        label: route?.breadcrumbLabel || segment.charAt(0).toUpperCase() + segment.slice(1),
+        label,
         href: isLast ? undefined : path,
         isCurrentPage: isLast,
+        icon,
       };
     });
   }, [pathName]);
@@ -51,25 +75,43 @@ export const BreadcrumbUrl = () => {
   if (breadcrumbs.length === 0) {return null;}
 
   return (
-    <Breadcrumb>
-      <BreadcrumbList className="text-xs font-[475]">
-        {breadcrumbs.map((crumb, index) => (
+    <nav aria-label="Breadcrumbs" className="flex items-center gap-2 select-none">
+      {/* Workspace Hub tag */}
+      <div className="flex items-center gap-1.5 text-spruce-500/90 font-medium">
+        <span className="size-1.5 rounded-full bg-verdant-400 shadow-[0_0_6px_#abffae]" />
+        <span className="text-[12.5px] text-spruce-700 font-semibold tracking-tight">Rhinover</span>
+      </div>
+
+      <ChevronRight className="size-3 text-spruce-300/70 shrink-0" />
+
+      {breadcrumbs.map((crumb, index) => {
+        const Icon = crumb.icon;
+        const isCurrent = index === breadcrumbs.length - 1;
+
+        return (
           <React.Fragment key={index}>
-            <BreadcrumbItem>
-              {crumb.isCurrentPage ? (
-                <BreadcrumbPage>
-                  <span className="text-spruce-900 font-medium">{crumb.label}</span>
-                </BreadcrumbPage>
-              ) : (
-                <BreadcrumbLink href={crumb.href} className="text-spruce-mist hover:text-spruce-900 transition-colors">
-                  <span>{crumb.label}</span>
-                </BreadcrumbLink>
-              )}
-            </BreadcrumbItem>
-            {index < breadcrumbs.length - 1 && <BreadcrumbSeparator className="text-spruce-mist/40" />}
+            {index > 0 && (
+              <ChevronRight className="size-3 text-spruce-300/70 shrink-0" />
+            )}
+            {isCurrent ? (
+              <div className="flex items-center gap-1.5 text-spruce-900">
+                {Icon && <Icon className="size-3.5 text-spruce-700 shrink-0" />}
+                <span className="text-[13.5px] font-semibold text-spruce-900 tracking-[-0.01em]">
+                  {crumb.label}
+                </span>
+              </div>
+            ) : (
+              <Link
+                href={crumb.href || "#"}
+                className="flex items-center gap-1.5 text-[12.5px] font-medium text-spruce-mist hover:text-spruce-900 transition-colors"
+              >
+                {Icon && <Icon className="size-3.5 text-spruce-400 shrink-0" />}
+                <span>{crumb.label}</span>
+              </Link>
+            )}
           </React.Fragment>
-        ))}
-      </BreadcrumbList>
-    </Breadcrumb>
+        );
+      })}
+    </nav>
   );
-}
+};

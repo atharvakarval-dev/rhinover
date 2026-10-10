@@ -263,7 +263,7 @@ export default function SavedViewsPage() {
                 variant={active?.id === view.id ? "default" : "ghost"}
                 className={`w-full justify-start rounded-full text-xs font-[475] ${
                   active?.id === view.id
-                    ? "bg-spruce-900 text-cream-50 hover:bg-spruce-950"
+                    ? "bg-spruce-900 text-pure-white hover:bg-spruce-950"
                     : "text-spruce-800 hover:bg-spruce-100"
                 }`}
                 onClick={() => chooseView(view)}
