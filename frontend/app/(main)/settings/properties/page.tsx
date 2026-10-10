@@ -1,7 +1,23 @@
 "use client";
 
 import { FormEvent, useCallback, useEffect, useState } from "react";
+import {
+  Braces,
+  Check,
+  CircleHelp,
+  Layers3,
+  Plus,
+  SlidersHorizontal,
+} from "lucide-react";
 
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { api } from "@/config/http-api/http-api";
 
 type FieldType =
@@ -52,6 +68,12 @@ const TYPES: FieldType[] = [
   "url",
   "user",
 ];
+const selectClassName =
+  "flex h-9 w-full rounded-sm border border-input bg-background px-3 py-1 text-sm shadow-xs outline-none transition focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-primary/20";
+
+function labelForObject(type: ObjectType) {
+  return OBJECTS.find((item) => item.value === type)?.label ?? type;
+}
 
 export default function CustomPropertiesPage() {
   const [data, setData] = useState<PropertyResponse>({
@@ -79,12 +101,8 @@ export default function CustomPropertiesPage() {
   }, []);
 
   useEffect(() => {
-    void api
-      .get<PropertyResponse>("custom-properties")
-      .then((response) => setData(response.data))
-      .catch(() => setError("Could not load custom properties. Try again."))
-      .finally(() => setLoading(false));
-  }, []);
+    void load();
+  }, [load]);
 
   async function createGroup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -129,6 +147,7 @@ export default function CustomPropertiesPage() {
         },
       });
       formElement.reset();
+      setFieldType("text");
       await load();
     } catch {
       setError(
@@ -140,221 +159,270 @@ export default function CustomPropertiesPage() {
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-5xl flex-col gap-8 p-6">
+    <main className="mx-auto flex w-full max-w-6xl flex-col gap-6 p-4 sm:p-6">
+      <header className="space-y-1">
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <SlidersHorizontal className="size-4" aria-hidden="true" />
+          Settings
+        </div>
+        <h1 className="text-2xl font-semibold tracking-tight">Custom properties</h1>
+        <p className="max-w-2xl text-sm text-muted-foreground">
+          Add fields to contacts, companies, and deals to keep the information
+          your team needs in one place.
+        </p>
+      </header>
+
       {error && (
         <p
           role="alert"
-          className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800"
+          className="rounded-md border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
         >
           {error}
         </p>
       )}
 
-      <section className="grid gap-6 rounded-lg border p-5 md:grid-cols-2">
-        <form onSubmit={createGroup} className="flex flex-col gap-3">
-          <h2 className="text-lg font-medium">Property groups</h2>
-          <label className="text-sm" htmlFor="groupName">
-            Group name
-          </label>
-          <input
-            id="groupName"
-            required
-            maxLength={120}
-            value={groupName}
-            onChange={(event) => setGroupName(event.target.value)}
-            className="rounded-md border px-3 py-2"
-          />
-          <button
-            disabled={saving}
-            className="w-fit rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
-          >
-            Add group
-          </button>
-          <ul
-            aria-label="Property groups"
-            className="flex flex-wrap gap-2 text-sm"
-          >
-            {data.groups.map((group) => (
-              <li key={group.id} className="rounded-full bg-muted px-3 py-1">
-                {group.name}
-              </li>
-            ))}
-          </ul>
-        </form>
+      <div className="grid items-start gap-4 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)]">
+        <Card className="gap-0 p-0">
+          <CardHeader className="border-b p-5">
+            <div className="flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">
+              <Layers3 className="size-5" aria-hidden="true" />
+            </div>
+            <CardTitle className="mt-3 text-base">Property groups</CardTitle>
+            <CardDescription>
+              Organize related fields into sections on your records.
+            </CardDescription>
+          </CardHeader>
+          <form onSubmit={createGroup} className="space-y-3 p-5">
+            <label className="grid gap-1.5 text-sm font-medium" htmlFor="groupName">
+              Group name
+              <Input
+                id="groupName"
+                required
+                maxLength={120}
+                value={groupName}
+                onChange={(event) => setGroupName(event.target.value)}
+                placeholder="e.g. Customer details"
+              />
+            </label>
+            <Button type="submit" disabled={saving} className="gap-2">
+              <Plus className="size-4" aria-hidden="true" />
+              Add group
+            </Button>
+            {data.groups.length > 0 ? (
+              <div className="border-t pt-4">
+                <p className="mb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
+                  Existing groups
+                </p>
+                <ul aria-label="Property groups" className="flex flex-wrap gap-2">
+                  {data.groups.map((group) => (
+                    <li
+                      key={group.id}
+                      className="rounded-full border bg-muted/40 px-3 py-1 text-sm"
+                    >
+                      {group.name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : (
+              <p className="flex items-start gap-2 border-t pt-4 text-xs text-muted-foreground">
+                <CircleHelp className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
+                Groups are optional. You can create them before or after adding
+                properties.
+              </p>
+            )}
+          </form>
+        </Card>
 
-        <form onSubmit={createProperty} className="grid gap-3">
-          <h2 className="text-lg font-medium">Add a property</h2>
-          <label className="grid gap-1 text-sm">
-            Object
-            <select
-              value={objectType}
-              onChange={(event) =>
-                setObjectType(event.target.value as ObjectType)
-              }
-              className="rounded-md border px-3 py-2"
-            >
-              {OBJECTS.map((item) => (
-                <option key={item.value} value={item.value}>
-                  {item.label}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label className="grid gap-1 text-sm">
-            Label
-            <input
-              name="label"
-              required
-              maxLength={120}
-              className="rounded-md border px-3 py-2"
-            />
-          </label>
-          <label className="grid gap-1 text-sm">
-            API key
-            <input
-              name="key"
-              required
-              maxLength={80}
-              pattern="[A-Za-z][A-Za-z0-9_]*"
-              title="Start with a letter; use letters, numbers, and underscores."
-              className="rounded-md border px-3 py-2"
-            />
-          </label>
-          <label className="grid gap-1 text-sm">
-            Field type
-            <select
-              value={fieldType}
-              onChange={(event) =>
-                setFieldType(event.target.value as FieldType)
-              }
-              className="rounded-md border px-3 py-2"
-            >
-              {TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {type.replace("_", " ")}
-                </option>
-              ))}
-            </select>
-          </label>
-          {data.groups.length > 0 && (
-            <label className="grid gap-1 text-sm">
-              Group
+        <Card className="gap-0 p-0">
+          <CardHeader className="border-b p-5">
+            <div className="flex size-10 items-center justify-center rounded-md bg-primary/10 text-primary">
+              <Braces className="size-5" aria-hidden="true" />
+            </div>
+            <CardTitle className="mt-3 text-base">Add a property</CardTitle>
+            <CardDescription>
+              Define a field and choose how it should be validated.
+            </CardDescription>
+          </CardHeader>
+          <form onSubmit={createProperty} className="grid gap-4 p-5 sm:grid-cols-2">
+            <label className="grid gap-1.5 text-sm font-medium">
+              Applies to
               <select
-                name="groupId"
-                defaultValue=""
-                className="rounded-md border px-3 py-2"
+                value={objectType}
+                onChange={(event) => setObjectType(event.target.value as ObjectType)}
+                className={selectClassName}
               >
-                <option value="">No group</option>
-                {data.groups.map((group) => (
-                  <option key={group.id} value={group.id}>
-                    {group.name}
+                {OBJECTS.map((item) => (
+                  <option key={item.value} value={item.value}>
+                    {item.label}
                   </option>
                 ))}
               </select>
             </label>
-          )}
-          {["select", "multi_select"].includes(fieldType) && (
-            <label className="grid gap-1 text-sm">
-              Options, comma separated
-              <input
-                name="options"
+            <label className="grid gap-1.5 text-sm font-medium">
+              Field type
+              <select
+                value={fieldType}
+                onChange={(event) => setFieldType(event.target.value as FieldType)}
+                className={selectClassName}
+              >
+                {TYPES.map((type) => (
+                  <option key={type} value={type}>
+                    {type.replace("_", " ")}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="grid gap-1.5 text-sm font-medium">
+              Display label
+              <Input name="label" required maxLength={120} placeholder="e.g. Renewal date" />
+            </label>
+            <label className="grid gap-1.5 text-sm font-medium">
+              API key
+              <Input
+                name="key"
                 required
-                className="rounded-md border px-3 py-2"
+                maxLength={80}
+                pattern="[A-Za-z][A-Za-z0-9_]*"
+                title="Start with a letter; use letters, numbers, and underscores."
+                placeholder="renewal_date"
               />
             </label>
-          )}
-          {["number", "currency"].includes(fieldType) && (
-            <div className="grid grid-cols-2 gap-3">
-              <label className="grid gap-1 text-sm">
-                Minimum
-                <input
-                  name="min"
-                  type="number"
-                  step="any"
-                  className="rounded-md border px-3 py-2"
-                />
+            {data.groups.length > 0 && (
+              <label className="grid gap-1.5 text-sm font-medium">
+                Group
+                <select name="groupId" defaultValue="" className={selectClassName}>
+                  <option value="">No group</option>
+                  {data.groups.map((group) => (
+                    <option key={group.id} value={group.id}>
+                      {group.name}
+                    </option>
+                  ))}
+                </select>
               </label>
-              <label className="grid gap-1 text-sm">
-                Maximum
+            )}
+            {["select", "multi_select"].includes(fieldType) && (
+              <label className="grid gap-1.5 text-sm font-medium sm:col-span-2">
+                Options
+                <Input name="options" required placeholder="Standard, Premium, Enterprise" />
+                <span className="font-normal text-xs text-muted-foreground">
+                  Separate each option with a comma.
+                </span>
+              </label>
+            )}
+            {["number", "currency"].includes(fieldType) && (
+              <div className="grid grid-cols-2 gap-3 sm:col-span-2">
+                <label className="grid gap-1.5 text-sm font-medium">
+                  Minimum value
+                  <Input name="min" type="number" step="any" placeholder="No minimum" />
+                </label>
+                <label className="grid gap-1.5 text-sm font-medium">
+                  Maximum value
+                  <Input name="max" type="number" step="any" placeholder="No maximum" />
+                </label>
+              </div>
+            )}
+            <div className="flex flex-wrap gap-x-5 gap-y-3 sm:col-span-2">
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
                 <input
-                  name="max"
-                  type="number"
-                  step="any"
-                  className="rounded-md border px-3 py-2"
+                  name="required"
+                  type="checkbox"
+                  className="size-4 rounded border-input accent-primary"
                 />
+                Required field
+              </label>
+              <label className="flex cursor-pointer items-center gap-2 text-sm">
+                <input
+                  name="unique"
+                  type="checkbox"
+                  className="size-4 rounded border-input accent-primary"
+                />
+                Unique per record type
               </label>
             </div>
-          )}
-          <div className="flex gap-5 text-sm">
-            <label className="flex items-center gap-2">
-              <input name="required" type="checkbox" />
-              Required
-            </label>
-            <label className="flex items-center gap-2">
-              <input name="unique" type="checkbox" />
-              Unique per object
-            </label>
-          </div>
-          <button
-            disabled={saving}
-            className="w-fit rounded-md bg-primary px-4 py-2 text-primary-foreground disabled:opacity-50"
-          >
-            Create property
-          </button>
-        </form>
-      </section>
+            <div className="border-t pt-4 sm:col-span-2">
+              <Button type="submit" disabled={saving} className="gap-2">
+                <Plus className="size-4" aria-hidden="true" />
+                Create property
+              </Button>
+            </div>
+          </form>
+        </Card>
+      </div>
 
-      <section className="rounded-lg border">
-        <h2 className="border-b px-5 py-3 text-lg font-medium">
-          Available properties
-        </h2>
+      <Card className="gap-0 overflow-hidden p-0">
+        <CardHeader className="border-b p-5">
+          <CardTitle className="text-base">Available properties</CardTitle>
+          <CardDescription>
+            Custom fields configured for your CRM records.
+          </CardDescription>
+        </CardHeader>
         {loading ? (
-          <p role="status" className="p-5">
+          <p role="status" className="p-6 text-sm text-muted-foreground">
             Loading properties…
           </p>
         ) : data.properties.length === 0 ? (
-          <p className="p-5 text-sm text-muted-foreground">
-            No custom properties yet.
-          </p>
+          <div className="flex flex-col items-center px-6 py-12 text-center">
+            <div className="mb-3 flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
+              <Braces className="size-5" aria-hidden="true" />
+            </div>
+            <p className="font-medium">No custom properties yet</p>
+            <p className="mt-1 max-w-sm text-sm text-muted-foreground">
+              Create a property above to capture information unique to your team.
+            </p>
+          </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b bg-muted/40">
-                  <th className="px-5 py-3">Label</th>
-                  <th className="px-5 py-3">Object</th>
-                  <th className="px-5 py-3">Type</th>
-                  <th className="px-5 py-3">Rules</th>
+              <thead className="bg-muted/40 text-xs uppercase tracking-wide text-muted-foreground">
+                <tr className="border-b">
+                  <th scope="col" className="px-5 py-3 font-medium">Property</th>
+                  <th scope="col" className="px-5 py-3 font-medium">Object</th>
+                  <th scope="col" className="px-5 py-3 font-medium">Type</th>
+                  <th scope="col" className="px-5 py-3 font-medium">Rules</th>
                 </tr>
               </thead>
               <tbody>
-                {data.properties.map((property) => (
-                  <tr key={property.id} className="border-b last:border-0">
-                    <td className="px-5 py-3">
-                      {property.label}
-                      <span className="ml-2 text-xs text-muted-foreground">
-                        {property.key}
-                      </span>
-                    </td>
-                    <td className="px-5 py-3">{property.objectType}</td>
-                    <td className="px-5 py-3">
-                      {property.fieldType.replace("_", " ")}
-                    </td>
-                    <td className="px-5 py-3">
-                      {[
-                        property.required && "required",
-                        property.unique && "unique",
-                      ]
-                        .filter(Boolean)
-                        .join(", ") || "—"}
-                    </td>
-                  </tr>
-                ))}
+                {data.properties.map((property) => {
+                  const rules = [
+                    property.required && "Required",
+                    property.unique && "Unique",
+                  ].filter((rule): rule is string => Boolean(rule));
+                  return (
+                    <tr key={property.id} className="border-b last:border-0 hover:bg-muted/20">
+                      <td className="px-5 py-3.5">
+                        <div className="font-medium">{property.label}</div>
+                        <code className="text-xs text-muted-foreground">{property.key}</code>
+                      </td>
+                      <td className="px-5 py-3.5">{labelForObject(property.objectType)}</td>
+                      <td className="px-5 py-3.5 capitalize">
+                        {property.fieldType.replace("_", " ")}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        {rules.length ? (
+                          <div className="flex flex-wrap gap-1.5">
+                            {rules.map((rule) => (
+                              <span
+                                key={rule}
+                                className="inline-flex items-center gap-1 rounded-full border bg-muted/30 px-2 py-0.5 text-xs"
+                              >
+                                <Check className="size-3 text-primary" aria-hidden="true" />
+                                {rule}
+                              </span>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="text-muted-foreground">—</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
         )}
-      </section>
+      </Card>
     </main>
   );
 }
