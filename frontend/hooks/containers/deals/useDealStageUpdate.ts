@@ -80,6 +80,8 @@ export const useDealStageUpdate = () => {
     pendingStageId,
     isLoading,
     stages,
+    pipeline: data,
+    pipelineStages: data?.stages,
     id,
     selectedStage,
     open,

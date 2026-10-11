@@ -1,4 +1,6 @@
-import { Text } from "@/components/common/text";
+"use client";
+
+import React from "react";
 import {
   DEAL_PRIORITIES,
   DEAL_PRIORITY_LABELS,
@@ -15,22 +17,22 @@ interface PriorityTagProps {
 
 export const priorityClasses = {
   default: {
-    background: "bg-charcoal-mist border border-charcoal-100 text-spruce-mist",
-    dot: "bg-spruce-mist",
+    background: "bg-transparent text-spruce-mist hover:text-spruce-900 hover:bg-pure-white/50",
+    dot: "bg-spruce-mist/40",
     text: "text-spruce-mist",
   },
   [DEAL_PRIORITIES.HIGH]: {
-    background: "bg-[#fdf0e9] border border-[#863d1c]/25 text-[#863d1c]",
+    background: "bg-[#fdf0e9] border border-[#863d1c]/25 text-[#863d1c] shadow-xs",
     dot: "bg-[#863d1c]",
     text: "text-[#863d1c]",
   },
   [DEAL_PRIORITIES.MEDIUM]: {
-    background: "bg-[#fff9e6] border border-[#83611c]/25 text-[#83611c]",
+    background: "bg-[#fff9e6] border border-[#83611c]/25 text-[#83611c] shadow-xs",
     dot: "bg-[#83611c]",
     text: "text-[#83611c]",
   },
   [DEAL_PRIORITIES.LOW]: {
-    background: "bg-[#eafde8] border border-[#abffae]/60 text-[#032125]",
+    background: "bg-[#eafde8] border border-[#abffae]/60 text-[#032125] shadow-xs",
     dot: "bg-[#41a251]",
     text: "text-[#032125]",
   },
@@ -41,36 +43,49 @@ const PriorityTag = ({
   priority,
   onClick,
 }: PriorityTagProps) => {
-  const classes =
-    priority === currentPriority
-      ? priorityClasses[priority]
-      : priorityClasses.default;
+  const isSelected = priority === currentPriority;
+  const classes = isSelected
+    ? priorityClasses[priority]
+    : priorityClasses.default;
+
   return (
-    <div
+    <button
+      type="button"
       onClick={onClick}
       className={cn(
-        "flex cursor-pointer items-center px-2 py-0.5 rounded-[2px] mr-2 text-xs font-[475] transition-all",
+        "flex cursor-pointer items-center px-2.5 py-1 rounded-full text-xs font-[475] transition-all select-none",
         classes.background,
       )}
     >
-      <div className={cn("size-1.5 rounded-[2px] mr-1.5", classes.dot)} />
+      <div className={cn("size-1.5 rounded-full mr-1.5 transition-colors", classes.dot)} />
       <span className={classes.text}>{DEAL_PRIORITY_LABELS[priority]}</span>
-    </div>
+    </button>
   );
 };
 
-export const DealPriorities = () => {
+interface DealPrioritiesProps {
+  className?: string;
+  showLabel?: boolean;
+}
+
+export const DealPriorities = ({ className, showLabel = false }: DealPrioritiesProps) => {
   const { dealDetail, handleUpdate } = useDealPriorityUpdate();
+
   return (
-    <div className="flex justify-end gap-1">
-      {DEAL_PRIORITY_LIST.map((priority) => (
-        <PriorityTag
-          key={priority.value}
-          onClick={() => handleUpdate(priority.value)}
-          priority={priority.value}
-          currentPriority={dealDetail?.priority}
-        />
-      ))}
+    <div className={cn("inline-flex items-center gap-2", className)}>
+      {showLabel && (
+        <span className="text-xs font-medium text-spruce-600">Priority:</span>
+      )}
+      <div className="inline-flex items-center p-0.5 rounded-full bg-charcoal-mist border border-charcoal-100 gap-0.5">
+        {DEAL_PRIORITY_LIST.map((priority) => (
+          <PriorityTag
+            key={priority.value}
+            onClick={() => handleUpdate(priority.value)}
+            priority={priority.value}
+            currentPriority={dealDetail?.priority}
+          />
+        ))}
+      </div>
     </div>
   );
 };
