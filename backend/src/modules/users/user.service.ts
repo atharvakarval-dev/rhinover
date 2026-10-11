@@ -1,4 +1,4 @@
-﻿import {
+import {
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -35,17 +35,20 @@ export class UserService {
 
   async me(): Promise<any> {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    if (!currentUser?.id) throw new NotFoundException('User not authenticated.');
     const user = await this.usersRepository.findOne({
       where: { id: currentUser.id },
       relations: ['organizationUsers.organization'],
     });
     if (!user) throw new NotFoundException('User not found.');
-    const organizations = user.organizationUsers.map((orgUser) => ({
-      id: orgUser.organizationId,
-      name: orgUser.organization.name,
-      role: orgUser.role,
-      isDefault: orgUser.isDefault,
-    }));
+    const organizations = (user.organizationUsers || [])
+      .filter((orgUser) => orgUser && orgUser.organization)
+      .map((orgUser) => ({
+        id: orgUser.organizationId,
+        name: orgUser.organization.name,
+        role: orgUser.role,
+        isDefault: orgUser.isDefault,
+      }));
     return { ...user, organizations };
   }
 

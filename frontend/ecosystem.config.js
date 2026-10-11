@@ -1,25 +1,20 @@
 module.exports = {
-  "apps": [
+  apps: [
     {
-      "name": "rhinover-webapp",
-      "script": "node_modules/next/dist/bin/next",
-      "args": "start -p 4000",
-      "instances": 1,
-      "exec_mode": "cluster",
-      "autostart": true,
-      "restart_delay": 5000,
-      "watch": false,
-      "max_memory_restart": "1G",
-      "env_file": '.env',
-      "env": {
-        "NODE_ENV": "development"
+      name: 'rhinover-frontend',
+      script: 'node_modules/next/dist/bin/next',
+      args: 'start -p 4000',
+      instances: 1,
+      exec_mode: 'fork',
+      node_args: '--max-old-space-size=256',
+      autostart: true,
+      restart_delay: 3000,
+      watch: false,
+      max_memory_restart: '250M',
+      env_file: '.env',
+      env: {
+        NODE_ENV: 'production',
       },
-      "env_production": {
-        "NODE_ENV": "production"
-      },
-      "env_test": {
-        "NODE_ENV": "test"
-      }
-    }
-  ]
-}
+    },
+  ],
+};

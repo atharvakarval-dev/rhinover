@@ -33,9 +33,9 @@ export class OrganizationController {
   }
 
   @Get('me')
-  async getMyOrganizations(@Request() req: { user: CurrentUserContext }) {
-    const organizations =
-      await this.organizationService.getOrganizationsByUserId(req.user.id);
+  async getMyOrganizations(@Request() req: { user?: CurrentUserContext }) {
+    const userId = req?.user?.id;
+    const organizations = await this.organizationService.getOrganizationsByUserId(userId);
     return plainToInstance(GetMyOrganizationsResponseDto, { organizations });
   }
 

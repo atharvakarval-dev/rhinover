@@ -1,4 +1,4 @@
-﻿import {
+import {
   Injectable,
   NotFoundException,
   ForbiddenException,
@@ -97,16 +97,19 @@ export class OrganizationService {
     }
   }
 
-  async getOrganizationsByUserId(userId: number) {
+  async getOrganizationsByUserId(userId?: number) {
+    if (!userId) return [];
     const organizationUsers = await this.organizationUserRepository.find({
       where: { userId },
       relations: ['organization'],
     });
-    return organizationUsers.map((orgUser) => ({
-      id: orgUser.organization.id,
-      name: orgUser.organization.name,
-      role: orgUser.role,
-    }));
+    return (organizationUsers || [])
+      .filter((orgUser) => orgUser && orgUser.organization)
+      .map((orgUser) => ({
+        id: orgUser.organization.id,
+        name: orgUser.organization.name,
+        role: orgUser.role,
+      }));
   }
 
   async setDefaultOrganization(organizationId: number) {

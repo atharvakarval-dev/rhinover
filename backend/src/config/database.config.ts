@@ -23,6 +23,12 @@ async function getIamAuthToken(
   const hostname = configService.get<string>('DB_HOST') ?? '';
   const port = parseInt(configService.get<string>('DB_PORT') ?? '5432', 10);
   const username = configService.get<string>('DB_USERNAME') ?? '';
+  const accessKeyId = configService.get<string>('AWS_ACCESS_KEY_ID');
+  const secretAccessKey = configService.get<string>('AWS_SECRET_ACCESS_KEY');
+  const credentials =
+    accessKeyId && secretAccessKey
+      ? { accessKeyId, secretAccessKey }
+      : undefined;
 
   if (!hostname || !username) {
     console.error(
@@ -38,14 +44,20 @@ async function getIamAuthToken(
       port,
       username,
     });
-    const signer = new Signer({ region, hostname, port, username });
+    const signer = new Signer({
+      region,
+      hostname,
+      port,
+      username,
+      credentials,
+    });
     const token = await signer.getAuthToken();
     console.log(
       '[DB Config] IAM auth token generated successfully, length:',
       token.length,
     );
     cachedToken = token;
-    tokenExpiry = now + 900000;
+    tokenExpiry = now + 840000; // 14 minutes (tokens valid for 15 min)
     return token;
   } catch (error) {
     console.error('[DB Config] Failed to generate IAM auth token:', error);
@@ -69,6 +81,16 @@ export const getTypeOrmConfig = async (
         : {
             rejectUnauthorized: false,
           },
+    extra: {
+      max: parseInt(configService.get<string>('DB_POOL_MAX', '10'), 10),
+      min: 1,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 10000,
+      keepAlive: true,
+      keepAliveInitialDelayMillis: 10000,
+    },
+    retryAttempts: 10,
+    retryDelay: 3000,
     entities: [__dirname + '/../**/*.entity{.ts,.js}'],
     migrations: [__dirname + '/../migrations/*{.ts,.js}'],
     migrationsTableName: 'typeorm_migrations',
