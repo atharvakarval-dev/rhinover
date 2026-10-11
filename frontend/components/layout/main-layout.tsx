@@ -13,6 +13,7 @@ import { useMainLayout } from '@/hooks/components/common/useMainLayout';
 import { BreadcrumbUrl } from '../common/bread-crumb-url';
 import { CommandPalette } from '../common/command-palette';
 import { CurrentUserSetupForm } from '../forms/current-user-setup-form';
+import { OrganizationSwitcher } from '../common/organization-switcher';
 
 interface IProps {
   children: ReactNode;
@@ -42,7 +43,8 @@ export default function Page({ children }: IProps) {
             />
             <BreadcrumbUrl />
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
+            <OrganizationSwitcher />
             <CommandPalette />
           </div>
         </header>
