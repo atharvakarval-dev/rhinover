@@ -64,13 +64,13 @@ export const AuthLayout = ({
       <div className="hidden lg:flex lg:col-span-5 xl:col-span-5 bg-[#00191c] text-pure-white flex-col justify-between p-12 relative overflow-hidden border-r border-[#032125]">
         {/* Subtle architectural grid pattern */}
         <div className="absolute inset-0 opacity-[0.03] pointer-events-none bg-[radial-gradient(#abffae_1px,transparent_1px)] [background-size:24px_24px]" />
-        
+
         {/* Brand Header */}
         <div className="relative z-10 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-3 group">
             <div className="size-10 rounded-[2px] bg-[#0b363b] border border-[#a1c2c6]/20 flex items-center justify-center p-1.5 transition-transform group-hover:scale-105">
               <Image
-                src="/logo-4.png"
+                src="/app-icon.png"
                 alt="Rhinover"
                 width={28}
                 height={28}
