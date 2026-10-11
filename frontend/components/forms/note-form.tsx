@@ -19,6 +19,7 @@ import { NoteDetailType } from "@/services/notes/inotes-service";
 export interface NoteFormProps {
   onSuccess?: () => void;
   note?: NoteDetailType;
+  children?: React.ReactNode;
 }
 
 function NoteMentionsPicker() {
@@ -103,13 +104,18 @@ function NoteMentionsPicker() {
 export const NoteForm = (props: NoteFormProps) => {
   const { form, onSubmit, isPending, open, setOpen, handleClose } =
     useNoteCreateForm(props);
-  // console.log("===1111=1==", form.formState.errors);
 
   return (
     <>
-      <Button onClick={() => setOpen(true)} variant="outline">
-        Create Note
-      </Button>
+      {props.children ? (
+        <div onClick={() => setOpen(true)} className="inline-block cursor-pointer">
+          {props.children}
+        </div>
+      ) : (
+        <Button onClick={() => setOpen(true)} variant="outline">
+          Create Note
+        </Button>
+      )}
       <ModalCompose
         isOpen={open}
         onClose={handleClose}

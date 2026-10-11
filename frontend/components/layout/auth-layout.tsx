@@ -70,7 +70,7 @@ export const AuthLayout = ({
           <Link href="/" className="flex items-center gap-3 group">
             <div className="size-10 rounded-[2px] bg-[#0b363b] border border-[#a1c2c6]/20 flex items-center justify-center p-1.5 transition-transform group-hover:scale-105">
               <Image
-                src="/app-icon.png"
+                src="/logos/app-icon.png"
                 alt="Rhinover"
                 width={28}
                 height={28}

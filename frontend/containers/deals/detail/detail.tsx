@@ -1,29 +1,40 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   Archive,
   ArrowLeft,
   Briefcase,
   Building2,
   Calendar,
+  Check,
+  ChevronDown,
+  Clock,
+  Copy,
+  FileText,
+  CheckSquare,
+  Activity,
   GitBranch,
   Mail,
   Pencil,
+  Plus,
   ShieldCheck,
   Sparkles,
   Target,
+  TrendingUp,
   Users,
 } from 'lucide-react';
 import dynamic from "next/dynamic";
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { differenceInCalendarDays } from 'date-fns';
+import { toast } from 'sonner';
 
 import { CustomPropertyEditor } from '@/components/common/custom-property-editor';
 import { Icon } from '@/components/common/icon';
 import { TabLinks } from '@/components/common/tab-links';
 import DealUpdateForm from "@/components/forms/deal-update-form";
+import { NoteForm } from '@/components/forms/note-form';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
@@ -31,6 +42,7 @@ import { DEAL_DETAIL_TABS, DEAL_FORM_FIELDS } from '@/constants/deals';
 import { ROUTES } from '@/constants/routes';
 import { useDealDetail } from '@/hooks/containers/deals/useDealDetail';
 import { useDealArchiveApi } from '@/hooks/http-api/deals/useDealArchiveApi';
+import { usePipelineDetailApi } from '@/hooks/http-api/pipelines/usePipelineDetailApi';
 import { formatAmount } from '@/utils/currency';
 import { formatDateAndTime } from '@/utils/date';
 import { NurtureEnrollmentModal } from '@/components/nurture/NurtureEnrollmentModal';
@@ -42,6 +54,7 @@ import DealContactUpdate from '../components/deal-contact-update';
 import DealOwnerUpdate from '../components/deal-owner-update';
 import { DealPriorities } from '../components/deal-priority/deal-priorities';
 import { DealPipelineStepper } from '../components/deal-pipeline-stepper';
+import { TaskCreate } from '../tasks/task-create';
 
 const EmailsTab = dynamic(() => import("../emails/email-tab"), {
   loading: () => <Spinner variant="center" />,
@@ -84,7 +97,51 @@ const DealsDetail = () => {
   const params: any = useParams();
   const router = useRouter();
   const { mutate: archiveDeal, isPending: isArchiving } = useDealArchiveApi();
-  const [isNurtureModalOpen, setIsNurtureModalOpen] = React.useState(false);
+  const [isNurtureModalOpen, setIsNurtureModalOpen] = useState(false);
+  const [copiedId, setCopiedId] = useState(false);
+  const [copiedEmailId, setCopiedEmailId] = useState<number | null>(null);
+
+  // Accordion open/collapse state for left rail cards
+  const [openSections, setOpenSections] = useState({
+    attributes: true,
+    nextStep: true,
+    contacts: true,
+    companies: true,
+    qualification: true,
+  });
+
+  const toggleSection = (section: keyof typeof openSections) => {
+    setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
+  };
+
+  // Pipeline stages & probability calculation
+  const { data: pipelineData } = usePipelineDetailApi({
+    id: data?.pipeline?.id,
+  });
+
+  const currentStageProbability = useMemo(() => {
+    if (!data?.stage?.id || !pipelineData?.stages) return null;
+    const stage = pipelineData.stages.find((s) => s.id === data.stage.id);
+    return stage?.probability ?? null;
+  }, [data?.stage?.id, pipelineData?.stages]);
+
+  const weightedAmount = useMemo(() => {
+    if (
+      typeof data?.amount !== 'number' ||
+      typeof currentStageProbability !== 'number'
+    ) {
+      return null;
+    }
+    return (data.amount * currentStageProbability) / 100;
+  }, [data?.amount, currentStageProbability]);
+
+  // Deal age calculation
+  const dealAgeDays = useMemo(() => {
+    if (!data?.createdAt) return null;
+    const created = new Date(data.createdAt);
+    if (isNaN(created.getTime())) return null;
+    return Math.max(0, differenceInCalendarDays(new Date(), created));
+  }, [data?.createdAt]);
 
   const closeRelative = useMemo(
     () => getRelativeDateBadge(data?.closeDate),
@@ -100,6 +157,25 @@ const DealsDetail = () => {
     [data?.owner]
   );
 
+  const handleCopy = (text: string, label: string) => {
+    if (navigator?.clipboard) {
+      navigator.clipboard.writeText(text);
+      toast.success(`${label} copied to clipboard`);
+    }
+  };
+
+  const handleCopyDealId = () => {
+    handleCopy(String(params.id), 'Deal ID');
+    setCopiedId(true);
+    setTimeout(() => setCopiedId(false), 2000);
+  };
+
+  const handleCopyEmail = (email: string, contactId: number) => {
+    handleCopy(email, 'Email');
+    setCopiedEmailId(contactId);
+    setTimeout(() => setCopiedEmailId(null), 2000);
+  };
+
   if (isLoading) {
     return <Spinner variant="center" />;
   }
@@ -108,7 +184,7 @@ const DealsDetail = () => {
     <div className="w-full flex flex-col space-y-6 pb-12">
       {/* Top Breadcrumb & Record Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-2 text-xs text-spruce-600">
+        <div className="flex items-center gap-2 text-xs text-spruce-600 flex-wrap">
           <Link
             href={ROUTES.DEALS.url}
             className="inline-flex items-center gap-1 font-medium text-spruce-700 hover:text-spruce-950 transition-colors"
@@ -121,10 +197,24 @@ const DealsDetail = () => {
             {data?.name || "Deal Details"}
           </span>
           <span className="text-charcoal-300">/</span>
-          <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium bg-spruce-mist/10 text-spruce-800">
+          <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-spruce-mist/10 text-spruce-800 border border-charcoal-200/50">
             <span className="size-1.5 rounded-full bg-verdant-300 animate-pulse" />
             Opportunity Record
           </span>
+
+          <button
+            type="button"
+            onClick={handleCopyDealId}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-mono text-spruce-500 hover:text-spruce-900 hover:bg-charcoal-mist border border-transparent hover:border-charcoal-200 transition-all cursor-pointer"
+            title="Click to copy Deal ID"
+          >
+            <span>#{params.id}</span>
+            {copiedId ? (
+              <Check className="size-3 text-emerald-600" />
+            ) : (
+              <Copy className="size-2.5 text-spruce-400" />
+            )}
+          </button>
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
@@ -159,7 +249,7 @@ const DealsDetail = () => {
       <div className="rounded-[8px] border border-charcoal-100 bg-pure-white p-5 sm:p-6 shadow-xs space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6">
           <div className="space-y-2 flex-1">
-            <div className="flex items-center gap-2 text-xs font-medium text-spruce-600">
+            <div className="flex items-center gap-2 text-xs font-medium text-spruce-600 flex-wrap">
               <DealUpdateForm title="Update Pipeline" update={DEAL_FORM_FIELDS.pipeline}>
                 <button
                   type="button"
@@ -183,6 +273,13 @@ const DealsDetail = () => {
                     <span>{data.type} business</span>
                   </button>
                 </DealUpdateForm>
+              )}
+
+              {typeof dealAgeDays === 'number' && (
+                <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-[4px] bg-charcoal-mist/70 border border-charcoal-200/70 text-spruce-600 text-xs">
+                  <Clock className="size-3 text-spruce-400" />
+                  <span>Age: {dealAgeDays}d</span>
+                </span>
               )}
             </div>
 
@@ -230,9 +327,9 @@ const DealsDetail = () => {
           </div>
         </div>
 
-        {/* 3 Key Vitals Stat Cards */}
+        {/* 3 Key Vitals Stat Cards + Weighted Pipeline Forecasting */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
-          {/* 1: Deal Value */}
+          {/* 1: Deal Value & Weighted Forecast */}
           <DealUpdateForm title="Update Amount" update={DEAL_FORM_FIELDS.amount}>
             <div className="group rounded-[6px] border border-charcoal-100 bg-cream-warm/40 p-3.5 hover:bg-cream-warm hover:border-spruce-300 transition-all cursor-pointer">
               <div className="flex items-center justify-between text-spruce-600 mb-1">
@@ -253,6 +350,22 @@ const DealsDetail = () => {
                   </span>
                 )}
               </div>
+              {weightedAmount !== null && (
+                <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-spruce-600">
+                  <TrendingUp className="size-3 text-spruce-500" />
+                  <span>
+                    Weighted:{" "}
+                    <strong className="text-spruce-900 font-semibold">
+                      {formatAmount(weightedAmount, data?.currency || 'USD')}
+                    </strong>
+                  </span>
+                  {typeof currentStageProbability === 'number' && (
+                    <span className="text-[10px] text-spruce-500">
+                      ({currentStageProbability}%)
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
           </DealUpdateForm>
 
@@ -284,6 +397,10 @@ const DealsDetail = () => {
                     {closeRelative.text}
                   </span>
                 )}
+              </div>
+              <div className="mt-1.5 text-[11px] text-spruce-500 flex items-center gap-1">
+                <Calendar className="size-3 text-spruce-400" />
+                <span>Quarter target</span>
               </div>
             </div>
           </DealUpdateForm>
@@ -317,6 +434,14 @@ const DealsDetail = () => {
                   </span>
                 )}
               </div>
+              <div className="mt-1.5 text-[11px] text-spruce-500 flex items-center gap-1">
+                <Target className="size-3 text-spruce-400" />
+                <span>
+                  {data?.nextStepDate
+                    ? `Due ${formatDateAndTime(data.nextStepDate)}`
+                    : "No due date set"}
+                </span>
+              </div>
             </div>
           </DealUpdateForm>
         </div>
@@ -331,79 +456,106 @@ const DealsDetail = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Left Column: Deal Intelligence & Metadata Sidebar */}
         <div className="lg:col-span-4 space-y-4">
-          {/* Card 1: Deal Attributes */}
-          <Card className="rounded-[8px] p-5 border-charcoal-100 bg-pure-white shadow-xs">
-            <div className="flex items-center justify-between pb-3 border-b border-charcoal-100">
+          {/* Card 1: Deal Attributes (Collapsible) */}
+          <Card className="rounded-[8px] p-0 border-charcoal-100 bg-pure-white shadow-xs overflow-hidden">
+            <button
+              type="button"
+              onClick={() => toggleSection('attributes')}
+              className="w-full flex items-center justify-between p-4 border-b border-charcoal-100 bg-pure-white hover:bg-cream-warm/20 transition-colors text-left cursor-pointer"
+            >
               <div className="flex items-center gap-2">
                 <Briefcase className="size-4 text-spruce-700" />
                 <h2 className="text-sm font-semibold text-spruce-950">
                   Deal Attributes
                 </h2>
               </div>
-              <span className="text-[11px] font-mono text-spruce-500">
-                ID #{params.id}
-              </span>
-            </div>
+              <ChevronDown
+                className={cn(
+                  "size-4 text-spruce-500 transition-transform duration-200",
+                  openSections.attributes ? "rotate-0" : "-rotate-90"
+                )}
+              />
+            </button>
 
-            <div className="divide-y divide-charcoal-100/70 text-xs">
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-spruce-600">Deal Owner</span>
-                <DealOwnerUpdate>
-                  <button
-                    type="button"
-                    className="font-medium text-spruce-950 hover:text-spruce-700 flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <div className="size-4.5 rounded-full bg-spruce-800 text-pure-white text-[9px] flex items-center justify-center font-bold">
-                      {ownerInitials}
-                    </div>
-                    <span>
-                      {data?.owner
-                        ? `${data.owner.firstName} ${data.owner.lastName || ""}`
-                        : "Unassigned"}
-                    </span>
-                    <Pencil className="size-2.5 text-spruce-400" />
-                  </button>
-                </DealOwnerUpdate>
-              </div>
+            {openSections.attributes && (
+              <div className="p-4 pt-1 divide-y divide-charcoal-100/70 text-xs">
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-spruce-600">Deal Owner</span>
+                  <DealOwnerUpdate>
+                    <button
+                      type="button"
+                      className="font-medium text-spruce-950 hover:text-spruce-700 flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <div className="size-4.5 rounded-full bg-spruce-800 text-pure-white text-[9px] flex items-center justify-center font-bold">
+                        {ownerInitials}
+                      </div>
+                      <span>
+                        {data?.owner
+                          ? `${data.owner.firstName} ${data.owner.lastName || ""}`
+                          : "Unassigned"}
+                      </span>
+                      <Pencil className="size-2.5 text-spruce-400" />
+                    </button>
+                  </DealOwnerUpdate>
+                </div>
 
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-spruce-600">Deal Type</span>
-                <DealUpdateForm title="Update Deal Type" update={DEAL_FORM_FIELDS.dealType}>
-                  <button
-                    type="button"
-                    className="font-medium text-spruce-950 hover:text-spruce-700 capitalize flex items-center gap-1 cursor-pointer"
-                  >
-                    <span>{data?.type || "New"} Business</span>
-                    <Pencil className="size-2.5 text-spruce-400" />
-                  </button>
-                </DealUpdateForm>
-              </div>
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-spruce-600">Deal Type</span>
+                  <DealUpdateForm title="Update Deal Type" update={DEAL_FORM_FIELDS.dealType}>
+                    <button
+                      type="button"
+                      className="font-medium text-spruce-950 hover:text-spruce-700 capitalize flex items-center gap-1 cursor-pointer"
+                    >
+                      <span>{data?.type || "New"} Business</span>
+                      <Pencil className="size-2.5 text-spruce-400" />
+                    </button>
+                  </DealUpdateForm>
+                </div>
 
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-spruce-600">Created On</span>
-                <span className="font-mono text-spruce-900">
-                  {data?.createdAt ? formatDateAndTime(data.createdAt) : "--"}
-                </span>
-              </div>
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-spruce-600">Pipeline</span>
+                  <span className="font-medium text-spruce-900">
+                    {data?.pipeline?.name || "Default"}
+                  </span>
+                </div>
 
-              <div className="py-2.5 flex items-center justify-between">
-                <span className="text-spruce-600">Last Modified</span>
-                <span className="font-mono text-spruce-900">
-                  {data?.updatedAt ? formatDateAndTime(data.updatedAt) : "--"}
-                </span>
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-spruce-600">Created On</span>
+                  <span className="font-mono text-spruce-900">
+                    {data?.createdAt ? formatDateAndTime(data.createdAt) : "--"}
+                  </span>
+                </div>
+
+                <div className="py-2.5 flex items-center justify-between">
+                  <span className="text-spruce-600">Last Modified</span>
+                  <span className="font-mono text-spruce-900">
+                    {data?.updatedAt ? formatDateAndTime(data.updatedAt) : "--"}
+                  </span>
+                </div>
               </div>
-            </div>
+            )}
           </Card>
 
-          {/* Card 2: Next Action Commitment Card */}
-          <Card className="rounded-[8px] p-5 border-charcoal-100 bg-pure-white shadow-xs">
-            <div className="flex items-center justify-between pb-3 border-b border-charcoal-100">
-              <div className="flex items-center gap-2">
+          {/* Card 2: Next Action Commitment Card (Collapsible) */}
+          <Card className="rounded-[8px] p-0 border-charcoal-100 bg-pure-white shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between p-4 border-b border-charcoal-100 bg-pure-white">
+              <button
+                type="button"
+                onClick={() => toggleSection('nextStep')}
+                className="flex items-center gap-2 text-left cursor-pointer flex-1"
+              >
                 <Target className="size-4 text-spruce-700" />
                 <h2 className="text-sm font-semibold text-spruce-950">
                   Next Step
                 </h2>
-              </div>
+                <ChevronDown
+                  className={cn(
+                    "size-4 text-spruce-500 transition-transform duration-200",
+                    openSections.nextStep ? "rotate-0" : "-rotate-90"
+                  )}
+                />
+              </button>
+
               <DealUpdateForm title="Update Next Step" update={DEAL_FORM_FIELDS.nextStep}>
                 <Button
                   variant="ghost"
@@ -416,57 +568,65 @@ const DealsDetail = () => {
               </DealUpdateForm>
             </div>
 
-            {data?.nextStep ? (
-              <div className="mt-3 rounded-[6px] border border-charcoal-100 bg-cream-warm/60 p-3.5 space-y-2">
-                <p className="text-xs font-semibold text-spruce-950 leading-relaxed">
-                  {data.nextStep}
-                </p>
-                <div className="flex items-center justify-between text-[11px] pt-1 border-t border-charcoal-200/50">
-                  <span className="text-spruce-600 flex items-center gap-1">
-                    <Calendar className="size-3 text-spruce-500" />
-                    {data?.nextStepDate
-                      ? formatDateAndTime(data.nextStepDate)
-                      : "No due date"}
-                  </span>
-                  {nextStepRelative && (
-                    <span
-                      className={cn(
-                        "font-medium px-2 py-0.5 rounded-full text-[10px]",
-                        nextStepRelative.isOverdue &&
-                          "bg-zest-blush text-zest-700",
-                        nextStepRelative.isToday &&
-                          "bg-amber-100 text-amber-800",
-                        nextStepRelative.isUpcoming &&
-                          "bg-spruce-mist/10 text-spruce-800"
+            {openSections.nextStep && (
+              <div className="p-4 pt-3">
+                {data?.nextStep ? (
+                  <div className="rounded-[6px] border border-charcoal-100 bg-cream-warm/60 p-3.5 space-y-2">
+                    <p className="text-xs font-semibold text-spruce-950 leading-relaxed">
+                      {data.nextStep}
+                    </p>
+                    <div className="flex items-center justify-between text-[11px] pt-1.5 border-t border-charcoal-200/50">
+                      <span className="text-spruce-600 flex items-center gap-1">
+                        <Calendar className="size-3 text-spruce-500" />
+                        {data?.nextStepDate
+                          ? formatDateAndTime(data.nextStepDate)
+                          : "No due date"}
+                      </span>
+                      {nextStepRelative && (
+                        <span
+                          className={cn(
+                            "font-medium px-2 py-0.5 rounded-full text-[10px]",
+                            nextStepRelative.isOverdue &&
+                              "bg-zest-blush text-zest-700",
+                            nextStepRelative.isToday &&
+                              "bg-amber-100 text-amber-800",
+                            nextStepRelative.isUpcoming &&
+                              "bg-spruce-mist/10 text-spruce-800"
+                          )}
+                        >
+                          {nextStepRelative.text}
+                        </span>
                       )}
-                    >
-                      {nextStepRelative.text}
-                    </span>
-                  )}
-                </div>
-              </div>
-            ) : (
-              <div className="mt-3 text-center py-4 rounded-[6px] border border-dashed border-charcoal-200 bg-charcoal-mist/40">
-                <p className="text-xs text-spruce-mist mb-2">
-                  No scheduled next step
-                </p>
-                <DealUpdateForm title="Update Next Step" update={DEAL_FORM_FIELDS.nextStep}>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    className="h-7 text-xs rounded-full border-charcoal-200"
-                  >
-                    + Add Next Step
-                  </Button>
-                </DealUpdateForm>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="text-center py-4 rounded-[6px] border border-dashed border-charcoal-200 bg-charcoal-mist/40">
+                    <p className="text-xs text-spruce-mist mb-2">
+                      No scheduled next step
+                    </p>
+                    <DealUpdateForm title="Update Next Step" update={DEAL_FORM_FIELDS.nextStep}>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs rounded-full border-charcoal-200"
+                      >
+                        + Add Next Step
+                      </Button>
+                    </DealUpdateForm>
+                  </div>
+                )}
               </div>
             )}
           </Card>
 
-          {/* Card 3: Contacts & Buying Roles */}
-          <Card className="rounded-[8px] p-5 border-charcoal-100 bg-pure-white shadow-xs">
-            <div className="flex items-center justify-between pb-3 border-b border-charcoal-100">
-              <div className="flex items-center gap-2">
+          {/* Card 3: Contacts & Buying Roles (Collapsible) */}
+          <Card className="rounded-[8px] p-0 border-charcoal-100 bg-pure-white shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between p-4 border-b border-charcoal-100 bg-pure-white">
+              <button
+                type="button"
+                onClick={() => toggleSection('contacts')}
+                className="flex items-center gap-2 text-left cursor-pointer flex-1"
+              >
                 <Users className="size-4 text-spruce-700" />
                 <h2 className="text-sm font-semibold text-spruce-950">
                   Contacts & Buying Roles
@@ -474,93 +634,120 @@ const DealsDetail = () => {
                 <span className="text-[11px] font-mono px-1.5 py-0.2 rounded-full bg-charcoal-mist border border-charcoal-200 text-spruce-600">
                   {data?.contacts?.length || 0}
                 </span>
-              </div>
+                <ChevronDown
+                  className={cn(
+                    "size-4 text-spruce-500 transition-transform duration-200",
+                    openSections.contacts ? "rotate-0" : "-rotate-90"
+                  )}
+                />
+              </button>
+
               <DealContactUpdate>
                 <Button
                   variant="ghost"
                   size="sm"
                   className="h-6 px-2 text-xs text-spruce-600 hover:text-spruce-950"
                 >
-                  <Pencil className="size-3 mr-1" />
-                  Manage
+                  <Plus className="size-3 mr-1" />
+                  Add
                 </Button>
               </DealContactUpdate>
             </div>
 
-            <div className="mt-3 space-y-2.5">
-              {data?.contacts && data.contacts.length > 0 ? (
-                data.contacts.map((contact) => (
-                  <div
-                    key={contact.id}
-                    className="flex items-center justify-between gap-2 p-2.5 rounded-[6px] border border-charcoal-100 bg-pure-white hover:bg-cream-warm/40 transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="size-8 rounded-full bg-spruce-100 text-spruce-800 text-xs font-semibold flex items-center justify-center shrink-0 border border-spruce-200">
-                        {getInitials(contact.firstName, contact.lastName)}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-xs font-semibold text-spruce-950 truncate">
-                            {contact.firstName} {contact.lastName || ""}
-                          </span>
-                          {contact.isPrimary && (
-                            <span className="text-[9px] uppercase tracking-wider font-semibold px-1.5 py-0.2 rounded bg-spruce-900 text-pure-white">
-                              Primary
-                            </span>
-                          )}
+            {openSections.contacts && (
+              <div className="p-4 pt-3 space-y-2.5">
+                {data?.contacts && data.contacts.length > 0 ? (
+                  data.contacts.map((contact) => (
+                    <div
+                      key={contact.id}
+                      className="flex items-center justify-between gap-2 p-2.5 rounded-[6px] border border-charcoal-100 bg-pure-white hover:bg-cream-warm/40 transition-colors"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="size-8 rounded-full bg-spruce-100 text-spruce-800 text-xs font-semibold flex items-center justify-center shrink-0 border border-spruce-200">
+                          {getInitials(contact.firstName, contact.lastName)}
                         </div>
-                        <a
-                          href={`mailto:${contact.email}`}
-                          className="text-[11px] text-spruce-600 hover:text-spruce-900 hover:underline flex items-center gap-1 truncate"
-                        >
-                          <Mail className="size-2.5 text-spruce-400" />
-                          <span className="truncate">{contact.email}</span>
-                        </a>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-xs font-semibold text-spruce-950 truncate">
+                              {contact.firstName} {contact.lastName || ""}
+                            </span>
+                            {contact.isPrimary && (
+                              <span className="text-[9px] uppercase tracking-wider font-semibold px-1.5 py-0.2 rounded bg-spruce-900 text-pure-white">
+                                Primary
+                              </span>
+                            )}
+                          </div>
+                          <div className="flex items-center gap-1.5 text-[11px] text-spruce-600">
+                            <a
+                              href={`mailto:${contact.email}`}
+                              className="hover:text-spruce-900 hover:underline flex items-center gap-1 truncate"
+                            >
+                              <Mail className="size-2.5 text-spruce-400" />
+                              <span className="truncate">{contact.email}</span>
+                            </a>
+                            <button
+                              type="button"
+                              onClick={() => handleCopyEmail(contact.email, contact.id)}
+                              className="text-spruce-400 hover:text-spruce-800 transition-colors cursor-pointer"
+                              title="Copy email"
+                            >
+                              {copiedEmailId === contact.id ? (
+                                <Check className="size-2.5 text-emerald-600" />
+                              ) : (
+                                <Copy className="size-2.5" />
+                              )}
+                            </button>
+                          </div>
+                        </div>
                       </div>
-                    </div>
 
-                    <DealContactRoleUpdate
-                      dealId={params.id}
-                      contactId={contact.id}
-                      currentRole={contact.buyingRole}
-                    >
-                      <button
-                        type="button"
-                        className={cn(
-                          "text-[11px] px-2.5 py-1 rounded-full whitespace-nowrap font-medium transition-all cursor-pointer border",
-                          contact.buyingRole
-                            ? "bg-verdant-whisper text-spruce-900 border-verdant-300 hover:bg-verdant-200"
-                            : "bg-charcoal-mist text-spruce-600 border-charcoal-200 hover:border-spruce-300"
-                        )}
+                      <DealContactRoleUpdate
+                        dealId={params.id}
+                        contactId={contact.id}
+                        currentRole={contact.buyingRole}
                       >
-                        {contact.buyingRole || "+ Set role"}
-                      </button>
-                    </DealContactRoleUpdate>
+                        <button
+                          type="button"
+                          className={cn(
+                            "text-[11px] px-2.5 py-1 rounded-full whitespace-nowrap font-medium transition-all cursor-pointer border",
+                            contact.buyingRole
+                              ? "bg-verdant-whisper text-spruce-900 border-verdant-300 hover:bg-verdant-200"
+                              : "bg-charcoal-mist text-spruce-600 border-charcoal-200 hover:border-spruce-300"
+                          )}
+                        >
+                          {contact.buyingRole || "+ Set role"}
+                        </button>
+                      </DealContactRoleUpdate>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-4 rounded-[6px] border border-dashed border-charcoal-200 bg-charcoal-mist/40">
+                    <p className="text-xs text-spruce-mist mb-2">
+                      No contacts associated
+                    </p>
+                    <DealContactUpdate>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs rounded-full border-charcoal-200"
+                      >
+                        + Assign Contact
+                      </Button>
+                    </DealContactUpdate>
                   </div>
-                ))
-              ) : (
-                <div className="text-center py-4 rounded-[6px] border border-dashed border-charcoal-200 bg-charcoal-mist/40">
-                  <p className="text-xs text-spruce-mist mb-2">
-                    No contacts associated
-                  </p>
-                  <DealContactUpdate>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-7 text-xs rounded-full border-charcoal-200"
-                    >
-                      + Assign Contact
-                    </Button>
-                  </DealContactUpdate>
-                </div>
-              )}
-            </div>
+                )}
+              </div>
+            )}
           </Card>
 
-          {/* Card 4: Associated Companies */}
-          <Card className="rounded-[8px] p-5 border-charcoal-100 bg-pure-white shadow-xs">
-            <div className="flex items-center justify-between pb-3 border-b border-charcoal-100">
-              <div className="flex items-center gap-2">
+          {/* Card 4: Associated Companies (Collapsible) */}
+          <Card className="rounded-[8px] p-0 border-charcoal-100 bg-pure-white shadow-xs overflow-hidden">
+            <div className="flex items-center justify-between p-4 border-b border-charcoal-100 bg-pure-white">
+              <button
+                type="button"
+                onClick={() => toggleSection('companies')}
+                className="flex items-center gap-2 text-left cursor-pointer flex-1"
+              >
                 <Building2 className="size-4 text-spruce-700" />
                 <h2 className="text-sm font-semibold text-spruce-950">
                   Associated Companies
@@ -568,109 +755,132 @@ const DealsDetail = () => {
                 <span className="text-[11px] font-mono px-1.5 py-0.2 rounded-full bg-charcoal-mist border border-charcoal-200 text-spruce-600">
                   {data?.companies?.length || 0}
                 </span>
-              </div>
+                <ChevronDown
+                  className={cn(
+                    "size-4 text-spruce-500 transition-transform duration-200",
+                    openSections.companies ? "rotate-0" : "-rotate-90"
+                  )}
+                />
+              </button>
+
               <DealCompanyUpdate>
                 <Button
                   variant="ghost"
                   size="sm"
                   className="h-6 px-2 text-xs text-spruce-600 hover:text-spruce-950"
                 >
-                  <Pencil className="size-3 mr-1" />
-                  Manage
+                  <Plus className="size-3 mr-1" />
+                  Add
                 </Button>
               </DealCompanyUpdate>
             </div>
 
-            <div className="mt-3 space-y-2">
-              {data?.companies && data.companies.length > 0 ? (
-                data.companies.map((company) => (
-                  <div
-                    key={company.id}
-                    className="flex items-center justify-between p-2.5 rounded-[6px] border border-charcoal-100 bg-pure-white hover:bg-cream-warm/40 transition-colors"
-                  >
-                    <div className="flex items-center gap-2.5">
-                      <div className="size-8 rounded-[6px] bg-charcoal-mist border border-charcoal-200 flex items-center justify-center text-spruce-700">
-                        <Building2 className="size-4" />
-                      </div>
-                      <span className="text-xs font-semibold text-spruce-950">
-                        {company.name}
-                      </span>
-                    </div>
-
-                    {company.isPrimary && (
-                      <span className="text-[9px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-spruce-mist/20 text-spruce-900">
-                        Primary
-                      </span>
-                    )}
-                  </div>
-                ))
-              ) : (
-                <div className="text-center py-4 rounded-[6px] border border-dashed border-charcoal-200 bg-charcoal-mist/40">
-                  <p className="text-xs text-spruce-mist mb-2">
-                    No companies associated
-                  </p>
-                  <DealCompanyUpdate>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      className="h-7 text-xs rounded-full border-charcoal-200"
+            {openSections.companies && (
+              <div className="p-4 pt-3 space-y-2">
+                {data?.companies && data.companies.length > 0 ? (
+                  data.companies.map((company) => (
+                    <div
+                      key={company.id}
+                      className="flex items-center justify-between p-2.5 rounded-[6px] border border-charcoal-100 bg-pure-white hover:bg-cream-warm/40 transition-colors"
                     >
-                      + Assign Company
-                    </Button>
-                  </DealCompanyUpdate>
-                </div>
-              )}
-            </div>
+                      <div className="flex items-center gap-2.5">
+                        <div className="size-8 rounded-[6px] bg-charcoal-mist border border-charcoal-200 flex items-center justify-center text-spruce-700">
+                          <Building2 className="size-4" />
+                        </div>
+                        <span className="text-xs font-semibold text-spruce-950">
+                          {company.name}
+                        </span>
+                      </div>
+
+                      {company.isPrimary && (
+                        <span className="text-[9px] uppercase tracking-wider font-semibold px-2 py-0.5 rounded bg-spruce-mist/20 text-spruce-900">
+                          Primary
+                        </span>
+                      )}
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-4 rounded-[6px] border border-dashed border-charcoal-200 bg-charcoal-mist/40">
+                    <p className="text-xs text-spruce-mist mb-2">
+                      No companies associated
+                    </p>
+                    <DealCompanyUpdate>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="h-7 text-xs rounded-full border-charcoal-200"
+                      >
+                        + Assign Company
+                      </Button>
+                    </DealCompanyUpdate>
+                  </div>
+                )}
+              </div>
+            )}
           </Card>
 
-          {/* Card 5: Qualification & Deal Intelligence (If available) */}
+          {/* Card 5: Qualification & Deal Intelligence (Collapsible) */}
           {(data?.primaryUseCase ||
             data?.painDesiredOutcome ||
             data?.urgency ||
             data?.technicalRequirements ||
             data?.engagementType) && (
-            <Card className="rounded-[8px] p-5 border-charcoal-100 bg-pure-white shadow-xs">
-              <div className="flex items-center gap-2 pb-3 border-b border-charcoal-100">
-                <ShieldCheck className="size-4 text-spruce-700" />
-                <h2 className="text-sm font-semibold text-spruce-950">
-                  Deal Qualification
-                </h2>
-              </div>
+            <Card className="rounded-[8px] p-0 border-charcoal-100 bg-pure-white shadow-xs overflow-hidden">
+              <button
+                type="button"
+                onClick={() => toggleSection('qualification')}
+                className="w-full flex items-center justify-between p-4 border-b border-charcoal-100 bg-pure-white hover:bg-cream-warm/20 transition-colors text-left cursor-pointer"
+              >
+                <div className="flex items-center gap-2">
+                  <ShieldCheck className="size-4 text-spruce-700" />
+                  <h2 className="text-sm font-semibold text-spruce-950">
+                    Deal Qualification
+                  </h2>
+                </div>
+                <ChevronDown
+                  className={cn(
+                    "size-4 text-spruce-500 transition-transform duration-200",
+                    openSections.qualification ? "rotate-0" : "-rotate-90"
+                  )}
+                />
+              </button>
 
-              <div className="mt-3 space-y-3 text-xs">
-                {data?.urgency && (
-                  <div className="flex items-center justify-between">
-                    <span className="text-spruce-600">Urgency</span>
-                    <span className="font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
-                      {data.urgency}
-                    </span>
-                  </div>
-                )}
-                {data?.primaryUseCase && (
-                  <div>
-                    <span className="text-spruce-600 block mb-0.5">Primary Use Case</span>
-                    <p className="font-medium text-spruce-950 bg-cream-warm/60 p-2 rounded-[4px] border border-charcoal-100">
-                      {data.primaryUseCase}
-                    </p>
-                  </div>
-                )}
-                {data?.painDesiredOutcome && (
-                  <div>
-                    <span className="text-spruce-600 block mb-0.5">Pain & Desired Outcome</span>
-                    <p className="font-medium text-spruce-950 bg-cream-warm/60 p-2 rounded-[4px] border border-charcoal-100">
-                      {data.painDesiredOutcome}
-                    </p>
-                  </div>
-                )}
-                {data?.technicalRequirements && (
-                  <div>
-                    <span className="text-spruce-600 block mb-0.5">Technical Requirements</span>
-                    <p className="font-medium text-spruce-950 bg-cream-warm/60 p-2 rounded-[4px] border border-charcoal-100">
-                      {data.technicalRequirements}
-                    </p>
-                  </div>
-                )}
-              </div>
+              {openSections.qualification && (
+                <div className="p-4 pt-3 space-y-3 text-xs">
+                  {data?.urgency && (
+                    <div className="flex items-center justify-between">
+                      <span className="text-spruce-600">Urgency</span>
+                      <span className="font-semibold px-2 py-0.5 rounded bg-amber-100 text-amber-800">
+                        {data.urgency}
+                      </span>
+                    </div>
+                  )}
+                  {data?.primaryUseCase && (
+                    <div>
+                      <span className="text-spruce-600 block mb-0.5">Primary Use Case</span>
+                      <p className="font-medium text-spruce-950 bg-cream-warm/60 p-2 rounded-[4px] border border-charcoal-100">
+                        {data.primaryUseCase}
+                      </p>
+                    </div>
+                  )}
+                  {data?.painDesiredOutcome && (
+                    <div>
+                      <span className="text-spruce-600 block mb-0.5">Pain & Desired Outcome</span>
+                      <p className="font-medium text-spruce-950 bg-cream-warm/60 p-2 rounded-[4px] border border-charcoal-100">
+                        {data.painDesiredOutcome}
+                      </p>
+                    </div>
+                  )}
+                  {data?.technicalRequirements && (
+                    <div>
+                      <span className="text-spruce-600 block mb-0.5">Technical Requirements</span>
+                      <p className="font-medium text-spruce-950 bg-cream-warm/60 p-2 rounded-[4px] border border-charcoal-100">
+                        {data.technicalRequirements}
+                      </p>
+                    </div>
+                  )}
+                </div>
+              )}
             </Card>
           )}
 
@@ -681,17 +891,66 @@ const DealsDetail = () => {
         {/* Right Column: Execution Workspace & Engagement Hub */}
         <div className="lg:col-span-8 flex flex-col space-y-4">
           <div className="bg-pure-white rounded-[8px] border border-charcoal-100 p-4 sm:p-5 shadow-xs">
-            <TabLinks
-              className="mb-5 border-b border-charcoal-100 pb-0"
-              tabs={[
-                { id: DEAL_DETAIL_TABS.NOTES, label: 'Notes' },
-                { id: DEAL_DETAIL_TABS.TASKS, label: 'Tasks' },
-                { id: DEAL_DETAIL_TABS.ACTIVITIES, label: 'Activities' },
-                { id: DEAL_DETAIL_TABS.EMAILS, label: 'Emails' },
-              ]}
-            />
+            {/* Global Omni-Action Bar + Tab Navigation */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-charcoal-100">
+              <TabLinks
+                className="border-b-0 pb-0"
+                tabs={[
+                  { id: DEAL_DETAIL_TABS.NOTES, label: 'Notes' },
+                  { id: DEAL_DETAIL_TABS.TASKS, label: 'Tasks' },
+                  { id: DEAL_DETAIL_TABS.ACTIVITIES, label: 'Activities' },
+                  { id: DEAL_DETAIL_TABS.EMAILS, label: 'Emails' },
+                ]}
+              />
 
-            <div className="min-h-[320px]">
+              {/* Global Quick-Action Composer Buttons (HubSpot-style) */}
+              <div className="flex items-center gap-1.5 self-start sm:self-auto flex-wrap">
+                <NoteForm>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 text-xs px-2.5 rounded-full border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm font-medium"
+                  >
+                    <FileText className="size-3 mr-1 text-spruce-700" />
+                    + Note
+                  </Button>
+                </NoteForm>
+
+                <TaskCreate>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-7 text-xs px-2.5 rounded-full border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm font-medium"
+                  >
+                    <CheckSquare className="size-3 mr-1 text-spruce-700" />
+                    + Task
+                  </Button>
+                </TaskCreate>
+
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-xs px-2.5 rounded-full border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm font-medium"
+                  onClick={() => router.push(`?tab=${DEAL_DETAIL_TABS.ACTIVITIES}`)}
+                >
+                  <Activity className="size-3 mr-1 text-spruce-700" />
+                  + Activity
+                </Button>
+
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-xs px-2.5 rounded-full border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm font-medium"
+                  onClick={() => router.push(`?tab=${DEAL_DETAIL_TABS.EMAILS}`)}
+                >
+                  <Mail className="size-3 mr-1 text-spruce-700" />
+                  Email
+                </Button>
+              </div>
+            </div>
+
+            {/* Active Tab View */}
+            <div className="min-h-[340px] pt-4">
               {activeTabId === DEAL_DETAIL_TABS.ACTIVITIES && <ActivitiesTab />}
               {activeTabId === DEAL_DETAIL_TABS.NOTES && <NotesTab />}
               {activeTabId === DEAL_DETAIL_TABS.EMAILS && <EmailsTab />}
