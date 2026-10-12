@@ -7,6 +7,7 @@ import { DealContactController } from './deal-contact.controller';
 import { Deal } from './entities/deal.entity';
 import { DealCompany } from './entities/deal-company.entity';
 import { DealContact } from './entities/deal-contact.entity';
+import { DealItem } from './entities/deal-item.entity';
 import { Company } from '../companies/entities/company.entity';
 import { Contact } from '../contacts/entities/contact.entity';
 import { Stage } from '../pipelines/entities/stage.entity';
@@ -27,6 +28,7 @@ import { CustomPropertyModule } from '../custom-properties/custom-property.modul
       Deal,
       DealCompany,
       DealContact,
+      DealItem,
       Company,
       Contact,
       Stage,

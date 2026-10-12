@@ -123,6 +123,7 @@ const DealStageCloseDialog = ({
       id: Number(dealId),
       stageId,
       closedLostReason: values.closedLostReason[0]?.value,
+      closedLostNotes: values.disqualificationNotes,
     });
   };
 
@@ -214,6 +215,12 @@ const DealStageCloseDialog = ({
               mode="single"
               allowClear={false}
               required
+            />
+            <FormTextInput
+              form={lostForm}
+              name="disqualificationNotes"
+              label="Loss Notes"
+              placeholder="Additional retrospective notes / competitor details"
             />
           </FormContainer>
         )}

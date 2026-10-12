@@ -14,6 +14,7 @@ import { Stage } from 'src/modules/pipelines/entities/stage.entity';
 import { Organization } from 'src/modules/organizations/entities/organization.entity';
 import { DealCompany } from './deal-company.entity';
 import { DealContact } from './deal-contact.entity';
+import { DealItem } from './deal-item.entity';
 
 @Entity('deals')
 @Index('idx_deals_organization_id', ['organizationId'])
@@ -52,6 +53,18 @@ export class Deal extends BaseEntity {
   @Column({ type: 'decimal', precision: 19, scale: 2, nullable: true })
   amount: number;
 
+  @Column({ type: 'int', nullable: true, default: 100 })
+  probability: number;
+
+  @Column({
+    name: 'expected_deal_value',
+    type: 'decimal',
+    precision: 19,
+    scale: 2,
+    nullable: true,
+  })
+  expectedDealValue: number;
+
   @Column({ name: 'close_date', type: 'date', nullable: true })
   closeDate: Date;
 
@@ -74,6 +87,9 @@ export class Deal extends BaseEntity {
 
   @Column({ name: 'closed_lost_reason', nullable: true })
   closedLostReason: string;
+
+  @Column({ name: 'closed_lost_notes', type: 'text', nullable: true })
+  closedLostNotes: string;
 
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'organization_id' })
@@ -100,4 +116,9 @@ export class Deal extends BaseEntity {
     cascade: true,
   })
   dealContacts: DealContact[];
+
+  @OneToMany(() => DealItem, (dealItem) => dealItem.deal, {
+    cascade: true,
+  })
+  dealItems: DealItem[];
 }

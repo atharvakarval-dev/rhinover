@@ -7,10 +7,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Between, DataSource, ILike, In, IsNull, Repository } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
 import { Deal } from './entities/deal.entity';
+import { DealItem } from './entities/deal-item.entity';
 import { Stage } from '../pipelines/entities/stage.entity';
 import { CreateDealDto } from './dto/create-deal.dto';
 import { UpdateDealDto } from './dto/update-deal.dto';
 import { KanbanDealDto } from './dto/kanban-deal.dto';
+import { ListDealsDto } from './dto/list-deals.dto';
 import { Auth } from '../../common/enums/auth.enum';
 import { CurrentUserContext } from '../../common/interfaces/current-user-context.interface';
 import { SearchDealDto } from './dto/search-deal.dto';
@@ -60,16 +62,63 @@ export class DealService {
       companyIds,
       contactIds,
       customValues = {},
+      items,
       ...dealData
     } = createDealParams;
     await this.validateReferences(createDealParams, currentUser.organizationId);
 
+    // Resolve probability from stage if not explicitly set
+    let probability = dealData.probability;
+    if (probability === undefined && dealData.stageId) {
+      const stage = await this.stageRepository.findOne({
+        where: { id: dealData.stageId },
+      });
+      if (stage) probability = stage.probability;
+    }
+    probability = probability ?? 100;
+
+    // Calculate items and total amount
+    let computedAmount = dealData.amount ?? 0;
+    let dealItemsToSave: Partial<DealItem>[] = [];
+    if (items && items.length > 0) {
+      computedAmount = 0;
+      dealItemsToSave = items.map((it) => {
+        const qty = Number(it.quantity) || 1;
+        const price = Number(it.unitPrice) || 0;
+        const disc = Number(it.discountPercentage) || 0;
+        const tax = Number(it.taxPercentage) || 0;
+        const itemTotal = qty * price * (1 - disc / 100) * (1 + tax / 100);
+        computedAmount += itemTotal;
+        return {
+          name: it.name,
+          description: it.description,
+          quantity: qty,
+          unitPrice: price,
+          discountPercentage: disc,
+          taxPercentage: tax,
+          amount: Math.round(itemTotal * 100) / 100,
+        };
+      });
+      computedAmount = Math.round(computedAmount * 100) / 100;
+    }
+
+    const expectedDealValue =
+      dealData.expectedDealValue !== undefined
+        ? dealData.expectedDealValue
+        : Math.round(
+            ((Number(computedAmount) * Number(probability)) / 100) * 100,
+          ) / 100;
+
     await this.dataSource.transaction(async (manager) => {
       const deal = manager.create(Deal, {
         ...dealData,
+        amount: computedAmount,
+        probability,
+        expectedDealValue,
         organizationId: currentUser.organizationId,
         dealCompanies: companyIds?.map((companyId) => ({ companyId })),
         dealContacts: contactIds?.map((contactId) => ({ contactId })),
+        dealItems: dealItemsToSave as DealItem[],
       });
 
       await manager.save(deal);
@@ -137,6 +186,67 @@ export class DealService {
     return { deals, total };
   }
 
+  async findAll(params: ListDealsDto) {
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const qb = this.dealRepository
+      .createQueryBuilder('deal')
+      .leftJoinAndSelect('deal.owner', 'owner')
+      .leftJoinAndSelect('deal.pipeline', 'pipeline')
+      .leftJoinAndSelect('deal.stage', 'stage')
+      .leftJoinAndSelect('deal.dealCompanies', 'dealCompanies')
+      .leftJoinAndSelect('dealCompanies.company', 'company')
+      .leftJoinAndSelect('deal.dealContacts', 'dealContacts')
+      .leftJoinAndSelect('dealContacts.contact', 'contact')
+      .leftJoinAndSelect('deal.dealItems', 'dealItems')
+      .where('deal.organizationId = :organizationId', {
+        organizationId: currentUser.organizationId,
+      })
+      .andWhere('deal.deletedAt IS NULL');
+
+    if (params.pipelineId) {
+      qb.andWhere('deal.pipelineId = :pipelineId', {
+        pipelineId: params.pipelineId,
+      });
+    }
+    if (params.stageId) {
+      qb.andWhere('deal.stageId = :stageId', { stageId: params.stageId });
+    }
+    if (params.ownerId) {
+      qb.andWhere('deal.ownerId = :ownerId', { ownerId: params.ownerId });
+    }
+    if (params.priority) {
+      qb.andWhere('deal.priority = :priority', { priority: params.priority });
+    }
+    if (params.type) {
+      qb.andWhere('deal.type = :type', { type: params.type });
+    }
+    if (params.search?.trim()) {
+      const term = `%${params.search.trim()}%`;
+      qb.andWhere(
+        '(deal.name ILIKE :term OR company.name ILIKE :term OR contact.firstName ILIKE :term OR contact.lastName ILIKE :term)',
+        { term },
+      );
+    }
+
+    qb.orderBy('deal.createdAt', 'DESC')
+      .skip(params.skip || 0)
+      .take(params.take || 20);
+
+    const [deals, total] = await qb.getManyAndCount();
+
+    return {
+      data: deals.map((d) => ({
+        ...d,
+        companies: d.dealCompanies?.map((dc) => dc.company).filter(Boolean),
+        contacts: d.dealContacts?.map((dc) => dc.contact).filter(Boolean),
+        items: d.dealItems || [],
+      })),
+      total,
+      skip: params.skip || 0,
+      take: params.take || 20,
+    };
+  }
+
   async findOne(id: number) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const deal = await this.dealRepository.findOne({
@@ -151,6 +261,7 @@ export class DealService {
         stage: true,
         dealCompanies: { company: true },
         dealContacts: { contact: true },
+        dealItems: true,
       },
     });
     if (!deal) throw new NotFoundException('Deal not found.');
@@ -165,6 +276,7 @@ export class DealService {
         isPrimary: dealContact.isPrimary,
         buyingRole: dealContact.buyingRole,
       })),
+      items: deal.dealItems || [],
     };
   }
 
@@ -183,7 +295,7 @@ export class DealService {
 
   async update(id: number, updateDealParams: UpdateDealDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
-    const { customValues = {}, ...dealParams } = updateDealParams;
+    const { customValues = {}, items, ...dealParams } = updateDealParams;
     const deal = await this.findById(id);
     await this.validateReferences(
       {
@@ -226,7 +338,60 @@ export class DealService {
     }
 
     await this.dataSource.transaction(async (manager) => {
+      // Handle line items if updated
+      if (items !== undefined) {
+        await manager.delete(DealItem, { dealId: deal.id });
+        let computedAmount = 0;
+        const dealItemsToSave = items.map((it: any) => {
+          const qty = Number(it.quantity) || 1;
+          const price = Number(it.unitPrice) || 0;
+          const disc = Number(it.discountPercentage) || 0;
+          const tax = Number(it.taxPercentage) || 0;
+          const itemTotal = qty * price * (1 - disc / 100) * (1 + tax / 100);
+          computedAmount += itemTotal;
+          return manager.create(DealItem, {
+            dealId: deal.id,
+            name: it.name,
+            description: it.description,
+            quantity: qty,
+            unitPrice: price,
+            discountPercentage: disc,
+            taxPercentage: tax,
+            amount: Math.round(itemTotal * 100) / 100,
+          });
+        });
+        if (dealItemsToSave.length > 0) {
+          await manager.save(dealItemsToSave);
+        }
+        deal.amount = Math.round(computedAmount * 100) / 100;
+      }
+
+      // Update probability if stage changed
+      if (
+        dealParams.stageId &&
+        dealParams.stageId !== deal.stageId &&
+        dealParams.probability === undefined
+      ) {
+        const newStage = await this.stageRepository.findOne({
+          where: { id: dealParams.stageId },
+        });
+        if (newStage) {
+          deal.probability = newStage.probability;
+        }
+      }
+      if (dealParams.probability !== undefined) {
+        deal.probability = dealParams.probability;
+      }
+
       Object.assign(deal, dealParams);
+
+      const amt = Number(deal.amount || 0);
+      const prob = Number(deal.probability ?? 100);
+      if (dealParams.expectedDealValue === undefined) {
+        deal.expectedDealValue =
+          Math.round(((amt * prob) / 100) * 100) / 100;
+      }
+
       await manager.save(deal);
       await this.customPropertyService.saveRecordValuesInTransaction(
         manager,

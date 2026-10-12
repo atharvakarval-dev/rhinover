@@ -3,6 +3,7 @@ export const DEAL_DETAIL_TABS = {
   NOTES: "notes",
   EMAILS: "emails",
   TASKS: "tasks",
+  PRODUCTS: "products",
 };
 
 export enum DEAL_PRIORITIES {

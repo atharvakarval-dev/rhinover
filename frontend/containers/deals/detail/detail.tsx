@@ -23,12 +23,15 @@ import {
   Target,
   TrendingUp,
   Users,
+  AlertTriangle,
+  Package,
 } from 'lucide-react';
 import dynamic from "next/dynamic";
 import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { differenceInCalendarDays } from 'date-fns';
 import { toast } from 'sonner';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { CustomPropertyEditor } from '@/components/common/custom-property-editor';
 import { Icon } from '@/components/common/icon';
@@ -42,10 +45,12 @@ import { DEAL_DETAIL_TABS, DEAL_FORM_FIELDS } from '@/constants/deals';
 import { ROUTES } from '@/constants/routes';
 import { useDealDetail } from '@/hooks/containers/deals/useDealDetail';
 import { useDealArchiveApi } from '@/hooks/http-api/deals/useDealArchiveApi';
+import { useDealUpdateApi } from '@/hooks/http-api/deals/useDealUpdateApi';
 import { usePipelineDetailApi } from '@/hooks/http-api/pipelines/usePipelineDetailApi';
 import { formatAmount } from '@/utils/currency';
 import { formatDateAndTime } from '@/utils/date';
 import { NurtureEnrollmentModal } from '@/components/nurture/NurtureEnrollmentModal';
+import { ClosedLostModal } from '@/components/modals/closed-lost-modal';
 import { cn } from '@/lib/utils';
 
 import DealCompanyUpdate from '../components/deal-company-update';
@@ -69,6 +74,10 @@ const ActivitiesTab = dynamic(() => import("../activities/activities-tab"), {
 });
 
 const TasksTab = dynamic(() => import("../tasks/tasks-tab"), {
+  loading: () => <Spinner variant="center" />,
+});
+
+const ProductsTab = dynamic(() => import("../products/deal-products-tab"), {
   loading: () => <Spinner variant="center" />,
 });
 
@@ -96,8 +105,11 @@ const DealsDetail = () => {
   const { activeTabId, data, isLoading } = useDealDetail();
   const params: any = useParams();
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { mutate: archiveDeal, isPending: isArchiving } = useDealArchiveApi();
+  const { mutate: updateDeal, isPending: isUpdatingDeal } = useDealUpdateApi();
   const [isNurtureModalOpen, setIsNurtureModalOpen] = useState(false);
+  const [isLostModalOpen, setIsLostModalOpen] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
   const [copiedEmailId, setCopiedEmailId] = useState<number | null>(null);
 
@@ -114,6 +126,29 @@ const DealsDetail = () => {
     setOpenSections((prev) => ({ ...prev, [section]: !prev[section] }));
   };
 
+  const handleConfirmLost = ({
+    closedLostReason,
+    closedLostNotes,
+  }: {
+    closedLostReason: string;
+    closedLostNotes?: string;
+  }) => {
+    updateDeal(
+      {
+        id: Number(params.id),
+        closedLostReason,
+        closedLostNotes,
+      },
+      {
+        onSuccess: () => {
+          toast.success("Deal marked as Closed Lost");
+          setIsLostModalOpen(false);
+          queryClient.invalidateQueries({ queryKey: ["deal-detail", Number(params.id)] });
+        },
+      }
+    );
+  };
+
   // Pipeline stages & probability calculation
   const { data: pipelineData } = usePipelineDetailApi({
     id: data?.pipeline?.id,
@@ -125,6 +160,8 @@ const DealsDetail = () => {
     return stage?.probability ?? null;
   }, [data?.stage?.id, pipelineData?.stages]);
 
+  const effectiveProbability = (data as any)?.probability ?? currentStageProbability ?? 100;
+
   const weightedAmount = useMemo(() => {
     if (
       typeof data?.amount !== 'number' ||
@@ -134,6 +171,13 @@ const DealsDetail = () => {
     }
     return (data.amount * currentStageProbability) / 100;
   }, [data?.amount, currentStageProbability]);
+
+  const effectiveExpectedValue =
+    (data as any)?.expectedDealValue ??
+    weightedAmount ??
+    (typeof data?.amount === 'number'
+      ? Math.round(((data.amount * effectiveProbability) / 100) * 100) / 100
+      : null);
 
   // Deal age calculation
   const dealAgeDays = useMemo(() => {
@@ -218,6 +262,18 @@ const DealsDetail = () => {
         </div>
 
         <div className="flex items-center gap-2 self-start sm:self-auto">
+          {!(data as any)?.closedLostReason && (
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full text-xs font-[475] text-rose-700 border-charcoal-200 hover:border-rose-300 hover:bg-rose-50"
+              onClick={() => setIsLostModalOpen(true)}
+            >
+              <AlertTriangle className="size-3.5 mr-1.5 text-rose-600" />
+              Mark as Lost
+            </Button>
+          )}
+
           <Button
             variant="outline"
             size="sm"
@@ -291,6 +347,25 @@ const DealsDetail = () => {
                 <Pencil className="size-4 text-spruce-400 opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
             </DealUpdateForm>
+
+            {(data as any)?.closedLostReason && (
+              <div className="flex items-start gap-2.5 p-3 rounded-[6px] bg-rose-50 border border-rose-200 text-rose-900 text-xs mt-3">
+                <AlertTriangle className="size-4 text-rose-600 mt-0.5 shrink-0" />
+                <div className="space-y-0.5">
+                  <div className="font-semibold flex items-center gap-2">
+                    <span>Opportunity Marked Closed Lost</span>
+                    <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-rose-200 text-rose-950 font-bold">
+                      Reason: {(data as any).closedLostReason}
+                    </span>
+                  </div>
+                  {(data as any).closedLostNotes && (
+                    <p className="text-rose-800 text-[11px] leading-relaxed">
+                      {(data as any).closedLostNotes}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
           </div>
 
           {/* Quick Priority & Owner Assignment */}
@@ -350,20 +425,18 @@ const DealsDetail = () => {
                   </span>
                 )}
               </div>
-              {weightedAmount !== null && (
+              {effectiveExpectedValue !== null && (
                 <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-spruce-600">
                   <TrendingUp className="size-3 text-spruce-500" />
                   <span>
                     Weighted:{" "}
                     <strong className="text-spruce-900 font-semibold">
-                      {formatAmount(weightedAmount, data?.currency || 'USD')}
+                      {formatAmount(effectiveExpectedValue, data?.currency || 'USD')}
                     </strong>
                   </span>
-                  {typeof currentStageProbability === 'number' && (
-                    <span className="text-[10px] text-spruce-500">
-                      ({currentStageProbability}%)
-                    </span>
-                  )}
+                  <span className="text-[10px] text-spruce-500">
+                    ({effectiveProbability}%)
+                  </span>
                 </div>
               )}
             </div>
@@ -900,11 +973,22 @@ const DealsDetail = () => {
                   { id: DEAL_DETAIL_TABS.TASKS, label: 'Tasks' },
                   { id: DEAL_DETAIL_TABS.ACTIVITIES, label: 'Activities' },
                   { id: DEAL_DETAIL_TABS.EMAILS, label: 'Emails' },
+                  { id: DEAL_DETAIL_TABS.PRODUCTS, label: 'Line Items & Products' },
                 ]}
               />
 
               {/* Global Quick-Action Composer Buttons (HubSpot-style) */}
               <div className="flex items-center gap-1.5 self-start sm:self-auto flex-wrap">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-xs px-2.5 rounded-full border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm font-medium"
+                  onClick={() => router.push(`?tab=${DEAL_DETAIL_TABS.PRODUCTS}`)}
+                >
+                  <Package className="size-3 mr-1 text-spruce-700" />
+                  + Line Item
+                </Button>
+
                 <NoteForm>
                   <Button
                     size="sm"
@@ -955,6 +1039,7 @@ const DealsDetail = () => {
               {activeTabId === DEAL_DETAIL_TABS.NOTES && <NotesTab />}
               {activeTabId === DEAL_DETAIL_TABS.EMAILS && <EmailsTab />}
               {activeTabId === DEAL_DETAIL_TABS.TASKS && <TasksTab />}
+              {activeTabId === DEAL_DETAIL_TABS.PRODUCTS && <ProductsTab />}
             </div>
           </div>
         </div>
@@ -965,6 +1050,14 @@ const DealsDetail = () => {
         onClose={() => setIsNurtureModalOpen(false)}
         dealId={Number(params.id)}
         defaultName={data?.name}
+      />
+
+      <ClosedLostModal
+        open={isLostModalOpen}
+        dealName={data?.name}
+        isSubmitting={isUpdatingDeal}
+        onClose={() => setIsLostModalOpen(false)}
+        onConfirm={handleConfirmLost}
       />
     </div>
   );

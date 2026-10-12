@@ -1,15 +1,19 @@
-'use client'
+'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
+import { LayoutGrid, List } from 'lucide-react';
 
 import { Container } from '@/components/common/container';
 import { FilterDrawer } from '@/components/common/filter-drawer';
 import { SearchablePipelineSelect } from '@/components/common/searchable-pipeline-select';
 import { TextInputSearch } from '@/components/common/text-input-search';
 import { Spinner } from '@/components/ui/spinner';
+import { Button } from '@/components/ui/button';
 import { useDeals } from '@/hooks/containers/deals/useDeals';
+import { useDealsListApi } from '@/hooks/http-api/deals/useDealsListApi';
 
 import KanbanBoard from './kanban-board/kanban-board';
+import { DealListTable } from './list/deal-list-table';
 
 const filterConfig: any = [
   {
@@ -20,9 +24,11 @@ const filterConfig: any = [
       placeholder: 'Selected created date range'
     }
   },
-]
+];
 
 const Deals: React.FC = () => {
+  const [viewMode, setViewMode] = useState<'kanban' | 'list'>('kanban');
+
   const {
     handleFilterApply,
     handleDealSearch,
@@ -32,16 +38,57 @@ const Deals: React.FC = () => {
     setPipelineLoading,
   } = useDeals();
 
+  const {
+    data: dealsListData,
+    isLoading: isDealsListLoading,
+  } = useDealsListApi({
+    pipelineId: filters.pipeline[0]?.value,
+    search: filters.search || undefined,
+    take: 50,
+  });
+
   return (
     <Container className="w-full h-full pb-8">
       {/* Page Title & Context */}
-      <div className="mb-6">
-        <h1 className="text-2xl sm:text-3xl font-[475] tracking-tight text-spruce-900 leading-tight">
-          Pipeline <span className="text-[#863d1c]">Stages</span> & Deal Velocity
-        </h1>
-        <p className="text-xs sm:text-sm font-[475] text-spruce-mist mt-1">
-          Drag cards across stages to advance deals through your revenue lifecycle.
-        </p>
+      <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-[475] tracking-tight text-spruce-900 leading-tight">
+            Pipeline <span className="text-[#863d1c]">Stages</span> & Deal Velocity
+          </h1>
+          <p className="text-xs sm:text-sm font-[475] text-spruce-mist mt-1">
+            Drag cards across stages to advance deals through your revenue lifecycle.
+          </p>
+        </div>
+
+        {/* View Toggle */}
+        <div className="flex items-center bg-pure-white border border-charcoal-100 p-0.5 rounded-[2px] shadow-xs">
+          <Button
+            variant={viewMode === 'kanban' ? 'outline' : 'ghost'}
+            size="sm"
+            onClick={() => setViewMode('kanban')}
+            className={`h-7 px-2.5 text-xs rounded-[2px] font-medium transition-colors ${
+              viewMode === 'kanban'
+                ? 'bg-charcoal-mist text-spruce-900 border-charcoal-200'
+                : 'text-spruce-mist hover:text-spruce-900 border-transparent'
+            }`}
+          >
+            <LayoutGrid className="size-3.5 mr-1" />
+            Kanban Board
+          </Button>
+          <Button
+            variant={viewMode === 'list' ? 'outline' : 'ghost'}
+            size="sm"
+            onClick={() => setViewMode('list')}
+            className={`h-7 px-2.5 text-xs rounded-[2px] font-medium transition-colors ${
+              viewMode === 'list'
+                ? 'bg-charcoal-mist text-spruce-900 border-charcoal-200'
+                : 'text-spruce-mist hover:text-spruce-900 border-transparent'
+            }`}
+          >
+            <List className="size-3.5 mr-1" />
+            List Table
+          </Button>
+        </div>
       </div>
 
       {/* Toolbar Controls */}
@@ -73,17 +120,24 @@ const Deals: React.FC = () => {
         </div>
       </div>
 
-      {/* Board Stage Area */}
-      {pipelineLoading ? (
-        <div className="w-full h-96 flex justify-center items-center bg-pure-white border border-charcoal-100 rounded-[2px]">
-          <Spinner />
-        </div>
+      {/* Content Area */}
+      {viewMode === 'kanban' ? (
+        pipelineLoading ? (
+          <div className="w-full h-96 flex justify-center items-center bg-pure-white border border-charcoal-100 rounded-[2px]">
+            <Spinner />
+          </div>
+        ) : (
+          <div className="h-[calc(100vh-250px)] min-h-[500px] overflow-hidden flex flex-1 flex-grow">
+            {filters.pipeline[0]?.stages && (
+              <KanbanBoard pipeline={filters.pipeline[0]} />
+            )}
+          </div>
+        )
       ) : (
-        <div className="h-[calc(100vh-250px)] min-h-[500px] overflow-hidden flex flex-1 flex-grow">
-          {filters.pipeline[0]?.stages && (
-            <KanbanBoard pipeline={filters.pipeline[0]} />
-          )}
-        </div>
+        <DealListTable
+          deals={dealsListData?.data || []}
+          isLoading={isDealsListLoading}
+        />
       )}
     </Container>
   );

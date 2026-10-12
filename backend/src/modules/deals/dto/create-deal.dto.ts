@@ -64,9 +64,25 @@ export class CreateDealDto {
 
   // Technical / Contract
 
+  @IsInt()
+  @IsOptional()
+  probability?: number;
+
+  @IsNumber()
+  @IsOptional()
+  expectedDealValue?: number;
+
   @IsString()
   @IsOptional()
   closedLostReason?: string;
+
+  @IsString()
+  @IsOptional()
+  closedLostNotes?: string;
+
+  @IsArray()
+  @IsOptional()
+  items?: any[];
 
   @IsArray()
   @IsInt({ each: true })

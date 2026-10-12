@@ -17,6 +17,7 @@ import { UpdateDealDto } from './dto/update-deal.dto';
 import { UpdateDealResponseDto } from './dto/update-deal.response.dto';
 import { KanbanDealDto } from './dto/kanban-deal.dto';
 import { KanbanDealResponseDto } from './dto/kanban-deal.response.dto';
+import { ListDealsDto } from './dto/list-deals.dto';
 import { DealResponseDto } from './dto/deal.response.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { plainToInstance } from 'class-transformer';
@@ -61,6 +62,11 @@ export class DealController {
   async findKanban(@Query() params: KanbanDealDto) {
     const kanbanResponse = await this.dealService.findKanban(params);
     return plainToInstance(KanbanDealResponseDto, kanbanResponse);
+  }
+
+  @Get()
+  async findAll(@Query() params: ListDealsDto) {
+    return this.dealService.findAll(params);
   }
 
   @Get(':id')

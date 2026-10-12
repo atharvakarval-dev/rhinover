@@ -26,7 +26,14 @@ import {
   DealSearchResponseType,
   UpdateDealContactRoleRequestType,
   UpdateDealContactRoleResponseType,
+  ListDealsRequestType,
+  ListDealsResponseType,
 } from "@/services/deals/ideals-service";
+
+export const fetchDealsListService = (
+  parameter?: ListDealsRequestType,
+): Promise<ListDealsResponseType> =>
+  handleRequest("get", apiEndpoints.deals, parameter);
 
 export const dealCreateService = (
   body: DealsCreateRequestType,

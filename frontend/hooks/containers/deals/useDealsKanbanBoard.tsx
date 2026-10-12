@@ -8,8 +8,14 @@ import { StageDealsResponseType } from "@/services/deals/ideals-service";
 
 export const useDealsKanbanBoard = (props: DealsKanbanBoardProps) => {
   const [kanbanStageDeals, setStageDeals] = useState(props.pipeline.stages);
+  const [pendingLostMove, setPendingLostMove] = useState<{
+    dealId: number;
+    toStageId: number;
+    fromStageId: number;
+    dealName?: string;
+  } | null>(null);
 
-  const { mutate: handleDealUpdate } = useDealUpdateApi({
+  const { mutate: handleDealUpdate, isPending: isUpdatingDeal } = useDealUpdateApi({
     enableStageDealsReload: true,
   });
 
@@ -35,6 +41,29 @@ export const useDealsKanbanBoard = (props: DealsKanbanBoardProps) => {
     const toStageId = parseInt(result.destination.droppableId);
     const fromStageId = parseInt(result.source.droppableId);
 
+    const targetStage = props.pipeline.stages.find((s) => s.id === toStageId);
+    const isLostStage = targetStage?.name?.toLowerCase().includes("lost") || false;
+
+    // Find deal name
+    let foundDeal: any = null;
+    kanbanStageDeals.forEach((stage) => {
+      if (stage.id === fromStageId) {
+        foundDeal = stage.deals?.find((dl) => dl.id === dealId);
+      }
+    });
+
+    if (isLostStage) {
+      // Intercept and prompt for lost reason
+      setPendingLostMove({
+        dealId,
+        toStageId,
+        fromStageId,
+        dealName: foundDeal?.name,
+      });
+      return;
+    }
+
+    // Normal stage transition
     setStageDeals((prevStages) => {
       let dealObj: any = null;
       prevStages.forEach((stage) => {
@@ -62,9 +91,54 @@ export const useDealsKanbanBoard = (props: DealsKanbanBoardProps) => {
 
     handleDealUpdate({
       id: dealId,
-      stageId: parseInt(result.destination.droppableId),
-      fromStageId: parseInt(result.source.droppableId),
+      stageId: toStageId,
+      fromStageId,
     });
+  };
+
+  const handleConfirmLost = ({
+    closedLostReason,
+    closedLostNotes,
+  }: {
+    closedLostReason: string;
+    closedLostNotes?: string;
+  }) => {
+    if (!pendingLostMove) return;
+    const { dealId, toStageId, fromStageId } = pendingLostMove;
+
+    setStageDeals((prevStages) => {
+      let dealObj: any = null;
+      prevStages.forEach((stage) => {
+        if (stage.id === fromStageId) {
+          dealObj = stage.deals.find((dl) => dl.id === dealId);
+        }
+      });
+
+      return prevStages.map((stage) => {
+        const newStage = { ...stage };
+        if (stage.id === toStageId) {
+          newStage.deals = [dealObj, ...stage.deals];
+        }
+        if (stage.id === fromStageId) {
+          newStage.deals = stage.deals.filter((dl) => dl.id !== dealId);
+        }
+        return newStage;
+      });
+    });
+
+    handleDealUpdate({
+      id: dealId,
+      stageId: toStageId,
+      fromStageId,
+      closedLostReason,
+      closedLostNotes,
+    });
+
+    setPendingLostMove(null);
+  };
+
+  const handleCancelLost = () => {
+    setPendingLostMove(null);
   };
 
   const setKanbanStageDeals = (
@@ -81,5 +155,13 @@ export const useDealsKanbanBoard = (props: DealsKanbanBoardProps) => {
     });
   };
 
-  return { handleDragEnd, kanbanStageDeals, setKanbanStageDeals };
+  return {
+    handleDragEnd,
+    kanbanStageDeals,
+    setKanbanStageDeals,
+    pendingLostMove,
+    handleConfirmLost,
+    handleCancelLost,
+    isUpdatingDeal,
+  };
 };

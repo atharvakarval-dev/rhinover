@@ -1,4 +1,4 @@
-﻿import { Response } from "@/config/http-api/http-api.d";
+import { Response } from "@/config/http-api/http-api.d";
 
 export interface FilterType {
   query?: string;
@@ -30,19 +30,59 @@ interface DealCompany {
   name: string;
 }
 
+export interface DealItemType {
+  id?: number;
+  dealId?: number;
+  name: string;
+  description?: string;
+  quantity: number;
+  unitPrice: number;
+  discountPercentage?: number;
+  taxPercentage?: number;
+  amount?: number;
+}
+
 export interface DealType {
   id: number;
   name: string;
   currency: string;
   amount: number;
+  probability?: number;
+  expectedDealValue?: number;
   priority?: "high" | "medium" | "low";
   closeDate: Date;
+  stageId?: number;
+  pipelineId?: number;
+  stage?: { id: number; name: string };
+  pipeline?: { id: number; name: string };
+  closedLostReason?: string;
+  closedLostNotes?: string;
   owner?: DealOwner;
   companies?: DealCompany[];
-  contacts?: DealCompany[];
+  contacts?: DealContact[];
+  dealItems?: DealItemType[];
+  items?: DealItemType[];
   createdAt: Date;
   updatedAt: Date;
 }
+
+export interface ListDealsRequestType {
+  search?: string;
+  pipelineId?: number;
+  stageId?: number;
+  ownerId?: number;
+  priority?: string;
+  type?: string;
+  skip?: number;
+  take?: number;
+}
+
+export type ListDealsResponseType = Response<{
+  data: DealType[];
+  total: number;
+  skip: number;
+  take: number;
+}>;
 
 export interface StageDealsResponseType {
   deals: DealType[];
@@ -66,11 +106,16 @@ export interface DealsCreateRequestType {
   ownerId: number;
   currency?: string;
   amount?: number;
+  probability?: number;
+  expectedDealValue?: number;
   closeDate?: string;
   type?: string;
   priority?: string;
   companyIds?: number[];
   contactIds?: number[];
+  closedLostReason?: string;
+  closedLostNotes?: string;
+  items?: DealItemType[];
 }
 
 export type DealsCreateResponseType = Response<Record<string, unknown>>;
@@ -83,6 +128,8 @@ export interface DealsUpdateRequestType {
   ownerId?: number;
   currency?: string;
   amount?: number;
+  probability?: number;
+  expectedDealValue?: number;
   closeDate?: string;
   type?: string;
   priority?: string | null;
@@ -103,6 +150,8 @@ export interface DealsUpdateRequestType {
   proposalDate?: string;
   contractDate?: string;
   closedLostReason?: string;
+  closedLostNotes?: string;
+  items?: DealItemType[];
 }
 
 export type DealsUpdateResponseType = Response<Record<string, unknown>>;
@@ -128,6 +177,8 @@ export type DealDetailResponseType = Response<{
   };
   currency: string;
   amount: number;
+  probability?: number;
+  expectedDealValue?: number;
   closeDate: Date;
   type: string;
   priority: "high" | "medium" | "low";
@@ -148,7 +199,10 @@ export type DealDetailResponseType = Response<{
   engagementType: string;
   proposalDate: string;
   contractDate: string;
-  closedLostReason: string;
+  closedLostReason?: string;
+  closedLostNotes?: string;
+  dealItems?: DealItemType[];
+  items?: DealItemType[];
   companies: {
     id: number;
     name: string;
