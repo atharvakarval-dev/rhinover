@@ -11,6 +11,7 @@ import {
   ListTodo,
   Sparkles,
   UserCog,
+  UserCheck,
 } from "lucide-react"
 
 import { NavMain, type NavSection } from "@/components/side-panel/nav-main"
@@ -49,6 +50,11 @@ const navSections: NavSection[] = [
   {
     label: "CRM Records",
     items: [
+      {
+        title: "Leads",
+        url: ROUTES.LEADS.url,
+        icon: UserCheck,
+      },
       {
         title: "Companies",
         url: ROUTES.COMPANIES.url,

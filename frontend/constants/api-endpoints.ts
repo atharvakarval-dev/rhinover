@@ -13,6 +13,8 @@ export const apiEndpoints = {
   userOrganisations: '/organizations/me',
   deals: '/deals',
   dealSearch: '/deals/search',
+  leads: '/leads',
+  leadsKanban: '/leads/kanban',
   pipelines: '/pipelines',
   pipelinesSearch: '/pipelines/search',
   companies: '/companies',

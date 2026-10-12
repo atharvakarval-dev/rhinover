@@ -29,6 +29,7 @@ import { CustomPropertyModule } from './modules/custom-properties/custom-propert
 import { SearchModule } from './modules/search/search.module';
 import { EnquiryModule } from './modules/enquiries/enquiry.module';
 import { NurtureModule } from './modules/nurtures/nurture.module';
+import { LeadModule } from './modules/leads/lead.module';
 
 @Module({
   imports: [
@@ -63,6 +64,7 @@ import { NurtureModule } from './modules/nurtures/nurture.module';
     SearchModule,
     EnquiryModule,
     NurtureModule,
+    LeadModule,
   ],
   controllers: [AppController],
   providers: [AppService, BaseEntitySubscriber],

@@ -41,6 +41,20 @@ export const ROUTES = {
             public: true,
         },
     },
+    LEADS: {
+        url: '/leads',
+        breadcrumbLabel: 'Leads',
+        access: {
+            public: true,
+        },
+    },
+    LEAD_DETAIL: {
+        url: (id: string) => `/leads/${id}`,
+        breadcrumbLabel: 'Lead Detail',
+        access: {
+            public: true,
+        },
+    },
     DEALS: {
         url: '/deals',
         breadcrumbLabel: 'Deals',

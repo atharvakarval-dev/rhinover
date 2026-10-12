@@ -1,0 +1,499 @@
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { DataSource, Repository } from 'typeorm';
+import { ClsService } from 'nestjs-cls';
+import { Lead } from './entities/lead.entity';
+import { CreateLeadDto } from './dto/create-lead.dto';
+import { UpdateLeadDto } from './dto/update-lead.dto';
+import { SearchLeadDto } from './dto/search-lead.dto';
+import { ConvertToDealDto } from './dto/convert-to-deal.dto';
+import { LeadStatus, LeadTemperature } from './enums/lead-status.enum';
+import { Auth } from '../../common/enums/auth.enum';
+import { CurrentUserContext } from '../../common/interfaces/current-user-context.interface';
+import { Deal } from '../deals/entities/deal.entity';
+import { Contact } from '../contacts/entities/contact.entity';
+import { Company } from '../companies/entities/company.entity';
+import { Pipeline } from '../pipelines/entities/pipeline.entity';
+import { Stage } from '../pipelines/entities/stage.entity';
+import { ActivityService } from '../activites/activity.service';
+import { ActionType as ActivityActionType } from '../activites/enums/action-type.enum';
+import { TrackableType as ActivityTrackableType } from '../activites/enums/trackable-type.enum';
+
+@Injectable()
+export class LeadService {
+  constructor(
+    private readonly cls: ClsService,
+    @InjectRepository(Lead)
+    private readonly leadRepository: Repository<Lead>,
+    @InjectRepository(Deal)
+    private readonly dealRepository: Repository<Deal>,
+    @InjectRepository(Contact)
+    private readonly contactRepository: Repository<Contact>,
+    @InjectRepository(Company)
+    private readonly companyRepository: Repository<Company>,
+    @InjectRepository(Pipeline)
+    private readonly pipelineRepository: Repository<Pipeline>,
+    @InjectRepository(Stage)
+    private readonly stageRepository: Repository<Stage>,
+    private readonly activityService: ActivityService,
+    private readonly dataSource: DataSource,
+  ) {}
+
+  private resolveLeadName(
+    firstName?: string,
+    lastName?: string,
+    companyName?: string,
+    email?: string,
+  ): string {
+    const parts = [firstName, lastName].filter(Boolean).map((s) => s?.trim());
+    if (parts.length > 0) {
+      return parts.join(' ');
+    }
+    if (companyName?.trim()) {
+      return companyName.trim();
+    }
+    if (email?.trim()) {
+      return email.trim().split('@')[0];
+    }
+    return 'Unnamed Lead';
+  }
+
+  async create(createLeadDto: CreateLeadDto): Promise<Lead> {
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const { customValues: _customValues, ...leadData } = createLeadDto;
+
+    const leadName =
+      leadData.leadName ||
+      this.resolveLeadName(
+        leadData.firstName,
+        leadData.lastName,
+        leadData.companyName,
+        leadData.email,
+      );
+
+    return await this.dataSource.transaction(async (manager) => {
+      const lead = manager.create(Lead, {
+        ...leadData,
+        leadName,
+        organizationId: currentUser.organizationId,
+        ownerId: leadData.ownerId ?? currentUser.id,
+        status: leadData.status || LeadStatus.NEW,
+        leadTemperature: leadData.leadTemperature || LeadTemperature.WARM,
+      });
+
+      const saved = await manager.save(lead);
+
+      await this.activityService.create(
+        {
+          organizationId: currentUser.organizationId,
+          trackableId: saved.id,
+          trackableType: ActivityTrackableType.LEAD,
+          action: ActivityActionType.CREATE,
+          parameters: { leadName: saved.leadName },
+          ownerId: currentUser.id,
+        },
+        manager,
+      );
+
+      return saved;
+    });
+  }
+
+  async findAll(query: SearchLeadDto) {
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const qb = this.leadRepository
+      .createQueryBuilder('lead')
+      .leftJoinAndSelect('lead.owner', 'owner')
+      .leftJoinAndSelect('lead.convertedDeal', 'convertedDeal')
+      .where('lead.organizationId = :organizationId', {
+        organizationId: currentUser.organizationId,
+      })
+      .andWhere('lead.deletedAt IS NULL');
+
+    if (query.converted !== undefined && query.converted !== '') {
+      const isConverted =
+        query.converted === true ||
+        query.converted === 'true' ||
+        query.converted === '1';
+      qb.andWhere('lead.converted = :converted', { converted: isConverted });
+    }
+
+    if (query.status) {
+      qb.andWhere('lead.status = :status', { status: query.status });
+    }
+
+    if (query.temperature) {
+      qb.andWhere('lead.leadTemperature = :temperature', {
+        temperature: query.temperature,
+      });
+    }
+
+    if (query.source) {
+      qb.andWhere('lead.source = :source', { source: query.source });
+    }
+
+    if (query.ownerId) {
+      qb.andWhere('lead.ownerId = :ownerId', { ownerId: query.ownerId });
+    }
+
+    if (query.search?.trim()) {
+      const term = `%${query.search.trim()}%`;
+      qb.andWhere(
+        '(lead.leadName ILIKE :term OR lead.firstName ILIKE :term OR lead.lastName ILIKE :term OR lead.email ILIKE :term OR lead.companyName ILIKE :term OR lead.phone ILIKE :term)',
+        { term },
+      );
+    }
+
+    qb.orderBy('lead.createdAt', 'DESC')
+      .skip(query.skip || 0)
+      .take(query.take || 20);
+
+    const [data, total] = await qb.getManyAndCount();
+
+    return {
+      data,
+      total,
+      skip: query.skip || 0,
+      take: query.take || 20,
+    };
+  }
+
+  async findOne(id: number): Promise<Lead> {
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const lead = await this.leadRepository.findOne({
+      where: { id, organizationId: currentUser.organizationId },
+      relations: [
+        'owner',
+        'convertedDeal',
+        'convertedContact',
+        'convertedCompany',
+      ],
+    });
+
+    if (!lead) {
+      throw new NotFoundException(`Lead with id ${id} not found`);
+    }
+
+    return lead;
+  }
+
+  async getKanban() {
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const leads = await this.leadRepository.find({
+      where: {
+        organizationId: currentUser.organizationId,
+        converted: false,
+      },
+      relations: ['owner'],
+      order: { createdAt: 'DESC' },
+    });
+
+    const columns: Record<LeadStatus, Lead[]> = {
+      [LeadStatus.NEW]: [],
+      [LeadStatus.CONTACTED]: [],
+      [LeadStatus.IN_PROGRESS]: [],
+      [LeadStatus.QUALIFIED]: [],
+      [LeadStatus.UNQUALIFIED]: [],
+      [LeadStatus.LOST]: [],
+    };
+
+    for (const lead of leads) {
+      if (columns[lead.status]) {
+        columns[lead.status].push(lead);
+      } else {
+        columns[LeadStatus.NEW].push(lead);
+      }
+    }
+
+    return Object.entries(columns).map(([status, items]) => ({
+      status,
+      count: items.length,
+      items,
+    }));
+  }
+
+  async update(id: number, updateLeadDto: UpdateLeadDto): Promise<Lead> {
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const lead = await this.leadRepository.findOne({
+      where: { id, organizationId: currentUser.organizationId },
+    });
+
+    if (!lead) {
+      throw new NotFoundException(`Lead with id ${id} not found`);
+    }
+
+    const { customValues: _customValues, ...leadData } = updateLeadDto;
+
+    return await this.dataSource.transaction(async (manager) => {
+      const oldStatus = lead.status;
+      const oldOwnerId = lead.ownerId;
+
+      Object.assign(lead, leadData);
+
+      if (leadData.firstName || leadData.lastName || leadData.companyName) {
+        lead.leadName =
+          leadData.leadName ||
+          this.resolveLeadName(
+            lead.firstName,
+            lead.lastName,
+            lead.companyName,
+            lead.email,
+          );
+      }
+
+      const updated = await manager.save(lead);
+
+      if (leadData.status && leadData.status !== oldStatus) {
+        await this.activityService.create(
+          {
+            organizationId: currentUser.organizationId,
+            trackableId: updated.id,
+            trackableType: ActivityTrackableType.LEAD,
+            action: ActivityActionType.UPDATE,
+            parameters: {
+              field: 'status',
+              from: oldStatus,
+              to: leadData.status,
+            },
+            ownerId: currentUser.id,
+          },
+          manager,
+        );
+      }
+
+      if (leadData.ownerId && leadData.ownerId !== oldOwnerId) {
+        await this.activityService.create(
+          {
+            organizationId: currentUser.organizationId,
+            trackableId: updated.id,
+            trackableType: ActivityTrackableType.LEAD,
+            action: ActivityActionType.ASSIGN,
+            parameters: { ownerId: leadData.ownerId },
+            ownerId: currentUser.id,
+          },
+          manager,
+        );
+      }
+
+      return updated;
+    });
+  }
+
+  async archive(id: number): Promise<{ success: boolean }> {
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const lead = await this.leadRepository.findOne({
+      where: { id, organizationId: currentUser.organizationId },
+    });
+
+    if (!lead) {
+      throw new NotFoundException(`Lead with id ${id} not found`);
+    }
+
+    lead.deletedAt = new Date();
+    await this.leadRepository.save(lead);
+
+    await this.activityService.create({
+      organizationId: currentUser.organizationId,
+      trackableId: lead.id,
+      trackableType: ActivityTrackableType.LEAD,
+      action: ActivityActionType.DELETE,
+      parameters: { leadName: lead.leadName },
+      ownerId: currentUser.id,
+    });
+
+    return { success: true };
+  }
+
+  async convertToDeal(id: number, dto: ConvertToDealDto) {
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const lead = await this.leadRepository.findOne({
+      where: { id, organizationId: currentUser.organizationId },
+    });
+
+    if (!lead) {
+      throw new NotFoundException(`Lead with id ${id} not found`);
+    }
+
+    if (lead.converted) {
+      throw new ConflictException(
+        `Lead ${lead.leadName} has already been converted to Deal #${lead.convertedDealId}`,
+      );
+    }
+
+    // Verify pipeline and stage
+    const pipeline = await this.pipelineRepository.findOne({
+      where: { id: dto.pipelineId, organizationId: currentUser.organizationId },
+    });
+    if (!pipeline) {
+      throw new BadRequestException(`Pipeline #${dto.pipelineId} not found`);
+    }
+
+    const stage = await this.stageRepository.findOne({
+      where: { id: dto.stageId, pipelineId: dto.pipelineId },
+    });
+    if (!stage) {
+      throw new BadRequestException(
+        `Stage #${dto.stageId} does not belong to Pipeline #${dto.pipelineId}`,
+      );
+    }
+
+    return await this.dataSource.transaction(async (manager) => {
+      // 1. Resolve or Create Company
+      let company: Company | null = null;
+      if (dto.existingCompanyId) {
+        company = await manager.findOne(Company, {
+          where: {
+            id: dto.existingCompanyId,
+            organizationId: currentUser.organizationId,
+          },
+        });
+        if (!company) {
+          throw new BadRequestException(
+            `Company #${dto.existingCompanyId} not found`,
+          );
+        }
+      } else if (
+        dto.createCompany !== false &&
+        (dto.companyName || lead.companyName)
+      ) {
+        const companyName = (dto.companyName || lead.companyName)!.trim();
+        const domain = lead.website
+          ? lead.website.replace(/^https?:\/\//i, '').split('/')[0]
+          : `${companyName.toLowerCase().replace(/[^a-z0-9]/g, '')}.com`;
+
+        // Check if company exists by domain or name
+        company = await manager.findOne(Company, {
+          where: [
+            { organizationId: currentUser.organizationId, name: companyName },
+            { organizationId: currentUser.organizationId, domain },
+          ],
+        });
+
+        if (!company) {
+          company = manager.create(Company, {
+            name: companyName,
+            domain,
+            industry: lead.industry || undefined,
+            organizationId: currentUser.organizationId,
+            ownerId: dto.ownerId || lead.ownerId || currentUser.id,
+          });
+          company = await manager.save(company);
+        }
+      }
+
+      // 2. Resolve or Create Contact
+      let contact: Contact | null = null;
+      if (dto.existingContactId) {
+        contact = await manager.findOne(Contact, {
+          where: {
+            id: dto.existingContactId,
+            organizationId: currentUser.organizationId,
+          },
+        });
+        if (!contact) {
+          throw new BadRequestException(
+            `Contact #${dto.existingContactId} not found`,
+          );
+        }
+      } else if (
+        dto.createContact !== false &&
+        (lead.email || lead.firstName || lead.lastName)
+      ) {
+        const email = lead.email?.trim();
+        if (email) {
+          contact = await manager.findOne(Contact, {
+            where: { email, organizationId: currentUser.organizationId },
+          });
+        }
+
+        if (!contact) {
+          contact = manager.create(Contact, {
+            firstName: lead.firstName || lead.leadName || 'Contact',
+            lastName: lead.lastName || undefined,
+            email: lead.email || `${Date.now()}@placeholder.rhinover.com`,
+            contactNumber: lead.phone || undefined,
+            jobTitle: lead.jobTitle || undefined,
+            companyId: company?.id || undefined,
+            companyName: company?.name || lead.companyName || undefined,
+            organizationId: currentUser.organizationId,
+            ownerId: dto.ownerId || lead.ownerId || currentUser.id,
+            originalSource: lead.source || undefined,
+          });
+          contact = await manager.save(contact);
+        }
+      }
+
+      // 3. Create Deal
+      const dealName =
+        dto.dealName?.trim() ||
+        (company ? `${company.name} - Deal` : `${lead.leadName} - Deal`);
+
+      const deal = manager.create(Deal, {
+        name: dealName,
+        organizationId: currentUser.organizationId,
+        pipelineId: dto.pipelineId,
+        stageId: dto.stageId,
+        ownerId: dto.ownerId || lead.ownerId || currentUser.id,
+        amount: dto.amount ?? 0,
+        currency: dto.currency || 'USD',
+        closeDate: dto.closeDate ? new Date(dto.closeDate) : undefined,
+        dealCompanies: company ? [{ companyId: company.id }] : [],
+        dealContacts: contact ? [{ contactId: contact.id }] : [],
+      });
+
+      const savedDeal = await manager.save(deal);
+
+      // 4. Mark Lead as Converted
+      lead.converted = true;
+      lead.status = LeadStatus.QUALIFIED;
+      lead.convertedDealId = savedDeal.id;
+      lead.convertedContactId = contact?.id || null;
+      lead.convertedCompanyId = company?.id || null;
+      lead.convertedAt = new Date();
+      await manager.save(lead);
+
+      // 5. Activity Log
+      await this.activityService.create(
+        {
+          organizationId: currentUser.organizationId,
+          trackableId: savedDeal.id,
+          trackableType: ActivityTrackableType.DEAL,
+          action: ActivityActionType.CREATE,
+          parameters: {
+            convertedFromLeadId: lead.id,
+            leadName: lead.leadName,
+          },
+          ownerId: currentUser.id,
+        },
+        manager,
+      );
+
+      await this.activityService.create(
+        {
+          organizationId: currentUser.organizationId,
+          trackableId: lead.id,
+          trackableType: ActivityTrackableType.LEAD,
+          action: ActivityActionType.UPDATE,
+          parameters: {
+            convertedToDealId: savedDeal.id,
+            dealName: savedDeal.name,
+          },
+          ownerId: currentUser.id,
+        },
+        manager,
+      );
+
+      return {
+        lead,
+        deal: savedDeal,
+        contact,
+        company,
+      };
+    });
+  }
+}
