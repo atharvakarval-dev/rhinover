@@ -8,10 +8,11 @@ import Link from "next/link";
 import { Button } from "./ui/button";
 
 const navItems = [
-  { label: "Product", href: "#product" },
-  { label: "Solutions", href: "#solutions" },
-  { label: "How it works", href: "#how-it-works" },
-  { label: "FAQs", href: "#faqs" },
+  { label: "Product", href: "/#product" },
+  { label: "Custom CRM", href: "/custom-crm" },
+  { label: "Solutions", href: "/solutions/recruitment-crm" },
+  { label: "About", href: "/about" },
+  { label: "FAQs", href: "/#faqs" },
 ];
 
 export const Navbar = () => {
@@ -26,7 +27,15 @@ export const Navbar = () => {
         </Link>
 
         <div className="hidden items-center gap-8 md:flex">
-          {navItems.map((item) => <a key={item.label} href={item.href} className="text-[13px] font-medium text-[#42584a] transition-colors hover:text-[#032125]">{item.label}</a>)}
+          {navItems.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              className="text-[13px] font-medium text-[#42584a] transition-colors hover:text-[#032125]"
+            >
+              {item.label}
+            </Link>
+          ))}
         </div>
 
         <div className="hidden items-center gap-5 md:flex">
@@ -41,7 +50,16 @@ export const Navbar = () => {
 
       <AnimatePresence>
         {mobileMenuOpen && <motion.div initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} className="absolute left-0 right-0 top-full flex flex-col gap-1 border-b border-[#e5ebe4] bg-[#fffcf6] px-5 py-4 shadow-lg md:hidden">
-          {navItems.map((item) => <a key={item.label} href={item.href} className="border-b border-[#edf0ea] py-3 text-sm font-medium text-[#25483d]" onClick={() => setMobileMenuOpen(false)}>{item.label}</a>)}
+          {navItems.map((item) => (
+            <Link
+              key={item.label}
+              href={item.href}
+              className="border-b border-[#edf0ea] py-3 text-sm font-medium text-[#25483d]"
+              onClick={() => setMobileMenuOpen(false)}
+            >
+              {item.label}
+            </Link>
+          ))}
           <div className="mt-3 grid grid-cols-2 gap-3">
             <Button variant="outline" className="h-11 rounded-full border-[#b9c9bc] text-[#25483d]" onClick={() => { window.location.href = "/login"; setMobileMenuOpen(false); }}>Sign in</Button>
             <Button className="h-11 rounded-full bg-[#123e34] text-white" onClick={() => { window.location.href = "/register"; setMobileMenuOpen(false); }}>Start free</Button>
@@ -54,7 +72,7 @@ export const Navbar = () => {
 
 export const Footer = () => (
   <footer className="bg-[#00191c] px-5 pb-8 pt-16 text-white sm:px-8 lg:px-12">
-    <div className="mx-auto grid max-w-[1200px] gap-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr]">
+    <div className="mx-auto grid max-w-[1200px] gap-10 sm:grid-cols-2 lg:grid-cols-4">
       <div>
         <Link href="/" className="mb-4 inline-flex items-center gap-2">
           <Image src="/logos/logo-3.png" alt="" width={48} height={22} className="h-[22px] w-12 object-contain" />
@@ -63,15 +81,28 @@ export const Footer = () => (
         <p className="max-w-sm text-sm leading-6 text-[#a1c2c6]">Keep the details close. Make the next step clear.</p>
       </div>
       <div>
-        <h2 className="mb-4 text-sm font-semibold">Explore</h2>
+        <h2 className="mb-4 text-sm font-semibold">Product & Solutions</h2>
         <div className="flex flex-col items-start gap-3 text-sm text-[#a1c2c6]">
-          <a href="#product" className="hover:text-white">Product</a><a href="#solutions" className="hover:text-white">Solutions</a><a href="#how-it-works" className="hover:text-white">How it works</a><a href="#faqs" className="hover:text-white">FAQs</a>
+          <Link href="/custom-crm" className="hover:text-white">Custom CRM</Link>
+          <Link href="/solutions/recruitment-crm" className="hover:text-white">Recruitment CRM</Link>
+          <Link href="/compare/rhinover-vs-hubspot" className="hover:text-white">Rhinover vs HubSpot</Link>
+          <Link href="/#product" className="hover:text-white">Features</Link>
+        </div>
+      </div>
+      <div>
+        <h2 className="mb-4 text-sm font-semibold">Company</h2>
+        <div className="flex flex-col items-start gap-3 text-sm text-[#a1c2c6]">
+          <Link href="/about" className="hover:text-white">About Rhinover</Link>
+          <Link href="/#how-it-works" className="hover:text-white">How it works</Link>
+          <Link href="/#faqs" className="hover:text-white">FAQs</Link>
         </div>
       </div>
       <div>
         <h2 className="mb-4 text-sm font-semibold">Get started</h2>
         <div className="flex flex-col items-start gap-3 text-sm text-[#a1c2c6]">
-          <Link href="/register" className="hover:text-white">Start with the free CRM</Link><Link href="/onboarding" className="hover:text-white">Build a custom CRM</Link><Link href="/login" className="hover:text-white">Sign in</Link>
+          <Link href="/register" className="hover:text-white">Start with the free CRM</Link>
+          <Link href="/onboarding" className="hover:text-white">Build a custom CRM</Link>
+          <Link href="/login" className="hover:text-white">Sign in</Link>
         </div>
       </div>
     </div>
