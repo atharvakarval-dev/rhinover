@@ -3,7 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import {
   fetchDashboardKpisService,
   fetchDashboardFunnelService,
+  fetchDashboardForecastService,
   fetchDashboardTrendsService,
+  fetchDashboardVelocityService,
+  fetchDashboardLostReasonsService,
+  fetchDashboardSourcesService,
+  fetchDashboardTerritoriesService,
   fetchDashboardInsightsService,
   fetchStaleDealsService,
 } from '@/services/dashboard/dashboard-service';
@@ -23,10 +28,45 @@ export const useDashboardFunnelApi = (query: DashboardAnalyticsQuery) => {
   });
 };
 
+export const useDashboardForecastApi = (query: DashboardAnalyticsQuery) => {
+  return useQuery({
+    queryKey: ['dashboard-forecast', query],
+    queryFn: () => fetchDashboardForecastService(query),
+  });
+};
+
 export const useDashboardTrendsApi = (query: DashboardAnalyticsQuery) => {
   return useQuery({
     queryKey: ['dashboard-trends', query],
     queryFn: () => fetchDashboardTrendsService(query),
+  });
+};
+
+export const useDashboardVelocityApi = (query: DashboardAnalyticsQuery) => {
+  return useQuery({
+    queryKey: ['dashboard-velocity', query],
+    queryFn: () => fetchDashboardVelocityService(query),
+  });
+};
+
+export const useDashboardLostReasonsApi = (query: DashboardAnalyticsQuery) => {
+  return useQuery({
+    queryKey: ['dashboard-lost-reasons', query],
+    queryFn: () => fetchDashboardLostReasonsService(query),
+  });
+};
+
+export const useDashboardSourcesApi = (query: DashboardAnalyticsQuery) => {
+  return useQuery({
+    queryKey: ['dashboard-sources', query],
+    queryFn: () => fetchDashboardSourcesService(query),
+  });
+};
+
+export const useDashboardTerritoriesApi = (query: DashboardAnalyticsQuery) => {
+  return useQuery({
+    queryKey: ['dashboard-territories', query],
+    queryFn: () => fetchDashboardTerritoriesService(query),
   });
 };
 

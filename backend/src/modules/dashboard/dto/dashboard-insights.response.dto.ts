@@ -11,13 +11,25 @@ export class LeaderboardUserDto {
   lastName: string;
 
   @Expose()
+  avatar: string | null;
+
+  @Expose()
   wonDeals: number;
 
   @Expose()
   wonRevenue: number;
 
   @Expose()
+  openPipelineValue: number;
+
+  @Expose()
+  winRate: number;
+
+  @Expose()
   tasksCompleted: number;
+
+  @Expose()
+  callsLogged: number;
 }
 
 export class TopCompanyDto {

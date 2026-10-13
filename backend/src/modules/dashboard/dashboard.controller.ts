@@ -9,7 +9,12 @@ import { StaleDealsResponseDto } from './dto/stale-deals.response.dto';
 import { DashboardAnalyticsQueryDto } from './dto/dashboard-analytics.query.dto';
 import { DashboardKpiResponseDto } from './dto/dashboard-kpi.response.dto';
 import { DashboardFunnelResponseDto } from './dto/dashboard-funnel.response.dto';
+import { DashboardForecastResponseDto } from './dto/dashboard-forecast.response.dto';
 import { DashboardTrendsResponseDto } from './dto/dashboard-trends.response.dto';
+import { DashboardVelocityResponseDto } from './dto/dashboard-velocity.response.dto';
+import { DashboardLostReasonsResponseDto } from './dto/dashboard-lost-reasons.response.dto';
+import { DashboardSourcesResponseDto } from './dto/dashboard-sources.response.dto';
+import { DashboardTerritoriesResponseDto } from './dto/dashboard-territories.response.dto';
 import { DashboardInsightsResponseDto } from './dto/dashboard-insights.response.dto';
 
 @Controller('dashboard')
@@ -50,10 +55,40 @@ export class DashboardController {
     return plainToInstance(DashboardFunnelResponseDto, data);
   }
 
+  @Get('analytics/forecast')
+  async getForecast(@Query() query: DashboardAnalyticsQueryDto) {
+    const data = await this.analyticsService.getForecast(query);
+    return plainToInstance(DashboardForecastResponseDto, data);
+  }
+
   @Get('analytics/trends')
   async getTrends(@Query() query: DashboardAnalyticsQueryDto) {
     const data = await this.analyticsService.getTrends(query);
     return plainToInstance(DashboardTrendsResponseDto, data);
+  }
+
+  @Get('analytics/velocity')
+  async getVelocity(@Query() query: DashboardAnalyticsQueryDto) {
+    const data = await this.analyticsService.getVelocity(query);
+    return plainToInstance(DashboardVelocityResponseDto, data);
+  }
+
+  @Get('analytics/lost-reasons')
+  async getLostReasons(@Query() query: DashboardAnalyticsQueryDto) {
+    const data = await this.analyticsService.getLostReasons(query);
+    return plainToInstance(DashboardLostReasonsResponseDto, data);
+  }
+
+  @Get('analytics/sources')
+  async getSources(@Query() query: DashboardAnalyticsQueryDto) {
+    const data = await this.analyticsService.getSources(query);
+    return plainToInstance(DashboardSourcesResponseDto, data);
+  }
+
+  @Get('analytics/territories')
+  async getTerritories(@Query() query: DashboardAnalyticsQueryDto) {
+    const data = await this.analyticsService.getTerritories(query);
+    return plainToInstance(DashboardTerritoriesResponseDto, data);
   }
 
   @Get('analytics/insights')

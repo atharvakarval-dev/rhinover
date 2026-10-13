@@ -14,7 +14,15 @@ export class KPIDataDto {
 export class DashboardKpiResponseDto {
   @Expose()
   @Type(() => KPIDataDto)
+  totalLeads: KPIDataDto;
+
+  @Expose()
+  @Type(() => KPIDataDto)
   openDeals: KPIDataDto;
+
+  @Expose()
+  @Type(() => KPIDataDto)
+  wonDeals: KPIDataDto;
 
   @Expose()
   @Type(() => KPIDataDto)
@@ -31,6 +39,14 @@ export class DashboardKpiResponseDto {
   @Expose()
   @Type(() => KPIDataDto)
   averageDealSize: KPIDataDto;
+
+  @Expose()
+  @Type(() => KPIDataDto)
+  averageOngoingDealValue: KPIDataDto;
+
+  @Expose()
+  @Type(() => KPIDataDto)
+  averageTimeToCloseLeadDays: KPIDataDto;
 
   @Expose()
   @Type(() => KPIDataDto)

@@ -3,15 +3,29 @@
 import React, { useCallback, useState } from 'react';
 import { Container } from '@/components/common/container';
 import { DashboardAnalyticsQuery } from '@/services/dashboard/idashboard-service';
-import { useDashboardKpisApi, useDashboardFunnelApi, useDashboardTrendsApi, useDashboardInsightsApi } from '@/hooks/http-api/dashboard/useDashboardAnalyticsApi';
+import {
+  useDashboardKpisApi,
+  useDashboardFunnelApi,
+  useDashboardForecastApi,
+  useDashboardTrendsApi,
+  useDashboardVelocityApi,
+  useDashboardLostReasonsApi,
+  useDashboardSourcesApi,
+  useDashboardTerritoriesApi,
+  useDashboardInsightsApi,
+} from '@/hooks/http-api/dashboard/useDashboardAnalyticsApi';
 
-import { DashboardHeader } from './components/dashboard-header';
+import { DashboardHeader, DashboardTab } from './components/dashboard-header';
 import { DashboardKpiRow } from './components/dashboard-kpi-row';
+import { DashboardForecastCard } from './components/dashboard-forecast-card';
+import { DashboardFunnelVelocityCard } from './components/dashboard-funnel-velocity-card';
+import { DashboardWinLossCard } from './components/dashboard-win-loss-card';
 import { DashboardChartsRow } from './components/dashboard-charts-row';
 import { DashboardActionRow } from './components/dashboard-action-row';
 import { DashboardInsightsRow } from './components/dashboard-insights-row';
 
 const Dashboard = () => {
+  const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
   const [filters, setFilters] = useState<DashboardAnalyticsQuery>({
     dateRange: 'THIS_WEEK',
   });
@@ -29,26 +43,198 @@ const Dashboard = () => {
     });
   }, []);
 
-  const { data: kpiData, isLoading: kpiLoading, isError: kpiError } = useDashboardKpisApi(filters);
-  const { data: funnelData, isLoading: funnelLoading, isError: funnelError } = useDashboardFunnelApi(filters);
-  const { data: trendsData, isLoading: trendsLoading, isError: trendsError } = useDashboardTrendsApi(filters);
-  const { data: insightsData, isLoading: insightsLoading, isError: insightsError } = useDashboardInsightsApi(filters);
+  const {
+    data: kpiData,
+    isLoading: kpiLoading,
+    isError: kpiError,
+    refetch: refetchKpis,
+    isFetching: isKpiFetching,
+  } = useDashboardKpisApi(filters);
+
+  const {
+    data: funnelData,
+    isLoading: funnelLoading,
+    isError: funnelError,
+    refetch: refetchFunnel,
+  } = useDashboardFunnelApi(filters);
+
+  const {
+    data: forecastData,
+    isLoading: forecastLoading,
+    isError: forecastError,
+    refetch: refetchForecast,
+  } = useDashboardForecastApi(filters);
+
+  const {
+    data: trendsData,
+    isLoading: trendsLoading,
+    isError: trendsError,
+    refetch: refetchTrends,
+  } = useDashboardTrendsApi(filters);
+
+  const {
+    data: velocityData,
+    isLoading: velocityLoading,
+    isError: velocityError,
+    refetch: refetchVelocity,
+  } = useDashboardVelocityApi(filters);
+
+  const {
+    data: lostReasonsData,
+    isLoading: lostReasonsLoading,
+    isError: lostReasonsError,
+    refetch: refetchLostReasons,
+  } = useDashboardLostReasonsApi(filters);
+
+  const {
+    data: sourcesData,
+    isLoading: sourcesLoading,
+    isError: sourcesError,
+    refetch: refetchSources,
+  } = useDashboardSourcesApi(filters);
+
+  const {
+    data: territoriesData,
+    isLoading: territoriesLoading,
+    isError: territoriesError,
+    refetch: refetchTerritories,
+  } = useDashboardTerritoriesApi(filters);
+
+  const {
+    data: insightsData,
+    isLoading: insightsLoading,
+    isError: insightsError,
+    refetch: refetchInsights,
+  } = useDashboardInsightsApi(filters);
+
+  const handleRefresh = useCallback(() => {
+    refetchKpis();
+    refetchFunnel();
+    refetchForecast();
+    refetchTrends();
+    refetchVelocity();
+    refetchLostReasons();
+    refetchSources();
+    refetchTerritories();
+    refetchInsights();
+  }, [
+    refetchKpis,
+    refetchFunnel,
+    refetchForecast,
+    refetchTrends,
+    refetchVelocity,
+    refetchLostReasons,
+    refetchSources,
+    refetchTerritories,
+    refetchInsights,
+  ]);
 
   return (
-    <Container className="w-full min-h-full h-fit pb-10">
-      <DashboardHeader filters={filters} onFilterChange={handleFilterChange} />
-      
-      <DashboardKpiRow data={kpiData} isLoading={kpiLoading} isError={kpiError} />
-      
-      <DashboardChartsRow 
-        funnelData={funnelData} funnelLoading={funnelLoading} funnelError={funnelError}
-        trendsData={trendsData} trendsLoading={trendsLoading} trendsError={trendsError}
+    <Container className="w-full min-h-full h-fit pb-12">
+      <DashboardHeader
+        filters={filters}
+        onFilterChange={handleFilterChange}
+        onRefresh={handleRefresh}
+        isRefreshing={isKpiFetching}
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        kpiData={kpiData}
       />
       
-      <DashboardActionRow filters={filters} />
-      
-      <DashboardInsightsRow data={insightsData} isLoading={insightsLoading} isError={insightsError} />
-      
+      {/* 1. Primary Executive KPI pulse (Always visible for instant performance context) */}
+      <DashboardKpiRow data={kpiData} isLoading={kpiLoading} isError={kpiError} />
+
+      {/* 2. Dynamic Tabbed Sections */}
+      {activeTab === 'overview' && (
+        <>
+          <DashboardForecastCard
+            data={forecastData}
+            isLoading={forecastLoading}
+            isError={forecastError}
+          />
+          <DashboardFunnelVelocityCard
+            funnelData={funnelData}
+            funnelLoading={funnelLoading}
+            funnelError={funnelError}
+            velocityData={velocityData}
+            velocityLoading={velocityLoading}
+            velocityError={velocityError}
+          />
+          <DashboardChartsRow
+            trendsData={trendsData}
+            trendsLoading={trendsLoading}
+            trendsError={trendsError}
+          />
+          <DashboardWinLossCard
+            lostReasonsData={lostReasonsData}
+            lostReasonsLoading={lostReasonsLoading}
+            lostReasonsError={lostReasonsError}
+            sourcesData={sourcesData}
+            sourcesLoading={sourcesLoading}
+            sourcesError={sourcesError}
+            territoriesData={territoriesData}
+            territoriesLoading={territoriesLoading}
+            territoriesError={territoriesError}
+          />
+          <DashboardInsightsRow
+            data={insightsData}
+            isLoading={insightsLoading}
+            isError={insightsError}
+          />
+          <DashboardActionRow filters={filters} />
+        </>
+      )}
+
+      {activeTab === 'forecast' && (
+        <>
+          <DashboardForecastCard
+            data={forecastData}
+            isLoading={forecastLoading}
+            isError={forecastError}
+          />
+          <DashboardChartsRow
+            trendsData={trendsData}
+            trendsLoading={trendsLoading}
+            trendsError={trendsError}
+          />
+        </>
+      )}
+
+      {activeTab === 'funnel' && (
+        <DashboardFunnelVelocityCard
+          funnelData={funnelData}
+          funnelLoading={funnelLoading}
+          funnelError={funnelError}
+          velocityData={velocityData}
+          velocityLoading={velocityLoading}
+          velocityError={velocityError}
+        />
+      )}
+
+      {activeTab === 'winloss' && (
+        <DashboardWinLossCard
+          lostReasonsData={lostReasonsData}
+          lostReasonsLoading={lostReasonsLoading}
+          lostReasonsError={lostReasonsError}
+          sourcesData={sourcesData}
+          sourcesLoading={sourcesLoading}
+          sourcesError={sourcesError}
+          territoriesData={territoriesData}
+          territoriesLoading={territoriesLoading}
+          territoriesError={territoriesError}
+        />
+      )}
+
+      {activeTab === 'team' && (
+        <>
+          <DashboardInsightsRow
+            data={insightsData}
+            isLoading={insightsLoading}
+            isError={insightsError}
+          />
+          <DashboardActionRow filters={filters} />
+        </>
+      )}
     </Container>
   );
 };
