@@ -51,6 +51,6 @@ export const unfollowActivityService = (
 ): Promise<ActivityFollowResponse> =>
   handleRequest<ActivityFollowResponse, ActivityFollowRequest>(
     "delete",
-    `${apiEndpoints.activities}/follows`,
+    `${apiEndpoints.activities}/follows?trackableType=${encodeURIComponent(params.trackableType)}&trackableId=${encodeURIComponent(params.trackableId)}`,
     params,
   );

@@ -27,6 +27,7 @@ export const useActivityFollowApi = (params: ActivityFollowRequest) => {
       follow ? followActivityService(params) : unfollowActivityService(params),
     onSuccess: (response) => {
       queryClient.setQueryData(queryKey, response);
+      queryClient.invalidateQueries({ queryKey });
     },
   });
 

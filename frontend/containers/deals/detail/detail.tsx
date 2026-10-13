@@ -119,9 +119,11 @@ const DealsDetail = () => {
   const queryClient = useQueryClient();
   const { mutate: archiveDeal, isPending: isArchiving } = useDealArchiveApi();
   const { mutate: updateDeal, isPending: isUpdatingDeal } = useDealUpdateApi();
+  const dealId = Number(params?.id);
+  const validDealId = !isNaN(dealId) && dealId > 0 ? dealId : 0;
   const follow = useActivityFollowApi({
     trackableType: 'Deal',
-    trackableId: Number(params.id),
+    trackableId: validDealId,
   });
   const [isNurtureModalOpen, setIsNurtureModalOpen] = useState(false);
   const [isLostModalOpen, setIsLostModalOpen] = useState(false);
@@ -1000,12 +1002,13 @@ const DealsDetail = () => {
                   type="button"
                   size="sm"
                   variant="outline"
-                  onClick={() =>
+                  onClick={() => {
+                    if (!validDealId) return;
                     follow.update.mutate({
                       follow: follow.data?.isFollowing !== true,
-                    })
-                  }
-                  disabled={follow.update.isPending}
+                    });
+                  }}
+                  disabled={follow.update.isPending || !validDealId}
                   className={cn(
                     "h-8 text-xs px-2.5 rounded-[4px] border border-charcoal-200 transition-all font-medium flex items-center gap-1.5 cursor-pointer shadow-xs",
                     follow.data?.isFollowing
