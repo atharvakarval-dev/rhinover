@@ -40,15 +40,15 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
     >
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         {/* Left: Icon Badge + Title + Count Badge + Description */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className="flex items-center gap-3">
           {(Icon || iconNode) && (
             <div className="size-9 rounded-[4px] bg-spruce-900 text-verdant-300 flex items-center justify-center font-bold shrink-0 shadow-xs">
               {Icon ? <Icon className="size-4.5" /> : iconNode}
             </div>
           )}
-          <div className="min-w-0">
+          <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-xl font-bold text-spruce-950 tracking-tight">
+              <h1 className="text-xl font-bold text-spruce-950 tracking-tight whitespace-nowrap">
                 {title}
               </h1>
               {badge !== undefined && badge !== null && (
@@ -58,7 +58,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
               )}
             </div>
             {description && (
-              <p className="text-xs text-spruce-600 mt-0.5 truncate sm:text-clip">
+              <p className="text-xs text-spruce-600 mt-0.5">
                 {description}
               </p>
             )}

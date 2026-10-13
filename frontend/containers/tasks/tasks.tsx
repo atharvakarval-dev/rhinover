@@ -7,6 +7,7 @@ import { Container } from "@/components/common/container";
 import { PageHeader } from "@/components/common/page-header";
 import { DataTable } from "@/components/common/data-table/data-table";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { PAGINATION_DEFAULT } from "@/constants/data-table";
 import { useList } from "@/hooks/common/useList";
 import { useTasksListApi } from "@/hooks/http-api/tasks/useTasksListApi";
@@ -44,20 +45,46 @@ const Tasks = () => {
         description="Track follow-ups, calls, reminders, and cross-team execution items."
         actions={
           <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant={listParams.filter?.mine ? "default" : "outline"}
-              aria-pressed={Boolean(listParams.filter?.mine)}
-              onClick={() =>
-                handleFilterApply({
-                  ...listParams.filter,
-                  mine: !listParams.filter?.mine,
-                })
-              }
-              className="h-8.5 px-3 text-xs font-medium rounded-[4px] border-charcoal-200 text-spruce-700 hover:bg-charcoal-mist shadow-xs cursor-pointer"
-            >
-              {listParams.filter?.mine ? "Assigned to Me" : "All Team Tasks"}
-            </Button>
+            <div className="flex items-center bg-pure-white border border-charcoal-200 p-0.5 rounded-[4px] shadow-xs h-8.5">
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  handleFilterApply({
+                    ...listParams.filter,
+                    mine: true,
+                  })
+                }
+                className={cn(
+                  "h-7.5 px-2.5 text-xs rounded-[3px] font-medium transition-colors cursor-pointer",
+                  listParams.filter?.mine
+                    ? "bg-charcoal-100 text-spruce-950 font-semibold shadow-2xs"
+                    : "text-spruce-600 hover:text-spruce-900 hover:bg-transparent"
+                )}
+              >
+                Assigned to Me
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="ghost"
+                onClick={() =>
+                  handleFilterApply({
+                    ...listParams.filter,
+                    mine: false,
+                  })
+                }
+                className={cn(
+                  "h-7.5 px-2.5 text-xs rounded-[3px] font-medium transition-colors cursor-pointer",
+                  !listParams.filter?.mine
+                    ? "bg-charcoal-100 text-spruce-950 font-semibold shadow-2xs"
+                    : "text-spruce-600 hover:text-spruce-900 hover:bg-transparent"
+                )}
+              >
+                All Tasks
+              </Button>
+            </div>
             <TaskQueuesPanel availableTasks={data?.tasks || []} />
             <TaskCreateDrawer />
           </div>

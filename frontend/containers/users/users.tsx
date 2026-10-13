@@ -4,6 +4,7 @@ import React from "react";
 import { Users as UsersIcon, ShieldCheck, UserCheck, Key } from "lucide-react";
 
 import { Container } from "@/components/common/container";
+import { PageHeader } from "@/components/common/page-header";
 import { DataTable } from "@/components/common/data-table/data-table";
 import { UserForm } from "@/components/forms/user-form";
 import { PAGINATION_DEFAULT } from "@/constants/data-table";
@@ -34,26 +35,18 @@ const Users = () => {
   const activeUsers = data?.users?.filter((u) => u.isActive)?.length || 0;
 
   return (
-    <div className="w-full flex flex-col space-y-6">
-      {/* Customer.io Architectural Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-3 border-b border-charcoal-100">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-[11px] font-semibold tracking-wider uppercase bg-spruce-900/5 text-spruce-700 border border-spruce-700/20 mb-2.5">
-            <ShieldCheck className="size-3.5 text-spruce-600" />
-            Identity & Organization Governance
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-spruce-900">
-            Team Directory & Access Controls
-          </h1>
-          <p className="text-sm text-spruce-mist mt-1 max-w-2xl font-normal leading-relaxed">
-            Manage organization members, seat allocations, granular role assignments, and authentication security.
-          </p>
-        </div>
-      </div>
+    <div className="w-full flex flex-col space-y-5">
+      <PageHeader
+        icon={ShieldCheck}
+        title="Team Directory & Access Controls"
+        badge={totalUsers}
+        description="Manage organization members, seat allocations, granular role assignments, and authentication security."
+        actions={<UserForm id={editItemId} onClose={handleUpdateSuccess} />}
+      />
 
-      {/* Customer.io Snapshot Cards */}
+      {/* Snapshot Metric Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="bg-pure-white p-4 rounded-[3px] border border-charcoal-100 shadow-2xs hover:border-spruce-700/30 transition-all">
+        <div className="bg-pure-white p-4 rounded-[6px] border border-charcoal-200/90 shadow-xs hover:border-spruce-700/40 transition-all">
           <div className="flex items-center justify-between">
             <span className="text-[11px] uppercase tracking-wider font-semibold text-spruce-500">Total Seats</span>
             <UsersIcon className="size-4 text-spruce-400" />
@@ -62,7 +55,7 @@ const Users = () => {
           <div className="text-[11.5px] text-spruce-mist mt-1">Configured memberships</div>
         </div>
 
-        <div className="bg-pure-white p-4 rounded-[3px] border border-charcoal-100 shadow-2xs hover:border-spruce-700/30 transition-all">
+        <div className="bg-pure-white p-4 rounded-[6px] border border-charcoal-200/90 shadow-xs hover:border-spruce-700/40 transition-all">
           <div className="flex items-center justify-between">
             <span className="text-[11px] uppercase tracking-wider font-semibold text-spruce-500">Active Operators</span>
             <UserCheck className="size-4 text-verdant-500" />
@@ -74,7 +67,7 @@ const Users = () => {
           </div>
         </div>
 
-        <div className="bg-pure-white p-4 rounded-[3px] border border-charcoal-100 shadow-2xs hover:border-spruce-700/30 transition-all">
+        <div className="bg-pure-white p-4 rounded-[6px] border border-charcoal-200/90 shadow-xs hover:border-spruce-700/40 transition-all">
           <div className="flex items-center justify-between">
             <span className="text-[11px] uppercase tracking-wider font-semibold text-spruce-500">Access Tier</span>
             <Key className="size-4 text-spruce-400" />
@@ -83,7 +76,7 @@ const Users = () => {
           <div className="text-[11.5px] text-spruce-mist mt-1">Role-based permissioning</div>
         </div>
 
-        <div className="bg-pure-white p-4 rounded-[3px] border border-charcoal-100 shadow-2xs hover:border-spruce-700/30 transition-all">
+        <div className="bg-pure-white p-4 rounded-[6px] border border-charcoal-200/90 shadow-xs hover:border-spruce-700/40 transition-all">
           <div className="flex items-center justify-between">
             <span className="text-[11px] uppercase tracking-wider font-semibold text-spruce-500">Session Security</span>
             <ShieldCheck className="size-4 text-spruce-400" />
@@ -94,7 +87,7 @@ const Users = () => {
       </div>
 
       {/* Main Data Table */}
-      <div className="w-full bg-pure-white rounded-[3px] border border-charcoal-100 p-4 shadow-2xs">
+      <div className="w-full bg-pure-white rounded-[6px] border border-charcoal-200/90 p-4 shadow-xs">
         <DataTable
           columns={columns}
           pagination={{
@@ -111,11 +104,6 @@ const Users = () => {
             onSearch: handleSearch,
             placeholder: "Search team members by name, email, or role...",
           }}
-          tableHeaderButtons={
-            <div className="flex items-center">
-              <UserForm id={editItemId} onClose={handleUpdateSuccess} />
-            </div>
-          }
         />
       </div>
     </div>
