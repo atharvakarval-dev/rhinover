@@ -5,6 +5,7 @@ import {
   JoinColumn,
   Index,
 } from 'typeorm';
+import { Expose } from 'class-transformer';
 import { BaseEntity } from '../../../common/entities/base.entity';
 import { Organization } from '../../organizations/entities/organization.entity';
 import { User } from '../../users/entities/user.entity';
@@ -14,18 +15,23 @@ import { User } from '../../users/entities/user.entity';
 @Index('idx_products_sku', ['organizationId', 'sku'])
 @Index('idx_products_is_active', ['organizationId', 'isActive'])
 export class Product extends BaseEntity {
+  @Expose()
   @Column({ name: 'organization_id' })
   organizationId: number;
 
+  @Expose()
   @Column()
   name: string;
 
+  @Expose()
   @Column()
   sku: string;
 
+  @Expose()
   @Column({ type: 'text', nullable: true })
   description: string;
 
+  @Expose()
   @Column({
     name: 'unit_price',
     type: 'decimal',
@@ -35,15 +41,19 @@ export class Product extends BaseEntity {
   })
   unitPrice: number;
 
+  @Expose()
   @Column({ default: 'USD' })
   currency: string;
 
+  @Expose()
   @Column({ name: 'is_active', default: true })
   isActive: boolean;
 
+  @Expose()
   @Column({ nullable: true })
   category: string;
 
+  @Expose()
   @Column({
     name: 'tax_rate',
     type: 'decimal',
@@ -57,6 +67,7 @@ export class Product extends BaseEntity {
   @JoinColumn({ name: 'organization_id' })
   organization: Organization;
 
+  @Expose()
   @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })
   @JoinColumn({ name: 'created_by' })
   creator: User;

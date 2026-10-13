@@ -17,6 +17,7 @@ export class CreateProductsTable1790900000000 implements MigrationInterface {
         "category" character varying(100),
         "tax_rate" numeric(5, 2) NOT NULL DEFAULT 0.00,
         "created_by" integer,
+        "updated_by" integer,
         "created_at" TIMESTAMP NOT NULL DEFAULT now(),
         "updated_at" TIMESTAMP NOT NULL DEFAULT now()
       )

@@ -1,4 +1,5 @@
 import { Column, Entity, OneToMany, Index } from 'typeorm';
+import { Exclude } from 'class-transformer';
 import { BaseEntity } from '../../../common/entities/base.entity';
 import { UserOtp } from '../../auth/entities/user-otp.entity';
 import { OrganizationUser } from 'src/modules/organizations/entities/organization-user.entity';
@@ -21,6 +22,7 @@ export class User extends BaseEntity {
   @Column({ name: 'mobile_number', nullable: true })
   mobileNumber: string;
 
+  @Exclude()
   @Column()
   password: string;
 

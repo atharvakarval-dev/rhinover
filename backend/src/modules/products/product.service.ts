@@ -46,6 +46,7 @@ export class ProductService {
       sku: dto.sku.trim(),
       organizationId: user.organizationId,
       createdBy: user.id,
+      updatedBy: user.id,
       unitPrice: Number(dto.unitPrice) || 0,
       taxRate: Number(dto.taxRate) || 0,
       currency: dto.currency || 'USD',
@@ -110,6 +111,7 @@ export class ProductService {
   async update(id: number, dto: UpdateProductDto): Promise<Product> {
     const product = await this.findOne(id);
     const user = this.getUser();
+    product.updatedBy = user.id;
 
     if (dto.sku && dto.sku.trim() !== product.sku) {
       const existing = await this.productRepository.findOne({

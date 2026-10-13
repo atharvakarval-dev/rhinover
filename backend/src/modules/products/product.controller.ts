@@ -9,6 +9,7 @@ import {
   Query,
   UseGuards,
   ParseIntPipe,
+  SerializeOptions,
 } from '@nestjs/common';
 import { ProductService } from './product.service';
 import { CreateProductDto } from './dto/create-product.dto';
@@ -18,6 +19,7 @@ import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
 @Controller('products')
 @UseGuards(JwtAuthGuard)
+@SerializeOptions({ excludeExtraneousValues: false })
 export class ProductController {
   constructor(private readonly productService: ProductService) {}
 
