@@ -114,7 +114,10 @@ export const CallLogDetailModal: React.FC<CallLogDetailModalProps> = ({
 
   return (
     <Dialog open={open} onOpenChange={(val) => !val && onClose()}>
-      <DialogContent className="max-w-md p-0 overflow-hidden border border-charcoal-200 shadow-xl rounded-[6px]">
+      <DialogContent
+        showCloseButton={false}
+        className="max-w-md p-0 overflow-hidden border border-charcoal-200 shadow-xl rounded-[6px]"
+      >
         {/* Header */}
         <div className="bg-spruce-900 text-pure-white px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -146,8 +149,10 @@ export const CallLogDetailModal: React.FC<CallLogDetailModalProps> = ({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="text-spruce-300 hover:text-pure-white transition-colors p-1"
+            aria-label="Close dialog"
+            className="text-spruce-300 hover:text-pure-white hover:bg-spruce-800 transition-colors p-1.5 rounded-[4px]"
           >
             <X className="size-4" />
           </button>
