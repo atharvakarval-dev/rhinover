@@ -80,12 +80,12 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         aria-disabled={isDisabled}
         {...props}
       >
-        <div className={cn('w-full flex justify-center items-center', loading && 'opacity-70' )}>
+        <div className={cn('w-full flex justify-center items-center gap-1.5', loading && 'opacity-70' )}>
           {loading && (
             <Icon
               icon={loadingIcon}
               animated="spin"
-              className="mr-2"
+              className="mr-1.5"
               size='sm'
               aria-hidden="true"
             />

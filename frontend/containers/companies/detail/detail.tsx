@@ -117,10 +117,10 @@ const CompanyDetail = () => {
             <Button
               variant="outline"
               size="sm"
-              className="rounded-full text-xs font-[475] border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm flex items-center gap-1.5"
+              className="h-8 rounded-[6px] text-xs font-[475] border border-charcoal-200/90 hover:border-spruce-700/40 hover:bg-charcoal-mist/60 text-spruce-900 shadow-none flex items-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
               onClick={() => setIsLogCallModalOpen(true)}
             >
-              <PhoneCall className="size-3.5 text-emerald-600" />
+              <PhoneCall className="size-3.5 text-spruce-700" />
               Log Call
             </Button>
           </div>

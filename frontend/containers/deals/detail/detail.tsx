@@ -996,7 +996,7 @@ const DealsDetail = () => {
               />
 
               {/* Single-Row Action Cluster (strictly non-wrapping) */}
-              <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
+              <div className="flex items-center gap-1.5 self-start md:self-auto shrink-0">
                 {/* Follow Record Toggle */}
                 <Button
                   type="button"
@@ -1010,21 +1010,21 @@ const DealsDetail = () => {
                   }}
                   disabled={follow.update.isPending || !validDealId}
                   className={cn(
-                    "h-8 text-xs px-2.5 rounded-[4px] border border-charcoal-200 transition-all font-medium flex items-center gap-1.5 cursor-pointer shadow-xs",
+                    "h-8 text-xs px-3 rounded-[6px] border transition-all font-[475] flex items-center gap-1.5 cursor-pointer shadow-none group active:scale-[0.98]",
                     follow.data?.isFollowing
-                      ? "bg-spruce-mist/20 text-spruce-900 border-spruce-400 font-semibold"
-                      : "text-spruce-700 hover:bg-cream-warm hover:text-spruce-950"
+                      ? "bg-[#eafde8] text-[#032125] border-[#abffae] hover:bg-[#d8f9d5] font-medium"
+                      : "bg-pure-white text-spruce-900 border-charcoal-200/90 hover:bg-charcoal-mist/60 hover:border-spruce-700/40"
                   )}
                   title={follow.data?.isFollowing ? "Unfollow deal updates" : "Follow deal updates"}
                 >
                   {follow.data?.isFollowing ? (
                     <>
-                      <BellOff className="size-3.5 text-spruce-700" />
+                      <BellOff className="size-3.5 text-[#41a251] transition-colors" />
                       <span>Following</span>
                     </>
                   ) : (
                     <>
-                      <Bell className="size-3.5 text-spruce-500" />
+                      <Bell className="size-3.5 text-spruce-mist group-hover:text-spruce-900 transition-colors" />
                       <span>Follow</span>
                     </>
                   )}
@@ -1036,9 +1036,9 @@ const DealsDetail = () => {
                   size="sm"
                   variant="outline"
                   onClick={() => setIsLogCallModalOpen(true)}
-                  className="h-8 text-xs px-3 rounded-[4px] border-charcoal-200 hover:border-emerald-600 hover:bg-emerald-50/50 text-spruce-900 font-medium flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
+                  className="h-8 text-xs px-3 rounded-[6px] bg-pure-white text-spruce-900 border border-charcoal-200/90 hover:bg-charcoal-mist/60 hover:border-spruce-700/40 font-[475] flex items-center gap-1.5 cursor-pointer transition-all shadow-none group active:scale-[0.98]"
                 >
-                  <PhoneCall className="size-3.5 text-emerald-600" />
+                  <PhoneCall className="size-3.5 text-spruce-700 group-hover:text-[#0b363b] transition-colors" />
                   <span>Log Call</span>
                 </Button>
 
@@ -1048,26 +1048,29 @@ const DealsDetail = () => {
                     <Button
                       type="button"
                       size="sm"
-                      className="h-8 text-xs px-3 rounded-[4px] bg-spruce-900 hover:bg-spruce-950 text-pure-white font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                      className="h-8 text-xs px-3 rounded-[6px] bg-[#0b363b] hover:bg-[#062428] text-pure-white font-medium flex items-center gap-1.5 cursor-pointer shadow-none transition-all hover:shadow-[0_0_0_3px_rgba(11,54,59,0.18)] active:scale-[0.98] group"
                     >
-                      <Plus className="size-3.5" />
+                      <Plus className="size-3.5 stroke-[2.4]" />
                       <span>New</span>
-                      <ChevronDown className="size-3 opacity-70" />
+                      <ChevronDown className="size-3 opacity-70 group-data-[state=open]:rotate-180 transition-transform" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="end"
-                    className="w-48 bg-pure-white border border-charcoal-200 shadow-lg p-1 rounded-[6px]"
+                    className="w-52 bg-pure-white border border-charcoal-200 shadow-xl p-1.5 rounded-[8px] animate-in fade-in-0 zoom-in-95"
                   >
+                    <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-spruce-mist border-b border-charcoal-100 mb-1">
+                      Quick Actions
+                    </div>
                     <NoteForm>
-                      <div className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-cream-warm hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors">
+                      <div className="w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-charcoal-mist hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors">
                         <FileText className="size-3.5 text-spruce-600" />
                         <span>Add Note</span>
                       </div>
                     </NoteForm>
 
                     <TaskCreate>
-                      <div className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-cream-warm hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors">
+                      <div className="w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-charcoal-mist hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors">
                         <CheckSquare className="size-3.5 text-spruce-600" />
                         <span>Create Task</span>
                       </div>
@@ -1075,15 +1078,15 @@ const DealsDetail = () => {
 
                     <div
                       onClick={() => setIsLogCallModalOpen(true)}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-cream-warm hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors"
+                      className="w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-charcoal-mist hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors"
                     >
-                      <PhoneCall className="size-3.5 text-emerald-600" />
+                      <PhoneCall className="size-3.5 text-[#0b363b]" />
                       <span>Log Call</span>
                     </div>
 
                     <div
                       onClick={() => router.push(`?tab=${DEAL_DETAIL_TABS.EMAILS}`)}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-cream-warm hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors"
+                      className="w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-charcoal-mist hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors"
                     >
                       <Mail className="size-3.5 text-spruce-600" />
                       <span>Send Email</span>
@@ -1091,7 +1094,7 @@ const DealsDetail = () => {
 
                     <div
                       onClick={() => router.push(`?tab=${DEAL_DETAIL_TABS.PRODUCTS}`)}
-                      className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-cream-warm hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors"
+                      className="w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-charcoal-mist hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors"
                     >
                       <Package className="size-3.5 text-spruce-600" />
                       <span>Add Product</span>
