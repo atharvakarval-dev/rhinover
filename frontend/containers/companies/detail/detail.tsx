@@ -21,11 +21,15 @@ import ActivitiesTab from "@/containers/deals/activities/activities-tab";
 import { useCompanyDetail } from "@/hooks/containers/companies/useCompanyDetail";
 import { useCompanyUpdateApi } from "@/hooks/http-api/companies/useCompanyUpdateApi";
 import { formatDateAndTime } from "@/utils/date";
+import { Button } from "@/components/ui/button";
+import { PhoneCall } from "lucide-react";
+import { LogCallModal } from "@/components/modals/log-call-modal";
 
 const CompanyDetail = () => {
   const params = useParams<{ id: string }>();
   const { data, isLoading } = useCompanyDetail();
   const { mutate: updateCompany } = useCompanyUpdateApi();
+  const [isLogCallModalOpen, setIsLogCallModalOpen] = React.useState(false);
 
   const handleOwnerChange = (values: SelectPanenlOption[]) => {
     const owner = values[0];
@@ -98,17 +102,28 @@ const CompanyDetail = () => {
               {data.name}
             </h1>
           </div>
-          <span
-            className={`inline-flex items-center px-3 py-1 rounded-[2px] text-xs font-medium ${
-              data.accountStatus === "Customer"
-                ? "bg-verdant-100/80 text-verdant-900 border border-verdant-300"
-                : data.accountStatus === "Nurture"
-                  ? "bg-spruce-mist text-spruce-900 border border-spruce-200"
-                  : "bg-charcoal-mist text-spruce-700 border border-charcoal-200"
-            }`}
-          >
-            {data.accountStatus || "No status assigned"}
-          </span>
+          <div className="flex items-center gap-3">
+            <span
+              className={`inline-flex items-center px-3 py-1 rounded-[2px] text-xs font-medium ${
+                data.accountStatus === "Customer"
+                  ? "bg-verdant-100/80 text-verdant-900 border border-verdant-300"
+                  : data.accountStatus === "Nurture"
+                    ? "bg-spruce-mist text-spruce-900 border border-spruce-200"
+                    : "bg-charcoal-mist text-spruce-700 border border-charcoal-200"
+              }`}
+            >
+              {data.accountStatus || "No status assigned"}
+            </span>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full text-xs font-[475] border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm flex items-center gap-1.5"
+              onClick={() => setIsLogCallModalOpen(true)}
+            >
+              <PhoneCall className="size-3.5 text-emerald-600" />
+              Log Call
+            </Button>
+          </div>
         </div>
         <div className="flex">
           <div className="flex-1 mr-4">
@@ -249,6 +264,15 @@ const CompanyDetail = () => {
       </div>
       <CustomPropertyEditor objectType="company" recordId={Number(params.id)} />
       <ActivitiesTab trackableType="Company" recordId={Number(params.id)} />
+
+      <LogCallModal
+        open={isLogCallModalOpen}
+        onClose={() => setIsLogCallModalOpen(false)}
+        defaultValues={{
+          companyId: Number(params.id),
+          companyName: data.name,
+        }}
+      />
     </div>
   );
 };

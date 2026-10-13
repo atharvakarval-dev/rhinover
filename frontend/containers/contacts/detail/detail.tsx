@@ -21,13 +21,16 @@ import { useContactDetail } from "@/hooks/containers/contacts/useContactDetail";
 import { useContactUpdateApi } from "@/hooks/http-api/contacts/useContactUpdateApi";
 import { formatDateAndTime } from "@/utils/date";
 import { NurtureEnrollmentModal } from "@/components/nurture/NurtureEnrollmentModal";
+import { LogCallModal } from "@/components/modals/log-call-modal";
 import { Button } from "@/components/ui/button";
+import { PhoneCall } from "lucide-react";
 
 const ContactDetail = () => {
   const params = useParams<{ id: string }>();
   const { data, isLoading } = useContactDetail();
   const { mutate: updateContact } = useContactUpdateApi();
   const [isNurtureModalOpen, setIsNurtureModalOpen] = React.useState(false);
+  const [isLogCallModalOpen, setIsLogCallModalOpen] = React.useState(false);
 
   const handleStatusChange = (
   values: SelectPanenlOption[],
@@ -72,6 +75,15 @@ const ContactDetail = () => {
             >
               {data.contactStatus || "No status assigned"}
             </span>
+            <Button
+              variant="outline"
+              size="sm"
+              className="rounded-full text-xs font-[475] border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm flex items-center gap-1.5"
+              onClick={() => setIsLogCallModalOpen(true)}
+            >
+              <PhoneCall className="size-3.5 text-emerald-600" />
+              Log Call
+            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -279,6 +291,16 @@ const ContactDetail = () => {
         onClose={() => setIsNurtureModalOpen(false)} 
         contactId={Number(params.id)} 
         defaultName={`${data.firstName} ${data.lastName || ""}`.trim()} 
+      />
+
+      <LogCallModal
+        open={isLogCallModalOpen}
+        onClose={() => setIsLogCallModalOpen(false)}
+        defaultValues={{
+          contactId: Number(params.id),
+          contactName: `${data.firstName} ${data.lastName || ""}`.trim(),
+          phoneNumber: data.contactNumber,
+        }}
       />
     </div>
   );
