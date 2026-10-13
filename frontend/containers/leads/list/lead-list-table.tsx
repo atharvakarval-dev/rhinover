@@ -34,6 +34,7 @@ import { toast } from "sonner";
 export interface LeadListTableProps {
   leads: LeadType[];
   isLoading?: boolean;
+  visibleColumns?: string[];
 }
 
 const statusColors: Record<LeadStatus, string> = {
@@ -48,11 +49,14 @@ const statusColors: Record<LeadStatus, string> = {
 export const LeadListTable: React.FC<LeadListTableProps> = ({
   leads,
   isLoading,
+  visibleColumns,
 }) => {
   const [activeConvertLead, setActiveConvertLead] = useState<LeadType | null>(
     null,
   );
   const [activeEditLeadId, setActiveEditLeadId] = useState<number | null>(null);
+
+  const shouldShow = (col: string) => !visibleColumns || visibleColumns.includes(col);
 
   const { mutate: archiveLead } = useLeadArchiveApi(() => {
     toast.success("Lead archived");
@@ -79,13 +83,14 @@ export const LeadListTable: React.FC<LeadListTableProps> = ({
           <thead>
             <tr className="bg-charcoal-mist border-b border-charcoal-100 text-[11px] font-semibold text-spruce-mist uppercase tracking-wider">
               <th className="py-2.5 px-3">Lead Name</th>
-              <th className="py-2.5 px-3">Company</th>
-              <th className="py-2.5 px-3">Status</th>
-              <th className="py-2.5 px-3">Temperature</th>
-              <th className="py-2.5 px-3">Score</th>
-              <th className="py-2.5 px-3">Email</th>
-              <th className="py-2.5 px-3">Source</th>
-              <th className="py-2.5 px-3">Owner</th>
+              {shouldShow("companyName") && <th className="py-2.5 px-3">Company</th>}
+              {shouldShow("status") && <th className="py-2.5 px-3">Status</th>}
+              {shouldShow("leadTemperature") && <th className="py-2.5 px-3">Temperature</th>}
+              {shouldShow("score") && <th className="py-2.5 px-3">Score</th>}
+              {shouldShow("email") && <th className="py-2.5 px-3">Email</th>}
+              {shouldShow("phone") && <th className="py-2.5 px-3">Phone</th>}
+              {shouldShow("source") && <th className="py-2.5 px-3">Source</th>}
+              {shouldShow("ownerId") && <th className="py-2.5 px-3">Owner</th>}
               <th className="py-2.5 px-3 text-right">Actions</th>
             </tr>
           </thead>
@@ -118,73 +123,94 @@ export const LeadListTable: React.FC<LeadListTableProps> = ({
                 </td>
 
                 {/* Company */}
-                <td className="py-3 px-3 text-spruce-800">
-                  {lead.companyName ? (
-                    <div className="flex items-center gap-1.5">
-                      <Building2 className="w-3 h-3 text-spruce-mist shrink-0" />
-                      <span className="font-medium truncate max-w-[140px]">
-                        {lead.companyName}
-                      </span>
-                    </div>
-                  ) : (
-                    <span className="text-spruce-mist">—</span>
-                  )}
-                </td>
+                {shouldShow("companyName") && (
+                  <td className="py-3 px-3 text-spruce-800">
+                    {lead.companyName ? (
+                      <div className="flex items-center gap-1.5">
+                        <Building2 className="w-3 h-3 text-spruce-mist shrink-0" />
+                        <span className="font-medium truncate max-w-[140px]">
+                          {lead.companyName}
+                        </span>
+                      </div>
+                    ) : (
+                      <span className="text-spruce-mist">—</span>
+                    )}
+                  </td>
+                )}
 
                 {/* Status */}
-                <td className="py-3 px-3">
-                  <span
-                    className={`inline-block px-2 py-0.5 rounded-[2px] border text-[10px] font-bold uppercase tracking-wider ${
-                      statusColors[lead.status] || statusColors.NEW
-                    }`}
-                  >
-                    {lead.status.replace("_", " ")}
-                  </span>
-                </td>
+                {shouldShow("status") && (
+                  <td className="py-3 px-3">
+                    <span
+                      className={`inline-block px-2 py-0.5 rounded-[2px] border text-[10px] font-bold uppercase tracking-wider ${
+                        statusColors[lead.status] || statusColors.NEW
+                      }`}
+                    >
+                      {lead.status.replace("_", " ")}
+                    </span>
+                  </td>
+                )}
 
                 {/* Temperature */}
-                <td className="py-3 px-3">
-                  {lead.leadTemperature === "HOT" && (
-                    <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-red-600">
-                      <Flame className="w-3 h-3 fill-red-500 text-red-500" />
-                      Hot
-                    </span>
-                  )}
-                  {lead.leadTemperature === "WARM" && (
-                    <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-amber-600">
-                      <Sun className="w-3 h-3 text-amber-500" />
-                      Warm
-                    </span>
-                  )}
-                  {lead.leadTemperature === "COLD" && (
-                    <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-blue-600">
-                      <Snowflake className="w-3 h-3 text-blue-500" />
-                      Cold
-                    </span>
-                  )}
-                </td>
+                {shouldShow("leadTemperature") && (
+                  <td className="py-3 px-3">
+                    {lead.leadTemperature === "HOT" && (
+                      <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-red-600">
+                        <Flame className="w-3 h-3 fill-red-500 text-red-500" />
+                        Hot
+                      </span>
+                    )}
+                    {lead.leadTemperature === "WARM" && (
+                      <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-amber-600">
+                        <Sun className="w-3 h-3 text-amber-500" />
+                        Warm
+                      </span>
+                    )}
+                    {lead.leadTemperature === "COLD" && (
+                      <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-blue-600">
+                        <Snowflake className="w-3 h-3 text-blue-500" />
+                        Cold
+                      </span>
+                    )}
+                  </td>
+                )}
 
                 {/* Score */}
-                <td className="py-3 px-3 font-mono font-bold text-spruce-900">
-                  {lead.leadScore}
-                </td>
+                {shouldShow("score") && (
+                  <td className="py-3 px-3 font-mono font-bold text-spruce-900">
+                    {lead.leadScore}
+                  </td>
+                )}
 
                 {/* Email */}
-                <td className="py-3 px-3 text-spruce-700 truncate max-w-[160px]">
-                  {lead.email || <span className="text-spruce-mist">—</span>}
-                </td>
+                {shouldShow("email") && (
+                  <td className="py-3 px-3 text-spruce-700 truncate max-w-[160px]">
+                    {lead.email || <span className="text-spruce-mist">—</span>}
+                  </td>
+                )}
+
+                {/* Phone */}
+                {shouldShow("phone") && (
+                  <td className="py-3 px-3 text-spruce-700 truncate max-w-[140px]">
+                    {lead.phone || <span className="text-spruce-mist">—</span>}
+                  </td>
+                )}
 
                 {/* Source */}
-                <td className="py-3 px-3 text-spruce-600">
-                  {lead.source || <span className="text-spruce-mist">—</span>}
-                </td>
+                {shouldShow("source") && (
+                  <td className="py-3 px-3 text-spruce-600">
+                    {lead.source || <span className="text-spruce-mist">—</span>}
+                  </td>
+                )}
 
                 {/* Owner */}
-                <td className="py-3 px-3 text-spruce-800">
-                  {lead.owner
-                    ? `${lead.owner.firstName} ${lead.owner.lastName || ""}`.trim()
-                    : <span className="text-spruce-mist">Unassigned</span>}
-                </td>
+                {shouldShow("ownerId") && (
+                  <td className="py-3 px-3 text-spruce-800">
+                    {lead.owner
+                      ? `${lead.owner.firstName} ${lead.owner.lastName || ""}`.trim()
+                      : <span className="text-spruce-mist">Unassigned</span>}
+                  </td>
+                )}
 
                 {/* Action CTA */}
                 <td className="py-3 px-3 text-right">

@@ -16,12 +16,14 @@ export interface FilterGroup {
 export interface SavedView {
   id: number;
   name: string;
-  objectType: "contact" | "company" | "deal";
+  objectType: "contact" | "company" | "deal" | "lead" | "callLog";
   filters: FilterGroup;
   columns: string[];
   sort: Array<{ field: string; direction: "ASC" | "DESC" }>;
   visibility: "private" | "shared";
   isDefault: boolean;
+  isStandard?: boolean;
+  viewType?: "list" | "kanban";
 }
 
 export interface SavedViewRecords {
@@ -53,14 +55,16 @@ export const runBulkRecordAction = async (
     )
   ).data;
 
-export const fetchSavedViews = async () =>
-  (await api.get<SavedView[]>("/search/views")).data;
+export const fetchSavedViews = async (objectType?: string) =>
+  (await api.get<SavedView[]>("/search/views", { params: { objectType } })).data;
 export const createSavedView = async (view: Omit<SavedView, "id">) =>
   (await api.post<SavedView>("/search/views", view)).data;
 export const updateSavedView = async (
   id: number,
   view: Omit<SavedView, "id">,
 ) => (await api.put<SavedView>(`/search/views/${id}`, view)).data;
+export const deleteSavedView = async (id: number) =>
+  (await api.delete<{ deleted: boolean }>(`/search/views/${id}`)).data;
 export const fetchSavedViewRecords = async (
   id: number,
   take: number,

@@ -267,9 +267,164 @@ export class SearchService {
     return resolved.filter((row) => row !== null);
   }
 
+  private getStandardViews(objectType: string) {
+    if (objectType === 'lead') {
+      return [
+        {
+          name: 'All Active Leads',
+          objectType: 'lead',
+          filters: {
+            operator: 'AND',
+            rules: [
+              { field: 'converted', operator: 'equals', value: false },
+              { field: 'status', operator: 'not_equals', value: 'LOST' },
+            ],
+          },
+          columns: ['leadName', 'companyName', 'email', 'status', 'leadTemperature', 'phone'],
+          sort: [{ field: 'updatedAt', direction: 'DESC' }],
+          visibility: 'shared',
+          isDefault: true,
+          isStandard: true,
+          viewType: 'list',
+        },
+        {
+          name: 'Hot Prospects',
+          objectType: 'lead',
+          filters: {
+            operator: 'AND',
+            rules: [{ field: 'leadTemperature', operator: 'equals', value: 'HOT' }],
+          },
+          columns: ['leadName', 'companyName', 'email', 'status', 'leadTemperature', 'score'],
+          sort: [{ field: 'score', direction: 'DESC' }],
+          visibility: 'shared',
+          isDefault: false,
+          isStandard: true,
+          viewType: 'list',
+        },
+        {
+          name: 'New & Uncontacted',
+          objectType: 'lead',
+          filters: {
+            operator: 'AND',
+            rules: [{ field: 'status', operator: 'equals', value: 'NEW' }],
+          },
+          columns: ['leadName', 'companyName', 'email', 'phone', 'createdAt'],
+          sort: [{ field: 'createdAt', direction: 'DESC' }],
+          visibility: 'shared',
+          isDefault: false,
+          isStandard: true,
+          viewType: 'list',
+        },
+        {
+          name: 'Converted to Deals',
+          objectType: 'lead',
+          filters: {
+            operator: 'AND',
+            rules: [{ field: 'converted', operator: 'equals', value: true }],
+          },
+          columns: ['leadName', 'companyName', 'email', 'status', 'updatedAt'],
+          sort: [{ field: 'updatedAt', direction: 'DESC' }],
+          visibility: 'shared',
+          isDefault: false,
+          isStandard: true,
+          viewType: 'list',
+        },
+      ];
+    }
+    if (objectType === 'deal') {
+      return [
+        {
+          name: 'All Opportunities',
+          objectType: 'deal',
+          filters: { operator: 'AND', rules: [] },
+          columns: ['name', 'amount', 'currency', 'priority', 'type', 'updatedAt'],
+          sort: [{ field: 'updatedAt', direction: 'DESC' }],
+          visibility: 'shared',
+          isDefault: true,
+          isStandard: true,
+          viewType: 'kanban',
+        },
+        {
+          name: 'High Value Deals (> $10k)',
+          objectType: 'deal',
+          filters: {
+            operator: 'AND',
+            rules: [{ field: 'amount', operator: 'greater_than', value: 10000 }],
+          },
+          columns: ['name', 'amount', 'currency', 'priority', 'type'],
+          sort: [{ field: 'amount', direction: 'DESC' }],
+          visibility: 'shared',
+          isDefault: false,
+          isStandard: true,
+          viewType: 'list',
+        },
+      ];
+    }
+    if (objectType === 'contact') {
+      return [
+        {
+          name: 'All Contacts',
+          objectType: 'contact',
+          filters: { operator: 'AND', rules: [] },
+          columns: ['name', 'email', 'contactNumber', 'companyName'],
+          sort: [{ field: 'updatedAt', direction: 'DESC' }],
+          visibility: 'shared',
+          isDefault: true,
+          isStandard: true,
+          viewType: 'list',
+        },
+      ];
+    }
+    if (objectType === 'company') {
+      return [
+        {
+          name: 'All Companies',
+          objectType: 'company',
+          filters: { operator: 'AND', rules: [] },
+          columns: ['name', 'domain', 'industry', 'accountTier'],
+          sort: [{ field: 'updatedAt', direction: 'DESC' }],
+          visibility: 'shared',
+          isDefault: true,
+          isStandard: true,
+          viewType: 'list',
+        },
+      ];
+    }
+    if (objectType === 'callLog') {
+      return [
+        {
+          name: 'All Calls',
+          objectType: 'callLog',
+          filters: { operator: 'AND', rules: [] },
+          columns: ['callerName', 'receiverName', 'type', 'status', 'duration', 'createdAt'],
+          sort: [{ field: 'createdAt', direction: 'DESC' }],
+          visibility: 'shared',
+          isDefault: true,
+          isStandard: true,
+          viewType: 'list',
+        },
+        {
+          name: 'Completed Calls',
+          objectType: 'callLog',
+          filters: {
+            operator: 'AND',
+            rules: [{ field: 'status', operator: 'equals', value: 'COMPLETED' }],
+          },
+          columns: ['callerName', 'receiverName', 'duration', 'notes', 'createdAt'],
+          sort: [{ field: 'duration', direction: 'DESC' }],
+          visibility: 'shared',
+          isDefault: false,
+          isStandard: true,
+          viewType: 'list',
+        },
+      ];
+    }
+    return [];
+  }
+
   async listViews(objectType?: string) {
     const user = this.user();
-    return this.views
+    let existing = await this.views
       .createQueryBuilder('view')
       .where('view.organizationId = :organizationId', {
         organizationId: user.organizationId,
@@ -284,6 +439,20 @@ export class SearchService {
       .orderBy('view.isDefault', 'DESC')
       .addOrderBy('view.name', 'ASC')
       .getMany();
+
+    if (existing.length === 0 && objectType) {
+      const standards = this.getStandardViews(objectType);
+      if (standards.length > 0) {
+        const toCreate = standards.map((item) => ({
+          ...item,
+          organizationId: user.organizationId,
+          createdBy: user.id,
+        }));
+        const created = await this.views.save(toCreate);
+        existing = created;
+      }
+    }
+    return existing;
   }
 
   async viewRecords(id: number, take = 25, skip = 0) {
@@ -296,13 +465,19 @@ export class SearchService {
     });
     if (!view) throw new NotFoundException('Saved view not found.');
 
-    const repository = (view.objectType === 'contact'
-      ? this.contacts
-      : view.objectType === 'company'
-        ? this.companies
-        : view.objectType === 'deal'
-          ? this.deals
-          : null) as unknown as Repository<Contact | Company | Deal> | null;
+    const repository = (
+      view.objectType === 'contact'
+        ? this.contacts
+        : view.objectType === 'company'
+          ? this.companies
+          : view.objectType === 'deal'
+            ? this.deals
+            : view.objectType === 'lead'
+              ? this.leads
+              : view.objectType === 'callLog'
+                ? this.callLogs
+                : null
+    ) as unknown as Repository<Contact | Company | Deal | Lead | CallLog> | null;
     if (!repository)
       throw new BadRequestException('Unsupported saved view object type.');
 
@@ -311,18 +486,43 @@ export class SearchService {
       name:
         view.objectType === 'contact'
           ? "CONCAT(record.firstName, ' ', COALESCE(record.lastName, ''))"
-          : 'record.name',
+          : view.objectType === 'lead'
+            ? 'record.leadName'
+            : view.objectType === 'callLog'
+              ? "CONCAT(COALESCE(record.callerName, record.fromNumber), ' → ', COALESCE(record.receiverName, record.toNumber))"
+              : 'record.name',
       firstName: view.objectType === 'contact' ? 'record.firstName' : '',
       lastName: view.objectType === 'contact' ? 'record.lastName' : '',
-      email: view.objectType === 'contact' ? 'record.email' : '',
-      contactNumber:
-        view.objectType === 'contact' ? 'record.contactNumber' : '',
-      companyName: view.objectType === 'contact' ? 'record.companyName' : '',
+      email: ['contact', 'lead'].includes(view.objectType) ? 'record.email' : '',
+      contactNumber: view.objectType === 'contact' ? 'record.contactNumber' : '',
+      phone: view.objectType === 'lead' ? 'record.phone' : '',
+      companyName:
+        view.objectType === 'contact'
+          ? 'record.companyName'
+          : view.objectType === 'lead'
+            ? 'record.companyName'
+            : '',
       domain: view.objectType === 'company' ? 'record.domain' : '',
       currency: view.objectType === 'deal' ? 'record.currency' : '',
       ownerId: 'record.ownerId',
       amount: view.objectType === 'deal' ? 'record.amount' : '',
-      industry: view.objectType === 'company' ? 'record.industry' : '',
+      industry: ['company', 'lead'].includes(view.objectType) ? 'record.industry' : '',
+      leadName: view.objectType === 'lead' ? 'record.leadName' : '',
+      status: ['lead', 'callLog'].includes(view.objectType) ? 'record.status' : '',
+      leadTemperature: view.objectType === 'lead' ? 'record.leadTemperature' : '',
+      score: view.objectType === 'lead' ? 'record.score' : '',
+      source: view.objectType === 'lead' ? 'record.source' : '',
+      territory: view.objectType === 'lead' ? 'record.territory' : '',
+      converted: view.objectType === 'lead' ? 'record.converted' : '',
+      callerName: view.objectType === 'callLog' ? 'record.callerName' : '',
+      receiverName: view.objectType === 'callLog' ? 'record.receiverName' : '',
+      fromNumber: view.objectType === 'callLog' ? 'record.fromNumber' : '',
+      toNumber: view.objectType === 'callLog' ? 'record.toNumber' : '',
+      type: ['deal', 'callLog'].includes(view.objectType) ? 'record.type' : '',
+      duration: view.objectType === 'callLog' ? 'record.duration' : '',
+      notes: view.objectType === 'callLog' ? 'record.notes' : '',
+      agentId: view.objectType === 'callLog' ? 'record.agentId' : '',
+      priority: view.objectType === 'deal' ? 'record.priority' : '',
       createdAt: 'record.createdAt',
       updatedAt: 'record.updatedAt',
     };
@@ -381,8 +581,12 @@ export class SearchService {
             const textValue = typeof rule.value === 'string' ? rule.value : '';
             parameters[parameter] = `%${textValue.replace(/[\\%_]/g, '\\$&')}%`;
           } else if (comparison[rule.operator]) {
-            clauses.push(`${field} ${comparison[rule.operator]} :${parameter}`);
-            if (['id', 'ownerId', 'amount'].includes(rule.field)) {
+            if (rule.field === 'converted') {
+              const boolVal = rule.value === true || rule.value === 'true' || rule.value === 1 || rule.value === '1';
+              clauses.push(`${field} ${comparison[rule.operator]} :${parameter}`);
+              parameters[parameter] = boolVal;
+            } else if (['id', 'ownerId', 'amount', 'score', 'duration', 'agentId'].includes(rule.field)) {
+              clauses.push(`${field} ${comparison[rule.operator]} :${parameter}`);
               const numberValue = Number(rule.value);
               if (!Number.isFinite(numberValue)) {
                 throw new BadRequestException(
@@ -391,6 +595,7 @@ export class SearchService {
               }
               parameters[parameter] = numberValue;
             } else if (['createdAt', 'updatedAt'].includes(rule.field)) {
+              clauses.push(`${field} ${comparison[rule.operator]} :${parameter}`);
               const dateText = typeof rule.value === 'string' ? rule.value : '';
               const dateValue = new Date(dateText);
               if (Number.isNaN(dateValue.getTime())) {
@@ -400,6 +605,7 @@ export class SearchService {
               }
               parameters[parameter] = dateValue;
             } else {
+              clauses.push(`${field} ${comparison[rule.operator]} :${parameter}`);
               parameters[parameter] = rule.value;
             }
           } else {
@@ -484,6 +690,8 @@ export class SearchService {
       columns: dto.columns ?? [],
       sort: dto.sort ?? [],
       visibility: dto.visibility ?? 'private',
+      viewType: dto.viewType ?? 'list',
+      isStandard: dto.isStandard ?? false,
       organizationId: user.organizationId,
       createdBy: user.id,
     });
@@ -503,7 +711,7 @@ export class SearchService {
 
   async bulkAction(objectType: string, dto: BulkActionDto) {
     const user = this.user();
-    if (!['contact', 'company', 'deal'].includes(objectType)) {
+    if (!['contact', 'company', 'deal', 'lead', 'callLog'].includes(objectType)) {
       throw new BadRequestException('Unsupported record type.');
     }
     const ids = [...new Set(dto.ids)];
@@ -517,8 +725,12 @@ export class SearchService {
         ? this.contacts
         : objectType === 'company'
           ? this.companies
-          : this.deals;
-    const count = await repository.count({ where: where as never });
+          : objectType === 'deal'
+            ? this.deals
+            : objectType === 'lead'
+              ? this.leads
+              : this.callLogs;
+    const count = await (repository as any).count({ where: where as never });
     if (count !== ids.length) {
       throw new NotFoundException('One or more records were not found.');
     }
@@ -531,9 +743,10 @@ export class SearchService {
       if (!membership) {
         throw new BadRequestException('Owner is not in this organization.');
       }
-      const result = await repository.update(
+      const assignField = objectType === 'callLog' ? { agentId: dto.ownerId } : { ownerId: dto.ownerId };
+      const result = await (repository as any).update(
         where as never,
-        { ownerId: dto.ownerId } as never,
+        assignField as never,
       );
       return { updated: result.affected ?? 0 };
     }
@@ -572,29 +785,45 @@ export class SearchService {
         type: (value) => ({ type: value }),
         nextStep: (value) => ({ nextStep: value }),
       };
-      const result =
+      const leadFields: Record<
+        string,
+        (value: string) => QueryDeepPartialEntity<Lead>
+      > = {
+        status: (value) => ({ status: value as any }),
+        leadTemperature: (value) => ({ leadTemperature: value as any }),
+        industry: (value) => ({ industry: value }),
+        territory: (value) => ({ territory: value }),
+        source: (value) => ({ source: value }),
+      };
+      const callLogFields: Record<
+        string,
+        (value: string) => QueryDeepPartialEntity<CallLog>
+      > = {
+        status: (value) => ({ status: value as any }),
+        type: (value) => ({ type: value as any }),
+      };
+
+      const partialEntity =
         objectType === 'contact'
-          ? await this.contacts.update(
-              where,
-              contactFields[dto.field]?.(dto.value) ??
-                this.rejectUnsupportedField(),
-            )
+          ? contactFields[dto.field]?.(dto.value)
           : objectType === 'company'
-            ? await this.companies.update(
-                where,
-                companyFields[dto.field]?.(dto.value) ??
-                  this.rejectUnsupportedField(),
-              )
-            : await this.deals.update(
-                where,
-                dealFields[dto.field]?.(dto.value) ??
-                  this.rejectUnsupportedField(),
-              );
+            ? companyFields[dto.field]?.(dto.value)
+            : objectType === 'deal'
+              ? dealFields[dto.field]?.(dto.value)
+              : objectType === 'lead'
+                ? leadFields[dto.field]?.(dto.value)
+                : callLogFields[dto.field]?.(dto.value);
+
+      if (!partialEntity) {
+        this.rejectUnsupportedField();
+      }
+
+      const result = await (repository as any).update(where, partialEntity);
       return { updated: result.affected ?? 0 };
     }
 
     if (dto.action === 'delete') {
-      const result = await repository.softDelete({
+      const result = await (repository as any).softDelete({
         id: In(ids),
         organizationId: user.organizationId,
       } as never);

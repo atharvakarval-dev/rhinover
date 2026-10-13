@@ -31,6 +31,8 @@ const fieldsByObject = {
   contact: ["name", "email", "ownerId", "createdAt"],
   company: ["name", "domain", "industry", "ownerId", "createdAt"],
   deal: ["name", "amount", "ownerId", "createdAt"],
+  lead: ["leadName", "email", "phone", "companyName", "status", "leadTemperature", "score", "ownerId", "createdAt"],
+  callLog: ["callerName", "receiverName", "fromNumber", "toNumber", "type", "status", "duration", "createdAt"],
 } as const;
 const bulkFieldsByObject = {
   contact: [
@@ -43,6 +45,8 @@ const bulkFieldsByObject = {
   ],
   company: ["industry", "accountTier", "accountStatus", "targetSegment"],
   deal: ["priority", "type", "nextStep"],
+  lead: ["status", "leadTemperature", "industry", "territory", "source"],
+  callLog: ["status", "type"],
 } as const;
 const operators = [
   "contains",
@@ -63,13 +67,15 @@ const defaultColumns = {
   contact: ["firstName", "lastName", "email"],
   company: ["name", "domain", "industry"],
   deal: ["name", "amount", "currency"],
+  lead: ["leadName", "companyName", "email", "status"],
+  callLog: ["callerName", "receiverName", "type", "status"],
 };
 
 export default function SavedViewsPage() {
   const queryClient = useQueryClient();
   const { data: views = [] } = useQuery({
     queryKey: ["saved-views"],
-    queryFn: fetchSavedViews,
+    queryFn: () => fetchSavedViews(),
   });
   const [active, setActive] = useState<SavedView | null>(null);
   const [name, setName] = useState("");
@@ -306,6 +312,8 @@ export default function SavedViewsPage() {
                     <SelectItem value="contact">Contacts</SelectItem>
                     <SelectItem value="company">Companies</SelectItem>
                     <SelectItem value="deal">Deals</SelectItem>
+                    <SelectItem value="lead">Leads</SelectItem>
+                    <SelectItem value="callLog">Call Logs</SelectItem>
                   </SelectContent>
                 </Select>
               </label>

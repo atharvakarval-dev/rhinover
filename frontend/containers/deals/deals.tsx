@@ -15,6 +15,9 @@ import { useDealsListApi } from '@/hooks/http-api/deals/useDealsListApi';
 import KanbanBoard from './kanban-board/kanban-board';
 import { DealListTable } from './list/deal-list-table';
 
+import { ViewControls } from '@/components/common/view-controls';
+import { FilterGroup, SavedView } from '@/services/search/search-service';
+
 const filterConfig: any = [
   {
     label: 'Created between',
@@ -28,6 +31,20 @@ const filterConfig: any = [
 
 const Deals: React.FC = () => {
   const [viewMode, setViewMode] = useState<'kanban' | 'list'>('kanban');
+  const [activeView, setActiveView] = useState<SavedView | null>(null);
+  const [currentFilters, setCurrentFilters] = useState<FilterGroup>({
+    id: 'default',
+    operator: 'AND',
+    rules: [],
+  });
+  const [visibleColumns, setVisibleColumns] = useState<string[]>([
+    'name',
+    'amount',
+    'currency',
+    'priority',
+    'type',
+    'updatedAt',
+  ]);
 
   const {
     handleFilterApply,
@@ -38,9 +55,18 @@ const Deals: React.FC = () => {
     setPipelineLoading,
   } = useDeals();
 
+  const handleSelectView = (view: SavedView) => {
+    setActiveView(view);
+    if (view.viewType) {
+      setViewMode(view.viewType);
+    }
+  };
+
   const {
     data: dealsListData,
     isLoading: isDealsListLoading,
+    refetch: refetchDeals,
+    isFetching: isFetchingDeals,
   } = useDealsListApi({
     pipelineId: filters.pipeline[0]?.value,
     search: filters.search || undefined,
@@ -50,7 +76,7 @@ const Deals: React.FC = () => {
   return (
     <Container className="w-full h-full pb-8">
       {/* Page Title & Context */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-[475] tracking-tight text-spruce-900 leading-tight">
             Pipeline <span className="text-[#863d1c]">Stages</span> & Deal Velocity
@@ -90,6 +116,19 @@ const Deals: React.FC = () => {
           </Button>
         </div>
       </div>
+
+      {/* ViewControls Bar */}
+      <ViewControls
+        objectType="deal"
+        activeView={activeView}
+        onChangeView={handleSelectView}
+        currentFilters={currentFilters}
+        onChangeFilters={setCurrentFilters}
+        visibleColumns={visibleColumns}
+        onChangeColumns={setVisibleColumns}
+        onRefresh={() => refetchDeals()}
+        isRefreshing={isFetchingDeals}
+      />
 
       {/* Toolbar Controls */}
       <div className="bg-pure-white border border-charcoal-100 rounded-[2px] p-3 mb-6 flex flex-col md:flex-row items-center gap-3">
@@ -137,6 +176,7 @@ const Deals: React.FC = () => {
         <DealListTable
           deals={dealsListData?.data || []}
           isLoading={isDealsListLoading}
+          visibleColumns={visibleColumns}
         />
       )}
     </Container>

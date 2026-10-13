@@ -173,38 +173,55 @@ export function OrganizationSwitcher() {
         <DropdownMenuTrigger asChild>
           <button
             type="button"
-            className="h-8 px-2.5 rounded-[4px] border border-charcoal-200/80 bg-pure-white hover:bg-cream-warm hover:border-spruce-300 text-spruce-900 transition-all flex items-center gap-2 cursor-pointer shadow-xs text-xs font-medium focus:outline-none focus:ring-1 focus:ring-spruce-400 select-none group"
+            className="h-8.5 px-2.5 rounded-[6px] border border-charcoal-200/90 bg-pure-white hover:bg-spruce-50/50 hover:border-spruce-400/80 text-spruce-900 transition-all flex items-center gap-2 cursor-pointer shadow-[0_1px_2px_rgba(0,0,0,0.03)] text-xs font-medium focus:outline-none focus:ring-2 focus:ring-spruce-500/20 select-none group"
           >
-            <div className="size-5 rounded-[2px] bg-spruce-900 text-pure-white text-[10px] font-bold flex items-center justify-center shrink-0">
+            {/* Monogram / Avatar with premium gradient */}
+            <div className="size-5 rounded-[4px] bg-gradient-to-br from-spruce-900 via-spruce-950 to-spruce-800 text-pure-white text-[10px] font-bold tracking-wider flex items-center justify-center shrink-0 shadow-xs ring-1 ring-black/10">
               {getOrgInitials(activeOrg?.name)}
             </div>
 
+            {/* Organization Name + Status indicator */}
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="truncate max-w-[120px] sm:max-w-[160px] font-semibold text-spruce-950">
+              <span className="truncate max-w-[125px] sm:max-w-[160px] font-semibold text-spruce-950 text-xs tracking-tight">
                 {activeOrg?.name || "Organization"}
               </span>
-              <span className="size-1.5 rounded-full bg-verdant-300 shrink-0" />
+              <span className="relative flex size-1.5 shrink-0">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-60" />
+                <span className="relative inline-flex size-1.5 rounded-full bg-emerald-500" />
+              </span>
             </div>
 
-            <ChevronsUpDown className="size-3 text-spruce-400 group-hover:text-spruce-700 transition-colors ml-0.5" />
+            <ChevronsUpDown className="size-3 text-spruce-400 group-hover:text-spruce-700 transition-colors ml-0.5 shrink-0" />
           </button>
         </DropdownMenuTrigger>
 
         <DropdownMenuContent
           align="end"
-          className="w-68 rounded-[6px] border border-charcoal-100 bg-pure-white p-1.5 shadow-lg animate-in fade-in-80"
+          className="w-72 sm:w-76 rounded-[8px] border border-charcoal-200/90 bg-pure-white p-1.5 shadow-[0_12px_32px_-4px_rgba(16,24,40,0.12),0_4px_12px_-2px_rgba(16,24,40,0.06)] animate-in fade-in-80 zoom-in-95 duration-100"
         >
-          <DropdownMenuSeparator className="my-1 bg-charcoal-100" />
+          {/* Header Section */}
+          <div className="px-2.5 py-1.5 flex items-center justify-between">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-spruce-400">
+              Workspaces
+            </span>
+            {organisations.length > 0 && (
+              <span className="text-[10px] font-medium text-spruce-500 bg-charcoal-mist/70 px-1.5 py-0.5 rounded-[4px] border border-charcoal-200/50">
+                {organisations.length} {organisations.length === 1 ? "organization" : "organizations"}
+              </span>
+            )}
+          </div>
+
+          <div className="my-1 h-px bg-charcoal-100/80" />
 
           {/* List of User's Organizations */}
-          <div className="max-h-60 overflow-y-auto space-y-0.5 py-1">
+          <div className="max-h-64 overflow-y-auto space-y-1 p-0.5">
             {isLoadingOrgs ? (
-              <div className="flex items-center justify-center py-4 text-xs text-spruce-500">
+              <div className="flex items-center justify-center py-5 text-xs text-spruce-500">
                 <Loader2 className="size-4 animate-spin mr-2 text-spruce-600" />
-                Loading organizations…
+                Loading workspaces…
               </div>
             ) : organisations.length === 0 ? (
-              <div className="py-2 px-3 text-xs text-spruce-500 text-center">
+              <div className="py-3 px-3 text-xs text-spruce-500 text-center">
                 No organizations found
               </div>
             ) : (
@@ -213,90 +230,119 @@ export function OrganizationSwitcher() {
                 const isThisSwitching = isSwitching && switchingId === org.id;
 
                 return (
-                  <DropdownMenuItem
+                  <button
                     key={org.id}
+                    type="button"
                     onClick={() => handleSelectOrg(org)}
                     disabled={isSwitching}
                     className={cn(
-                      "flex items-center justify-between px-2.5 py-2 rounded-[4px] cursor-pointer text-xs transition-colors",
+                      "w-full flex items-center justify-between p-2 rounded-[6px] text-left transition-all group/item cursor-pointer",
                       isActive
-                        ? "bg-cream-warm border border-charcoal-200/60 font-semibold text-spruce-950"
-                        : "hover:bg-charcoal-mist text-spruce-800"
+                        ? "bg-spruce-900/[0.04] border border-spruce-900/15 text-spruce-950"
+                        : "hover:bg-charcoal-mist/60 text-spruce-800 border border-transparent"
                     )}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
+                      {/* Org Monogram */}
                       <div
                         className={cn(
-                          "size-6 rounded-[3px] text-[10px] font-bold flex items-center justify-center shrink-0 border",
+                          "size-7 rounded-[5px] text-[11px] font-bold flex items-center justify-center shrink-0 transition-all",
                           isActive
-                            ? "bg-spruce-900 text-pure-white border-spruce-900"
-                            : "bg-charcoal-mist text-spruce-700 border-charcoal-200"
+                            ? "bg-gradient-to-br from-spruce-900 to-spruce-950 text-pure-white shadow-xs ring-1 ring-black/10"
+                            : "bg-charcoal-mist text-spruce-700 border border-charcoal-200/70 group-hover/item:border-spruce-300 group-hover/item:text-spruce-950"
                         )}
                       >
                         {getOrgInitials(org.name)}
                       </div>
-                      <div className="min-w-0">
-                        <span className="block truncate font-medium text-spruce-950">
-                          {org.name}
-                        </span>
-                        {org.role && (
-                          <span className="text-[10px] text-spruce-500 capitalize">
-                            {org.role}
+
+                      {/* Org Details */}
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span
+                            className={cn(
+                              "truncate text-xs font-semibold",
+                              isActive
+                                ? "text-spruce-950"
+                                : "text-spruce-800 group-hover/item:text-spruce-950"
+                            )}
+                          >
+                            {org.name}
                           </span>
-                        )}
+                          {isActive && (
+                            <span className="size-1.5 rounded-full bg-emerald-500 shrink-0" />
+                          )}
+                        </div>
+                        <div className="text-[10px] text-spruce-400 group-hover/item:text-spruce-500 flex items-center gap-1">
+                          <span>{org.role ? org.role.toLowerCase() : "Workspace"}</span>
+                          {isActive && (
+                            <>
+                              <span>•</span>
+                              <span className="text-emerald-600 font-medium">Current</span>
+                            </>
+                          )}
+                        </div>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-1 shrink-0 ml-2">
+                    {/* Right Status */}
+                    <div className="flex items-center shrink-0 ml-2">
                       {isThisSwitching ? (
                         <Loader2 className="size-3.5 animate-spin text-spruce-600" />
                       ) : isActive ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-1.5 py-0.2 rounded border border-emerald-200">
+                        <div className="size-5 rounded-full bg-emerald-50 border border-emerald-200/80 text-emerald-600 flex items-center justify-center shadow-xs">
                           <Check className="size-2.5 stroke-[3]" />
-                          Active
+                        </div>
+                      ) : (
+                        <span className="text-[10px] text-spruce-400 opacity-0 group-hover/item:opacity-100 transition-opacity font-medium">
+                          Switch
                         </span>
-                      ) : null}
+                      )}
                     </div>
-                  </DropdownMenuItem>
+                  </button>
                 );
               })
             )}
           </div>
 
-          <DropdownMenuSeparator className="my-1 bg-charcoal-100" />
+          <div className="my-1 h-px bg-charcoal-100/80" />
 
           {/* Quick Actions */}
-          <DropdownMenuItem
-            onClick={() => setIsCreateOpen(true)}
-            className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-spruce-700 hover:text-spruce-950 hover:bg-cream-warm cursor-pointer rounded-[4px]"
-          >
-            <Plus className="size-3.5 text-spruce-600" />
-            <span>Create New Organization</span>
-          </DropdownMenuItem>
+          <div className="space-y-0.5 pt-0.5">
+            <button
+              type="button"
+              onClick={() => setIsCreateOpen(true)}
+              className="w-full flex items-center gap-2.5 px-2 py-1.5 text-xs text-spruce-700 hover:text-spruce-950 hover:bg-spruce-50/60 cursor-pointer rounded-[5px] transition-colors group/btn"
+            >
+              <div className="size-5.5 rounded-[4px] bg-charcoal-100/70 border border-charcoal-200/60 text-spruce-600 group-hover/btn:bg-spruce-900 group-hover/btn:text-pure-white group-hover/btn:border-spruce-900 flex items-center justify-center transition-all shrink-0">
+                <Plus className="size-3" />
+              </div>
+              <span className="font-medium text-xs">Create New Organization</span>
+            </button>
 
-          <DropdownMenuItem asChild>
             <Link
               href={ROUTES.SETTINGS.url}
-              className="flex items-center gap-2 px-2.5 py-1.5 text-xs text-spruce-700 hover:text-spruce-950 hover:bg-cream-warm cursor-pointer rounded-[4px]"
+              className="w-full flex items-center gap-2.5 px-2 py-1.5 text-xs text-spruce-700 hover:text-spruce-950 hover:bg-spruce-50/60 cursor-pointer rounded-[5px] transition-colors group/btn"
             >
-              <Settings className="size-3.5 text-spruce-600" />
-              <span>Organization Settings</span>
+              <div className="size-5.5 rounded-[4px] bg-charcoal-100/70 border border-charcoal-200/60 text-spruce-600 group-hover/btn:bg-spruce-900 group-hover/btn:text-pure-white group-hover/btn:border-spruce-900 flex items-center justify-center transition-all shrink-0">
+                <Settings className="size-3" />
+              </div>
+              <span className="font-medium text-xs">Organization Settings</span>
             </Link>
-          </DropdownMenuItem>
+          </div>
         </DropdownMenuContent>
       </DropdownMenu>
 
       {/* Create Organization Modal Dialog */}
       <Dialog open={isCreateOpen} onOpenChange={setIsCreateOpen}>
-        <DialogContent className="sm:max-w-md bg-pure-white border border-charcoal-200 p-6 rounded-[8px]">
+        <DialogContent className="sm:max-w-md bg-pure-white border border-charcoal-200/90 p-6 rounded-[8px] shadow-xl">
           <DialogHeader>
-            <div className="size-9 rounded-full bg-cream-warm border border-charcoal-100 flex items-center justify-center text-spruce-700 mb-2">
-              <Building2 className="size-4.5" />
+            <div className="size-9 rounded-[6px] bg-spruce-900/5 border border-spruce-900/10 flex items-center justify-center text-spruce-900 mb-2">
+              <Building2 className="size-5 text-spruce-800" />
             </div>
-            <DialogTitle className="text-lg font-semibold text-spruce-950">
+            <DialogTitle className="text-base font-semibold text-spruce-950">
               Create New Organization
             </DialogTitle>
-            <DialogDescription className="text-xs text-spruce-mist">
+            <DialogDescription className="text-xs text-spruce-500">
               Create a dedicated workspace to manage separate teams, pipelines, and deals.
             </DialogDescription>
           </DialogHeader>
@@ -315,7 +361,7 @@ export function OrganizationSwitcher() {
                 onChange={(e) => setNewOrgName(e.target.value)}
                 placeholder="e.g. Acme Corp, Alpha Sales"
                 required
-                className="h-9 text-xs border-charcoal-200 focus-visible:ring-spruce-500"
+                className="h-9 text-xs rounded-[4px] border-charcoal-200 focus-visible:ring-1 focus-visible:ring-spruce-500"
               />
             </div>
 
@@ -331,7 +377,7 @@ export function OrganizationSwitcher() {
                 value={newOrgIndustry}
                 onChange={(e) => setNewOrgIndustry(e.target.value)}
                 placeholder="e.g. SaaS, Healthcare, Finance"
-                className="h-9 text-xs border-charcoal-200 focus-visible:ring-spruce-500"
+                className="h-9 text-xs rounded-[4px] border-charcoal-200 focus-visible:ring-1 focus-visible:ring-spruce-500"
               />
             </div>
 
@@ -347,7 +393,7 @@ export function OrganizationSwitcher() {
                 value={newOrgTeamSize}
                 onChange={(e) => setNewOrgTeamSize(e.target.value)}
                 placeholder="e.g. 1-10, 11-50, 50+"
-                className="h-9 text-xs border-charcoal-200 focus-visible:ring-spruce-500"
+                className="h-9 text-xs rounded-[4px] border-charcoal-200 focus-visible:ring-1 focus-visible:ring-spruce-500"
               />
             </div>
 
@@ -357,7 +403,7 @@ export function OrganizationSwitcher() {
                 variant="outline"
                 size="sm"
                 onClick={() => setIsCreateOpen(false)}
-                className="rounded-full text-xs"
+                className="rounded-[4px] text-xs h-8 border-charcoal-200 text-spruce-700 hover:bg-charcoal-mist"
               >
                 Cancel
               </Button>
@@ -365,7 +411,7 @@ export function OrganizationSwitcher() {
                 type="submit"
                 size="sm"
                 disabled={isCreating}
-                className="rounded-full text-xs bg-spruce-900 text-pure-white hover:bg-spruce-800"
+                className="rounded-[4px] text-xs h-8 bg-spruce-900 text-pure-white hover:bg-spruce-950 shadow-xs"
               >
                 {isCreating ? (
                   <>

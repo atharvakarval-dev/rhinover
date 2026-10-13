@@ -17,33 +17,85 @@ import {
   LeadTemperature,
 } from "@/services/leads/ileads-service";
 
+import { ViewControls } from "@/components/common/view-controls";
+import { FilterGroup, FilterRule, SavedView } from "@/services/search/search-service";
+
 export const LeadsContainer: React.FC = () => {
   const [viewMode, setViewMode] = useState<"kanban" | "list">("kanban");
   const [search, setSearch] = useState("");
-  const [selectedStatus, setSelectedStatus] = useState<string>("");
-  const [selectedTemp, setSelectedTemp] = useState<string>("");
+  const [activeView, setActiveView] = useState<SavedView | null>(null);
+  const [currentFilters, setCurrentFilters] = useState<FilterGroup>({
+    id: "default",
+    operator: "AND",
+    rules: [],
+  });
+  const [visibleColumns, setVisibleColumns] = useState<string[]>([
+    "leadName",
+    "companyName",
+    "email",
+    "status",
+    "leadTemperature",
+    "phone",
+  ]);
+
+  // Extract structured filter rules
+  const activeStatusRule = (currentFilters.rules || []).find(
+    (r): r is FilterRule => "field" in r && r.field === "status"
+  );
+  const activeTempRule = (currentFilters.rules || []).find(
+    (r): r is FilterRule => "field" in r && r.field === "leadTemperature"
+  );
+  const activeConvertedRule = (currentFilters.rules || []).find(
+    (r): r is FilterRule => "field" in r && r.field === "converted"
+  );
+
+  const filterStatus =
+    activeStatusRule?.operator === "equals"
+      ? (activeStatusRule.value as LeadStatus)
+      : undefined;
+  const filterTemp =
+    activeTempRule?.operator === "equals"
+      ? (activeTempRule.value as LeadTemperature)
+      : undefined;
+  const filterConverted = activeConvertedRule
+    ? activeConvertedRule.value === "true"
+    : undefined;
 
   const {
     data: listData,
     isLoading: isLoadingList,
+    refetch: refetchList,
+    isFetching: isFetchingList,
   } = useLeadsListApi({
     search: search || undefined,
-    status: (selectedStatus as LeadStatus) || undefined,
-    temperature: (selectedTemp as LeadTemperature) || undefined,
+    status: filterStatus,
+    temperature: filterTemp,
+    converted: filterConverted,
     take: 50,
   });
 
   const {
     data: kanbanData,
     isLoading: isLoadingKanban,
+    refetch: refetchKanban,
+    isFetching: isFetchingKanban,
   } = useLeadKanbanApi();
 
   const isLoading = viewMode === "kanban" ? isLoadingKanban : isLoadingList;
+  const isRefreshing = isFetchingList || isFetchingKanban;
+
+  const handleRefresh = () => {
+    if (viewMode === "kanban") {
+      refetchKanban();
+    } else {
+      refetchList();
+    }
+  };
 
   return (
     <Container className="w-full h-full pb-8">
       {/* Page Title & Context */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+      <div className="mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="text-2xl sm:text-3xl font-[475] tracking-tight text-spruce-900 leading-tight">
             Prospect & <span className="text-[#863d1c]">Lead Funnel</span>
@@ -90,45 +142,30 @@ export const LeadsContainer: React.FC = () => {
         </div>
       </div>
 
-      {/* Toolbar Controls */}
-      <div className="bg-pure-white border border-charcoal-100 rounded-[2px] p-3 mb-6 flex flex-col md:flex-row items-center gap-3">
-        {/* Search */}
-        <div className="w-full md:w-1/3">
+      {/* ViewControls Bar */}
+      <ViewControls
+        objectType="lead"
+        activeView={activeView}
+        onChangeView={setActiveView}
+        currentFilters={currentFilters}
+        onChangeFilters={setCurrentFilters}
+        visibleColumns={visibleColumns}
+        onChangeColumns={setVisibleColumns}
+        onRefresh={handleRefresh}
+        isRefreshing={isRefreshing}
+      />
+
+      {/* Quick Search */}
+      <div className="bg-pure-white border border-charcoal-100 rounded-[2px] p-2.5 mb-4 flex items-center justify-between gap-3">
+        <div className="w-full sm:w-80">
           <TextInputSearch
             onChange={(e) => setSearch(e.target.value)}
             onClear={() => setSearch("")}
             placeholder="Search leads by name, email, company…"
           />
         </div>
-
-        {/* Filters */}
-        <div className="w-full md:w-2/3 flex items-center justify-end gap-2">
-          {/* Status filter */}
-          <select
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-            className="text-xs h-9 px-3 border border-charcoal-100 rounded-[2px] bg-pure-white text-spruce-800 focus:outline-none focus:border-spruce-600"
-          >
-            <option value="">All Statuses</option>
-            <option value="NEW">New</option>
-            <option value="CONTACTED">Contacted</option>
-            <option value="IN_PROGRESS">In Progress</option>
-            <option value="QUALIFIED">Qualified</option>
-            <option value="UNQUALIFIED">Unqualified</option>
-            <option value="LOST">Lost</option>
-          </select>
-
-          {/* Temperature filter */}
-          <select
-            value={selectedTemp}
-            onChange={(e) => setSelectedTemp(e.target.value)}
-            className="text-xs h-9 px-3 border border-charcoal-100 rounded-[2px] bg-pure-white text-spruce-800 focus:outline-none focus:border-spruce-600"
-          >
-            <option value="">All Temperatures</option>
-            <option value="HOT">Hot</option>
-            <option value="WARM">Warm</option>
-            <option value="COLD">Cold</option>
-          </select>
+        <div className="text-xs text-spruce-mist hidden sm:block">
+          {listData?.total ? `${listData.total} leads found` : ""}
         </div>
       </div>
 
@@ -142,7 +179,10 @@ export const LeadsContainer: React.FC = () => {
           <LeadKanbanBoard columns={kanbanData || []} />
         </div>
       ) : (
-        <LeadListTable leads={listData?.data || []} />
+        <LeadListTable
+          leads={listData?.data || []}
+          visibleColumns={visibleColumns}
+        />
       )}
     </Container>
   );

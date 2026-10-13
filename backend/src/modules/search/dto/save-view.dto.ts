@@ -12,7 +12,7 @@ export class SaveViewDto {
   @MaxLength(100)
   name: string;
 
-  @IsIn(['contact', 'company', 'deal'])
+  @IsIn(['contact', 'company', 'deal', 'lead', 'callLog'])
   objectType: string;
 
   @IsObject()
@@ -31,4 +31,12 @@ export class SaveViewDto {
   @IsOptional()
   @IsBoolean()
   isDefault?: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  isStandard?: boolean;
+
+  @IsOptional()
+  @IsIn(['list', 'kanban'])
+  viewType?: 'list' | 'kanban';
 }

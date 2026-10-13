@@ -30,6 +30,12 @@ export class SavedView extends BaseEntity {
   @Column({ name: 'is_default', default: false })
   isDefault: boolean;
 
+  @Column({ name: 'is_standard', default: false })
+  isStandard: boolean;
+
+  @Column({ name: 'view_type', length: 20, default: 'list' })
+  viewType: 'list' | 'kanban';
+
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
   @JoinColumn({
     name: 'organization_id',
