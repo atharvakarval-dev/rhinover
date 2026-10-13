@@ -11,10 +11,14 @@ import {
   ListFilter,
   ListTodo,
   LucideIcon,
+  PhoneCall,
+  PlusCircle,
   PlugZap,
   Search,
   Settings,
   Sparkles,
+  UserCheck,
+  UserPlus,
   Workflow,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
@@ -29,6 +33,9 @@ import {
 import { Input } from "@/components/ui/input";
 import { api } from "@/config/http-api/http-api";
 import { cn } from "@/lib/utils";
+import { LogCallModal } from "@/components/modals/log-call-modal";
+import { LeadForm } from "@/components/forms/lead-form";
+import { formatDuration } from "@/components/modals/call-log-detail-modal";
 
 interface SearchRecord {
   id: number;
@@ -37,11 +44,21 @@ interface SearchRecord {
   email?: string;
   name?: string;
   domain?: string;
+  leadName?: string;
+  companyName?: string;
+  status?: string;
+  leadTemperature?: string;
+  callerName?: string;
+  receiverName?: string;
+  fromNumber?: string;
+  toNumber?: string;
+  type?: string;
+  duration?: number;
 }
 
 interface RecentRecord {
   id: number;
-  objectType: "contact" | "company" | "deal";
+  objectType: "contact" | "company" | "deal" | "lead" | "callLog";
   recordId: number;
   record: { id: number; name: string; detail: string };
 }
@@ -50,15 +67,19 @@ interface SearchResponse {
   contacts: SearchRecord[];
   companies: SearchRecord[];
   deals: SearchRecord[];
+  leads?: SearchRecord[];
+  callLogs?: SearchRecord[];
 }
 
 interface PaletteItem {
   label: string;
   detail: string;
-  href: string;
+  href?: string;
+  onClick?: () => void;
   icon: LucideIcon;
-  category: "Navigation" | "Settings" | "Records" | "Recent";
+  category: "Navigation" | "Quick Actions" | "Settings" | "Records" | "Recent";
   badge?: string;
+  shortcut?: string;
 }
 
 const navigationActions: PaletteItem[] = [
@@ -74,6 +95,20 @@ const navigationActions: PaletteItem[] = [
     detail: "Manage active pipelines, opportunity stages, and deal values",
     href: "/deals",
     icon: CircleDollarSign,
+    category: "Navigation",
+  },
+  {
+    label: "Leads",
+    detail: "Capture prospects, qualification status, and convert to contacts",
+    href: "/leads",
+    icon: UserCheck,
+    category: "Navigation",
+  },
+  {
+    label: "Call Logs",
+    detail: "View logged inbound/outbound calls, durations, and recordings",
+    href: "/call-logs",
+    icon: PhoneCall,
     category: "Navigation",
   },
   {
@@ -150,10 +185,14 @@ export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const [isLogCallOpen, setIsLogCallOpen] = useState(false);
+  const [isCreateLeadOpen, setIsCreateLeadOpen] = useState(false);
   const [results, setResults] = useState<SearchResponse>({
     contacts: [],
     companies: [],
     deals: [],
+    leads: [],
+    callLogs: [],
   });
   const [recent, setRecent] = useState<RecentRecord[]>([]);
 
@@ -176,7 +215,7 @@ export function CommandPalette() {
 
   useEffect(() => {
     if (!open || query.trim().length < 2) {
-      setResults({ contacts: [], companies: [], deals: [] });
+      setResults({ contacts: [], companies: [], deals: [], leads: [], callLogs: [] });
       return;
     }
     const controller = new AbortController();
@@ -205,6 +244,56 @@ export function CommandPalette() {
       .catch(() => setRecent([]));
   }, [open, query]);
 
+  const quickActions: PaletteItem[] = useMemo(
+    () => [
+      {
+        label: "Log a Call",
+        detail: "Log an inbound or outbound call with duration, notes, and recording",
+        onClick: () => setIsLogCallOpen(true),
+        icon: PhoneCall,
+        category: "Quick Actions",
+        badge: "Action",
+      },
+      {
+        label: "Create New Lead",
+        detail: "Quickly capture and qualify a new prospective sales lead",
+        onClick: () => setIsCreateLeadOpen(true),
+        icon: UserPlus,
+        category: "Quick Actions",
+        badge: "Action",
+      },
+      {
+        label: "Create Deal",
+        detail: "Open deals pipeline to start a new sales opportunity",
+        href: "/deals",
+        icon: CircleDollarSign,
+        category: "Quick Actions",
+      },
+      {
+        label: "Create Contact",
+        detail: "Add an individual relationship record or decision maker",
+        href: "/contacts",
+        icon: Contact2,
+        category: "Quick Actions",
+      },
+      {
+        label: "Create Company",
+        detail: "Register a new organizational account or business domain",
+        href: "/companies",
+        icon: Building2,
+        category: "Quick Actions",
+      },
+      {
+        label: "Create Task",
+        detail: "Schedule a follow-up task, deadline, or milestone",
+        href: "/tasks",
+        icon: ListTodo,
+        category: "Quick Actions",
+      },
+    ],
+    [],
+  );
+
   const records = useMemo(
     () => [
       ...results.contacts.map((record) => ({
@@ -231,14 +320,50 @@ export function CommandPalette() {
         category: "Records" as const,
         badge: "Deal",
       })),
+      ...(results.leads ?? []).map((record) => ({
+        label: record.leadName || "Unnamed Lead",
+        detail: record.companyName
+          ? `${record.companyName} • ${record.status || "Lead"}`
+          : record.email || "Lead Record",
+        href: `/leads/${record.id}`,
+        icon: UserCheck,
+        category: "Records" as const,
+        badge: "Lead",
+      })),
+      ...(results.callLogs ?? []).map((record) => {
+        const title =
+          record.callerName && record.receiverName
+            ? `${record.callerName} → ${record.receiverName}`
+            : record.callerName || record.receiverName || `Call #${record.id}`;
+        const durationStr = record.duration ? formatDuration(record.duration) : "0s";
+        return {
+          label: title,
+          detail: `${record.type === "INBOUND" ? "Inbound" : "Outbound"} Call • ${durationStr}`,
+          href: "/call-logs",
+          icon: PhoneCall,
+          category: "Records" as const,
+          badge: "Call Log",
+        };
+      }),
     ],
     [results],
   );
 
   const choose = (item: PaletteItem) => {
     close();
-    router.push(item.href);
+    if (item.onClick) {
+      item.onClick();
+    } else if (item.href) {
+      const target = item.href;
+      router.push(target);
+    }
   };
+
+  const filteredQuickActions = quickActions.filter((item) =>
+    `${item.label} ${item.detail}`
+      .toLowerCase()
+      .includes(query.trim().toLowerCase()),
+  );
 
   const filteredNavigation = navigationActions.filter((item) =>
     `${item.label} ${item.detail}`
@@ -254,32 +379,44 @@ export function CommandPalette() {
 
   const recentItems: PaletteItem[] = useMemo(
     () =>
-      recent.map((item) => ({
-        label: item.record.name || `${item.objectType} #${item.recordId}`,
-        detail: item.record.detail || `Recently viewed ${item.objectType}`,
-        href: `/${item.objectType === "contact" ? "contacts" : item.objectType === "company" ? "companies" : "deals"}/${item.recordId}`,
-        icon:
-          item.objectType === "contact"
-            ? Contact2
-            : item.objectType === "company"
-              ? Building2
-              : CircleDollarSign,
-        category: "Recent" as const,
-        badge: item.objectType,
-      })),
+      recent.map((item) => {
+        let href = `/contacts/${item.recordId}`;
+        let icon: LucideIcon = Contact2;
+        if (item.objectType === "company") {
+          href = `/companies/${item.recordId}`;
+          icon = Building2;
+        } else if (item.objectType === "deal") {
+          href = `/deals/${item.recordId}`;
+          icon = CircleDollarSign;
+        } else if (item.objectType === "lead") {
+          href = `/leads/${item.recordId}`;
+          icon = UserCheck;
+        } else if (item.objectType === "callLog") {
+          href = `/call-logs`;
+          icon = PhoneCall;
+        }
+        return {
+          label: item.record.name || `${item.objectType} #${item.recordId}`,
+          detail: item.record.detail || `Recently viewed ${item.objectType}`,
+          href,
+          icon,
+          category: "Recent" as const,
+          badge: item.objectType,
+        };
+      }),
     [recent],
   );
 
   // Flat list of selectable items for keyboard up/down navigation
   const activeItems: PaletteItem[] = useMemo(() => {
     if (query.trim().length >= 2) {
-      return [...records, ...filteredNavigation, ...filteredSettings];
+      return [...records, ...filteredQuickActions, ...filteredNavigation, ...filteredSettings];
     }
     if (query.trim().length > 0) {
-      return [...filteredNavigation, ...filteredSettings];
+      return [...filteredQuickActions, ...filteredNavigation, ...filteredSettings];
     }
-    return [...recentItems, ...navigationActions, ...settingsActions];
-  }, [query, records, filteredNavigation, filteredSettings, recentItems]);
+    return [...quickActions, ...recentItems, ...navigationActions, ...settingsActions];
+  }, [query, records, filteredQuickActions, filteredNavigation, filteredSettings, quickActions, recentItems]);
 
   // Reset selectedIndex whenever active items change
   useEffect(() => {
@@ -370,7 +507,7 @@ export function CommandPalette() {
                 </div>
                 <p className="text-sm font-semibold text-spruce-900">No matching records or actions</p>
                 <p className="text-xs text-spruce-mist mt-0.5">
-                  Try searching for a contact name, company domain, or deal name
+                  Try searching for a contact name, company domain, lead, or deal
                 </p>
               </div>
             ) : query.trim().length > 0 ? (
@@ -385,7 +522,28 @@ export function CommandPalette() {
                         const globalIndex = activeItems.indexOf(item);
                         return (
                           <PaletteButton
-                            key={`${item.href}-${globalIndex}`}
+                            key={`${item.label}-${globalIndex}`}
+                            item={item}
+                            isSelected={globalIndex === selectedIndex}
+                            onChoose={choose}
+                            onHover={() => setSelectedIndex(globalIndex)}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+                {filteredQuickActions.length > 0 && (
+                  <div>
+                    <div className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-spruce-400 select-none">
+                      Quick Actions ({filteredQuickActions.length})
+                    </div>
+                    <div className="space-y-0.5">
+                      {filteredQuickActions.map((item) => {
+                        const globalIndex = activeItems.indexOf(item);
+                        return (
+                          <PaletteButton
+                            key={`${item.label}-${globalIndex}`}
                             item={item}
                             isSelected={globalIndex === selectedIndex}
                             onChoose={choose}
@@ -406,7 +564,7 @@ export function CommandPalette() {
                         const globalIndex = activeItems.indexOf(item);
                         return (
                           <PaletteButton
-                            key={`${item.href}-${globalIndex}`}
+                            key={`${item.label}-${globalIndex}`}
                             item={item}
                             isSelected={globalIndex === selectedIndex}
                             onChoose={choose}
@@ -427,7 +585,7 @@ export function CommandPalette() {
                         const globalIndex = activeItems.indexOf(item);
                         return (
                           <PaletteButton
-                            key={`${item.href}-${globalIndex}`}
+                            key={`${item.label}-${globalIndex}`}
                             item={item}
                             isSelected={globalIndex === selectedIndex}
                             onChoose={choose}
@@ -441,9 +599,29 @@ export function CommandPalette() {
               </div>
             ) : (
               <div className="space-y-3 pb-1">
+                <div>
+                  <div className="px-3 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-spruce-400 select-none flex items-center gap-1.5">
+                    <Sparkles className="size-3 text-spruce-400" />
+                    Quick Actions
+                  </div>
+                  <div className="space-y-0.5">
+                    {quickActions.map((item) => {
+                      const globalIndex = activeItems.indexOf(item);
+                      return (
+                        <PaletteButton
+                          key={`${item.label}-${globalIndex}`}
+                          item={item}
+                          isSelected={globalIndex === selectedIndex}
+                          onChoose={choose}
+                          onHover={() => setSelectedIndex(globalIndex)}
+                        />
+                      );
+                    })}
+                  </div>
+                </div>
                 {recentItems.length > 0 && (
                   <div>
-                    <div className="px-3 pt-1.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-spruce-400 select-none flex items-center gap-1.5">
+                    <div className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-spruce-400 select-none flex items-center gap-1.5">
                       <Clock className="size-3 text-spruce-400" />
                       Recently Viewed
                     </div>
@@ -452,7 +630,7 @@ export function CommandPalette() {
                         const globalIndex = activeItems.indexOf(item);
                         return (
                           <PaletteButton
-                            key={`${item.href}-${globalIndex}`}
+                            key={`${item.label}-${globalIndex}`}
                             item={item}
                             isSelected={globalIndex === selectedIndex}
                             onChoose={choose}
@@ -472,7 +650,7 @@ export function CommandPalette() {
                       const globalIndex = activeItems.indexOf(item);
                       return (
                         <PaletteButton
-                          key={`${item.href}-${globalIndex}`}
+                          key={`${item.label}-${globalIndex}`}
                           item={item}
                           isSelected={globalIndex === selectedIndex}
                           onChoose={choose}
@@ -491,7 +669,7 @@ export function CommandPalette() {
                       const globalIndex = activeItems.indexOf(item);
                       return (
                         <PaletteButton
-                          key={`${item.href}-${globalIndex}`}
+                          key={`${item.label}-${globalIndex}`}
                           item={item}
                           isSelected={globalIndex === selectedIndex}
                           onChoose={choose}
@@ -529,6 +707,16 @@ export function CommandPalette() {
           </div>
         </DialogContent>
       </Dialog>
+
+      <LogCallModal
+        open={isLogCallOpen}
+        onClose={() => setIsLogCallOpen(false)}
+      />
+      <LeadForm
+        open={isCreateLeadOpen}
+        onClose={() => setIsCreateLeadOpen(false)}
+        triggerButton={false}
+      />
     </>
   );
 }

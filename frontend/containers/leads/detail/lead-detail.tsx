@@ -28,6 +28,7 @@ import { toast } from "sonner";
 import { useLeadDetailApi } from "@/hooks/http-api/leads/useLeadDetailApi";
 import { useLeadUpdateApi } from "@/hooks/http-api/leads/useLeadUpdateApi";
 import { useLeadArchiveApi } from "@/hooks/http-api/leads/useLeadArchiveApi";
+import { useRecordVisit } from "@/hooks/components/common/useRecordVisit";
 import { ConvertToDealModal } from "@/components/modals/convert-to-deal-modal";
 import { LogCallModal } from "@/components/modals/log-call-modal";
 import { LeadForm } from "@/components/forms/lead-form";
@@ -43,6 +44,7 @@ export const LeadDetail: React.FC = () => {
   const params = useParams();
   const router = useRouter();
   const leadId = Number(params?.id);
+  useRecordVisit('lead', leadId);
 
   const [convertModalOpen, setConvertModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);

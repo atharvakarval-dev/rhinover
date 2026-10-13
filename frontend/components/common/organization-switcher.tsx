@@ -103,7 +103,7 @@ export function OrganizationSwitcher() {
   }, [organization, activeOrg]);
 
   const { mutate: switchOrgApi, isPending: isSwitching } = useSwitchOrganizationApi(
-    () => {}
+    () => { }
   );
 
   const { mutate: createOrgApi, isPending: isCreating } = useCreateOrganizationApi(
@@ -194,15 +194,6 @@ export function OrganizationSwitcher() {
           align="end"
           className="w-68 rounded-[6px] border border-charcoal-100 bg-pure-white p-1.5 shadow-lg animate-in fade-in-80"
         >
-          <DropdownMenuLabel className="px-2 py-1.5 text-left">
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-spruce-500 block">
-              Workspaces & Organizations
-            </span>
-            <span className="text-xs text-spruce-600 font-normal">
-              Switch active organization context
-            </span>
-          </DropdownMenuLabel>
-
           <DropdownMenuSeparator className="my-1 bg-charcoal-100" />
 
           {/* List of User's Organizations */}

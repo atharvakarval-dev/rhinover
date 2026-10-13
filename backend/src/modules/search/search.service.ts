@@ -11,6 +11,8 @@ import { CurrentUserContext } from '../../common/interfaces/current-user-context
 import { Company } from '../companies/entities/company.entity';
 import { Contact } from '../contacts/entities/contact.entity';
 import { Deal } from '../deals/entities/deal.entity';
+import { Lead } from '../leads/entities/lead.entity';
+import { CallLog } from '../call-logs/entities/call-log.entity';
 import { SavedView } from './entities/saved-view.entity';
 import { RecentlyViewedRecord } from './entities/recently-viewed.entity';
 import { SaveViewDto } from './dto/save-view.dto';
@@ -35,6 +37,8 @@ export class SearchService {
     @InjectRepository(Contact) private readonly contacts: Repository<Contact>,
     @InjectRepository(Company) private readonly companies: Repository<Company>,
     @InjectRepository(Deal) private readonly deals: Repository<Deal>,
+    @InjectRepository(Lead) private readonly leads: Repository<Lead>,
+    @InjectRepository(CallLog) private readonly callLogs: Repository<CallLog>,
     @InjectRepository(SavedView) private readonly views: Repository<SavedView>,
     @InjectRepository(RecentlyViewedRecord)
     private readonly recent: Repository<RecentlyViewedRecord>,
@@ -48,9 +52,10 @@ export class SearchService {
   async search(rawQuery: string) {
     const user = this.user();
     const query = rawQuery.trim();
-    if (query.length < 2) return { contacts: [], companies: [], deals: [] };
+    if (query.length < 2)
+      return { contacts: [], companies: [], deals: [], leads: [], callLogs: [] };
     const pattern = `%${query.replace(/[\\%_]/g, '\\$&')}%`;
-    const [contacts, companies, deals] = await Promise.all([
+    const [contacts, companies, deals, leads, callLogs] = await Promise.all([
       this.contacts
         .createQueryBuilder('c')
         .where('c.organizationId = :organizationId', {
@@ -89,8 +94,36 @@ export class SearchService {
         .orderBy('d.updatedAt', 'DESC')
         .take(8)
         .getMany(),
+      this.leads
+        .createQueryBuilder('l')
+        .where('l.organizationId = :organizationId', {
+          organizationId: user.organizationId,
+        })
+        .andWhere('l.deletedAt IS NULL')
+        .andWhere(
+          '(l.leadName ILIKE :query OR l.email ILIKE :query OR l.companyName ILIKE :query OR l.phone ILIKE :query)',
+          { query: pattern },
+        )
+        .select(['l.id', 'l.leadName', 'l.email', 'l.companyName', 'l.status', 'l.leadTemperature'])
+        .orderBy('l.updatedAt', 'DESC')
+        .take(8)
+        .getMany(),
+      this.callLogs
+        .createQueryBuilder('cl')
+        .where('cl.organizationId = :organizationId', {
+          organizationId: user.organizationId,
+        })
+        .andWhere('cl.deletedAt IS NULL')
+        .andWhere(
+          '(cl.callerName ILIKE :query OR cl.receiverName ILIKE :query OR cl.fromNumber ILIKE :query OR cl.toNumber ILIKE :query OR cl.notes ILIKE :query)',
+          { query: pattern },
+        )
+        .select(['cl.id', 'cl.callerName', 'cl.receiverName', 'cl.fromNumber', 'cl.toNumber', 'cl.status', 'cl.type', 'cl.duration'])
+        .orderBy('cl.startTime', 'DESC')
+        .take(8)
+        .getMany(),
     ]);
-    return { contacts, companies, deals };
+    return { contacts, companies, deals, leads, callLogs };
   }
 
   async recordView(objectType: string, recordId: number) {
@@ -99,6 +132,8 @@ export class SearchService {
       contact: this.contacts,
       company: this.companies,
       deal: this.deals,
+      lead: this.leads,
+      callLog: this.callLogs,
     };
     const repository = records[objectType as keyof typeof records];
     if (!repository) throw new NotFoundException('Record not found.');
@@ -169,6 +204,46 @@ export class SearchService {
                   id: record.id,
                   name: record.name,
                   detail: record.domain,
+                },
+              }
+            : null;
+        }
+        if (row.objectType === 'lead') {
+          const record = await this.leads.findOne({
+            where: {
+              id: row.recordId,
+              organizationId: user.organizationId,
+              deletedAt: IsNull(),
+            },
+            select: ['id', 'leadName', 'email', 'companyName'],
+          });
+          return record
+            ? {
+                ...row,
+                record: {
+                  id: record.id,
+                  name: record.leadName,
+                  detail: record.companyName || record.email || 'Lead Record',
+                },
+              }
+            : null;
+        }
+        if (row.objectType === 'callLog') {
+          const record = await this.callLogs.findOne({
+            where: {
+              id: row.recordId,
+              organizationId: user.organizationId,
+              deletedAt: IsNull(),
+            },
+            select: ['id', 'callerName', 'receiverName', 'fromNumber', 'toNumber', 'type', 'status'],
+          });
+          return record
+            ? {
+                ...row,
+                record: {
+                  id: record.id,
+                  name: `${record.type || 'Call'}: ${record.callerName || record.fromNumber || 'Caller'} → ${record.receiverName || record.toNumber || 'Receiver'}`,
+                  detail: record.status || 'Call Log',
                 },
               }
             : null;
