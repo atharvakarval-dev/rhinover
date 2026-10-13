@@ -1,17 +1,9 @@
-import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
 
 import CustomQueryClientProvider from "@/contexts/react-query/query-client-provider";
 
 import type { Metadata } from "next";
 import "./globals.css";
-
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
-  weight: ["300", "400", "500", "600", "700"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   title: "Rhinover — Intelligent CRM System",
@@ -28,7 +20,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${inter.variable} antialiased`}>
+    <html lang="en" className="antialiased">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+          rel="stylesheet"
+        />
+      </head>
       <body suppressHydrationWarning={true} className="bg-background text-foreground font-sans min-h-screen">
         <CustomQueryClientProvider>
           <Toaster
