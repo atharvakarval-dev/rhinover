@@ -1,8 +1,10 @@
 "use client";
 
 import React from "react";
+import { CheckSquare } from "lucide-react";
 
 import { Container } from "@/components/common/container";
+import { PageHeader } from "@/components/common/page-header";
 import { DataTable } from "@/components/common/data-table/data-table";
 import { Button } from "@/components/ui/button";
 import { PAGINATION_DEFAULT } from "@/constants/data-table";
@@ -35,17 +37,32 @@ const Tasks = () => {
 
   return (
     <Container className="w-full h-full pb-8">
-      {/* Page Header */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-[475] tracking-tight text-spruce-900 leading-tight">
-            Action Items & <span className="text-[#0a6de6]">Tasks</span>
-          </h1>
-          <p className="text-xs sm:text-sm font-[475] text-spruce-mist mt-1">
-            Track follow-ups, calls, reminders, and cross-team execution items.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        icon={CheckSquare}
+        title="Action Items & Tasks"
+        badge={data?.total ?? 0}
+        description="Track follow-ups, calls, reminders, and cross-team execution items."
+        actions={
+          <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant={listParams.filter?.mine ? "default" : "outline"}
+              aria-pressed={Boolean(listParams.filter?.mine)}
+              onClick={() =>
+                handleFilterApply({
+                  ...listParams.filter,
+                  mine: !listParams.filter?.mine,
+                })
+              }
+              className="h-8.5 px-3 text-xs font-medium rounded-[4px] border-charcoal-200 text-spruce-700 hover:bg-charcoal-mist shadow-xs cursor-pointer"
+            >
+              {listParams.filter?.mine ? "Assigned to Me" : "All Team Tasks"}
+            </Button>
+            <TaskQueuesPanel availableTasks={data?.tasks || []} />
+            <TaskCreateDrawer />
+          </div>
+        }
+      />
 
       <DataTable
         columns={columns}
@@ -63,26 +80,6 @@ const Tasks = () => {
           onSearch: handleSearch,
           placeholder: "Search tasks by title…",
         }}
-        tableHeaderButtons={
-          <div className="flex items-center gap-2">
-            <Button
-              type="button"
-              variant={listParams.filter?.mine ? "default" : "outline"}
-              aria-pressed={Boolean(listParams.filter?.mine)}
-              onClick={() =>
-                handleFilterApply({
-                  ...listParams.filter,
-                  mine: !listParams.filter?.mine,
-                })
-              }
-              className="h-9 px-4 text-xs font-[475] rounded-full"
-            >
-              {listParams.filter?.mine ? "Assigned to Me" : "All Team Tasks"}
-            </Button>
-            <TaskQueuesPanel availableTasks={data?.tasks || []} />
-            <TaskCreateDrawer />
-          </div>
-        }
       />
       <TaskUpdateDrawer id={Number(editItemId) || 0} onUpdateSuccess={handleUpdateSuccess} />
     </Container>

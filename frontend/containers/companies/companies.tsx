@@ -3,8 +3,10 @@
 import React from "react";
 
 import { useRouter } from "next/navigation";
+import { Building2 } from "lucide-react";
 
 import { Container } from "@/components/common/container";
+import { PageHeader } from "@/components/common/page-header";
 import { DataTable } from "@/components/common/data-table/data-table";
 import { CompanyForm } from "@/components/forms/company-form";
 import { ROW_ACTIONS, PAGINATION_DEFAULT } from "@/constants/data-table";
@@ -47,17 +49,13 @@ const Companies = () => {
 
   return (
     <Container className="w-full h-full pb-8">
-      {/* Page Header */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-[475] tracking-tight text-spruce-900 leading-tight">
-            Accounts & <span className="text-[#863d1c]">Organizations</span>
-          </h1>
-          <p className="text-xs sm:text-sm font-[475] text-spruce-mist mt-1">
-            Directory of managed company records, account owners, and pipeline involvement.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        icon={Building2}
+        title="Accounts & Organizations"
+        badge={data?.total ?? 0}
+        description="Directory of managed company records, account owners, and pipeline involvement."
+        actions={<CompanyForm id={editItemId} onClose={handleUpdateSuccess} />}
+      />
 
       <DataTable
         columns={columns}
@@ -75,11 +73,6 @@ const Companies = () => {
           onSearch: handleSearch,
           placeholder: "Search companies by name…",
         }}
-        tableHeaderButtons={
-          <div className="flex items-center">
-            <CompanyForm id={editItemId} onClose={handleUpdateSuccess} />
-          </div>
-        }
       />
     </Container>
   );

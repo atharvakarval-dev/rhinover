@@ -3,8 +3,10 @@
 import React from "react";
 
 import { useRouter } from "next/navigation";
+import { Users } from "lucide-react";
 
 import { Container } from "@/components/common/container";
+import { PageHeader } from "@/components/common/page-header";
 import { DataTable } from "@/components/common/data-table/data-table";
 import { ContactForm } from "@/components/forms/contact-form";
 import { ROW_ACTIONS, PAGINATION_DEFAULT } from "@/constants/data-table";
@@ -47,17 +49,13 @@ const Contacts = () => {
 
   return (
     <Container className="w-full h-full pb-8">
-      {/* Page Header */}
-      <div className="mb-6 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-[475] tracking-tight text-spruce-900 leading-tight">
-            Client & Partner <span className="text-[#123a88]">Contacts</span>
-          </h1>
-          <p className="text-xs sm:text-sm font-[475] text-spruce-mist mt-1">
-            People intelligence, communication history, and nurture touchpoints across your network.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        icon={Users}
+        title="Client & Partner Contacts"
+        badge={data?.total ?? 0}
+        description="People intelligence, communication history, and nurture touchpoints across your network."
+        actions={<ContactForm id={editItemId} onClose={handleUpdateSuccess} />}
+      />
 
       <DataTable
         columns={columns}
@@ -75,11 +73,6 @@ const Contacts = () => {
           onSearch: handleSearch,
           placeholder: "Search contacts by name, email, phone…",
         }}
-        tableHeaderButtons={
-          <div className="flex items-center">
-            <ContactForm id={editItemId} onClose={handleUpdateSuccess} />
-          </div>
-        }
       />
     </Container>
   );

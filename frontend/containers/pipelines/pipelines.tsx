@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Layers3, GitFork, ArrowUpRight, CheckCircle2 } from "lucide-react";
 
 import { Container } from "@/components/common/container";
+import { PageHeader } from "@/components/common/page-header";
 import { DataTable } from "@/components/common/data-table/data-table";
 import { PipelineCreateForm } from "@/components/forms/pipeline-create-form";
 import { PAGINATION_DEFAULT } from "@/constants/data-table";
@@ -38,21 +39,13 @@ const Pipelines = () => {
 
   return (
     <div className="w-full flex flex-col space-y-6">
-      {/* Customer.io Architectural Header */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-3 border-b border-charcoal-100">
-        <div>
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-[11px] font-semibold tracking-wider uppercase bg-spruce-900/5 text-spruce-700 border border-spruce-700/20 mb-2.5">
-            <GitFork className="size-3.5 text-spruce-600" />
-            Revenue Infrastructure
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-spruce-900">
-            Pipeline Architecture & Conversion Stages
-          </h1>
-          <p className="text-sm text-spruce-mist mt-1 max-w-2xl font-normal leading-relaxed">
-            Configure multi-stage funnels, conversion probabilities, and deal velocity thresholds across your revenue organization.
-          </p>
-        </div>
-      </div>
+      <PageHeader
+        icon={GitFork}
+        title="Pipeline Architecture & Conversion Stages"
+        badge={totalPipelines}
+        description="Configure multi-stage funnels, conversion probabilities, and deal velocity thresholds across your revenue organization."
+        actions={<PipelineCreateForm />}
+      />
 
       {/* Customer.io Snapshot Cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
@@ -114,11 +107,6 @@ const Pipelines = () => {
             onSearch: handleSearch,
             placeholder: "Filter pipelines by funnel name...",
           }}
-          tableHeaderButtons={
-            <div className="flex items-center">
-              <PipelineCreateForm />
-            </div>
-          }
         />
       </div>
     </div>

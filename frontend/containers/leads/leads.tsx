@@ -1,9 +1,10 @@
 "use client";
 
 import React, { useState } from "react";
-import { LayoutGrid, List, Search, Filter } from "lucide-react";
+import { LayoutGrid, List, Search, Filter, UserPlus } from "lucide-react";
 
 import { Container } from "@/components/common/container";
+import { PageHeader } from "@/components/common/page-header";
 import { TextInputSearch } from "@/components/common/text-input-search";
 import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
@@ -94,53 +95,48 @@ export const LeadsContainer: React.FC = () => {
 
   return (
     <Container className="w-full h-full pb-8">
-      {/* Page Title & Context */}
-      <div className="mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-[475] tracking-tight text-spruce-900 leading-tight">
-            Prospect & <span className="text-[#863d1c]">Lead Funnel</span>
-          </h1>
-          <p className="text-xs sm:text-sm font-[475] text-spruce-mist mt-1">
-            Capture, qualify, and graduate sales prospects into high-velocity
-            revenue deals.
-          </p>
-        </div>
+      <PageHeader
+        icon={UserPlus}
+        title="Prospect & Lead Funnel"
+        badge={listData?.total}
+        description="Capture, qualify, and graduate sales prospects into high-velocity revenue deals."
+        actions={
+          <div className="flex items-center gap-2">
+            {/* View Toggle */}
+            <div className="flex items-center bg-pure-white border border-charcoal-200 p-0.5 rounded-[4px] shadow-xs h-8.5">
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setViewMode("kanban")}
+                className={`h-7.5 px-2.5 text-xs rounded-[3px] cursor-pointer gap-1.5 transition-colors ${
+                  viewMode === "kanban"
+                    ? "bg-charcoal-100 text-spruce-950 font-semibold shadow-2xs"
+                    : "text-spruce-600 hover:text-spruce-900 hover:bg-transparent"
+                }`}
+              >
+                <LayoutGrid className="size-3.5" />
+                Kanban
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setViewMode("list")}
+                className={`h-7.5 px-2.5 text-xs rounded-[3px] cursor-pointer gap-1.5 transition-colors ${
+                  viewMode === "list"
+                    ? "bg-charcoal-100 text-spruce-950 font-semibold shadow-2xs"
+                    : "text-spruce-600 hover:text-spruce-900 hover:bg-transparent"
+                }`}
+              >
+                <List className="size-3.5" />
+                List Table
+              </Button>
+            </div>
 
-        <div className="flex items-center gap-2">
-          {/* View Toggle */}
-          <div className="flex items-center bg-pure-white border border-charcoal-100 p-0.5 rounded-[2px]">
-            <Button
-              size="sm"
-              variant={viewMode === "kanban" ? "outline" : "ghost"}
-              onClick={() => setViewMode("kanban")}
-              className={`h-7 px-2.5 text-xs rounded-[2px] cursor-pointer gap-1.5 ${
-                viewMode === "kanban"
-                  ? "bg-charcoal-mist text-spruce-900 font-semibold"
-                  : "text-spruce-mist hover:text-spruce-900 border-transparent"
-              }`}
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              Kanban
-            </Button>
-            <Button
-              size="sm"
-              variant={viewMode === "list" ? "outline" : "ghost"}
-              onClick={() => setViewMode("list")}
-              className={`h-7 px-2.5 text-xs rounded-[2px] cursor-pointer gap-1.5 ${
-                viewMode === "list"
-                  ? "bg-charcoal-mist text-spruce-900 font-semibold"
-                  : "text-spruce-mist hover:text-spruce-900 border-transparent"
-              }`}
-            >
-              <List className="w-3.5 h-3.5" />
-              List Table
-            </Button>
+            {/* Add Lead Form Trigger */}
+            <LeadForm triggerButton={true} />
           </div>
-
-          {/* Add Lead Form Trigger */}
-          <LeadForm triggerButton={true} />
-        </div>
-      </div>
+        }
+      />
 
       {/* ViewControls Bar */}
       <ViewControls

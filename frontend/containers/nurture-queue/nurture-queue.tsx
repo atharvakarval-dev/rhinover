@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { Container } from '@/components/common/container';
+import { PageHeader } from '@/components/common/page-header';
 import { Text } from '@/components/common/text';
 import { Card } from '@/components/ui/card';
 import { Spinner } from '@/components/ui/spinner';
@@ -53,21 +54,12 @@ const NurtureQueue = () => {
 
     return (
         <div className="w-full flex flex-col space-y-6">
-            {/* Customer.io Architectural Header */}
-            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-2 border-b border-charcoal-100">
-                <div>
-                    <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-[11px] font-semibold tracking-wider uppercase bg-spruce-900/5 text-spruce-700 border border-spruce-700/20 mb-2.5">
-                        <HeartPulse className="w-3.5 h-3.5 text-spruce-700" />
-                        Relationship Health & Resuscitation
-                    </div>
-                    <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-spruce-900">
-                        Algorithmic Nurture & Touchpoint Cadence
-                    </h1>
-                    <p className="text-sm text-spruce-600 mt-1.5 max-w-2xl leading-relaxed">
-                        Automated relationship resuscitation queue. Surface at-risk connections, manage smart follow-up intervals, and prevent deal decay.
-                    </p>
-                </div>
-            </div>
+            <PageHeader
+                icon={HeartPulse}
+                title="Algorithmic Nurture & Touchpoint Cadence"
+                badge={dueData?.total ? `${dueData.total} Due` : undefined}
+                description="Automated relationship resuscitation queue. Surface at-risk connections, manage smart follow-up intervals, and prevent deal decay."
+            />
 
             {/* Customer.io Metric Cards */}
             <div className="grid grid-cols-2 md:grid-cols-4 gap-3">

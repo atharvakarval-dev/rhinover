@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import { Package, Plus, Search, Filter, RefreshCw } from "lucide-react";
 
 import { Container } from "@/components/common/container";
+import { PageHeader } from "@/components/common/page-header";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -62,46 +63,37 @@ export const ProductsContainer: React.FC = () => {
 
   return (
     <Container className="p-0">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-5">
-        <div>
-          <div className="flex items-center gap-2.5">
-            <h1 className="text-xl font-bold tracking-tight text-spruce-950 font-outfit">
-              Products Catalog
-            </h1>
-            <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-spruce-100/70 text-spruce-800 border border-spruce-200/50">
-              {total} {total === 1 ? "Item" : "Items"}
-            </span>
-          </div>
-          <p className="text-xs text-spruce-mist mt-0.5">
-            Manage your product line items, service catalog, SKUs, and default quoting rates.
-          </p>
-        </div>
+      <PageHeader
+        icon={Package}
+        title="Products Catalog"
+        badge={total}
+        description="Manage your product line items, service catalog, SKUs, and default quoting rates."
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => refetch()}
+              disabled={isFetching}
+              className="h-8.5 px-3 rounded-[4px] border-charcoal-200 text-spruce-700 hover:bg-charcoal-mist hover:text-spruce-900 text-xs gap-1.5 shadow-xs transition-colors cursor-pointer"
+            >
+              <RefreshCw
+                className={`size-3.5 ${isFetching ? "animate-spin text-spruce-900" : ""}`}
+              />
+              Refresh
+            </Button>
 
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="h-8 rounded-[4px] border-charcoal-200 text-spruce-700 hover:bg-charcoal-mist text-xs gap-1.5"
-          >
-            <RefreshCw
-              className={`size-3.5 ${isFetching ? "animate-spin text-spruce-900" : ""}`}
-            />
-            Refresh
-          </Button>
-
-          <Button
-            size="sm"
-            onClick={handleOpenCreate}
-            className="h-8 rounded-[4px] bg-spruce-900 text-pure-white hover:bg-spruce-950 text-xs gap-1.5 shadow-xs"
-          >
-            <Plus className="size-3.5" />
-            Add Product
-          </Button>
-        </div>
-      </div>
+            <Button
+              size="sm"
+              onClick={handleOpenCreate}
+              className="h-8.5 px-3.5 rounded-[4px] bg-spruce-900 text-pure-white hover:bg-spruce-800 text-xs font-medium gap-1.5 shadow-xs transition-colors cursor-pointer"
+            >
+              <Plus className="size-3.5" />
+              Add Product
+            </Button>
+          </>
+        }
+      />
 
       {/* Filter & Search Toolbar */}
       <div className="bg-pure-white border border-charcoal-100 rounded-[2px] p-3 mb-5 flex flex-col md:flex-row items-center gap-3">

@@ -42,7 +42,7 @@ interface DataTableProps<TData, TValue> {
   search?: SearchProps,
   pagination: PaginationProps,
   loading?: boolean;
-  tableHeaderButtons: React.ReactNode;
+  tableHeaderButtons?: React.ReactNode;
   onAction?: (row: TData, action: ROW_ACTIONS) => void;
 }
 
@@ -87,9 +87,11 @@ export function DataTable<TData, TValue>({
             />
           )}
         </div>
-        <div className="flex items-center gap-2 justify-end">
-          {tableHeaderButtons}
-        </div>
+        {tableHeaderButtons && (
+          <div className="flex items-center gap-2 justify-end">
+            {tableHeaderButtons}
+          </div>
+        )}
       </div>
 
       <div className="overflow-auto rounded-[2px] border border-charcoal-100 bg-pure-white max-h-[calc(100vh-230px)] shadow-none">

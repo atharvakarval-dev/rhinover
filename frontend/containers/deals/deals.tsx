@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { LayoutGrid, List } from 'lucide-react';
+import { LayoutGrid, List, Briefcase } from 'lucide-react';
 
 import { Container } from '@/components/common/container';
+import { PageHeader } from '@/components/common/page-header';
 import { FilterDrawer } from '@/components/common/filter-drawer';
 import { SearchablePipelineSelect } from '@/components/common/searchable-pipeline-select';
 import { TextInputSearch } from '@/components/common/text-input-search';
@@ -75,47 +76,42 @@ const Deals: React.FC = () => {
 
   return (
     <Container className="w-full h-full pb-8">
-      {/* Page Title & Context */}
-      <div className="mb-4 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <h1 className="text-2xl sm:text-3xl font-[475] tracking-tight text-spruce-900 leading-tight">
-            Pipeline <span className="text-[#863d1c]">Stages</span> & Deal Velocity
-          </h1>
-          <p className="text-xs sm:text-sm font-[475] text-spruce-mist mt-1">
-            Drag cards across stages to advance deals through your revenue lifecycle.
-          </p>
-        </div>
-
-        {/* View Toggle */}
-        <div className="flex items-center bg-pure-white border border-charcoal-100 p-0.5 rounded-[2px] shadow-xs">
-          <Button
-            variant={viewMode === 'kanban' ? 'outline' : 'ghost'}
-            size="sm"
-            onClick={() => setViewMode('kanban')}
-            className={`h-7 px-2.5 text-xs rounded-[2px] font-medium transition-colors ${
-              viewMode === 'kanban'
-                ? 'bg-charcoal-mist text-spruce-900 border-charcoal-200'
-                : 'text-spruce-mist hover:text-spruce-900 border-transparent'
-            }`}
-          >
-            <LayoutGrid className="size-3.5 mr-1" />
-            Kanban Board
-          </Button>
-          <Button
-            variant={viewMode === 'list' ? 'outline' : 'ghost'}
-            size="sm"
-            onClick={() => setViewMode('list')}
-            className={`h-7 px-2.5 text-xs rounded-[2px] font-medium transition-colors ${
-              viewMode === 'list'
-                ? 'bg-charcoal-mist text-spruce-900 border-charcoal-200'
-                : 'text-spruce-mist hover:text-spruce-900 border-transparent'
-            }`}
-          >
-            <List className="size-3.5 mr-1" />
-            List Table
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        icon={Briefcase}
+        title="Pipeline Stages & Deal Velocity"
+        badge={dealsListData?.total}
+        description="Drag cards across stages to advance deals through your revenue lifecycle."
+        actions={
+          <div className="flex items-center bg-pure-white border border-charcoal-200 p-0.5 rounded-[4px] shadow-xs h-8.5">
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setViewMode('kanban')}
+              className={`h-7.5 px-2.5 text-xs rounded-[3px] font-medium transition-colors cursor-pointer gap-1.5 ${
+                viewMode === 'kanban'
+                  ? 'bg-charcoal-100 text-spruce-950 font-semibold shadow-2xs'
+                  : 'text-spruce-600 hover:text-spruce-900 hover:bg-transparent'
+              }`}
+            >
+              <LayoutGrid className="size-3.5" />
+              Kanban Board
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={() => setViewMode('list')}
+              className={`h-7.5 px-2.5 text-xs rounded-[3px] font-medium transition-colors cursor-pointer gap-1.5 ${
+                viewMode === 'list'
+                  ? 'bg-charcoal-100 text-spruce-950 font-semibold shadow-2xs'
+                  : 'text-spruce-600 hover:text-spruce-900 hover:bg-transparent'
+              }`}
+            >
+              <List className="size-3.5" />
+              List Table
+            </Button>
+          </div>
+        }
+      />
 
       {/* ViewControls Bar */}
       <ViewControls

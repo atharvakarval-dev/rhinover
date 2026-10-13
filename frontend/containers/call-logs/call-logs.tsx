@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { PageHeader } from "@/components/common/page-header";
 import { useCallLogsListApi } from "@/hooks/http-api/call-logs/useCallLogsApi";
 import {
   ICallLog,
@@ -60,43 +61,26 @@ export const CallLogsContainer: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col min-h-screen bg-charcoal-50/50">
+    <div className="flex flex-col min-h-full">
       {/* Top Header */}
-      <div className="bg-pure-white border-b border-charcoal-200 px-6 py-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="size-9 rounded-[4px] bg-spruce-900 text-verdant-300 flex items-center justify-center font-bold">
-              <PhoneCall className="size-4.5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl font-bold text-spruce-950 tracking-tight">
-                  Call Logs
-                </h1>
-                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-charcoal-100 text-spruce-700">
-                  {totalCount}
-                </span>
-              </div>
-              <p className="text-xs text-spruce-600">
-                Track telephony history, inbound/outbound calls & recordings
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Button
-              size="sm"
-              onClick={() => setIsLogCallModalOpen(true)}
-              className="h-8.5 px-3.5 text-xs font-medium bg-spruce-900 hover:bg-spruce-800 text-pure-white rounded-[4px] shadow-xs flex items-center gap-1.5"
-            >
-              <Plus className="size-3.5" />
-              Log Call
-            </Button>
-          </div>
-        </div>
-
+      <PageHeader
+        icon={PhoneCall}
+        title="Call Logs"
+        badge={totalCount}
+        description="Track telephony history, inbound/outbound calls & recordings"
+        actions={
+          <Button
+            size="sm"
+            onClick={() => setIsLogCallModalOpen(true)}
+            className="h-8.5 px-3.5 text-xs font-medium bg-spruce-900 hover:bg-spruce-800 text-pure-white rounded-[4px] shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+          >
+            <Plus className="size-3.5" />
+            Log Call
+          </Button>
+        }
+      >
         {/* Filter Toolbar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-charcoal-100/80 mt-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 flex-1 max-w-md">
             <div className="relative w-full">
               <Search className="size-3.5 text-spruce-500 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -114,7 +98,7 @@ export const CallLogsContainer: React.FC = () => {
             <select
               value={typeFilter}
               onChange={(e) => setTypeFilter(e.target.value)}
-              className="h-8 text-xs bg-pure-white border border-charcoal-200 rounded-[4px] px-2.5 text-spruce-800 focus:outline-none focus:ring-1 focus:ring-spruce-700"
+              className="h-8 text-xs bg-pure-white border border-charcoal-200 rounded-[4px] px-2.5 text-spruce-800 focus:outline-none focus:ring-1 focus:ring-spruce-700 cursor-pointer"
             >
               <option value="ALL">All Directions</option>
               <option value="Incoming">Inbound Calls</option>
@@ -125,7 +109,7 @@ export const CallLogsContainer: React.FC = () => {
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="h-8 text-xs bg-pure-white border border-charcoal-200 rounded-[4px] px-2.5 text-spruce-800 focus:outline-none focus:ring-1 focus:ring-spruce-700"
+              className="h-8 text-xs bg-pure-white border border-charcoal-200 rounded-[4px] px-2.5 text-spruce-800 focus:outline-none focus:ring-1 focus:ring-spruce-700 cursor-pointer"
             >
               <option value="ALL">All Statuses</option>
               <option value="Completed">Completed</option>
@@ -136,11 +120,10 @@ export const CallLogsContainer: React.FC = () => {
             </select>
           </div>
         </div>
-      </div>
+      </PageHeader>
 
       {/* Main Table Area */}
-      <div className="p-6">
-        <div className="bg-pure-white rounded-[6px] border border-charcoal-200 shadow-xs overflow-hidden">
+      <div className="bg-pure-white rounded-[6px] border border-charcoal-200 shadow-xs overflow-hidden">
           {isLoading ? (
             <div className="p-12 text-center text-xs text-spruce-500">
               Loading call logs...
@@ -317,7 +300,6 @@ export const CallLogsContainer: React.FC = () => {
             </div>
           )}
         </div>
-      </div>
 
       {/* Modals */}
       <CallLogDetailModal

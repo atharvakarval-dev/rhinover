@@ -31,9 +31,9 @@ export const PipelineCreateForm = (props: IProps) => {
       {!props.hideTrigger && (
         <Button
           onClick={() => setOpen(true)}
-          className="rounded-full px-4 h-9 bg-verdant-300 hover:bg-verdant-400 text-spruce-950 font-medium shadow-none hover:shadow-[0_0_0_3px_#abffae] transition-all gap-1.5"
+          className="h-8.5 px-3.5 text-xs font-medium bg-spruce-900 hover:bg-spruce-800 text-pure-white rounded-[4px] shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
         >
-          <Plus className="w-4 h-4" />
+          <Plus className="size-3.5" />
           Add Pipeline
         </Button>
       )}

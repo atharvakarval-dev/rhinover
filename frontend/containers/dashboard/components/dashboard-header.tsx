@@ -3,6 +3,8 @@ import { SearchablePipelineSelect } from '@/components/common/searchable-pipelin
 import { SearchableUsereSelect } from '@/components/common/searchable-user-select';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { DashboardAnalyticsQuery } from '@/services/dashboard/idashboard-service';
+import { PageHeader } from '@/components/common/page-header';
+import { Button } from '@/components/ui/button';
 import { Calendar, RefreshCw, Download, BarChart2, TrendingUp, Filter, Users, PieChart } from 'lucide-react';
 import { toast } from 'sonner';
 
@@ -73,51 +75,45 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
   return (
     <div className="mb-6 space-y-5">
-      {/* Editorial Headline with Keyword Accents & Quick Actions */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 pt-2">
-        <div>
-          <div className="flex items-center gap-2 mb-2">
-            <span className="size-2 rounded-[2px] bg-[#41a251]" />
-            <span className="text-xs uppercase tracking-wider text-spruce-mist font-[475]">
-              Executive Revenue Intelligence
+      <PageHeader
+        icon={BarChart2}
+        title="Executive Revenue Intelligence"
+        badge="Live Telemetry"
+        description="Real-time conversion telemetry, revenue forecasting, stage velocity, and team performance."
+        actions={
+          <div className="flex items-center gap-2">
+            {onRefresh && (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onRefresh}
+                disabled={isRefreshing}
+                className="h-8.5 px-3 text-xs rounded-[4px] border-charcoal-200 text-spruce-700 hover:bg-charcoal-mist hover:text-spruce-900 shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                title="Refresh telemetry"
+              >
+                <RefreshCw className={`size-3.5 ${isRefreshing ? 'animate-spin text-spruce-900' : 'text-spruce-500'}`} />
+                <span>Refresh</span>
+              </Button>
+            )}
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleExportCsv}
+              className="h-8.5 px-3 text-xs rounded-[4px] border-charcoal-200 text-spruce-700 hover:bg-charcoal-mist hover:text-spruce-900 shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Download CSV snapshot"
+            >
+              <Download className="size-3.5 text-spruce-500" />
+              <span>Export CSV</span>
+            </Button>
+
+            <span className="inline-flex items-center gap-1.5 px-2.5 h-8.5 rounded-[4px] text-xs font-medium bg-[#eafde8] text-[#032125] border border-[#abffae]/50">
+              <span className="size-1.5 rounded-full bg-[#41a251] shadow-[0_0_4px_#abffae]" />
+              Live Sync
             </span>
           </div>
-          <h1 className="text-3xl sm:text-4xl lg:text-[38px] font-[475] tracking-tight text-spruce-900 leading-tight">
-            Revenue <span className="text-[#863d1c]">momentum</span> & pipeline <span className="text-[#123a88]">intelligence</span>
-          </h1>
-          <p className="text-sm font-[475] text-spruce-mist mt-1">
-            Real-time conversion telemetry, revenue forecasting, stage velocity, and team performance matching Frappe CRM standard.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5">
-          {onRefresh && (
-            <button
-              onClick={onRefresh}
-              disabled={isRefreshing}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] text-xs font-[475] bg-pure-white hover:bg-charcoal-mist border border-charcoal-100 text-spruce-900 transition-colors shadow-none cursor-pointer"
-              title="Refresh telemetry"
-            >
-              <RefreshCw className={`size-3.5 text-spruce-mist ${isRefreshing ? 'animate-spin text-spruce-900' : ''}`} />
-              <span>Refresh</span>
-            </button>
-          )}
-
-          <button
-            onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] text-xs font-[475] bg-pure-white hover:bg-charcoal-mist border border-charcoal-100 text-spruce-900 transition-colors shadow-none cursor-pointer"
-            title="Download CSV snapshot"
-          >
-            <Download className="size-3.5 text-spruce-mist" />
-            <span>Export CSV</span>
-          </button>
-
-          <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-[475] bg-[#eafde8] text-[#032125] border border-[#abffae]/50">
-            <span className="size-1.5 rounded-full bg-[#41a251]" />
-            Live sync active
-          </span>
-        </div>
-      </div>
+        }
+      />
 
       {/* Filter Row — Crisp Pure White Surface with Hairline Borders */}
       <div className="bg-pure-white border border-charcoal-100 rounded-[2px] p-3 shadow-none flex flex-col md:flex-row gap-3 items-stretch md:items-center">
