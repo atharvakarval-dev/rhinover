@@ -20,20 +20,44 @@ import { useParams } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
-import { useActivityFollowApi } from "@/hooks/http-api/activities/useActivityFollowApi";
 import { useActivityTimelineApi } from "@/hooks/http-api/activities/useActivityTimelineApi";
-import { LogCallModal } from "@/components/modals/log-call-modal";
 import { formatDuration, getStatusBadgeStyle } from "@/components/modals/call-log-detail-modal";
+import { cn } from "@/lib/utils";
 import type {
   TimelineKind,
   TimelineRecordType,
 } from "@/services/activities/timeline-types";
 
-const kindLabels: Record<TimelineKind, string> = {
-  activity: "Activity & Calls",
-  email: "Emails",
-  note: "Notes",
-  task: "Tasks",
+const getFormattedTitle = (
+  title: string,
+  kind: string,
+  isCall: boolean,
+  isIncoming: boolean
+) => {
+  if (isCall) return isIncoming ? "Inbound Phone Call" : "Outbound Phone Call";
+  if (title === "Move") return "Pipeline Stage Changed";
+  if (title === "Update") return "Deal Updated";
+  if (title === "Create") return "Deal Created";
+  if (title === "Note") return "Internal Note Added";
+  if (title === "Task") return "Task Scheduled";
+  return title;
+};
+
+const getFormattedDescription = (title: string, desc?: string) => {
+  if (!desc) return null;
+  const trimmed = desc.trim();
+  if (
+    trimmed === title ||
+    trimmed === "Move" ||
+    trimmed === "Update" ||
+    trimmed === "Create"
+  ) {
+    if (title === "Move") return "Deal transitioned across pipeline stages";
+    if (title === "Update") return "Properties updated on opportunity record";
+    if (title === "Create") return "Opportunity record initialized in CRM";
+    return null;
+  }
+  return trimmed;
 };
 
 interface ActivitiesTabProps {
@@ -57,18 +81,12 @@ export default function ActivitiesTab({
     "note",
     "task",
   ]);
-  const [isLogCallOpen, setIsLogCallOpen] = useState(false);
 
   const timeline = useActivityTimelineApi({
     take: 30,
     trackableType,
     trackableId,
     types: types.join(","),
-  });
-
-  const follow = useActivityFollowApi({
-    trackableType,
-    trackableId,
   });
 
   const items = timeline.data?.pages.flatMap((page) => page.items) ?? [];
@@ -78,77 +96,81 @@ export default function ActivitiesTab({
       className="space-y-4"
       aria-label={`${trackableType} activity timeline`}
     >
-      {/* Top Action & Follow Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5 pb-2 border-b border-charcoal-100">
-        {/* Timeline Filters */}
-        <div className="flex flex-wrap items-center gap-1.5" aria-label="Filter timeline types">
-          {(Object.keys(kindLabels) as TimelineKind[]).map((kind) => {
-            const isSelected = types.includes(kind);
-            return (
-              <button
-                key={kind}
-                type="button"
-                onClick={() =>
-                  setTypes((current) =>
-                    current.includes(kind)
-                      ? current.filter((value) => value !== kind)
-                      : [...current, kind],
-                  )
-                }
-                className={`text-xs px-2.5 py-1 rounded-[4px] font-medium transition-colors border ${
-                  isSelected
-                    ? "bg-spruce-900 text-pure-white border-spruce-900 shadow-xs"
-                    : "bg-pure-white text-spruce-600 border-charcoal-200 hover:border-spruce-600 hover:text-spruce-900"
-                }`}
-              >
-                {kindLabels[kind]}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Action Controls: Follow & Quick Call */}
-        <div className="flex items-center gap-2">
-          <Button
+      {/* Sleek Timeline Filter Strip */}
+      <div className="flex items-center justify-between pb-3 border-b border-charcoal-100 text-xs">
+        <div className="flex items-center gap-1.5 flex-wrap">
+          <span className="text-[11px] font-semibold text-spruce-400 uppercase tracking-wider mr-1">
+            Filter:
+          </span>
+          <button
             type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => setIsLogCallOpen(true)}
-            className="h-7 text-xs px-2.5 rounded-[4px] border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm font-medium text-spruce-900 flex items-center gap-1"
-          >
-            <Phone className="size-3 text-emerald-600" />
-            Log Call
-          </Button>
-
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() =>
-              follow.update.mutate({
-                follow: follow.data?.isFollowing !== true,
-              })
-            }
-            disabled={follow.isLoading || follow.update.isPending}
-            className={`h-7 text-xs px-2.5 rounded-[4px] border font-medium flex items-center gap-1 transition-colors ${
-              follow.data?.isFollowing
-                ? "bg-spruce-100/70 border-spruce-300 text-spruce-900 hover:bg-spruce-200/70"
-                : "border-charcoal-200 text-spruce-700 hover:text-spruce-900 hover:bg-charcoal-50"
-            }`}
-          >
-            {follow.data?.isFollowing ? (
-              <>
-                <BellOff className="size-3 text-spruce-700" />
-                Following
-              </>
-            ) : (
-              <>
-                <Bell className="size-3 text-spruce-500" />
-                Follow record
-              </>
+            onClick={() => setTypes(["activity", "email", "note", "task"])}
+            className={cn(
+              "px-2.5 py-1 rounded-[4px] text-xs font-medium transition-colors border cursor-pointer",
+              types.length === 4
+                ? "bg-spruce-900 text-pure-white border-spruce-900 shadow-xs"
+                : "bg-pure-white text-spruce-600 border-charcoal-200 hover:bg-charcoal-mist hover:text-spruce-900"
             )}
-          </Button>
+          >
+            All Events ({items.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTypes(["activity"])}
+            className={cn(
+              "px-2.5 py-1 rounded-[4px] text-xs font-medium transition-colors border flex items-center gap-1 cursor-pointer",
+              types.length === 1 && types[0] === "activity"
+                ? "bg-spruce-900 text-pure-white border-spruce-900 shadow-xs"
+                : "bg-pure-white text-spruce-600 border-charcoal-200 hover:bg-charcoal-mist hover:text-spruce-900"
+            )}
+          >
+            <Phone className="size-3 text-spruce-500" />
+            Calls & Updates
+          </button>
+          <button
+            type="button"
+            onClick={() => setTypes(["note"])}
+            className={cn(
+              "px-2.5 py-1 rounded-[4px] text-xs font-medium transition-colors border flex items-center gap-1 cursor-pointer",
+              types.length === 1 && types[0] === "note"
+                ? "bg-spruce-900 text-pure-white border-spruce-900 shadow-xs"
+                : "bg-pure-white text-spruce-600 border-charcoal-200 hover:bg-charcoal-mist hover:text-spruce-900"
+            )}
+          >
+            <MessageSquareText className="size-3 text-spruce-500" />
+            Notes
+          </button>
+          <button
+            type="button"
+            onClick={() => setTypes(["task"])}
+            className={cn(
+              "px-2.5 py-1 rounded-[4px] text-xs font-medium transition-colors border flex items-center gap-1 cursor-pointer",
+              types.length === 1 && types[0] === "task"
+                ? "bg-spruce-900 text-pure-white border-spruce-900 shadow-xs"
+                : "bg-pure-white text-spruce-600 border-charcoal-200 hover:bg-charcoal-mist hover:text-spruce-900"
+            )}
+          >
+            <CalendarDays className="size-3 text-spruce-500" />
+            Tasks
+          </button>
+          <button
+            type="button"
+            onClick={() => setTypes(["email"])}
+            className={cn(
+              "px-2.5 py-1 rounded-[4px] text-xs font-medium transition-colors border flex items-center gap-1 cursor-pointer",
+              types.length === 1 && types[0] === "email"
+                ? "bg-spruce-900 text-pure-white border-spruce-900 shadow-xs"
+                : "bg-pure-white text-spruce-600 border-charcoal-200 hover:bg-charcoal-mist hover:text-spruce-900"
+            )}
+          >
+            <Mail className="size-3 text-spruce-500" />
+            Emails
+          </button>
         </div>
+
+        <span className="text-[11px] text-spruce-400 font-mono hidden sm:inline">
+          {items.length} records in timeline
+        </span>
       </div>
 
       {/* Timeline Stream */}
@@ -225,7 +247,7 @@ export default function ActivitiesTab({
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <h4 className="text-xs font-semibold text-spruce-950">
-                        {item.title}
+                        {getFormattedTitle(item.title, item.kind, isCall, isIncoming)}
                       </h4>
 
                       {/* Call Outcome Badge */}
@@ -269,9 +291,9 @@ export default function ActivitiesTab({
                   </div>
 
                   {/* Description / Outcome */}
-                  {item.description && (
+                  {getFormattedDescription(item.title, item.description) && (
                     <p className="mt-1.5 text-xs text-spruce-700 whitespace-pre-wrap leading-relaxed">
-                      {item.description}
+                      {getFormattedDescription(item.title, item.description)}
                     </p>
                   )}
 
@@ -299,9 +321,17 @@ export default function ActivitiesTab({
 
                   {/* Actor details */}
                   {item.actor && (
-                    <p className="mt-2 text-[10px] text-spruce-500 font-medium">
-                      Logged by {item.actor.firstName} {item.actor.lastName}
-                    </p>
+                    <div className="mt-2 pt-2 border-t border-charcoal-100 flex items-center justify-between text-[11px] text-spruce-500">
+                      <span className="flex items-center gap-1.5 font-medium text-spruce-700">
+                        <span className="size-4 rounded-full bg-spruce-800 text-pure-white text-[9px] flex items-center justify-center font-bold">
+                          {item.actor.firstName?.[0] || 'U'}
+                        </span>
+                        <span>Logged by {item.actor.firstName} {item.actor.lastName}</span>
+                      </span>
+                      <span className="text-[10px] uppercase font-mono tracking-wider text-spruce-400 font-semibold">
+                        {item.kind}
+                      </span>
+                    </div>
                   )}
                 </div>
               </li>
@@ -319,25 +349,12 @@ export default function ActivitiesTab({
             size="sm"
             onClick={() => void timeline.fetchNextPage()}
             disabled={timeline.isFetchingNextPage}
-            className="text-xs h-7 rounded-[4px] border-charcoal-200 text-spruce-700"
+            className="text-xs h-7 rounded-[4px] border-charcoal-200 text-spruce-700 cursor-pointer"
           >
             {timeline.isFetchingNextPage ? "Loading…" : "Load older activities"}
           </Button>
         </div>
       )}
-
-      {/* Quick Log Call Modal */}
-      <LogCallModal
-        open={isLogCallOpen}
-        onClose={() => setIsLogCallOpen(false)}
-        defaultValues={{
-          dealId: trackableType === "Deal" ? trackableId : undefined,
-          leadId: trackableType === ("Lead" as any) ? trackableId : undefined,
-          contactId: trackableType === "Contact" ? trackableId : undefined,
-          dealName: recordName,
-          phoneNumber,
-        }}
-      />
     </section>
   );
 }

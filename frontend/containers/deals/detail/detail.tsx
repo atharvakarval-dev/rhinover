@@ -26,6 +26,8 @@ import {
   AlertTriangle,
   Package,
   PhoneCall,
+  Bell,
+  BellOff,
 } from 'lucide-react';
 import dynamic from "next/dynamic";
 import Link from 'next/link';
@@ -33,6 +35,13 @@ import { useParams, useRouter } from 'next/navigation';
 import { differenceInCalendarDays } from 'date-fns';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { useActivityFollowApi } from '@/hooks/http-api/activities/useActivityFollowApi';
 
 import { CustomPropertyEditor } from '@/components/common/custom-property-editor';
 import { Icon } from '@/components/common/icon';
@@ -110,6 +119,10 @@ const DealsDetail = () => {
   const queryClient = useQueryClient();
   const { mutate: archiveDeal, isPending: isArchiving } = useDealArchiveApi();
   const { mutate: updateDeal, isPending: isUpdatingDeal } = useDealUpdateApi();
+  const follow = useActivityFollowApi({
+    trackableType: 'Deal',
+    trackableId: Number(params.id),
+  });
   const [isNurtureModalOpen, setIsNurtureModalOpen] = useState(false);
   const [isLostModalOpen, setIsLostModalOpen] = useState(false);
   const [isLogCallModalOpen, setIsLogCallModalOpen] = useState(false);
@@ -967,8 +980,8 @@ const DealsDetail = () => {
         {/* Right Column: Execution Workspace & Engagement Hub */}
         <div className="lg:col-span-8 flex flex-col space-y-4">
           <div className="bg-pure-white rounded-[8px] border border-charcoal-100 p-4 sm:p-5 shadow-xs">
-            {/* Global Omni-Action Bar + Tab Navigation */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-charcoal-100">
+            {/* Unified Workspace Header: Clean Tab Navigation & Sleek Action Cluster */}
+            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-charcoal-100">
               <TabLinks
                 className="border-b-0 pb-0"
                 tabs={[
@@ -980,59 +993,108 @@ const DealsDetail = () => {
                 ]}
               />
 
-              {/* Global Quick-Action Composer Buttons */}
-              <div className="flex items-center gap-1.5 self-start sm:self-auto flex-wrap">
+              {/* Single-Row Action Cluster (strictly non-wrapping) */}
+              <div className="flex items-center gap-2 self-start md:self-auto shrink-0">
+                {/* Follow Record Toggle */}
                 <Button
+                  type="button"
                   size="sm"
                   variant="outline"
-                  className="h-7 text-xs px-2.5 rounded-full border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm font-medium"
+                  onClick={() =>
+                    follow.update.mutate({
+                      follow: follow.data?.isFollowing !== true,
+                    })
+                  }
+                  disabled={follow.update.isPending}
+                  className={cn(
+                    "h-8 text-xs px-2.5 rounded-[4px] border border-charcoal-200 transition-all font-medium flex items-center gap-1.5 cursor-pointer shadow-xs",
+                    follow.data?.isFollowing
+                      ? "bg-spruce-mist/20 text-spruce-900 border-spruce-400 font-semibold"
+                      : "text-spruce-700 hover:bg-cream-warm hover:text-spruce-950"
+                  )}
+                  title={follow.data?.isFollowing ? "Unfollow deal updates" : "Follow deal updates"}
+                >
+                  {follow.data?.isFollowing ? (
+                    <>
+                      <BellOff className="size-3.5 text-spruce-700" />
+                      <span>Following</span>
+                    </>
+                  ) : (
+                    <>
+                      <Bell className="size-3.5 text-spruce-500" />
+                      <span>Follow</span>
+                    </>
+                  )}
+                </Button>
+
+                {/* Primary Telephony Action: Log Call */}
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
                   onClick={() => setIsLogCallModalOpen(true)}
+                  className="h-8 text-xs px-3 rounded-[4px] border-charcoal-200 hover:border-emerald-600 hover:bg-emerald-50/50 text-spruce-900 font-medium flex items-center gap-1.5 cursor-pointer transition-all shadow-xs"
                 >
-                  <PhoneCall className="size-3 mr-1 text-spruce-700" />
-                  + Call
+                  <PhoneCall className="size-3.5 text-emerald-600" />
+                  <span>Log Call</span>
                 </Button>
 
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-7 text-xs px-2.5 rounded-full border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm font-medium"
-                  onClick={() => router.push(`?tab=${DEAL_DETAIL_TABS.PRODUCTS}`)}
-                >
-                  <Package className="size-3 mr-1 text-spruce-700" />
-                  + Product
-                </Button>
-
-                <NoteForm>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 text-xs px-2.5 rounded-full border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm font-medium"
+                {/* Quick New Action Dropdown */}
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button
+                      type="button"
+                      size="sm"
+                      className="h-8 text-xs px-3 rounded-[4px] bg-spruce-900 hover:bg-spruce-950 text-pure-white font-medium flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
+                    >
+                      <Plus className="size-3.5" />
+                      <span>New</span>
+                      <ChevronDown className="size-3 opacity-70" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent
+                    align="end"
+                    className="w-48 bg-pure-white border border-charcoal-200 shadow-lg p-1 rounded-[6px]"
                   >
-                    <FileText className="size-3 mr-1 text-spruce-700" />
-                    + Note
-                  </Button>
-                </NoteForm>
+                    <NoteForm>
+                      <div className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-cream-warm hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors">
+                        <FileText className="size-3.5 text-spruce-600" />
+                        <span>Add Note</span>
+                      </div>
+                    </NoteForm>
 
-                <TaskCreate>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-7 text-xs px-2.5 rounded-full border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm font-medium"
-                  >
-                    <CheckSquare className="size-3 mr-1 text-spruce-700" />
-                    + Task
-                  </Button>
-                </TaskCreate>
+                    <TaskCreate>
+                      <div className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-cream-warm hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors">
+                        <CheckSquare className="size-3.5 text-spruce-600" />
+                        <span>Create Task</span>
+                      </div>
+                    </TaskCreate>
 
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-7 text-xs px-2.5 rounded-full border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm font-medium"
-                  onClick={() => router.push(`?tab=${DEAL_DETAIL_TABS.EMAILS}`)}
-                >
-                  <Mail className="size-3 mr-1 text-spruce-700" />
-                  Email
-                </Button>
+                    <div
+                      onClick={() => setIsLogCallModalOpen(true)}
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-cream-warm hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors"
+                    >
+                      <PhoneCall className="size-3.5 text-emerald-600" />
+                      <span>Log Call</span>
+                    </div>
+
+                    <div
+                      onClick={() => router.push(`?tab=${DEAL_DETAIL_TABS.EMAILS}`)}
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-cream-warm hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors"
+                    >
+                      <Mail className="size-3.5 text-spruce-600" />
+                      <span>Send Email</span>
+                    </div>
+
+                    <div
+                      onClick={() => router.push(`?tab=${DEAL_DETAIL_TABS.PRODUCTS}`)}
+                      className="w-full flex items-center gap-2 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-cream-warm hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors"
+                    >
+                      <Package className="size-3.5 text-spruce-600" />
+                      <span>Add Product</span>
+                    </div>
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </div>
 
