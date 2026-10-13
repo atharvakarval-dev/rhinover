@@ -13,6 +13,7 @@ import { Contact } from '../contacts/entities/contact.entity';
 import { Deal } from '../deals/entities/deal.entity';
 import { Lead } from '../leads/entities/lead.entity';
 import { CallLog } from '../call-logs/entities/call-log.entity';
+import { Product } from '../products/entities/product.entity';
 import { SavedView } from './entities/saved-view.entity';
 import { RecentlyViewedRecord } from './entities/recently-viewed.entity';
 import { SaveViewDto } from './dto/save-view.dto';
@@ -39,6 +40,7 @@ export class SearchService {
     @InjectRepository(Deal) private readonly deals: Repository<Deal>,
     @InjectRepository(Lead) private readonly leads: Repository<Lead>,
     @InjectRepository(CallLog) private readonly callLogs: Repository<CallLog>,
+    @InjectRepository(Product) private readonly products: Repository<Product>,
     @InjectRepository(SavedView) private readonly views: Repository<SavedView>,
     @InjectRepository(RecentlyViewedRecord)
     private readonly recent: Repository<RecentlyViewedRecord>,
@@ -53,9 +55,9 @@ export class SearchService {
     const user = this.user();
     const query = rawQuery.trim();
     if (query.length < 2)
-      return { contacts: [], companies: [], deals: [], leads: [], callLogs: [] };
+      return { contacts: [], companies: [], deals: [], leads: [], callLogs: [], products: [] };
     const pattern = `%${query.replace(/[\\%_]/g, '\\$&')}%`;
-    const [contacts, companies, deals, leads, callLogs] = await Promise.all([
+    const [contacts, companies, deals, leads, callLogs, products] = await Promise.all([
       this.contacts
         .createQueryBuilder('c')
         .where('c.organizationId = :organizationId', {
@@ -122,8 +124,21 @@ export class SearchService {
         .orderBy('cl.startTime', 'DESC')
         .take(8)
         .getMany(),
+      this.products
+        .createQueryBuilder('p')
+        .where('p.organizationId = :organizationId', {
+          organizationId: user.organizationId,
+        })
+        .andWhere(
+          '(p.name ILIKE :query OR p.sku ILIKE :query OR p.description ILIKE :query)',
+          { query: pattern },
+        )
+        .select(['p.id', 'p.name', 'p.sku', 'p.unitPrice', 'p.currency', 'p.isActive', 'p.category'])
+        .orderBy('p.name', 'ASC')
+        .take(8)
+        .getMany(),
     ]);
-    return { contacts, companies, deals, leads, callLogs };
+    return { contacts, companies, deals, leads, callLogs, products };
   }
 
   async recordView(objectType: string, recordId: number) {

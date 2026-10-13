@@ -26,6 +26,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { formatAmount } from "@/utils/currency";
+import { ProductSelectorCombobox } from "./product-selector-combobox";
 
 export const DealProductsTab: React.FC = () => {
   const params: any = useParams();
@@ -40,6 +41,7 @@ export const DealProductsTab: React.FC = () => {
   const [editingIndex, setEditingIndex] = useState<number | null>(null);
 
   // Modal form state
+  const [itemProductId, setItemProductId] = useState<number | null>(null);
   const [itemName, setItemName] = useState("");
   const [itemDescription, setItemDescription] = useState("");
   const [itemQuantity, setItemQuantity] = useState(1);
@@ -70,6 +72,7 @@ export const DealProductsTab: React.FC = () => {
 
   const handleOpenAdd = () => {
     setEditingIndex(null);
+    setItemProductId(null);
     setItemName("");
     setItemDescription("");
     setItemQuantity(1);
@@ -82,6 +85,7 @@ export const DealProductsTab: React.FC = () => {
   const handleOpenEdit = (index: number) => {
     const item = items[index];
     setEditingIndex(index);
+    setItemProductId(item.productId || null);
     setItemName(item.name);
     setItemDescription(item.description || "");
     setItemQuantity(item.quantity);
@@ -105,6 +109,7 @@ export const DealProductsTab: React.FC = () => {
     );
 
     const newItem: DealItemType = {
+      productId: itemProductId || undefined,
       name: itemName.trim(),
       description: itemDescription.trim() || undefined,
       quantity: Number(itemQuantity) || 1,
@@ -246,9 +251,17 @@ export const DealProductsTab: React.FC = () => {
                 return (
                   <tr key={idx} className="hover:bg-charcoal-mist/40 transition-colors">
                     <td className="py-2.5 px-3">
-                      <div className="font-medium text-spruce-950">{it.name}</div>
+                      <div className="flex items-center gap-1.5">
+                        <span className="font-medium text-spruce-950">{it.name}</span>
+                        {it.productId && (
+                          <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold bg-spruce-100/80 text-spruce-800 px-1.5 py-0.2 rounded border border-spruce-200/50">
+                            <Package className="size-2.5" />
+                            Catalog
+                          </span>
+                        )}
+                      </div>
                       {it.description && (
-                        <div className="text-[10px] text-spruce-mist line-clamp-1">
+                        <div className="text-[10px] text-spruce-mist line-clamp-1 mt-0.5">
                           {it.description}
                         </div>
                       )}
@@ -327,6 +340,24 @@ export const DealProductsTab: React.FC = () => {
           </DialogHeader>
 
           <div className="space-y-3 py-3">
+            {/* Catalog Selector */}
+            <div>
+              <label className="block font-medium text-spruce-900 mb-1 flex items-center justify-between">
+                <span>Select from Product Catalog</span>
+                <span className="text-[10px] text-spruce-400 font-normal">Auto-fills price & tax</span>
+              </label>
+              <ProductSelectorCombobox
+                selectedProductId={itemProductId}
+                onSelectProduct={(prod) => {
+                  setItemProductId(prod.id);
+                  setItemName(prod.name);
+                  if (prod.description) setItemDescription(prod.description);
+                  setItemUnitPrice(prod.unitPrice);
+                  if (prod.taxRate !== undefined) setItemTax(prod.taxRate);
+                }}
+              />
+            </div>
+
             <div>
               <label className="block font-medium text-spruce-900 mb-1">
                 Item / Product Name <span className="text-rose-500">*</span>

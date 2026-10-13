@@ -9,6 +9,7 @@ import { RecordTag } from './entities/record-tag.entity';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 import { Lead } from '../leads/entities/lead.entity';
 import { CallLog } from '../call-logs/entities/call-log.entity';
+import { Product } from '../products/entities/product.entity';
 import { SearchController } from './search.controller';
 import { SearchService } from './search.service';
 
@@ -20,6 +21,7 @@ import { SearchService } from './search.service';
       Deal,
       Lead,
       CallLog,
+      Product,
       SavedView,
       RecentlyViewedRecord,
       RecordTag,

@@ -90,6 +90,7 @@ export class DealService {
         const itemTotal = qty * price * (1 - disc / 100) * (1 + tax / 100);
         computedAmount += itemTotal;
         return {
+          productId: it.productId ?? null,
           name: it.name,
           description: it.description,
           quantity: qty,
@@ -351,6 +352,7 @@ export class DealService {
           computedAmount += itemTotal;
           return manager.create(DealItem, {
             dealId: deal.id,
+            productId: it.productId ?? null,
             name: it.name,
             description: it.description,
             quantity: qty,

@@ -31,6 +31,7 @@ import { EnquiryModule } from './modules/enquiries/enquiry.module';
 import { NurtureModule } from './modules/nurtures/nurture.module';
 import { LeadModule } from './modules/leads/lead.module';
 import { CallLogModule } from './modules/call-logs/call-log.module';
+import { ProductModule } from './modules/products/product.module';
 
 @Module({
   imports: [
@@ -67,6 +68,7 @@ import { CallLogModule } from './modules/call-logs/call-log.module';
     NurtureModule,
     LeadModule,
     CallLogModule,
+    ProductModule,
   ],
   controllers: [AppController],
   providers: [AppService, BaseEntitySubscriber],

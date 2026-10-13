@@ -69,6 +69,13 @@ export const ROUTES = {
             public: true,
         },
     },
+    PRODUCTS: {
+        url: '/products',
+        breadcrumbLabel: 'Products',
+        access: {
+            public: true,
+        },
+    },
     DEAL_DETAIL: {
         url: '/deals/:id',
         breadcrumbLabel: 'Detail',

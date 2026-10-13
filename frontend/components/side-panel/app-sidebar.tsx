@@ -13,6 +13,7 @@ import {
   UserCog,
   UserCheck,
   PhoneCall,
+  Package,
 } from "lucide-react"
 
 import { NavMain, type NavSection } from "@/components/side-panel/nav-main"
@@ -70,6 +71,11 @@ const navSections: NavSection[] = [
         title: "Call Logs",
         url: ROUTES.CALL_LOGS.url,
         icon: PhoneCall,
+      },
+      {
+        title: "Products",
+        url: ROUTES.PRODUCTS.url,
+        icon: Package,
       },
     ],
   },

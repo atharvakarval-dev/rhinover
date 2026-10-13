@@ -14,6 +14,7 @@ import {
   PhoneCall,
   PlusCircle,
   PlugZap,
+  Package,
   Search,
   Settings,
   Sparkles,
@@ -54,11 +55,14 @@ interface SearchRecord {
   toNumber?: string;
   type?: string;
   duration?: number;
+  sku?: string;
+  unitPrice?: number;
+  category?: string;
 }
 
 interface RecentRecord {
   id: number;
-  objectType: "contact" | "company" | "deal" | "lead" | "callLog";
+  objectType: "contact" | "company" | "deal" | "lead" | "callLog" | "product";
   recordId: number;
   record: { id: number; name: string; detail: string };
 }
@@ -69,6 +73,7 @@ interface SearchResponse {
   deals: SearchRecord[];
   leads?: SearchRecord[];
   callLogs?: SearchRecord[];
+  products?: SearchRecord[];
 }
 
 interface PaletteItem {
@@ -109,6 +114,13 @@ const navigationActions: PaletteItem[] = [
     detail: "View logged inbound/outbound calls, durations, and recordings",
     href: "/call-logs",
     icon: PhoneCall,
+    category: "Navigation",
+  },
+  {
+    label: "Products Catalog",
+    detail: "Manage products, services, SKUs, and default quoting rates",
+    href: "/products",
+    icon: Package,
     category: "Navigation",
   },
   {
@@ -345,6 +357,14 @@ export function CommandPalette() {
           badge: "Call Log",
         };
       }),
+      ...(results.products ?? []).map((record) => ({
+        label: record.name || "Unnamed Product",
+        detail: `SKU: ${record.sku || "--"} • ${record.category || "Product"}`,
+        href: "/products",
+        icon: Package,
+        category: "Records" as const,
+        badge: "Product",
+      })),
     ],
     [results],
   );

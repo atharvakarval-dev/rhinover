@@ -5,6 +5,10 @@ export class DealItemDto {
   @IsOptional()
   id?: number;
 
+  @IsNumber()
+  @IsOptional()
+  productId?: number;
+
   @IsString()
   name: string;
 

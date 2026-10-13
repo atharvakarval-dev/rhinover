@@ -33,6 +33,7 @@ interface DealCompany {
 export interface DealItemType {
   id?: number;
   dealId?: number;
+  productId?: number;
   name: string;
   description?: string;
   quantity: number;
@@ -40,6 +41,11 @@ export interface DealItemType {
   discountPercentage?: number;
   taxPercentage?: number;
   amount?: number;
+  product?: {
+    id: number;
+    name: string;
+    sku: string;
+  };
 }
 
 export interface DealType {

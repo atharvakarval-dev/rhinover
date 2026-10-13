@@ -7,6 +7,7 @@ import {
 } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
 import { Deal } from './deal.entity';
+import { Product } from '../../products/entities/product.entity';
 
 @Entity('deal_items')
 @Index('idx_deal_items_deal_id', ['dealId'])
@@ -58,7 +59,14 @@ export class DealItem extends BaseEntity {
   })
   amount: number;
 
+  @Column({ name: 'product_id', nullable: true })
+  productId: number;
+
   @ManyToOne(() => Deal, (deal) => deal.dealItems, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'deal_id' })
   deal: Deal;
+
+  @ManyToOne(() => Product, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'product_id' })
+  product: Product;
 }
