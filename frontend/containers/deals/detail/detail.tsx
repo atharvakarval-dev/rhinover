@@ -25,6 +25,7 @@ import {
   Users,
   AlertTriangle,
   Package,
+  PhoneCall,
 } from 'lucide-react';
 import dynamic from "next/dynamic";
 import Link from 'next/link';
@@ -51,6 +52,7 @@ import { formatAmount } from '@/utils/currency';
 import { formatDateAndTime } from '@/utils/date';
 import { NurtureEnrollmentModal } from '@/components/nurture/NurtureEnrollmentModal';
 import { ClosedLostModal } from '@/components/modals/closed-lost-modal';
+import { LogCallModal } from '@/components/modals/log-call-modal';
 import { cn } from '@/lib/utils';
 
 import DealCompanyUpdate from '../components/deal-company-update';
@@ -110,6 +112,7 @@ const DealsDetail = () => {
   const { mutate: updateDeal, isPending: isUpdatingDeal } = useDealUpdateApi();
   const [isNurtureModalOpen, setIsNurtureModalOpen] = useState(false);
   const [isLostModalOpen, setIsLostModalOpen] = useState(false);
+  const [isLogCallModalOpen, setIsLogCallModalOpen] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
   const [copiedEmailId, setCopiedEmailId] = useState<number | null>(null);
 
@@ -969,16 +972,26 @@ const DealsDetail = () => {
               <TabLinks
                 className="border-b-0 pb-0"
                 tabs={[
+                  { id: DEAL_DETAIL_TABS.ACTIVITIES, label: 'Activities' },
                   { id: DEAL_DETAIL_TABS.NOTES, label: 'Notes' },
                   { id: DEAL_DETAIL_TABS.TASKS, label: 'Tasks' },
-                  { id: DEAL_DETAIL_TABS.ACTIVITIES, label: 'Activities' },
                   { id: DEAL_DETAIL_TABS.EMAILS, label: 'Emails' },
-                  { id: DEAL_DETAIL_TABS.PRODUCTS, label: 'Line Items & Products' },
+                  { id: DEAL_DETAIL_TABS.PRODUCTS, label: 'Products' },
                 ]}
               />
 
-              {/* Global Quick-Action Composer Buttons (HubSpot-style) */}
+              {/* Global Quick-Action Composer Buttons */}
               <div className="flex items-center gap-1.5 self-start sm:self-auto flex-wrap">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 text-xs px-2.5 rounded-full border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm font-medium"
+                  onClick={() => setIsLogCallModalOpen(true)}
+                >
+                  <PhoneCall className="size-3 mr-1 text-spruce-700" />
+                  + Call
+                </Button>
+
                 <Button
                   size="sm"
                   variant="outline"
@@ -986,7 +999,7 @@ const DealsDetail = () => {
                   onClick={() => router.push(`?tab=${DEAL_DETAIL_TABS.PRODUCTS}`)}
                 >
                   <Package className="size-3 mr-1 text-spruce-700" />
-                  + Line Item
+                  + Product
                 </Button>
 
                 <NoteForm>
@@ -1015,16 +1028,6 @@ const DealsDetail = () => {
                   size="sm"
                   variant="outline"
                   className="h-7 text-xs px-2.5 rounded-full border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm font-medium"
-                  onClick={() => router.push(`?tab=${DEAL_DETAIL_TABS.ACTIVITIES}`)}
-                >
-                  <Activity className="size-3 mr-1 text-spruce-700" />
-                  + Activity
-                </Button>
-
-                <Button
-                  size="sm"
-                  variant="outline"
-                  className="h-7 text-xs px-2.5 rounded-full border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm font-medium"
                   onClick={() => router.push(`?tab=${DEAL_DETAIL_TABS.EMAILS}`)}
                 >
                   <Mail className="size-3 mr-1 text-spruce-700" />
@@ -1035,7 +1038,13 @@ const DealsDetail = () => {
 
             {/* Active Tab View */}
             <div className="min-h-[340px] pt-4">
-              {activeTabId === DEAL_DETAIL_TABS.ACTIVITIES && <ActivitiesTab />}
+              {activeTabId === DEAL_DETAIL_TABS.ACTIVITIES && (
+                <ActivitiesTab
+                  recordId={Number(params.id)}
+                  recordName={data?.name}
+                  trackableType="Deal"
+                />
+              )}
               {activeTabId === DEAL_DETAIL_TABS.NOTES && <NotesTab />}
               {activeTabId === DEAL_DETAIL_TABS.EMAILS && <EmailsTab />}
               {activeTabId === DEAL_DETAIL_TABS.TASKS && <TasksTab />}
@@ -1058,6 +1067,20 @@ const DealsDetail = () => {
         isSubmitting={isUpdatingDeal}
         onClose={() => setIsLostModalOpen(false)}
         onConfirm={handleConfirmLost}
+      />
+
+      <LogCallModal
+        open={isLogCallModalOpen}
+        onClose={() => setIsLogCallModalOpen(false)}
+        defaultValues={{
+          dealId: Number(params.id),
+          dealName: data?.name,
+          contactId: data?.contacts?.[0]?.id,
+          contactName: data?.contacts?.[0]
+            ? `${data.contacts[0].firstName || ''} ${data.contacts[0].lastName || ''}`.trim()
+            : undefined,
+          phoneNumber: (data?.contacts?.[0] as any)?.phone,
+        }}
       />
     </div>
   );

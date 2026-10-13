@@ -62,6 +62,13 @@ export const ROUTES = {
             public: true,
         },
     },
+    CALL_LOGS: {
+        url: '/call-logs',
+        breadcrumbLabel: 'Call Logs',
+        access: {
+            public: true,
+        },
+    },
     DEAL_DETAIL: {
         url: '/deals/:id',
         breadcrumbLabel: 'Detail',

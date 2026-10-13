@@ -21,6 +21,7 @@ import {
   User,
   Sparkles,
   ExternalLink,
+  PhoneCall,
 } from "lucide-react";
 import { toast } from "sonner";
 
@@ -28,6 +29,7 @@ import { useLeadDetailApi } from "@/hooks/http-api/leads/useLeadDetailApi";
 import { useLeadUpdateApi } from "@/hooks/http-api/leads/useLeadUpdateApi";
 import { useLeadArchiveApi } from "@/hooks/http-api/leads/useLeadArchiveApi";
 import { ConvertToDealModal } from "@/components/modals/convert-to-deal-modal";
+import { LogCallModal } from "@/components/modals/log-call-modal";
 import { LeadForm } from "@/components/forms/lead-form";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
@@ -44,6 +46,7 @@ export const LeadDetail: React.FC = () => {
 
   const [convertModalOpen, setConvertModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
+  const [logCallOpen, setLogCallOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"activity" | "notes" | "tasks">(
     "activity",
   );
@@ -146,6 +149,16 @@ export const LeadDetail: React.FC = () => {
               <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           )}
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setLogCallOpen(true)}
+            className="rounded-[2px] h-9 text-xs border-charcoal-100 text-spruce-800 hover:bg-charcoal-mist gap-1.5 cursor-pointer"
+          >
+            <PhoneCall className="w-3.5 h-3.5 text-spruce-700" />
+            Log Call
+          </Button>
 
           <Button
             variant="outline"
@@ -447,6 +460,17 @@ export const LeadDetail: React.FC = () => {
         open={editModalOpen}
         onClose={() => setEditModalOpen(false)}
         triggerButton={false}
+      />
+
+      {/* Log Call Modal */}
+      <LogCallModal
+        open={logCallOpen}
+        onClose={() => setLogCallOpen(false)}
+        defaultValues={{
+          leadId: lead.id,
+          leadName: lead.leadName,
+          phoneNumber: lead.phone || undefined,
+        }}
       />
     </Container>
   );

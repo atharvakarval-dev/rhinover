@@ -12,6 +12,7 @@ import {
   Sparkles,
   UserCog,
   UserCheck,
+  PhoneCall,
 } from "lucide-react"
 
 import { NavMain, type NavSection } from "@/components/side-panel/nav-main"
@@ -64,6 +65,11 @@ const navSections: NavSection[] = [
         title: "Contacts",
         url: ROUTES.CONTACTS.url,
         icon: Contact2,
+      },
+      {
+        title: "Call Logs",
+        url: ROUTES.CALL_LOGS.url,
+        icon: PhoneCall,
       },
     ],
   },

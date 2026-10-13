@@ -47,7 +47,7 @@ export function TabLinks({
               href={getTabHref(tab)}
               onClick={() => handleTabClick(tab)}
               className={cn(
-                "relative px-4 py-2.5 transition-colors focus:outline-none rounded-[2px]",
+                "relative px-4 py-2.5 transition-colors focus:outline-none rounded-[2px] whitespace-nowrap inline-flex items-center shrink-0",
                 isActive
                   ? "text-spruce-900 font-medium"
                   : "text-spruce-mist hover:text-spruce-900 hover:bg-charcoal-mist/80"

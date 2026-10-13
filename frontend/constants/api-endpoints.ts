@@ -35,4 +35,5 @@ export const apiEndpoints = {
   dashboardAnalyticsTrends: '/dashboard/analytics/trends',
   dashboardAnalyticsInsights: '/dashboard/analytics/insights',
   nurture: '/nurture',
+  callLogs: '/call-logs',
 } as const;
