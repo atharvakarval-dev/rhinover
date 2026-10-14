@@ -11,10 +11,10 @@ export const TaskUpdateDrawer = (props: TaskUpdatProps) => {
     <ModalCompose
       isOpen={!!props.id}
       onClose={props.onUpdateSuccess}
-      title='Create Task'
-      className="px-0"
+      title='Update Task'
+      className="p-4"
     >
-      <div className="min-w-150">
+      <div className="w-full">
         <TaskForm id={props.id} onSuccess={props.onUpdateSuccess} />
       </div>
     </ModalCompose>

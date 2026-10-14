@@ -7,10 +7,25 @@ import { Button } from "@/components/ui/button";
 
 interface TaskCreateProps {
   children?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
-export const TaskCreate = ({ children }: TaskCreateProps) => {
-  const [open, setOpen] = useState(false);
+export const TaskCreate = ({
+  children,
+  open: controlledOpen,
+  onOpenChange,
+}: TaskCreateProps) => {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
+
+  const setOpen = (val: boolean) => {
+    if (onOpenChange) {
+      onOpenChange(val);
+    } else {
+      setInternalOpen(val);
+    }
+  };
 
   return (
     <>
@@ -18,7 +33,7 @@ export const TaskCreate = ({ children }: TaskCreateProps) => {
         <div onClick={() => setOpen(true)} className="inline-block cursor-pointer">
           {children}
         </div>
-      ) : (
+      ) : controlledOpen === undefined ? (
         <Button
           onClick={() => setOpen(true)}
           size="sm"
@@ -28,7 +43,7 @@ export const TaskCreate = ({ children }: TaskCreateProps) => {
           <Plus className="size-3.5 mr-1" />
           Create Task
         </Button>
-      )}
+      ) : null}
       <ModalCompose
         isOpen={open}
         onClose={() => setOpen(false)}

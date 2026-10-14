@@ -47,8 +47,21 @@ const defaultValues = {
 };
 
 export const useNoteCreateForm = (props: NoteFormProps) => {
-  const [open, setOpen] = useState(false);
-  const { onSuccess, note } = props;
+  const [internalOpen, setInternalOpen] = useState(false);
+  const { onSuccess, note, open: controlledOpen, onOpenChange } = props;
+  const open = controlledOpen !== undefined ? controlledOpen : internalOpen;
+
+  const setOpen = useCallback(
+    (val: boolean) => {
+      if (onOpenChange) {
+        onOpenChange(val);
+      } else {
+        setInternalOpen(val);
+      }
+    },
+    [onOpenChange],
+  );
+
   const params = useParams<{ id: string }>();
 
   const { data: dealDetail } = useFetchDealDetailApi(Number(params.id));
@@ -62,7 +75,7 @@ export const useNoteCreateForm = (props: NoteFormProps) => {
     onSuccess?.();
     setOpen(false);
     form.reset(defaultValues);
-  }, [form, onSuccess]);
+  }, [form, onSuccess, setOpen]);
 
   const { mutate: handleNoteCreate, isPending } = useNoteCreateApi(handleClose);
   const { mutate: handleNoteUpdate } = useNoteUpdateApi(handleClose);

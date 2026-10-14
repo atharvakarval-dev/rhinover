@@ -20,6 +20,8 @@ export interface NoteFormProps {
   onSuccess?: () => void;
   note?: NoteDetailType;
   children?: React.ReactNode;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 function NoteMentionsPicker() {
@@ -111,16 +113,16 @@ export const NoteForm = (props: NoteFormProps) => {
         <div onClick={() => setOpen(true)} className="inline-block cursor-pointer">
           {props.children}
         </div>
-      ) : (
+      ) : props.open === undefined ? (
         <Button
           onClick={() => setOpen(true)}
           size="sm"
           variant="outline"
-          className="h-8 text-xs px-3 rounded-[6px] border-charcoal-200 bg-pure-white text-spruce-900 hover:bg-charcoal-mist font-[475] shadow-xs"
+          className="h-8 text-xs px-3 rounded-[6px] border-charcoal-200 bg-pure-white text-spruce-900 hover:bg-charcoal-mist font-[475] shadow-xs cursor-pointer"
         >
           + Add Note
         </Button>
-      )}
+      ) : null}
       <ModalCompose
         isOpen={open}
         onClose={handleClose}

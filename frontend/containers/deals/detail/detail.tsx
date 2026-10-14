@@ -39,6 +39,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useActivityFollowApi } from '@/hooks/http-api/activities/useActivityFollowApi';
@@ -132,6 +133,8 @@ const DealsDetail = () => {
   const [isLostModalOpen, setIsLostModalOpen] = useState(false);
   const [isLogCallModalOpen, setIsLogCallModalOpen] = useState(false);
   const [isErpnextModalOpen, setIsErpnextModalOpen] = useState(false);
+  const [isNoteModalOpen, setIsNoteModalOpen] = useState(false);
+  const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
   const [copiedEmailId, setCopiedEmailId] = useState<number | null>(null);
 
@@ -1096,19 +1099,21 @@ const DealsDetail = () => {
                     <div className="px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-spruce-mist border-b border-charcoal-100 mb-1">
                       Quick Actions
                     </div>
-                    <NoteForm>
-                      <div className="w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-charcoal-mist hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors">
-                        <FileText className="size-3.5 text-spruce-600" />
-                        <span>Add Note</span>
-                      </div>
-                    </NoteForm>
+                    <DropdownMenuItem
+                      onClick={() => setIsNoteModalOpen(true)}
+                      className="w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-charcoal-mist hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors"
+                    >
+                      <FileText className="size-3.5 text-spruce-600" />
+                      <span>Add Note</span>
+                    </DropdownMenuItem>
 
-                    <TaskCreate>
-                      <div className="w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-charcoal-mist hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors">
-                        <CheckSquare className="size-3.5 text-spruce-600" />
-                        <span>Create Task</span>
-                      </div>
-                    </TaskCreate>
+                    <DropdownMenuItem
+                      onClick={() => setIsTaskModalOpen(true)}
+                      className="w-full flex items-center gap-2.5 px-2.5 py-1.5 text-xs text-spruce-800 hover:bg-charcoal-mist hover:text-spruce-950 rounded-[4px] cursor-pointer transition-colors"
+                    >
+                      <CheckSquare className="size-3.5 text-spruce-600" />
+                      <span>Create Task</span>
+                    </DropdownMenuItem>
 
                     <div
                       onClick={() => setIsLogCallModalOpen(true)}
@@ -1212,6 +1217,16 @@ const DealsDetail = () => {
         onSuccess={() => {
           queryClient.invalidateQueries({ queryKey: ["deal-detail", Number(params.id)] });
         }}
+      />
+
+      <NoteForm
+        open={isNoteModalOpen}
+        onOpenChange={setIsNoteModalOpen}
+      />
+
+      <TaskCreate
+        open={isTaskModalOpen}
+        onOpenChange={setIsTaskModalOpen}
       />
     </div>
   );
