@@ -219,6 +219,7 @@ export type DealDetailResponseType = Response<{
     firstName: string;
     lastName: string;
     email: string;
+    contactNumber?: string;
     jobTitle: string;
     isPrimary: boolean;
     buyingRole: string | null;

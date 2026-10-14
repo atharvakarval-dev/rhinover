@@ -63,6 +63,7 @@ import { NurtureEnrollmentModal } from '@/components/nurture/NurtureEnrollmentMo
 import { ClosedLostModal } from '@/components/modals/closed-lost-modal';
 import { LogCallModal } from '@/components/modals/log-call-modal';
 import { ErpnextExportModal } from '@/components/modals/erpnext-export-modal';
+import { WhatsAppChatTab } from '@/components/whatsapp/whatsapp-chat-tab';
 import { Receipt } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -1018,6 +1019,7 @@ const DealsDetail = () => {
                 className="border-b-0 pb-0"
                 tabs={[
                   { id: DEAL_DETAIL_TABS.ACTIVITIES, label: 'Activities' },
+                  { id: DEAL_DETAIL_TABS.WHATSAPP, label: 'WhatsApp' },
                   { id: DEAL_DETAIL_TABS.NOTES, label: 'Notes' },
                   { id: DEAL_DETAIL_TABS.TASKS, label: 'Tasks' },
                   { id: DEAL_DETAIL_TABS.EMAILS, label: 'Emails' },
@@ -1147,6 +1149,17 @@ const DealsDetail = () => {
               {activeTabId === DEAL_DETAIL_TABS.EMAILS && <EmailsTab />}
               {activeTabId === DEAL_DETAIL_TABS.TASKS && <TasksTab />}
               {activeTabId === DEAL_DETAIL_TABS.PRODUCTS && <ProductsTab />}
+              {activeTabId === DEAL_DETAIL_TABS.WHATSAPP && (
+                <WhatsAppChatTab
+                  recipientPhone={data?.contacts?.[0]?.contactNumber}
+                  dealId={Number(params.id)}
+                  recipientName={
+                    data?.contacts?.[0]
+                      ? `${data.contacts[0].firstName} ${data.contacts[0].lastName || ''}`.trim()
+                      : data?.name
+                  }
+                />
+              )}
             </div>
           </div>
         </div>

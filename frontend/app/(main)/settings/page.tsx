@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe, Timer, Phone, Receipt } from "lucide-react";
+import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe, Timer, Phone, Receipt, MessageSquare } from "lucide-react";
 
 const settingsItems = [
   {
@@ -9,6 +9,14 @@ const settingsItems = [
     href: "/settings/erpnext",
     icon: Receipt,
     badge: "Frappe REST API",
+  },
+  {
+    title: "WhatsApp Cloud API",
+    category: "Omnichannel Messaging",
+    description: "Connect Meta WhatsApp Cloud API to send & receive messages directly inside Leads and Deals with 1-click templates.",
+    href: "/settings/whatsapp",
+    icon: MessageSquare,
+    badge: "Meta Cloud API",
   },
   {
     title: "Telephony & Cloud Softphone",

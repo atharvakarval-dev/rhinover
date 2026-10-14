@@ -42,4 +42,5 @@ export const apiEndpoints = {
   nurture: '/nurture',
   callLogs: '/call-logs',
   products: '/products',
+  whatsapp: '/whatsapp',
 } as const;

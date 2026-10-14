@@ -36,6 +36,7 @@ import { TerritoryModule } from './modules/territories/territory.module';
 import { SlaModule } from './modules/sla/sla.module';
 import { TelephonyModule } from './modules/telephony/telephony.module';
 import { ErpnextModule } from './modules/erpnext/erpnext.module';
+import { WhatsAppModule } from './modules/whatsapp/whatsapp.module';
 
 @Module({
   imports: [
@@ -77,6 +78,7 @@ import { ErpnextModule } from './modules/erpnext/erpnext.module';
     SlaModule,
     TelephonyModule,
     ErpnextModule,
+    WhatsAppModule,
   ],
   controllers: [AppController],
   providers: [AppService, BaseEntitySubscriber],

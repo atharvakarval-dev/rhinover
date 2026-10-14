@@ -22,8 +22,10 @@ import {
   Sparkles,
   ExternalLink,
   PhoneCall,
+  MessageSquare,
 } from "lucide-react";
 import { toast } from "sonner";
+import { WhatsAppChatTab } from "@/components/whatsapp/whatsapp-chat-tab";
 
 import { useLeadDetailApi } from "@/hooks/http-api/leads/useLeadDetailApi";
 import { useLeadUpdateApi } from "@/hooks/http-api/leads/useLeadUpdateApi";
@@ -52,7 +54,7 @@ export const LeadDetail: React.FC = () => {
   const [convertModalOpen, setConvertModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [logCallOpen, setLogCallOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"activity" | "notes" | "tasks">(
+  const [activeTab, setActiveTab] = useState<"activity" | "whatsapp" | "notes" | "tasks">(
     "activity",
   );
 
@@ -421,6 +423,18 @@ export const LeadDetail: React.FC = () => {
             </button>
             <button
               type="button"
+              onClick={() => setActiveTab("whatsapp")}
+              className={`text-xs font-semibold pb-1 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeTab === "whatsapp"
+                  ? "border-emerald-600 text-emerald-800"
+                  : "border-transparent text-spruce-mist hover:text-spruce-900"
+              }`}
+            >
+              <MessageSquare className="size-3 text-emerald-600" />
+              WhatsApp
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveTab("notes")}
               className={`text-xs font-semibold pb-1 border-b-2 transition-all cursor-pointer ${
                 activeTab === "notes"
@@ -442,6 +456,15 @@ export const LeadDetail: React.FC = () => {
               Action Items
             </button>
           </div>
+
+          {/* Tab: WhatsApp Live Chat */}
+          {activeTab === "whatsapp" && (
+            <WhatsAppChatTab
+              recipientPhone={lead.phone}
+              leadId={lead.id}
+              recipientName={lead.leadName}
+            />
+          )}
 
           {/* Tab 1: Activity Timeline */}
           {activeTab === "activity" && (

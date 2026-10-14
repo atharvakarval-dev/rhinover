@@ -4,6 +4,7 @@ export const DEAL_DETAIL_TABS = {
   EMAILS: "emails",
   TASKS: "tasks",
   PRODUCTS: "products",
+  WHATSAPP: "whatsapp",
 };
 
 export enum DEAL_PRIORITIES {
