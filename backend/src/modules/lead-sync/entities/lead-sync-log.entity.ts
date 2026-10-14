@@ -25,10 +25,10 @@ export class LeadSyncLog extends BaseEntity {
   @Column({ default: 'Facebook', length: 64 })
   source: string;
 
-  @Column({ name: 'leadgen_id', nullable: true, length: 128 })
+  @Column({ name: 'leadgen_id', type: 'varchar', nullable: true, length: 128 })
   leadgenId: string | null;
 
-  @Column({ name: 'form_id', nullable: true, length: 128 })
+  @Column({ name: 'form_id', type: 'varchar', nullable: true, length: 128 })
   formId: string | null;
 
   @Column({ type: 'jsonb', nullable: true })

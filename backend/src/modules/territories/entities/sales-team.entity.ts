@@ -15,7 +15,7 @@ export class SalesTeam extends BaseEntity {
   @Column({ type: 'text', nullable: true })
   description: string | null;
 
-  @Column({ name: 'parent_team_id', nullable: true })
+  @Column({ name: 'parent_team_id', type: 'int', nullable: true })
   parentTeamId: number | null;
 
   @ManyToOne(() => SalesTeam, (team) => team.childTeams, {
@@ -28,7 +28,7 @@ export class SalesTeam extends BaseEntity {
   @OneToMany(() => SalesTeam, (team) => team.parentTeam)
   childTeams: SalesTeam[];
 
-  @Column({ name: 'leader_id', nullable: true })
+  @Column({ name: 'leader_id', type: 'int', nullable: true })
   leaderId: number | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })

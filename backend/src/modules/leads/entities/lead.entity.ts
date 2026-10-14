@@ -61,10 +61,10 @@ export class Lead extends BaseEntity {
   @Column({ nullable: true })
   source: string;
 
-  @Column({ name: 'facebook_lead_id', nullable: true })
+  @Column({ name: 'facebook_lead_id', type: 'varchar', length: 128, nullable: true })
   facebookLeadId: string | null;
 
-  @Column({ name: 'facebook_form_id', nullable: true })
+  @Column({ name: 'facebook_form_id', type: 'varchar', length: 128, nullable: true })
   facebookFormId: string | null;
 
   @Column({
@@ -130,7 +130,7 @@ export class Lead extends BaseEntity {
   @Column({ name: 'organization_id' })
   organizationId: number;
 
-  @Column({ name: 'owner_id', nullable: true })
+  @Column({ name: 'owner_id', type: 'int', nullable: true })
   ownerId: number | null;
 
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })

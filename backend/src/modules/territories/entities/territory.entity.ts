@@ -25,7 +25,7 @@ export class Territory extends BaseEntity {
   @Column({ type: 'jsonb', default: () => "'[]'" })
   industries: string[];
 
-  @Column({ name: 'manager_id', nullable: true })
+  @Column({ name: 'manager_id', type: 'int', nullable: true })
   managerId: number | null;
 
   @ManyToOne(() => User, { nullable: true, onDelete: 'SET NULL' })
