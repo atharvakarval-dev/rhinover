@@ -495,6 +495,11 @@ export class TelephonyService {
 
   // ==================== LOOKUP UTILITY ====================
 
+  async lookup(rawPhone: string) {
+    const user = this.currentUser();
+    return this.lookupByPhoneNumber(user.organizationId, rawPhone);
+  }
+
   async lookupByPhoneNumber(organizationId: number, rawPhone: string) {
     if (!rawPhone) return { lead: null, contact: null };
 

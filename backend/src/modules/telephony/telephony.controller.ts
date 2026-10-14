@@ -49,6 +49,12 @@ export class TelephonyController {
     return this.telephonyService.updateCallNotes(callSid, notes);
   }
 
+  @Get('lookup')
+  @UseGuards(JwtAuthGuard)
+  lookup(@Query('phone') phone: string) {
+    return this.telephonyService.lookup(phone);
+  }
+
   // ==================== PUBLIC TWILIO WEBHOOKS ====================
 
   @Post('webhooks/voice')
