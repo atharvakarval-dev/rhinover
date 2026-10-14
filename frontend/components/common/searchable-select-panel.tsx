@@ -86,7 +86,7 @@ const SearchableSelectPanel = ({ selected = [], options = [], mode = 'single', c
     }
 
     return (
-        <Card className={cn("min-w-50", !cardLayout && 'shadow-none border-0', props.className )}>
+        <Card className={cn("min-w-50 bg-pure-white border border-charcoal-200 rounded-[8px] p-1.5 shadow-md", !cardLayout && 'shadow-none border-0 p-1', props.className )}>
           {props.onSearch && (
             <TextInputSearch
                 containerClassName="mb-2"
@@ -111,31 +111,37 @@ const SearchableSelectPanel = ({ selected = [], options = [], mode = 'single', c
                 onScroll={handleScroll}
                 className='max-h-60 min-h-20 overflow-y-auto'
             >
-                <div hidden={selectOptions.length !== 0} className='flex justify-center flex-1'> <Text>No record found.</Text> </div>
+                <div hidden={selectOptions.length !== 0} className='flex justify-center flex-1 py-4'>
+                  <span className="text-xs text-charcoal-400">No record found.</span>
+                </div>
                 {selectOptions?.map((option) => {
                     const isSelected = selected.some(
-                      (selectedOption) => selectedOption.value === option.value)
-                    ;
+                      (selectedOption) => selectedOption.value === option.value
+                    );
                     return (
                         <div
                             key={String(option.value)}
                             className={cn(
-                                "py-2 flex items-center justify-between pl-1 hover:bg-primary/10 hover:cursor-pointer",
-                                isSelected && 'bg-primary/10'
+                                "py-1.5 px-2.5 mx-0.5 my-0.5 rounded-[6px] flex items-center justify-between text-xs transition-colors cursor-pointer select-none",
+                                isSelected
+                                  ? 'bg-spruce-50 text-spruce-950 font-semibold'
+                                  : 'text-spruce-900 hover:bg-charcoal-100 hover:text-spruce-950 font-normal'
                             )}
                             onClick={() => {
                                 handleSelectionChange(option);
                             }}
                         >
-                            <Text>{option.label}</Text>
+                            <span className="truncate">{option.label}</span>
                             {isSelected && (
-                                <Icon icon={Check} size="sm" className="text-primary mr-4" />
+                                <Icon icon={Check} size="sm" className="text-spruce-800 ml-2 shrink-0 stroke-[2.5]" />
                             )}
                         </div>
                     );
                 })}
             </div>
-            <div hidden={!props.isLoading} className='flex justify-center'><Text className='mt-2'>Loading...</Text></div>
+            <div hidden={!props.isLoading} className='flex justify-center py-2'>
+              <span className='text-xs text-charcoal-400'>Loading...</span>
+            </div>
         </Card>
     );
 }

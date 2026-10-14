@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 
-import { X } from 'lucide-react';
+import { CalendarIcon, ChevronLeft, X } from 'lucide-react';
 
-import { Icon } from '@/components/common/icon';
 import SearchableSelectPanel, {
   SearchableSelectPanelProps,
   SelectPanenlOption,
@@ -15,10 +14,11 @@ import {
   PopoverTrigger
 } from "@/components/ui/popover";
 import { selectDateValue } from '@/constants/utils';
+import { cn } from '@/lib/utils';
 import { formatDateAndTime } from '@/utils/date';
 
 interface SelectPopoverWithDateProps<T extends SelectPanenlOption> extends Omit<SearchableSelectPanelProps, 'selected' | 'onSelectionChange'> {
-  label: string;
+  label?: string;
   value: T[];
   onChange: (value: T[]) => void;
   required?: boolean;
@@ -31,7 +31,7 @@ export const SelectPopoverWithDate = <T extends SelectPanenlOption>(
   {
     label,
     required,
-    placeholder,
+    placeholder = 'Select date',
     className,
     minDate,
     maxDate,
@@ -53,62 +53,87 @@ export const SelectPopoverWithDate = <T extends SelectPanenlOption>(
 
   return (
     <div className={className}>
-      <Text>
-        {label}
-        {required ? (
-          <Text color="danger" as="span">
-            {' '}
-            *
-          </Text>
-        ) : null}
-      </Text>
+      {label && (
+        <Text size="xs" weight="medium" color="default" className="font-semibold text-spruce-900 tracking-tight mb-1">
+          {label}
+          {required ? (
+            <Text color="danger" as="span" className="ml-0.5">
+              *
+            </Text>
+          ) : null}
+        </Text>
+      )}
       <Popover
         open={open}
-        onOpenChange={(value) => {
-          setOpen(value);
-          if(!value) {
+        onOpenChange={(isOpen) => {
+          setOpen(isOpen);
+          if (!isOpen) {
             setCustom(false);
           }
         }}
       >
         <PopoverTrigger asChild>
-          <div className="flex items-center relative my-1 cursor-pointer">
-            {value[0]?.value && canClear && (
-              <Icon
-                className="mr-2"
-                icon={X}
-                color="muted"
-                onClick={() => {
-                  onChange([]);
-                  setCustom(false);
-                }}
-              />
-            )}
-            <Text weight="light">
+          <div className="flex items-center justify-between h-9 px-3 rounded-[6px] border border-charcoal-200 bg-pure-white hover:border-charcoal-300 text-xs text-spruce-950 shadow-2xs transition-colors cursor-pointer w-full group">
+            <span className={cn("truncate font-normal", !value[0]?.value && "text-charcoal-400")}>
               {value[0]?.value &&
               value[0]?.type === selectDateValue &&
               selectedDate
                 ? formatDateAndTime(selectedDate)
                 : value[0]?.label || placeholder}
-            </Text>
+            </span>
+            <div className="flex items-center gap-1.5 ml-2 shrink-0">
+              {value[0]?.value && canClear && (
+                <button
+                  type="button"
+                  className="p-1 rounded-[4px] text-charcoal-400 hover:text-spruce-900 hover:bg-charcoal-100 transition-colors"
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onChange([]);
+                    setCustom(false);
+                  }}
+                  aria-label="Clear selection"
+                >
+                  <X className="size-3.5 stroke-[2.2]" />
+                </button>
+              )}
+              <CalendarIcon className="size-3.5 stroke-[2] text-charcoal-400 group-hover:text-spruce-700 transition-colors" />
+            </div>
           </div>
         </PopoverTrigger>
-        <PopoverContent className="w-auto p-0" align="start">
-            {isCustom ? (
+        <PopoverContent
+          className="w-auto p-0 border border-charcoal-200 shadow-xl rounded-[8px] bg-pure-white overflow-hidden z-[110]"
+          align="start"
+          sideOffset={6}
+        >
+          {isCustom ? (
+            <div>
+              <div className="flex items-center justify-between px-3 py-2 border-b border-charcoal-100 bg-charcoal-50/50">
+                <button
+                  type="button"
+                  onClick={() => setCustom(false)}
+                  className="text-xs font-medium text-spruce-700 hover:text-spruce-950 flex items-center gap-1 cursor-pointer transition-colors"
+                >
+                  <ChevronLeft className="size-3.5 stroke-[2.2]" />
+                  <span>Presets</span>
+                </button>
+                <span className="text-[11px] font-semibold text-spruce-950 uppercase tracking-wider">
+                  Pick Date
+                </span>
+              </div>
               <Calendar
                 mode="single"
                 selected={selectedDate}
                 onSelect={(date) => {
                   onChange(
-                  date
-                    ? [
-                        {
-                          label: date.toISOString(),
-                          value: date,
-                          type: selectDateValue,
-                        } as T,
-                      ]
-                    : []
+                    date
+                      ? [
+                          {
+                            label: date.toISOString(),
+                            value: date,
+                            type: selectDateValue,
+                          } as T,
+                        ]
+                      : []
                   );
                   setOpen(false);
                 }}
@@ -122,21 +147,23 @@ export const SelectPopoverWithDate = <T extends SelectPanenlOption>(
                   return false;
                 }}
               />
-            ) : (
-              <SearchableSelectPanel
-                {...props}
-                className='max-h-70'
-                selected={value || []}
-                onSelectionChange={(value) => {
-                  if(value[0]?.value === selectDateValue) {
-                    setCustom(true);
-                  } else {
-                    setOpen(false);
-                    onChange(value as T[]);
-                  }
-                }}
-              />
-            )}
+            </div>
+          ) : (
+            <SearchableSelectPanel
+              {...props}
+              className="max-h-70 border-0 shadow-none min-w-[220px]"
+              cardLayout={false}
+              selected={value || []}
+              onSelectionChange={(val) => {
+                if (val[0]?.value === selectDateValue) {
+                  setCustom(true);
+                } else {
+                  setOpen(false);
+                  onChange(val as T[]);
+                }
+              }}
+            />
+          )}
         </PopoverContent>
       </Popover>
     </div>

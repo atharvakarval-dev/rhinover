@@ -22,14 +22,13 @@ interface IProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'form
 }
 
 export const FormDatePicker: React.FC<IProps> = ({ form, name, label, displayFormat = 'PPP', required, ...props }) => {
-
   return (
     <FormField
       control={form.control}
       name={name}
       render={({ field }) => (
         <FormItem>
-          <Text>
+          <Text size="xs" weight="medium" color="default" className="font-semibold text-spruce-900 tracking-tight">
             {label}
             {required ? (
               <Text color="danger" as="span">
@@ -44,22 +43,22 @@ export const FormDatePicker: React.FC<IProps> = ({ form, name, label, displayFor
                 <DateRangePickerInputBox
                   date={field.value}
                   onChange={(date) => {
-                        field.onChange(date || undefined);
+                    field.onChange(date || undefined);
                   }}
                   placeholder={props.placeholder || 'Select date'}
                   displayFormat={displayFormat}
                 />
-              ): (
+              ) : (
                 <DatePickerInputBox
-                date={field.value || undefined}
-                onChange={(date) => {
-                      field.onChange(date || undefined);
-                }}
-                placeholder={props.placeholder || 'Select date'}
-                minDate={props.minDate}
-                maxDate={props.maxDate}
-                displayFormat={displayFormat}
-              />
+                  date={field.value || undefined}
+                  onChange={(date) => {
+                    field.onChange(date || undefined);
+                  }}
+                  placeholder={props.placeholder || 'Select date'}
+                  minDate={props.minDate}
+                  maxDate={props.maxDate}
+                  displayFormat={displayFormat}
+                />
               )}
             </div>
           </FormControl>

@@ -5,7 +5,6 @@ import React from "react";
 import { format } from "date-fns";
 import { CalendarIcon, X } from "lucide-react";
 
-import { Icon } from "@/components/common/icon";
 import { Calendar } from "@/components/ui/calendar";
 import { Input } from "@/components/ui/input";
 import {
@@ -39,31 +38,44 @@ export const DatePickerInputBox: React.FC<DatePickerInputBoxProps> = ({
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <div className="relative my-1 w-full">
+        <div className="relative my-1 w-full group">
           <Input
             readOnly
-            className={cn("cursor-pointer", className)}
+            className={cn(
+              "cursor-pointer pr-9 h-9 text-xs rounded-[6px] border border-charcoal-200 bg-pure-white text-spruce-950 placeholder:text-charcoal-400 font-normal transition-all hover:border-charcoal-300 focus:border-spruce-700 shadow-2xs",
+              className
+            )}
             placeholder={placeholder}
             value={date ? format(new Date(date), displayFormat) : ""}
           />
-          <div className="absolute right-2 top-1/2 -translate-y-1/2 cursor-pointer px-3 py-2">
+          <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center cursor-pointer">
             {date ? (
-              <Icon
-                icon={X}
-                size="sm"
+              <button
+                type="button"
+                className="p-1.5 rounded-[4px] text-charcoal-400 hover:text-spruce-900 hover:bg-charcoal-100 transition-colors"
                 onClick={(e) => {
                   onChange?.(undefined);
                   e.preventDefault();
                   e.stopPropagation();
                 }}
-              />
+                aria-label="Clear date"
+              >
+                <X className="size-3.5 stroke-[2.2]" />
+              </button>
             ) : (
-              <Icon icon={CalendarIcon} size="sm" />
+              <div className="p-1.5 text-charcoal-400 group-hover:text-spruce-700 transition-colors pointer-events-none">
+                <CalendarIcon className="size-3.5 stroke-[2]" />
+              </div>
             )}
           </div>
         </div>
       </PopoverTrigger>
-      <PopoverContent data-vaul-no-drag>
+      <PopoverContent
+        align="start"
+        sideOffset={6}
+        className="w-auto p-0 border border-charcoal-200 shadow-xl rounded-[8px] bg-pure-white overflow-hidden z-[110]"
+        data-vaul-no-drag
+      >
         <Calendar
           mode="single"
           selected={date ? new Date(date) : undefined}
