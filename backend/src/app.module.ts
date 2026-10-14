@@ -32,6 +32,7 @@ import { NurtureModule } from './modules/nurtures/nurture.module';
 import { LeadModule } from './modules/leads/lead.module';
 import { CallLogModule } from './modules/call-logs/call-log.module';
 import { ProductModule } from './modules/products/product.module';
+import { TerritoryModule } from './modules/territories/territory.module';
 
 @Module({
   imports: [
@@ -69,6 +70,7 @@ import { ProductModule } from './modules/products/product.module';
     LeadModule,
     CallLogModule,
     ProductModule,
+    TerritoryModule,
   ],
   controllers: [AppController],
   providers: [AppService, BaseEntitySubscriber],

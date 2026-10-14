@@ -53,6 +53,12 @@ export class Lead extends BaseEntity {
   territory: string;
 
   @Column({ nullable: true })
+  country: string;
+
+  @Column({ nullable: true })
+  city: string;
+
+  @Column({ nullable: true })
   source: string;
 
   @Column({

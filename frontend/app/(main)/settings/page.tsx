@@ -1,11 +1,19 @@
 import Link from "next/link";
-import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe } from "lucide-react";
 
 const settingsItems = [
   {
+    title: "Territories & Lead Routing",
+    category: "Sales Operations",
+    description: "Configure geographic & industry territories, Round-Robin rep routing, and multi-tier sales hierarchy reporting lines.",
+    href: "/settings/territories",
+    icon: Globe,
+    badge: "Auto-Assignment",
+  },
+  {
     title: "Custom Properties",
     category: "Data Schema",
-    description: "Manage custom fields and attributes for contacts, companies, and deals to capture business-critical data points.",
+    description: "Manage custom fields and attributes for leads, contacts, companies, and deals to capture business-critical data points.",
     href: "/settings/properties",
     icon: Braces,
     badge: "Schema Extension",

@@ -10,6 +10,7 @@ import { Pipeline } from '../pipelines/entities/pipeline.entity';
 import { Stage } from '../pipelines/entities/stage.entity';
 import { ActivityModule } from '../activites/activity.module';
 import { CustomPropertyModule } from '../custom-properties/custom-property.module';
+import { TerritoryModule } from '../territories/territory.module';
 
 @Module({
   imports: [
@@ -23,6 +24,7 @@ import { CustomPropertyModule } from '../custom-properties/custom-property.modul
     ]),
     ActivityModule,
     CustomPropertyModule,
+    TerritoryModule,
   ],
   controllers: [LeadController],
   providers: [LeadService],

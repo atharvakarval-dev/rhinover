@@ -5,6 +5,7 @@ import {
   IsEnum,
   IsObject,
   IsInt,
+  IsBoolean,
   Min,
   Max,
 } from 'class-validator';
@@ -54,6 +55,18 @@ export class CreateLeadDto {
   @IsString()
   @IsOptional()
   territory?: string;
+
+  @IsString()
+  @IsOptional()
+  country?: string;
+
+  @IsString()
+  @IsOptional()
+  city?: string;
+
+  @IsBoolean()
+  @IsOptional()
+  autoRoute?: boolean;
 
   @IsString()
   @IsOptional()

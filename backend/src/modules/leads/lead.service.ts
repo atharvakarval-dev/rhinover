@@ -25,6 +25,7 @@ import { ActionType as ActivityActionType } from '../activites/enums/action-type
 import { TrackableType as ActivityTrackableType } from '../activites/enums/trackable-type.enum';
 import { CustomPropertyService } from '../custom-properties/custom-property.service';
 import { CustomPropertyObjectType } from '../custom-properties/custom-property.enums';
+import { TerritoryService } from '../territories/territory.service';
 
 @Injectable()
 export class LeadService {
@@ -44,6 +45,7 @@ export class LeadService {
     private readonly stageRepository: Repository<Stage>,
     private readonly activityService: ActivityService,
     private readonly customPropertyService: CustomPropertyService,
+    private readonly territoryService: TerritoryService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -79,12 +81,36 @@ export class LeadService {
         leadData.email,
       );
 
+    let resolvedOwnerId = leadData.ownerId;
+    let resolvedTerritory = leadData.territory;
+    let routingReason: string | null = null;
+
+    if (!resolvedOwnerId || createLeadDto.autoRoute) {
+      const routing = await this.territoryService.routeLead(
+        {
+          territory: leadData.territory,
+          country: leadData.country,
+          industry: leadData.industry,
+        },
+        currentUser.organizationId,
+      );
+
+      if (routing.ownerId) {
+        resolvedOwnerId = routing.ownerId;
+        resolvedTerritory = routing.territoryName || resolvedTerritory;
+        routingReason = routing.reason;
+      }
+    }
+
+    const finalOwnerId = resolvedOwnerId ?? currentUser.id;
+
     return await this.dataSource.transaction(async (manager) => {
       const lead = manager.create(Lead, {
         ...leadData,
         leadName,
+        territory: resolvedTerritory,
         organizationId: currentUser.organizationId,
-        ownerId: leadData.ownerId ?? currentUser.id,
+        ownerId: finalOwnerId,
         status: leadData.status || LeadStatus.NEW,
         leadTemperature: leadData.leadTemperature || LeadTemperature.WARM,
       });
@@ -97,7 +123,10 @@ export class LeadService {
           trackableId: saved.id,
           trackableType: ActivityTrackableType.LEAD,
           action: ActivityActionType.CREATE,
-          parameters: { leadName: saved.leadName },
+          parameters: {
+            leadName: saved.leadName,
+            ...(routingReason ? { routing: routingReason } : {}),
+          },
           ownerId: currentUser.id,
         },
         manager,

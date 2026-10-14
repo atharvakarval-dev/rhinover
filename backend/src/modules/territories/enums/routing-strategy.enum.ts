@@ -1,0 +1,5 @@
+export enum RoutingStrategy {
+  ROUND_ROBIN = 'ROUND_ROBIN',
+  LOAD_BALANCED = 'LOAD_BALANCED',
+  MANAGER_DEFAULT = 'MANAGER_DEFAULT',
+}
