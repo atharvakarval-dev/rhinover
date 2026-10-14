@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { AtSign } from "lucide-react";
 import { useFormContext, useWatch } from "react-hook-form";
 
 import { FormAssociationSelectPopover } from "@/components/common/association-popover/form-association-select-popover";
@@ -64,18 +65,35 @@ function NoteMentionsPicker() {
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
-        <Button type="button" variant="outline">
-          @ Mention people ({selected.length})
+        <Button
+          type="button"
+          variant="outline"
+          size="sm"
+          className="h-8 text-xs px-2.5 rounded-[6px] border-charcoal-200 bg-pure-white text-spruce-900 hover:bg-charcoal-50 font-medium flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+        >
+          <AtSign className="size-3.5 text-spruce-600" />
+          <span>Mention people</span>
+          {selected.length > 0 && (
+            <span className="size-4.5 rounded-full bg-spruce-900 text-pure-white text-[10px] font-semibold flex items-center justify-center">
+              {selected.length}
+            </span>
+          )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-2" align="start">
+      <PopoverContent
+        className="w-80 p-2 z-[200] bg-pure-white border border-charcoal-200 shadow-xl rounded-[8px]"
+        align="start"
+        sideOffset={6}
+      >
         <SearchableSelectPanel
           mode="multiple"
           options={options}
           selected={selected}
           isLoading={isLoading}
-          placeholder="Search organization users"
+          placeholder="Search organization users..."
           onSearch={setQuery}
+          cardLayout={false}
+          className="border-0 shadow-none p-0"
           onSelectionChange={(values, selectedOption) => {
             if (!selectedOption) {
               return;
