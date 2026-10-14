@@ -2,6 +2,7 @@ import React from "react";
 import { X, Plus } from "lucide-react";
 
 import { FormContainer } from "@/components/common/form";
+import { cn } from "@/lib/utils";
 import { FormDatePicker } from "@/components/common/form/input-fields/form-date-picker";
 import { FormSearchableSelect } from "@/components/common/form/input-fields/form-searchable-select";
 import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
@@ -51,9 +52,10 @@ export const DealCreateForm = (props: DealCreateFormProps) => {
     >
       <Button
         onClick={() => setOpen(true)}
-        className={`rounded-[6px] px-3.5 h-8.5 bg-spruce-900 hover:bg-spruce-800 text-pure-white font-medium shadow-xs text-xs flex items-center gap-1.5 transition-colors cursor-pointer ${
-          props.triggerClassName || ""
-        }`}
+        className={cn(
+          "rounded-[6px] px-3.5 h-8.5 bg-spruce-900 hover:bg-spruce-800 text-pure-white font-medium shadow-xs text-xs flex items-center gap-1.5 transition-colors cursor-pointer",
+          props.triggerClassName
+        )}
       >
         {props.children}
       </Button>

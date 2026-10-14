@@ -57,9 +57,9 @@ const StageDeals: FC<StageDealsProps> = (props) => {
             },
           ]}
           defaultStage={[{ value: props.stage.id, label: props.stage.name }]}
-          triggerClassName="p-0 h-7 w-7 rounded-full hover:bg-charcoal-mist text-spruce-900 border-0 shadow-none"
+          triggerClassName="p-0 size-6.5 rounded-full bg-spruce-900 hover:bg-spruce-800 text-pure-white flex items-center justify-center border-0 shadow-2xs transition-transform active:scale-95 cursor-pointer shrink-0"
         >
-          <Icon icon={Plus} size="sm" className="cursor-pointer" />
+          <Plus className="size-3.5 text-pure-white stroke-[2.5]" />
         </DealCreateForm>
       </div>
 
