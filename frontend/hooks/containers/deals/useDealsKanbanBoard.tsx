@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { DropResult } from "@hello-pangea/dnd";
 
@@ -19,16 +19,15 @@ export const useDealsKanbanBoard = (props: DealsKanbanBoardProps) => {
     enableStageDealsReload: true,
   });
 
+  const prevPipelineValueRef = useRef(props.pipeline.value);
+
+  // Only reset stage deals if pipeline ACTUALLY changed to a different pipeline
   useEffect(() => {
-    if (props.pipeline.stages) {
-      const timer = window.setTimeout(
-        () => setStageDeals(props.pipeline.stages),
-        0,
-      );
-      return () => window.clearTimeout(timer);
+    if (prevPipelineValueRef.current !== props.pipeline.value) {
+      prevPipelineValueRef.current = props.pipeline.value;
+      setStageDeals(props.pipeline.stages);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.pipeline.value]);
+  }, [props.pipeline.value, props.pipeline.stages]);
 
   const handleDragEnd = (result: DropResult) => {
     if (
@@ -141,19 +140,19 @@ export const useDealsKanbanBoard = (props: DealsKanbanBoardProps) => {
     setPendingLostMove(null);
   };
 
-  const setKanbanStageDeals = (
-    stageId: number,
-    data: StageDealsResponseType,
-  ) => {
-    setStageDeals((prevStages) => {
-      return prevStages.map((stage) => {
-        if (stage.id === stageId) {
-          return { ...stage, deals: [...data.deals] };
-        }
-        return stage;
+  const setKanbanStageDeals = useCallback(
+    (stageId: number, data: StageDealsResponseType) => {
+      setStageDeals((prevStages) => {
+        return prevStages.map((stage) => {
+          if (stage.id === stageId) {
+            return { ...stage, deals: [...data.deals] };
+          }
+          return stage;
+        });
       });
-    });
-  };
+    },
+    [],
+  );
 
   return {
     handleDragEnd,

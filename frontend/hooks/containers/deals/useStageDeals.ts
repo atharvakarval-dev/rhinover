@@ -11,19 +11,27 @@ export const useStageDeals = (props: StageDealsProps) => {
   });
   const { data, isLoading, refetch } = useStageDealsApi(filters);
 
+  // Sync fresh or newly arrived data into parent state
   useEffect(() => {
     if (data) {
       props.setKanbanStageDeals(props.stage.id, data);
     }
-  }, [data]);
+  }, [data, props.stage.id, props.setKanbanStageDeals]);
+
+  // If stage has no deals in local state but cache already has deals, ensure sync
+  useEffect(() => {
+    if (
+      data &&
+      (!props.stage?.deals || props.stage.deals.length === 0) &&
+      data.deals?.length > 0
+    ) {
+      props.setKanbanStageDeals(props.stage.id, data);
+    }
+  }, [props.stage?.deals?.length, data, props.stage.id, props.setKanbanStageDeals]);
 
   const handleLoadMore = () => {
-    setFilters({ ...filters, take: filters.take + 5 });
+    setFilters((prev) => ({ ...prev, take: prev.take + 5 }));
   };
 
-  useEffect(() => {
-    refetch();
-  }, [filters]);
-
-  return { data, isLoading, handleLoadMore, filters };
+  return { data, isLoading, handleLoadMore, filters, refetch };
 };

@@ -156,8 +156,8 @@ const Deals: React.FC = () => {
       </div>
 
       {/* Content Area */}
-      {viewMode === 'kanban' ? (
-        pipelineLoading ? (
+      <div className={viewMode === 'kanban' ? 'block' : 'hidden'}>
+        {pipelineLoading ? (
           <div className="w-full h-96 flex justify-center items-center bg-pure-white border border-charcoal-100 rounded-[2px]">
             <Spinner />
           </div>
@@ -167,14 +167,16 @@ const Deals: React.FC = () => {
               <KanbanBoard pipeline={filters.pipeline[0]} />
             )}
           </div>
-        )
-      ) : (
+        )}
+      </div>
+
+      <div className={viewMode === 'list' ? 'block' : 'hidden'}>
         <DealListTable
           deals={dealsListData?.data || []}
           isLoading={isDealsListLoading}
           visibleColumns={visibleColumns}
         />
-      )}
+      </div>
     </Container>
   );
 };
