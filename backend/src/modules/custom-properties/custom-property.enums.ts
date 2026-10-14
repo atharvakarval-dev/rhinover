@@ -2,6 +2,7 @@ export enum CustomPropertyObjectType {
   CONTACT = 'contact',
   COMPANY = 'company',
   DEAL = 'deal',
+  LEAD = 'lead',
 }
 
 export enum CustomPropertyFieldType {

@@ -30,7 +30,7 @@ type FieldType =
   | "boolean"
   | "url"
   | "user";
-type ObjectType = "contact" | "company" | "deal";
+type ObjectType = "contact" | "company" | "deal" | "lead";
 interface Group {
   id: number;
   name: string;
@@ -53,6 +53,7 @@ interface PropertyResponse {
 }
 
 const OBJECTS: { value: ObjectType; label: string }[] = [
+  { value: "lead", label: "Leads" },
   { value: "contact", label: "Contacts" },
   { value: "company", label: "Companies" },
   { value: "deal", label: "Deals" },

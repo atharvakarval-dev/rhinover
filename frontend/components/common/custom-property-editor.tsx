@@ -21,7 +21,7 @@ export function CustomPropertyEditor({
   objectType,
   recordId,
 }: {
-  objectType: "contact" | "company" | "deal";
+  objectType: "contact" | "company" | "deal" | "lead";
   recordId: number;
 }) {
   const [properties, setProperties] = useState<Property[]>([]);
@@ -67,9 +67,9 @@ export function CustomPropertyEditor({
 
   if (loading) {
     return (
-      <section className="mt-4 rounded-lg border p-5" role="status">
+      <div className="bg-pure-white border border-charcoal-100 rounded-[3px] p-4 text-xs text-spruce-mist shadow-xs animate-pulse">
         Loading custom properties…
-      </section>
+      </div>
     );
   }
   if (properties.length === 0 && !error) {
@@ -77,47 +77,54 @@ export function CustomPropertyEditor({
   }
 
   return (
-    <form onSubmit={save} className="mt-4 rounded-lg border p-5">
-      <h2 className="mb-4 text-lg font-medium">Custom properties</h2>
+    <form onSubmit={save} className="bg-pure-white border border-charcoal-100 rounded-[3px] p-4 shadow-xs">
+      <h2 className="text-xs font-semibold text-spruce-900 uppercase tracking-wider mb-3">
+        Custom Properties
+      </h2>
       {error && (
-        <p className="mb-3 text-sm text-red-700" role="alert">
+        <p className="mb-3 text-xs text-red-700 bg-red-50 border border-red-200 px-2.5 py-1.5 rounded-[2px]" role="alert">
           {error}
         </p>
       )}
       {message && (
-        <p className="mb-3 text-sm text-green-700" role="status">
+        <p className="mb-3 text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1.5 rounded-[2px]" role="status">
           {message}
         </p>
       )}
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         {properties.map((property) => {
           const value = values[property.key];
           const common = {
             id: `property-${property.id}`,
             required: property.required,
-            className: "w-full rounded-md border px-3 py-2 text-sm",
+            className:
+              "w-full rounded-[2px] border border-charcoal-100 bg-pure-white px-2.5 py-1.5 text-xs text-spruce-900 focus:outline-none focus:border-spruce-600 transition",
           };
           return (
             <label
               key={property.id}
               htmlFor={common.id}
-              className="grid gap-1 text-sm"
+              className="grid gap-1 text-[11px] font-medium text-spruce-800"
             >
-              {property.label}
-              {property.required ? " *" : ""}
+              <span>
+                {property.label}
+                {property.required ? <span className="text-red-500 font-bold ml-0.5">*</span> : ""}
+              </span>
               {property.fieldType === "boolean" ? (
-                <input
-                  {...common}
-                  type="checkbox"
-                  className="h-4 w-4 justify-self-start"
-                  checked={Boolean(value)}
-                  onChange={(event) =>
-                    setValues((previous) => ({
-                      ...previous,
-                      [property.key]: event.target.checked,
-                    }))
-                  }
-                />
+                <div className="pt-1">
+                  <input
+                    {...common}
+                    type="checkbox"
+                    className="h-4 w-4 rounded-[2px] border-charcoal-100 text-spruce-900 focus:ring-0 cursor-pointer"
+                    checked={Boolean(value)}
+                    onChange={(event) =>
+                      setValues((previous) => ({
+                        ...previous,
+                        [property.key]: event.target.checked,
+                      }))
+                    }
+                  />
+                </div>
               ) : property.fieldType === "select" ||
                 property.fieldType === "multi_select" ? (
                 <select
@@ -193,10 +200,11 @@ export function CustomPropertyEditor({
       </div>
       {properties.length > 0 && (
         <button
+          type="submit"
           disabled={saving}
-          className="mt-4 rounded-md bg-primary px-4 py-2 text-sm text-primary-foreground disabled:opacity-50"
+          className="mt-4 inline-flex items-center justify-center rounded-[2px] bg-spruce-900 px-3.5 py-1.5 text-xs font-semibold text-pure-white hover:bg-spruce-800 disabled:opacity-50 transition cursor-pointer shadow-xs"
         >
-          {saving ? "Saving…" : "Save custom properties"}
+          {saving ? "Saving…" : "Save Custom Properties"}
         </button>
       )}
     </form>

@@ -23,6 +23,8 @@ import { Stage } from '../pipelines/entities/stage.entity';
 import { ActivityService } from '../activites/activity.service';
 import { ActionType as ActivityActionType } from '../activites/enums/action-type.enum';
 import { TrackableType as ActivityTrackableType } from '../activites/enums/trackable-type.enum';
+import { CustomPropertyService } from '../custom-properties/custom-property.service';
+import { CustomPropertyObjectType } from '../custom-properties/custom-property.enums';
 
 @Injectable()
 export class LeadService {
@@ -41,6 +43,7 @@ export class LeadService {
     @InjectRepository(Stage)
     private readonly stageRepository: Repository<Stage>,
     private readonly activityService: ActivityService,
+    private readonly customPropertyService: CustomPropertyService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -65,7 +68,7 @@ export class LeadService {
 
   async create(createLeadDto: CreateLeadDto): Promise<Lead> {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
-    const { customValues: _customValues, ...leadData } = createLeadDto;
+    const { customValues, ...leadData } = createLeadDto;
 
     const leadName =
       leadData.leadName ||
@@ -99,6 +102,15 @@ export class LeadService {
         },
         manager,
       );
+
+      if (customValues && Object.keys(customValues).length > 0) {
+        await this.customPropertyService.saveRecordValuesInTransaction(
+          manager,
+          CustomPropertyObjectType.LEAD,
+          saved.id,
+          customValues,
+        );
+      }
 
       return saved;
     });
@@ -227,7 +239,7 @@ export class LeadService {
       throw new NotFoundException(`Lead with id ${id} not found`);
     }
 
-    const { customValues: _customValues, ...leadData } = updateLeadDto;
+    const { customValues, ...leadData } = updateLeadDto;
 
     return await this.dataSource.transaction(async (manager) => {
       const oldStatus = lead.status;
@@ -277,6 +289,15 @@ export class LeadService {
             ownerId: currentUser.id,
           },
           manager,
+        );
+      }
+
+      if (customValues && Object.keys(customValues).length > 0) {
+        await this.customPropertyService.saveRecordValuesInTransaction(
+          manager,
+          CustomPropertyObjectType.LEAD,
+          updated.id,
+          customValues,
         );
       }
 

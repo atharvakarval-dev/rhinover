@@ -35,6 +35,7 @@ import { LeadForm } from "@/components/forms/lead-form";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Container } from "@/components/common/container";
+import { CustomPropertyEditor } from "@/components/common/custom-property-editor";
 import {
   LeadStatus,
   LeadTemperature,
@@ -352,6 +353,9 @@ export const LeadDetail: React.FC = () => {
               </div>
             </div>
           </div>
+
+          {/* Custom Properties */}
+          <CustomPropertyEditor objectType="lead" recordId={lead.id} />
         </div>
 
         {/* Right Column: Activity Stream & Collaboration Tabs */}

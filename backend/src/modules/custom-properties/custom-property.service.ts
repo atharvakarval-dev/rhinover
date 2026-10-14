@@ -13,6 +13,7 @@ import { CurrentUserContext } from '../../common/interfaces/current-user-context
 import { Company } from '../companies/entities/company.entity';
 import { Contact } from '../contacts/entities/contact.entity';
 import { Deal } from '../deals/entities/deal.entity';
+import { Lead } from '../leads/entities/lead.entity';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 import { OrganizationRole } from '../organizations/enums/organization-role.enum';
 import { CreateCustomPropertyDto } from './dto/create-custom-property.dto';
@@ -25,6 +26,7 @@ import {
   CustomPropertyCompanyValue,
   CustomPropertyContactValue,
   CustomPropertyDealValue,
+  CustomPropertyLeadValue,
   CustomPropertyRecordValue,
 } from './entities/custom-property-record-value.entity';
 import { CustomPropertyValueHistory } from './entities/custom-property-value-history.entity';
@@ -41,6 +43,7 @@ const valueEntities: Record<
   [ObjectType.CONTACT]: CustomPropertyContactValue,
   [ObjectType.COMPANY]: CustomPropertyCompanyValue,
   [ObjectType.DEAL]: CustomPropertyDealValue,
+  [ObjectType.LEAD]: CustomPropertyLeadValue,
 };
 
 @Injectable()
@@ -516,6 +519,7 @@ export class CustomPropertyService {
       contactId: objectType === ObjectType.CONTACT ? recordId : null,
       companyId: objectType === ObjectType.COMPANY ? recordId : null,
       dealId: objectType === ObjectType.DEAL ? recordId : null,
+      leadId: objectType === ObjectType.LEAD ? recordId : null,
       propertyId,
       oldValue,
       newValue,
@@ -534,6 +538,7 @@ export class CustomPropertyService {
       [ObjectType.CONTACT]: Contact,
       [ObjectType.COMPANY]: Company,
       [ObjectType.DEAL]: Deal,
+      [ObjectType.LEAD]: Lead,
     }[objectType];
     if (!entity)
       throw new BadRequestException('Unsupported custom property object.');

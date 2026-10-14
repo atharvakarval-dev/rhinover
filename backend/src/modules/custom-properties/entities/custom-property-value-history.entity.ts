@@ -24,6 +24,9 @@ export class CustomPropertyValueHistory extends BaseEntity {
   @Column({ name: 'deal_id', type: 'integer', nullable: true })
   dealId: number | null;
 
+  @Column({ name: 'lead_id', type: 'integer', nullable: true })
+  leadId: number | null;
+
   @Column({ name: 'property_id' })
   propertyId: number;
 

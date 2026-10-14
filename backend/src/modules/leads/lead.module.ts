@@ -22,6 +22,7 @@ import { CustomPropertyModule } from '../custom-properties/custom-property.modul
       Stage,
     ]),
     ActivityModule,
+    CustomPropertyModule,
   ],
   controllers: [LeadController],
   providers: [LeadService],

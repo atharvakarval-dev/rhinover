@@ -66,3 +66,11 @@ export class CustomPropertyCompanyValue extends CustomPropertyRecordValue {}
   { unique: true },
 )
 export class CustomPropertyDealValue extends CustomPropertyRecordValue {}
+
+@Entity('custom_property_lead_values')
+@Index(
+  'uq_custom_property_lead_value_record_property',
+  ['organizationId', 'recordId', 'propertyId'],
+  { unique: true },
+)
+export class CustomPropertyLeadValue extends CustomPropertyRecordValue {}
