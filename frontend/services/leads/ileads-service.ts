@@ -20,6 +20,8 @@ export interface LeadType {
   website?: string | null;
   industry?: string | null;
   territory?: string | null;
+  country?: string | null;
+  city?: string | null;
   source?: string | null;
   status: LeadStatus;
   leadScore: number;
@@ -33,6 +35,11 @@ export interface LeadType {
   convertedCompanyId?: number | null;
   lostReason?: string | null;
   lostNotes?: string | null;
+  slaPolicyId?: number | null;
+  slaStatus?: 'PENDING' | 'MET' | 'BREACHED' | 'NOT_APPLICABLE';
+  slaDueAt?: string | null;
+  firstResponseAt?: string | null;
+  slaBreachedAt?: string | null;
   organizationId: number;
   ownerId?: number | null;
   createdAt: string;

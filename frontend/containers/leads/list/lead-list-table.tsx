@@ -19,6 +19,7 @@ import {
   LeadStatus,
   LeadTemperature,
 } from "@/services/leads/ileads-service";
+import { SlaBadge } from "@/components/common/sla-badge";
 import { ConvertToDealModal } from "@/components/modals/convert-to-deal-modal";
 import { LeadForm } from "@/components/forms/lead-form";
 import { Button } from "@/components/ui/button";
@@ -86,6 +87,7 @@ export const LeadListTable: React.FC<LeadListTableProps> = ({
               {shouldShow("companyName") && <th className="py-2.5 px-3">Company</th>}
               {shouldShow("status") && <th className="py-2.5 px-3">Status</th>}
               {shouldShow("leadTemperature") && <th className="py-2.5 px-3">Temperature</th>}
+              {shouldShow("sla") && <th className="py-2.5 px-3">SLA Response</th>}
               {shouldShow("score") && <th className="py-2.5 px-3">Score</th>}
               {shouldShow("email") && <th className="py-2.5 px-3">Email</th>}
               {shouldShow("phone") && <th className="py-2.5 px-3">Phone</th>}
@@ -172,6 +174,19 @@ export const LeadListTable: React.FC<LeadListTableProps> = ({
                         Cold
                       </span>
                     )}
+                  </td>
+                )}
+
+                {/* SLA Response */}
+                {shouldShow("sla") && (
+                  <td className="py-3 px-3">
+                    <SlaBadge
+                      status={lead.slaStatus}
+                      dueAt={lead.slaDueAt}
+                      firstResponseAt={lead.firstResponseAt}
+                      createdAt={lead.createdAt}
+                      compact
+                    />
                   </td>
                 )}
 

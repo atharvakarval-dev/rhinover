@@ -17,6 +17,7 @@ import {
 import { LeadType, LeadTemperature } from "@/services/leads/ileads-service";
 import { ConvertToDealModal } from "@/components/modals/convert-to-deal-modal";
 import { Button } from "@/components/ui/button";
+import { SlaBadge } from "@/components/common/sla-badge";
 
 export interface LeadCardProps {
   lead: LeadType;
@@ -97,6 +98,19 @@ export const LeadCard: React.FC<LeadCardProps> = ({ lead, onEdit }) => {
             </div>
           )}
         </div>
+
+        {/* SLA Response Timer */}
+        {lead.slaStatus && lead.slaStatus !== "NOT_APPLICABLE" && (
+          <div className="pt-0.5">
+            <SlaBadge
+              status={lead.slaStatus}
+              dueAt={lead.slaDueAt}
+              firstResponseAt={lead.firstResponseAt}
+              createdAt={lead.createdAt}
+              compact
+            />
+          </div>
+        )}
 
         {/* Footer Score & CTA */}
         <div className="pt-2 border-t border-charcoal-100 flex items-center justify-between">

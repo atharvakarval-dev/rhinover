@@ -1,0 +1,6 @@
+export enum SlaStatus {
+  PENDING = 'PENDING',
+  MET = 'MET',
+  BREACHED = 'BREACHED',
+  NOT_APPLICABLE = 'NOT_APPLICABLE',
+}

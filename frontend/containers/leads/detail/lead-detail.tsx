@@ -35,6 +35,7 @@ import { LeadForm } from "@/components/forms/lead-form";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { Container } from "@/components/common/container";
+import { SlaBadge } from "@/components/common/sla-badge";
 import { CustomPropertyEditor } from "@/components/common/custom-property-editor";
 import {
   LeadStatus,
@@ -128,6 +129,14 @@ export const LeadDetail: React.FC = () => {
               {lead.jobTitle ? `${lead.jobTitle} • ` : ""}
               {lead.companyName || "Independent Prospect"}
             </p>
+            <div className="mt-1.5">
+              <SlaBadge
+                status={lead.slaStatus}
+                dueAt={lead.slaDueAt}
+                firstResponseAt={lead.firstResponseAt}
+                createdAt={lead.createdAt}
+              />
+            </div>
           </div>
         </div>
 

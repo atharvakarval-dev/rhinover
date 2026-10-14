@@ -8,6 +8,7 @@ import { Lead } from '../leads/entities/lead.entity';
 import { Deal } from '../deals/entities/deal.entity';
 import { Contact } from '../contacts/entities/contact.entity';
 import { Company } from '../companies/entities/company.entity';
+import { SlaModule } from '../sla/sla.module';
 
 @Module({
   imports: [
@@ -19,6 +20,7 @@ import { Company } from '../companies/entities/company.entity';
       Contact,
       Company,
     ]),
+    SlaModule,
   ],
   controllers: [CallLogController],
   providers: [CallLogService],

@@ -14,6 +14,8 @@ import { ListCallLogsDto } from './dto/list-call-logs.dto';
 import { Activity } from '../activites/entities/activity.entity';
 import { ActionType } from '../activites/enums/action-type.enum';
 import { TrackableType } from '../activites/enums/trackable-type.enum';
+import { CallType } from './enums/call-log.enum';
+import { SlaService } from '../sla/sla.service';
 
 @Injectable()
 export class CallLogService {
@@ -23,6 +25,7 @@ export class CallLogService {
     @InjectRepository(Activity)
     private readonly activityRepository: Repository<Activity>,
     private readonly cls: ClsService,
+    private readonly slaService: SlaService,
   ) {}
 
   async create(dto: CreateCallLogDto): Promise<CallLog> {
@@ -41,6 +44,15 @@ export class CallLogService {
 
     // Automatically publish to activities timeline if attached to Deal, Lead, Contact, or Company
     await this.syncToActivityTimeline(saved, user);
+
+    // An outbound call to a lead is a first response for SLA tracking.
+    if (saved.leadId && saved.type === CallType.OUTGOING) {
+      await this.slaService.markFirstResponse(
+        saved.leadId,
+        user.organizationId,
+        saved.startTime ?? new Date(),
+      );
+    }
 
     return this.findOne(saved.id);
   }

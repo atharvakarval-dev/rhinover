@@ -1,7 +1,15 @@
 import Link from "next/link";
-import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe } from "lucide-react";
+import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe, Timer } from "lucide-react";
 
 const settingsItems = [
+  {
+    title: "SLA & Response Time Engine",
+    category: "Sales Velocity",
+    description: "Automate first-response countdown timers, operating hours schedules, breach escalation triggers, and speed-to-lead analytics.",
+    href: "/settings/sla",
+    icon: Timer,
+    badge: "Speed-to-Lead",
+  },
   {
     title: "Territories & Lead Routing",
     category: "Sales Operations",

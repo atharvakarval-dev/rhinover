@@ -106,6 +106,21 @@ export class Lead extends BaseEntity {
   @Column({ name: 'lost_notes', type: 'text', nullable: true })
   lostNotes: string;
 
+  @Column({ name: 'sla_policy_id', type: 'int', nullable: true })
+  slaPolicyId: number | null;
+
+  @Column({ name: 'sla_status', type: 'varchar', length: 20, default: 'NOT_APPLICABLE' })
+  slaStatus: string;
+
+  @Column({ name: 'sla_due_at', type: 'timestamptz', nullable: true })
+  slaDueAt: Date | null;
+
+  @Column({ name: 'first_response_at', type: 'timestamptz', nullable: true })
+  firstResponseAt: Date | null;
+
+  @Column({ name: 'sla_breached_at', type: 'timestamptz', nullable: true })
+  slaBreachedAt: Date | null;
+
   @Column({ name: 'organization_id' })
   organizationId: number;
 

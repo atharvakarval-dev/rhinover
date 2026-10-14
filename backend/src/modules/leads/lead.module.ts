@@ -11,6 +11,7 @@ import { Stage } from '../pipelines/entities/stage.entity';
 import { ActivityModule } from '../activites/activity.module';
 import { CustomPropertyModule } from '../custom-properties/custom-property.module';
 import { TerritoryModule } from '../territories/territory.module';
+import { SlaModule } from '../sla/sla.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { TerritoryModule } from '../territories/territory.module';
     ActivityModule,
     CustomPropertyModule,
     TerritoryModule,
+    SlaModule,
   ],
   controllers: [LeadController],
   providers: [LeadService],

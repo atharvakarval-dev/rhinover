@@ -36,6 +36,7 @@ export const LeadsContainer: React.FC = () => {
     "email",
     "status",
     "leadTemperature",
+    "sla",
     "phone",
   ]);
 

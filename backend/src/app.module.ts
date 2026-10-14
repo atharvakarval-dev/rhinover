@@ -33,6 +33,7 @@ import { LeadModule } from './modules/leads/lead.module';
 import { CallLogModule } from './modules/call-logs/call-log.module';
 import { ProductModule } from './modules/products/product.module';
 import { TerritoryModule } from './modules/territories/territory.module';
+import { SlaModule } from './modules/sla/sla.module';
 
 @Module({
   imports: [
@@ -71,6 +72,7 @@ import { TerritoryModule } from './modules/territories/territory.module';
     CallLogModule,
     ProductModule,
     TerritoryModule,
+    SlaModule,
   ],
   controllers: [AppController],
   providers: [AppService, BaseEntitySubscriber],

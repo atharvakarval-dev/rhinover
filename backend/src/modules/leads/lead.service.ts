@@ -26,6 +26,7 @@ import { TrackableType as ActivityTrackableType } from '../activites/enums/track
 import { CustomPropertyService } from '../custom-properties/custom-property.service';
 import { CustomPropertyObjectType } from '../custom-properties/custom-property.enums';
 import { TerritoryService } from '../territories/territory.service';
+import { SlaService } from '../sla/sla.service';
 
 @Injectable()
 export class LeadService {
@@ -46,6 +47,7 @@ export class LeadService {
     private readonly activityService: ActivityService,
     private readonly customPropertyService: CustomPropertyService,
     private readonly territoryService: TerritoryService,
+    private readonly slaService: SlaService,
     private readonly dataSource: DataSource,
   ) {}
 
@@ -140,6 +142,8 @@ export class LeadService {
           customValues,
         );
       }
+
+      await this.slaService.applyPolicyToLead(saved, manager);
 
       return saved;
     });
@@ -270,7 +274,7 @@ export class LeadService {
 
     const { customValues, ...leadData } = updateLeadDto;
 
-    return await this.dataSource.transaction(async (manager) => {
+    const result = await this.dataSource.transaction(async (manager) => {
       const oldStatus = lead.status;
       const oldOwnerId = lead.ownerId;
 
@@ -332,6 +336,18 @@ export class LeadService {
 
       return updated;
     });
+
+    // Moving a lead out of NEW counts as the first response for SLA purposes.
+    // Runs after the transaction commits to avoid row-lock contention.
+    if (
+      leadData.status &&
+      leadData.status !== LeadStatus.NEW &&
+      leadData.status !== LeadStatus.LOST
+    ) {
+      await this.slaService.markFirstResponse(id, currentUser.organizationId);
+    }
+
+    return result;
   }
 
   async archive(id: number): Promise<{ success: boolean }> {
