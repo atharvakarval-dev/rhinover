@@ -20,6 +20,9 @@ import { Contact } from '../contacts/entities/contact.entity';
 import { Company } from '../companies/entities/company.entity';
 import { Pipeline } from '../pipelines/entities/pipeline.entity';
 import { Stage } from '../pipelines/entities/stage.entity';
+import { OrganizationUser } from '../organizations/entities/organization-user.entity';
+import { RecordAssociation } from '../associations/entities/record-association.entity';
+import { AssociationObjectType } from '../associations/association-object-type.enum';
 import { ActivityService } from '../activites/activity.service';
 import { ActionType as ActivityActionType } from '../activites/enums/action-type.enum';
 import { TrackableType as ActivityTrackableType } from '../activites/enums/trackable-type.enum';
@@ -44,12 +47,28 @@ export class LeadService {
     private readonly pipelineRepository: Repository<Pipeline>,
     @InjectRepository(Stage)
     private readonly stageRepository: Repository<Stage>,
+    @InjectRepository(OrganizationUser)
+    private readonly organizationUserRepository: Repository<OrganizationUser>,
     private readonly activityService: ActivityService,
     private readonly customPropertyService: CustomPropertyService,
     private readonly territoryService: TerritoryService,
     private readonly slaService: SlaService,
     private readonly dataSource: DataSource,
   ) {}
+
+  private async assertOwnerInOrganization(
+    ownerId: number | null | undefined,
+    organizationId: number,
+  ): Promise<void> {
+    if (ownerId === undefined || ownerId === null) return;
+    const membership = await this.organizationUserRepository.findOne({
+      where: { userId: ownerId, organizationId },
+      select: { id: true },
+    });
+    if (!membership) {
+      throw new BadRequestException('Invalid lead owner.');
+    }
+  }
 
   private resolveLeadName(
     firstName?: string,
@@ -82,6 +101,11 @@ export class LeadService {
         leadData.companyName,
         leadData.email,
       );
+
+    await this.assertOwnerInOrganization(
+      leadData.ownerId,
+      currentUser.organizationId,
+    );
 
     let resolvedOwnerId = leadData.ownerId;
     let resolvedTerritory = leadData.territory;
@@ -274,6 +298,13 @@ export class LeadService {
 
     const { customValues, ...leadData } = updateLeadDto;
 
+    if (leadData.ownerId !== undefined && leadData.ownerId !== lead.ownerId) {
+      await this.assertOwnerInOrganization(
+        leadData.ownerId,
+        currentUser.organizationId,
+      );
+    }
+
     const result = await this.dataSource.transaction(async (manager) => {
       const oldStatus = lead.status;
       const oldOwnerId = lead.ownerId;
@@ -391,6 +422,11 @@ export class LeadService {
       );
     }
 
+    await this.assertOwnerInOrganization(
+      dto.ownerId,
+      currentUser.organizationId,
+    );
+
     // Verify pipeline and stage
     const pipeline = await this.pipelineRepository.findOne({
       where: { id: dto.pipelineId, organizationId: currentUser.organizationId },
@@ -409,6 +445,21 @@ export class LeadService {
     }
 
     return await this.dataSource.transaction(async (manager) => {
+      // 0. Lock the lead row so concurrent conversions cannot both succeed.
+      const lockedLead = await manager.findOne(Lead, {
+        where: { id, organizationId: currentUser.organizationId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!lockedLead) {
+        throw new NotFoundException(`Lead with id ${id} not found`);
+      }
+      if (lockedLead.converted) {
+        throw new ConflictException(
+          `Lead ${lockedLead.leadName} has already been converted to Deal #${lockedLead.convertedDealId}`,
+        );
+      }
+      Object.assign(lead, lockedLead);
+
       // 1. Resolve or Create Company
       let company: Company | null = null;
       if (dto.existingCompanyId) {
@@ -454,6 +505,7 @@ export class LeadService {
 
       // 2. Resolve or Create Contact
       let contact: Contact | null = null;
+      let contactCreated = false;
       if (dto.existingContactId) {
         contact = await manager.findOne(Contact, {
           where: {
@@ -491,6 +543,7 @@ export class LeadService {
             originalSource: lead.source || undefined,
           });
           contact = await manager.save(contact);
+          contactCreated = true;
         }
       }
 
@@ -513,6 +566,42 @@ export class LeadService {
       });
 
       const savedDeal = await manager.save(deal);
+
+      // 3b. Generic record associations, matching DealService/ContactService.
+      const associations: Partial<RecordAssociation>[] = [];
+      if (company) {
+        associations.push({
+          organizationId: currentUser.organizationId,
+          recordType: AssociationObjectType.COMPANY,
+          recordId: company.id,
+          associatedType: AssociationObjectType.DEAL,
+          associatedId: savedDeal.id,
+          createdBy: currentUser.id,
+        });
+      }
+      if (contact) {
+        associations.push({
+          organizationId: currentUser.organizationId,
+          recordType: AssociationObjectType.CONTACT,
+          recordId: contact.id,
+          associatedType: AssociationObjectType.DEAL,
+          associatedId: savedDeal.id,
+          createdBy: currentUser.id,
+        });
+      }
+      if (contact && company && contactCreated) {
+        associations.push({
+          organizationId: currentUser.organizationId,
+          recordType: AssociationObjectType.CONTACT,
+          recordId: contact.id,
+          associatedType: AssociationObjectType.COMPANY,
+          associatedId: company.id,
+          createdBy: currentUser.id,
+        });
+      }
+      if (associations.length > 0) {
+        await manager.getRepository(RecordAssociation).save(associations);
+      }
 
       // 4. Mark Lead as Converted
       lead.converted = true;

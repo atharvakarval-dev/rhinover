@@ -401,7 +401,9 @@ export class DealService {
         deal.id,
         customValues,
       );
-      await this.activityService.create(activity, manager);
+      if (Object.keys(changes.new).length > 0 || items !== undefined) {
+        await this.activityService.create(activity, manager);
+      }
     });
     return { message: 'Deal has been updated successfully.' };
   }

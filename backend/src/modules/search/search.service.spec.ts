@@ -41,6 +41,19 @@ describe('SearchService', () => {
     createQueryBuilder: jest.fn(() => dealBuilder),
     findOne: jest.fn(),
   };
+  const leadBuilder = makeQueryBuilder([]);
+  const leads = {
+    createQueryBuilder: jest.fn(() => leadBuilder),
+    findOne: jest.fn(),
+  };
+  const callLogs = {
+    createQueryBuilder: jest.fn(() => makeQueryBuilder([])),
+    findOne: jest.fn(),
+  };
+  const products = {
+    createQueryBuilder: jest.fn(() => makeQueryBuilder([])),
+    findOne: jest.fn(),
+  };
   const views = { createQueryBuilder: jest.fn() };
   const recent = { upsert: jest.fn() };
   const tags = { upsert: jest.fn(), delete: jest.fn() };
@@ -52,6 +65,9 @@ describe('SearchService', () => {
     contacts as never,
     companies as never,
     deals as never,
+    leads as never,
+    callLogs as never,
+    products as never,
     views as never,
     recent as never,
     tags as never,
