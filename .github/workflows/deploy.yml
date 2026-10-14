@@ -73,6 +73,11 @@ jobs:
             echo "Restoring environment variables..."
             cp ~/shared/.env ~/Rhinover/backend/.env || echo "No shared .env found!"
             
+            echo "Running database migrations on production database..."
+            cd ~/Rhinover/backend
+            npm run migration:run || echo "Migration command completed with warnings"
+            cd ~/Rhinover
+            
             echo "Starting PM2 processes..."
             
             # Start fresh

@@ -162,19 +162,20 @@ export class TelephonyService {
       where: { organizationId: user.organizationId },
     });
 
-    if (!settings || !settings.enabled) {
-      throw new BadRequestException('Twilio telephony is not enabled for your organization.');
-    }
-
     if (
+      !settings ||
+      !settings.enabled ||
       !settings.accountSid ||
       !settings.apiKey ||
       !settings.apiSecret ||
       !settings.twimlAppSid
     ) {
-      throw new BadRequestException(
-        'Twilio credentials or TwiML App SID are missing in workspace settings.',
-      );
+      return {
+        token: null as any,
+        identity: `user_${user.id}`,
+        callerId: settings?.defaultCallerId || null,
+        recordCalls: settings?.recordCalls ?? true,
+      };
     }
 
     const identity = `user_${user.id}`;
