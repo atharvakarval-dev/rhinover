@@ -43,4 +43,5 @@ export const apiEndpoints = {
   callLogs: '/call-logs',
   products: '/products',
   whatsapp: '/whatsapp',
+  leadSync: '/lead-sync',
 } as const;

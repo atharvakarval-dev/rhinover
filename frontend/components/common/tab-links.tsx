@@ -34,7 +34,7 @@ export function TabLinks({
     <div className={cn("relative", className)}>
       <div
         ref={containerRef}
-        className="flex border-b border-charcoal-100 gap-2"
+        className="flex border-b border-charcoal-100 gap-1 overflow-x-auto no-scrollbar scroll-smooth"
       >
         {tabs.map((tab) => {
           const isActive = activeTab === tab.id;
@@ -47,17 +47,17 @@ export function TabLinks({
               href={getTabHref(tab)}
               onClick={() => handleTabClick(tab)}
               className={cn(
-                "relative px-4 py-2.5 transition-colors focus:outline-none rounded-[2px] whitespace-nowrap inline-flex items-center shrink-0",
+                "relative px-3 py-2 transition-all focus:outline-none rounded-[4px] whitespace-nowrap inline-flex items-center shrink-0 text-xs",
                 isActive
-                  ? "text-spruce-900 font-medium"
-                  : "text-spruce-mist hover:text-spruce-900 hover:bg-charcoal-mist/80"
+                  ? "text-spruce-950 font-semibold"
+                  : "text-spruce-600 hover:text-spruce-950 hover:bg-charcoal-mist"
               )}
             >
               <Text
                 variant="body"
                 className={cn(
-                  "transition-colors",
-                  isActive ? "text-spruce-900 font-medium" : "text-spruce-mist"
+                  "transition-colors text-xs",
+                  isActive ? "text-spruce-950 font-semibold" : "text-spruce-600"
                 )}
               >
                 {tab.label}

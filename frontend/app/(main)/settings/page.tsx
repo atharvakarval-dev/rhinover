@@ -1,7 +1,15 @@
 import Link from "next/link";
-import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe, Timer, Phone, Receipt, MessageSquare } from "lucide-react";
+import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe, Timer, Phone, Receipt, MessageSquare, Facebook } from "lucide-react";
 
 const settingsItems = [
+  {
+    title: "Lead Ingestion & Facebook Lead Ads",
+    category: "Ad Ingestion & Marketing",
+    description: "Stream Meta Lead Ad submissions via webhooks, map custom question fields, automate deduplication, and route reps.",
+    href: "/settings/lead-sync",
+    icon: Facebook,
+    badge: "Meta Lead Ads",
+  },
   {
     title: "ERPNext & Accounting Gateway",
     category: "ERP & Financial Sync",

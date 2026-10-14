@@ -283,12 +283,12 @@ const DealsDetail = () => {
           </button>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className="flex items-center gap-2 self-start sm:self-auto flex-wrap">
           {!(data as any)?.closedLostReason && (
             <Button
               variant="outline"
               size="sm"
-              className="rounded-full text-xs font-[475] text-rose-700 border-charcoal-200 hover:border-rose-300 hover:bg-rose-50"
+              className="rounded-[6px] h-8 text-xs font-[475] text-rose-700 border-charcoal-200 hover:border-rose-300 hover:bg-rose-50"
               onClick={() => setIsLostModalOpen(true)}
             >
               <AlertTriangle className="size-3.5 mr-1.5 text-rose-600" />
@@ -299,7 +299,7 @@ const DealsDetail = () => {
           <Button
             variant="outline"
             size="sm"
-            className="rounded-full text-xs font-[475] border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm"
+            className="rounded-[6px] h-8 text-xs font-[475] border-charcoal-200 hover:border-spruce-700 hover:bg-cream-warm"
             onClick={() => setIsNurtureModalOpen(true)}
           >
             <Sparkles className="size-3.5 mr-1.5 text-spruce-700" />
@@ -309,7 +309,7 @@ const DealsDetail = () => {
           <Button
             variant="outline"
             size="sm"
-            className="rounded-full text-xs font-[475] border-charcoal-200 hover:border-emerald-700 hover:bg-emerald-50 text-emerald-900"
+            className="rounded-[6px] h-8 text-xs font-[475] border-charcoal-200 hover:border-emerald-700 hover:bg-emerald-50 text-emerald-900"
             onClick={() => setIsErpnextModalOpen(true)}
           >
             <Receipt className="size-3.5 mr-1.5 text-emerald-700" />
@@ -319,7 +319,7 @@ const DealsDetail = () => {
           <Button
             variant="outline"
             size="sm"
-            className="rounded-full text-xs font-[475] text-zest-800 border-charcoal-200 hover:border-zest-700 hover:bg-zest-blush/40"
+            className="rounded-[6px] h-8 text-xs font-[475] text-zest-800 border-charcoal-200 hover:border-zest-700 hover:bg-zest-blush/40"
             disabled={isArchiving}
             onClick={() =>
               archiveDeal(Number(params.id), {
@@ -1014,21 +1014,23 @@ const DealsDetail = () => {
         <div className="lg:col-span-8 flex flex-col space-y-4">
           <div className="bg-pure-white rounded-[8px] border border-charcoal-100 p-4 sm:p-5 shadow-xs">
             {/* Unified Workspace Header: Clean Tab Navigation & Sleek Action Cluster */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-charcoal-100">
-              <TabLinks
-                className="border-b-0 pb-0"
-                tabs={[
-                  { id: DEAL_DETAIL_TABS.ACTIVITIES, label: 'Activities' },
-                  { id: DEAL_DETAIL_TABS.WHATSAPP, label: 'WhatsApp' },
-                  { id: DEAL_DETAIL_TABS.NOTES, label: 'Notes' },
-                  { id: DEAL_DETAIL_TABS.TASKS, label: 'Tasks' },
-                  { id: DEAL_DETAIL_TABS.EMAILS, label: 'Emails' },
-                  { id: DEAL_DETAIL_TABS.PRODUCTS, label: 'Products' },
-                ]}
-              />
+            <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-charcoal-100">
+              <div className="min-w-0 flex-1 overflow-x-auto no-scrollbar py-0.5">
+                <TabLinks
+                  className="border-b-0 pb-0"
+                  tabs={[
+                    { id: DEAL_DETAIL_TABS.ACTIVITIES, label: 'Activities' },
+                    { id: DEAL_DETAIL_TABS.WHATSAPP, label: 'WhatsApp' },
+                    { id: DEAL_DETAIL_TABS.NOTES, label: 'Notes' },
+                    { id: DEAL_DETAIL_TABS.TASKS, label: 'Tasks' },
+                    { id: DEAL_DETAIL_TABS.EMAILS, label: 'Emails' },
+                    { id: DEAL_DETAIL_TABS.PRODUCTS, label: 'Products' },
+                  ]}
+                />
+              </div>
 
-              {/* Single-Row Action Cluster (strictly non-wrapping) */}
-              <div className="flex items-center gap-1.5 self-start md:self-auto shrink-0">
+              {/* Single-Row Action Cluster (strictly non-wrapping & pinned) */}
+              <div className="flex items-center gap-1.5 shrink-0 pl-2">
                 {/* Follow Record Toggle */}
                 <Button
                   type="button"
@@ -1042,22 +1044,22 @@ const DealsDetail = () => {
                   }}
                   disabled={follow.update.isPending || !validDealId}
                   className={cn(
-                    "h-8 text-xs px-3 rounded-[6px] border transition-all font-[475] flex items-center gap-1.5 cursor-pointer shadow-none group active:scale-[0.98]",
+                    "h-7.5 text-xs px-2.5 rounded-[6px] border transition-all font-[475] flex items-center gap-1.5 cursor-pointer shadow-none active:scale-[0.98]",
                     follow.data?.isFollowing
-                      ? "bg-[#eafde8] text-[#032125] border-[#abffae] hover:bg-[#d8f9d5] font-medium"
-                      : "bg-pure-white text-spruce-900 border-charcoal-200/90 hover:bg-charcoal-mist/60 hover:border-spruce-700/40"
+                      ? "bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100 font-medium"
+                      : "bg-pure-white text-spruce-900 border-charcoal-200 hover:bg-charcoal-50"
                   )}
                   title={follow.data?.isFollowing ? "Unfollow deal updates" : "Follow deal updates"}
                 >
                   {follow.data?.isFollowing ? (
                     <>
-                      <BellOff className="size-3.5 text-[#41a251] transition-colors" />
-                      <span>Following</span>
+                      <BellOff className="size-3 text-emerald-600" />
+                      <span className="hidden sm:inline">Following</span>
                     </>
                   ) : (
                     <>
-                      <Bell className="size-3.5 text-spruce-mist group-hover:text-spruce-900 transition-colors" />
-                      <span>Follow</span>
+                      <Bell className="size-3 text-spruce-500" />
+                      <span className="hidden sm:inline">Follow</span>
                     </>
                   )}
                 </Button>
@@ -1068,10 +1070,10 @@ const DealsDetail = () => {
                   size="sm"
                   variant="outline"
                   onClick={() => setIsLogCallModalOpen(true)}
-                  className="h-8 text-xs px-3 rounded-[6px] bg-pure-white text-spruce-900 border border-charcoal-200/90 hover:bg-charcoal-mist/60 hover:border-spruce-700/40 font-[475] flex items-center gap-1.5 cursor-pointer transition-all shadow-none group active:scale-[0.98]"
+                  className="h-7.5 text-xs px-2.5 rounded-[6px] bg-pure-white text-spruce-900 border border-charcoal-200 hover:bg-charcoal-50 font-[475] flex items-center gap-1.5 cursor-pointer transition-all shadow-none active:scale-[0.98]"
                 >
-                  <PhoneCall className="size-3.5 text-spruce-700 group-hover:text-[#0b363b] transition-colors" />
-                  <span>Log Call</span>
+                  <PhoneCall className="size-3 text-spruce-700" />
+                  <span className="hidden sm:inline">Log Call</span>
                 </Button>
 
                 {/* Quick New Action Dropdown */}
@@ -1080,11 +1082,11 @@ const DealsDetail = () => {
                     <Button
                       type="button"
                       size="sm"
-                      className="h-8 text-xs px-3 rounded-[6px] bg-[#0b363b] hover:bg-[#062428] text-pure-white font-medium flex items-center gap-1.5 cursor-pointer shadow-none transition-all hover:shadow-[0_0_0_3px_rgba(11,54,59,0.18)] active:scale-[0.98] group"
+                      className="h-7.5 text-xs px-3 rounded-[6px] bg-spruce-900 hover:bg-spruce-800 text-pure-white font-medium flex items-center gap-1.5 cursor-pointer shadow-2xs transition-all active:scale-[0.98]"
                     >
                       <Plus className="size-3.5 stroke-[2.4]" />
                       <span>New</span>
-                      <ChevronDown className="size-3 opacity-70 group-data-[state=open]:rotate-180 transition-transform" />
+                      <ChevronDown className="size-3 opacity-70" />
                     </Button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent

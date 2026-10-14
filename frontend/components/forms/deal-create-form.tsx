@@ -51,32 +51,33 @@ export const DealCreateForm = (props: DealCreateFormProps) => {
     >
       <Button
         onClick={() => setOpen(true)}
-        className={`rounded-full px-4 h-9 bg-verdant-300 hover:bg-verdant-400 text-spruce-950 font-medium shadow-none hover:shadow-[0_0_0_3px_#abffae] transition-all ${
+        className={`rounded-[6px] px-3.5 h-8.5 bg-spruce-900 hover:bg-spruce-800 text-pure-white font-medium shadow-xs text-xs flex items-center gap-1.5 transition-colors cursor-pointer ${
           props.triggerClassName || ""
         }`}
       >
         {props.children}
       </Button>
 
-      <DrawerContent className="bg-pure-white border-l border-charcoal-100 max-w-lg w-full">
+      <DrawerContent className="bg-pure-white border-l border-charcoal-200 max-w-lg w-full">
         <DrawerTitle hidden />
-        <div className="bg-spruce-900 px-6 py-4 flex items-center justify-between border-b border-spruce-700/60 shadow-[inset_0_-1px_0_rgba(161,194,198,0.08)]">
+        {/* Refined Executive Drawer Header */}
+        <div className="bg-pure-white px-6 py-4 flex items-center justify-between border-b border-charcoal-200">
           <div className="flex flex-col gap-0.5">
-            <div className="flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[0.14em] uppercase text-verdant-300">
-              <span className="size-1.5 rounded-full bg-verdant-300 shadow-[0_0_6px_#abffae]" />
-              New Opportunity
+            <div className="flex items-center gap-1.5 text-[10.5px] font-semibold tracking-wider uppercase text-spruce-600">
+              <span className="size-1.5 rounded-full bg-spruce-600" />
+              Opportunity Blueprint
             </div>
-            <h2 className="text-base font-semibold text-pure-white tracking-[-0.01em]">
+            <h2 className="text-base font-semibold text-spruce-950 tracking-tight">
               Create Deal Record
             </h2>
           </div>
           <button
             type="button"
-            className="size-8 rounded-[4px] border border-spruce-700/80 bg-spruce-800 text-pure-white hover:bg-spruce-700 hover:border-verdant-400/50 transition-all flex items-center justify-center cursor-pointer shadow-xs"
+            className="size-7 rounded-[6px] border border-charcoal-200 bg-pure-white text-charcoal-500 hover:text-spruce-900 hover:bg-charcoal-100 transition-all flex items-center justify-center cursor-pointer shadow-2xs"
             onClick={() => setOpen(false)}
             aria-label="Close"
           >
-            <X className="size-4 text-pure-white stroke-[2.5]" />
+            <X className="size-3.5 stroke-[2.2]" />
           </button>
         </div>
 
@@ -85,12 +86,19 @@ export const DealCreateForm = (props: DealCreateFormProps) => {
             methods={form}
             onSubmit={form.handleSubmit(onSubmit)}
             footer={
-              <div className="pt-4 border-t border-charcoal-100 mt-6">
+              <div className="pt-4 border-t border-charcoal-100 mt-6 flex items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => setOpen(false)}
+                  className="rounded-[6px] border-charcoal-200 text-xs h-9 px-4 font-normal hover:bg-charcoal-50"
+                >
+                  Cancel
+                </Button>
                 <Button
                   loading={isPending}
-                  fullWidth
                   type="submit"
-                  className="rounded-full bg-verdant-300 hover:bg-verdant-400 text-spruce-950 font-medium shadow-none hover:shadow-[0_0_0_3px_#abffae]"
+                  className="rounded-[6px] bg-spruce-900 hover:bg-spruce-800 text-pure-white font-medium shadow-xs text-xs h-9 px-5 cursor-pointer"
                 >
                   Create Opportunity
                 </Button>

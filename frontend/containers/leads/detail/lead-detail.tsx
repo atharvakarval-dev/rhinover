@@ -409,7 +409,7 @@ export const LeadDetail: React.FC = () => {
         {/* Right Column: Activity Stream & Collaboration Tabs */}
         <div className="lg:col-span-8 bg-pure-white border border-charcoal-100 rounded-[3px] p-5 shadow-xs">
           {/* Tabs header */}
-          <div className="flex items-center gap-4 border-b border-charcoal-100 pb-3 mb-4">
+          <div className="flex items-center gap-4 border-b border-charcoal-100 pb-2.5 mb-4 overflow-x-auto no-scrollbar whitespace-nowrap">
             <button
               type="button"
               onClick={() => setActiveTab("activity")}

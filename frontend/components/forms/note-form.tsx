@@ -112,51 +112,90 @@ export const NoteForm = (props: NoteFormProps) => {
           {props.children}
         </div>
       ) : (
-        <Button onClick={() => setOpen(true)} variant="outline">
-          Create Note
+        <Button
+          onClick={() => setOpen(true)}
+          size="sm"
+          variant="outline"
+          className="h-8 text-xs px-3 rounded-[6px] border-charcoal-200 bg-pure-white text-spruce-900 hover:bg-charcoal-mist font-[475] shadow-xs"
+        >
+          + Add Note
         </Button>
       )}
       <ModalCompose
         isOpen={open}
         onClose={handleClose}
         title="Create Note"
-        className="px-0"
+        className="p-4"
       >
-        <div className="w-150">
+        <div className="w-full">
           <FormContainer
             methods={form}
             onSubmit={form.handleSubmit(onSubmit)}
             footer={
-              <div className="px-3">
-                <Button loading={isPending} fullWidth type="submit">
-                  Save
+              <div className="pt-3.5 border-t border-charcoal-100 mt-4 flex items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleClose}
+                  className="h-8 text-xs px-3 border-charcoal-200 text-charcoal-700 hover:bg-charcoal-50"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  loading={isPending}
+                  size="sm"
+                  type="submit"
+                  className="h-8 text-xs px-4 bg-spruce-900 hover:bg-spruce-800 text-pure-white font-medium rounded-[6px] shadow-xs cursor-pointer"
+                >
+                  Save Note
                 </Button>
               </div>
             }
           >
-            <div className="px-3">
-              <FormTextAreaInput
-                form={form}
-                name="note"
-                label="Note"
-                placeholder="Enter your note"
-                rows={5}
-                className="h-20"
-              />
-              <label className="mb-3 flex items-center gap-2 text-sm">
-                <input type="checkbox" {...form.register("isPinned")} />
-                Pin this note to the record timeline
-              </label>
-              <label className="mb-3 grid gap-1 text-sm">
-                Tags (comma separated)
+            <div className="space-y-3.5">
+              <div>
+                <FormTextAreaInput
+                  form={form}
+                  name="note"
+                  label="Note Content"
+                  placeholder="Capture meeting minutes, key stakeholder insights, or strategy updates..."
+                  rows={4}
+                  className="text-xs resize-y min-h-[90px] border-charcoal-200 focus:border-spruce-600 rounded-[6px]"
+                />
+              </div>
+
+              <div className="flex items-center gap-2 pt-0.5">
                 <input
-                  className="rounded border px-3 py-2"
+                  type="checkbox"
+                  id="note-pin-checkbox"
+                  className="size-3.5 rounded border-charcoal-300 text-spruce-800 focus:ring-spruce-600"
+                  {...form.register("isPinned")}
+                />
+                <label htmlFor="note-pin-checkbox" className="text-xs text-spruce-700 font-medium cursor-pointer">
+                  Pin this note to the top of the record timeline
+                </label>
+              </div>
+
+              <div className="space-y-1">
+                <label className="text-[11px] font-medium text-spruce-700">
+                  Tags <span className="text-charcoal-400 font-normal">(optional, comma separated)</span>
+                </label>
+                <input
+                  placeholder="e.g. pricing, negotiation, blocker"
+                  className="w-full h-8 rounded-[6px] border border-charcoal-200 bg-white px-2.5 text-xs text-spruce-900 placeholder:text-charcoal-400 focus:border-spruce-600 focus:outline-none"
                   {...form.register("tagsText")}
                 />
-              </label>
-              <NoteMentionsPicker />
-              <FormAssociationSelectPopover form={form} />
-              <FormFileUpload form={form} defaultFiles={props.note?.files} />
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <NoteMentionsPicker />
+                <FormAssociationSelectPopover form={form} />
+              </div>
+
+              <div className="pt-1">
+                <FormFileUpload form={form} defaultFiles={props.note?.files} />
+              </div>
             </div>
           </FormContainer>
         </div>

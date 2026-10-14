@@ -61,6 +61,12 @@ export class Lead extends BaseEntity {
   @Column({ nullable: true })
   source: string;
 
+  @Column({ name: 'facebook_lead_id', nullable: true })
+  facebookLeadId: string | null;
+
+  @Column({ name: 'facebook_form_id', nullable: true })
+  facebookFormId: string | null;
+
   @Column({
     type: 'enum',
     enum: LeadStatus,

@@ -29,57 +29,76 @@ export interface TaskFormProps {
 export const TaskForm = (props: TaskFormProps) => {
   const { form, onSubmit, isPending, dueOnDateOptions, reminder } =
     useTaskCreateForm(props);
-  // console.log("===1111===", form.formState.errors);
+
   return (
     <FormContainer<TaskFormValues>
       methods={form}
       onSubmit={form.handleSubmit(onSubmit)}
       footer={
-        <div className="px-3">
-          <Button loading={isPending} fullWidth type="submit">
-            Save
+        <div className="pt-3.5 border-t border-charcoal-100 mt-4 flex items-center justify-end gap-2">
+          {props.onSuccess && (
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={props.onSuccess}
+              className="h-8 text-xs px-3 border-charcoal-200 text-charcoal-700 hover:bg-charcoal-50"
+            >
+              Cancel
+            </Button>
+          )}
+          <Button
+            loading={isPending}
+            size="sm"
+            type="submit"
+            className="h-8 text-xs px-4 bg-spruce-900 hover:bg-spruce-800 text-pure-white font-medium rounded-[6px] shadow-xs cursor-pointer"
+          >
+            Create Task
           </Button>
         </div>
       }
     >
-      <div className="px-3">
+      <div className="space-y-3.5">
         <FormTextInput
           form={form}
           name="title"
-          label="Task"
-          placeholder="Enter your task"
+          label="Task Title"
+          placeholder="e.g. Schedule product demo with VP of Eng"
           required
         />
-        <div className="flex">
-          <div className="flex-1">
+
+        {/* Due Date & Time */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
             <FormSelectPopoverWithDate
               form={form}
               name="dueOn"
               label="Activity Date"
-              placeholder="Select activity date"
+              placeholder="Select date"
               mode="single"
-              className="mr-4"
               required
               minDate={subDays(new Date(), 1).toISOString()}
               options={dueOnDateOptions}
             />
           </div>
-          <div className="flex-1">
+          <div>
             <FormSelectPopover
               options={generateTimeSlots(
                 new Date(form.getValues("dueOn")[0]?.value ?? new Date()),
               )}
               form={form}
               name="dueOnTime"
-              label="Time"
+              label="Activity Time"
               placeholder="Select time"
               mode="single"
               panelClassName="max-h-60"
             />
           </div>
         </div>
-        <div className="flex">
-          <div className="flex-1">
+
+        {/* Reminder Date & Time */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
             <FormSelectPopoverWithDate
               form={form}
               name="reminder"
@@ -95,14 +114,14 @@ export const TaskForm = (props: TaskFormProps) => {
             />
           </div>
           {reminder[0]?.type === selectDateValue ? (
-            <div className="flex-1">
+            <div>
               <FormSelectPopover
                 options={generateTimeSlots(
                   new Date(form.getValues("reminder")[0]?.value ?? new Date()),
                 )}
                 form={form}
                 name="reminderTime"
-                label="Time"
+                label="Reminder Time"
                 placeholder="Select time"
                 mode="single"
                 panelClassName="max-h-60"
@@ -110,11 +129,15 @@ export const TaskForm = (props: TaskFormProps) => {
             </div>
           ) : null}
         </div>
-        <div className="mb-3 grid gap-2 sm:grid-cols-2">
-          <label className="grid gap-1 text-sm">
-            Repeat task
+
+        {/* Recurrence Rule */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1">
+            <label className="text-[11px] font-medium text-spruce-700">
+              Repeat Cadence
+            </label>
             <select
-              className="rounded border bg-background px-3 py-2"
+              className="w-full h-8.5 rounded-[6px] border border-charcoal-200 bg-white px-2.5 text-xs text-spruce-900 focus:border-spruce-600 focus:outline-none"
               {...form.register("recurrenceRule")}
             >
               <option value="">Does not repeat</option>
@@ -122,20 +145,24 @@ export const TaskForm = (props: TaskFormProps) => {
               <option value="Weekly">Weekly</option>
               <option value="Monthly">Monthly</option>
             </select>
-          </label>
+          </div>
           {form.watch("recurrenceRule") && (
-            <label className="grid gap-1 text-sm">
-              Repeat until
+            <div className="space-y-1">
+              <label className="text-[11px] font-medium text-spruce-700">
+                Repeat Until
+              </label>
               <input
                 type="date"
-                className="rounded border bg-background px-3 py-2"
+                className="w-full h-8.5 rounded-[6px] border border-charcoal-200 bg-white px-2.5 text-xs text-spruce-900 focus:border-spruce-600 focus:outline-none"
                 {...form.register("recurrenceUntil")}
               />
-            </label>
+            </div>
           )}
         </div>
-        <div className="flex">
-          <div className="flex-1">
+
+        {/* Task Type & Priority */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
             <FormSelectPopover
               options={TaskTypeOptions}
               form={form}
@@ -143,11 +170,10 @@ export const TaskForm = (props: TaskFormProps) => {
               label="Task Type"
               placeholder="Select type"
               mode="single"
-              className="mr-4"
               required
             />
           </div>
-          <div className="flex-1">
+          <div>
             <FormSelectPopover
               options={TaskPriorityOptions}
               form={form}
@@ -159,6 +185,8 @@ export const TaskForm = (props: TaskFormProps) => {
             />
           </div>
         </div>
+
+        {/* Assignee */}
         <FormSearchableSelect
           form={form}
           name="assignedTo"
@@ -169,15 +197,21 @@ export const TaskForm = (props: TaskFormProps) => {
           component={SearchableUsereSelect}
           required
         />
+
+        {/* Note / Details */}
         <FormTextAreaInput
           form={form}
           name="note"
-          label="Note"
-          placeholder="Enter your note"
-          rows={5}
-          className="h-20"
+          label="Task Description"
+          placeholder="Add agenda, context, or checklist details..."
+          rows={3}
+          className="text-xs resize-y min-h-[75px] border-charcoal-200 focus:border-spruce-600 rounded-[6px]"
         />
-        <FormAssociationSelectPopover form={form} />
+
+        {/* Associations */}
+        <div className="pt-0.5">
+          <FormAssociationSelectPopover form={form} />
+        </div>
       </div>
     </FormContainer>
   );

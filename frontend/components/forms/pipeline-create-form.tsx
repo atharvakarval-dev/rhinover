@@ -1,9 +1,8 @@
 import React from "react";
-import { Trash, X, PlusCircle, GripVertical, Plus } from "lucide-react";
+import { Trash2, X, Plus, GripVertical, GitBranch } from "lucide-react";
 
 import { FormContainer } from "@/components/common/form";
 import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
-import { Icon } from "@/components/common/icon";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { usePipelineCreateForm } from "@/hooks/components/forms/usePipelineCreateForm";
@@ -31,32 +30,33 @@ export const PipelineCreateForm = (props: IProps) => {
       {!props.hideTrigger && (
         <Button
           onClick={() => setOpen(true)}
-          className="h-8.5 px-3.5 text-xs font-medium bg-spruce-900 hover:bg-spruce-800 text-pure-white rounded-[4px] shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+          className="h-8.5 px-3.5 text-xs font-medium bg-spruce-900 hover:bg-spruce-800 text-pure-white rounded-[6px] shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
         >
           <Plus className="size-3.5" />
           Add Pipeline
         </Button>
       )}
 
-      <DrawerContent className="bg-pure-white border-l border-charcoal-100 max-w-lg w-full">
+      <DrawerContent className="bg-pure-white border-l border-charcoal-200 max-w-lg w-full">
         <DrawerTitle hidden />
-        <div className="bg-spruce-900 px-6 py-4 flex items-center justify-between border-b border-spruce-700/60 shadow-[inset_0_-1px_0_rgba(161,194,198,0.08)]">
+        {/* Refined Executive Drawer Header */}
+        <div className="bg-pure-white px-6 py-4 flex items-center justify-between border-b border-charcoal-200">
           <div className="flex flex-col gap-0.5">
-            <div className="flex items-center gap-1.5 text-[10.5px] font-semibold tracking-[0.14em] uppercase text-verdant-300">
-              <span className="size-1.5 rounded-full bg-verdant-300 shadow-[0_0_6px_#abffae]" />
-              Revenue Engine
+            <div className="flex items-center gap-1.5 text-[10.5px] font-semibold tracking-wider uppercase text-spruce-600">
+              <GitBranch className="size-3 text-spruce-700" />
+              Pipeline Blueprint
             </div>
-            <h2 className="text-base font-semibold text-pure-white tracking-[-0.01em]">
+            <h2 className="text-base font-semibold text-spruce-950 tracking-tight">
               Create Sales Pipeline
             </h2>
           </div>
           <button
             type="button"
-            className="size-8 rounded-[4px] border border-spruce-700/80 bg-spruce-800 text-pure-white hover:bg-spruce-700 hover:border-verdant-400/50 transition-all flex items-center justify-center cursor-pointer shadow-xs"
+            className="size-7 rounded-[6px] border border-charcoal-200 bg-pure-white text-charcoal-500 hover:text-spruce-900 hover:bg-charcoal-100 transition-all flex items-center justify-center cursor-pointer shadow-2xs"
             onClick={handleClose}
             aria-label="Close"
           >
-            <X className="size-4 text-pure-white stroke-[2.5]" />
+            <X className="size-3.5 stroke-[2.2]" />
           </button>
         </div>
 
@@ -65,12 +65,19 @@ export const PipelineCreateForm = (props: IProps) => {
             methods={form}
             onSubmit={form.handleSubmit(onSubmit)}
             footer={
-              <div className="pt-4 border-t border-charcoal-100 mt-6">
+              <div className="pt-4 border-t border-charcoal-100 mt-6 flex items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={handleClose}
+                  className="rounded-[6px] border-charcoal-200 text-xs h-9 px-4 font-normal hover:bg-charcoal-50"
+                >
+                  Cancel
+                </Button>
                 <Button
                   loading={isPending}
-                  fullWidth
                   type="submit"
-                  className="rounded-full bg-verdant-300 hover:bg-verdant-400 text-spruce-950 font-medium shadow-none hover:shadow-[0_0_0_3px_#abffae]"
+                  className="rounded-[6px] bg-spruce-900 hover:bg-spruce-800 text-pure-white font-medium shadow-xs text-xs h-9 px-5 cursor-pointer"
                 >
                   Create Pipeline Blueprint
                 </Button>
@@ -80,22 +87,22 @@ export const PipelineCreateForm = (props: IProps) => {
             <FormTextInput
               form={form}
               name="name"
-              label="Pipeline Blueprint Name"
+              label="Pipeline Name"
               placeholder="e.g. Enterprise Mid-Market Funnel"
               required
             />
 
-            <div className="pt-3">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-medium uppercase tracking-wider text-spruce-700">
+            <div className="pt-4 space-y-2">
+              <div className="flex items-center justify-between pb-1">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-spruce-700">
                   Funnel Stages & Win Probabilities
                 </span>
                 <button
                   type="button"
                   onClick={() => append({ value: "", probability: "0" })}
-                  className="inline-flex items-center gap-1 text-xs text-spruce-900 font-medium hover:text-verdant-700"
+                  className="inline-flex items-center gap-1 text-xs text-spruce-800 font-medium hover:text-spruce-950 cursor-pointer"
                 >
-                  <PlusCircle className="w-3.5 h-3.5" />
+                  <Plus className="size-3 text-spruce-700" />
                   Add Stage
                 </button>
               </div>
@@ -106,10 +113,10 @@ export const PipelineCreateForm = (props: IProps) => {
                   return (
                     <div
                       key={field.id}
-                      className="flex items-center gap-2 rounded-[2px] border border-charcoal-100 bg-cream-50/50 hover:bg-cream-100/60 p-2.5 transition-colors cursor-grab active:cursor-grabbing"
+                      className="flex items-center gap-2 rounded-[6px] border border-charcoal-200 bg-white hover:border-spruce-300 p-2 transition-all cursor-grab active:cursor-grabbing shadow-2xs"
                     >
-                      <div className="text-spruce-400 hover:text-spruce-700">
-                        <GripVertical className="w-4 h-4" />
+                      <div className="text-charcoal-400 hover:text-spruce-700 pl-0.5">
+                        <GripVertical className="size-4" />
                       </div>
                       <div className="flex flex-1 items-center gap-2">
                         <div className="flex-1">
@@ -121,13 +128,13 @@ export const PipelineCreateForm = (props: IProps) => {
                             required
                           />
                         </div>
-                        <div className="w-24">
+                        <div className="w-24 relative">
                           <FormTextInput
                             form={form}
                             {...form.register(`stages.${index}.probability`)}
                             type="number"
                             label=""
-                            placeholder="Win %"
+                            placeholder="0-100"
                             required
                           />
                         </div>
@@ -136,9 +143,10 @@ export const PipelineCreateForm = (props: IProps) => {
                         <button
                           type="button"
                           onClick={() => remove(index)}
-                          className="p-1 text-spruce-400 hover:text-zest-700 transition-colors"
+                          className="p-1.5 text-charcoal-400 hover:text-red-600 transition-colors cursor-pointer"
+                          title="Remove Stage"
                         >
-                          <Trash className="w-4 h-4" />
+                          <Trash2 className="size-3.5" />
                         </button>
                       )}
                     </div>
