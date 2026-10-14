@@ -1,7 +1,15 @@
 import Link from "next/link";
-import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe, Timer } from "lucide-react";
+import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe, Timer, Phone } from "lucide-react";
 
 const settingsItems = [
+  {
+    title: "Telephony & Cloud Softphone",
+    category: "Voice Communications",
+    description: "Configure Twilio Voice WebRTC softphone, in-app browser dialer, automatic call recording, and inbound routing.",
+    href: "/settings/telephony",
+    icon: Phone,
+    badge: "WebRTC Dialer",
+  },
   {
     title: "SLA & Response Time Engine",
     category: "Sales Velocity",

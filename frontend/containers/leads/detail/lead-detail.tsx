@@ -37,6 +37,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { Container } from "@/components/common/container";
 import { SlaBadge } from "@/components/common/sla-badge";
 import { CustomPropertyEditor } from "@/components/common/custom-property-editor";
+import { useTelephony } from "@/context/telephony-context";
 import {
   LeadStatus,
   LeadTemperature,
@@ -55,6 +56,7 @@ export const LeadDetail: React.FC = () => {
     "activity",
   );
 
+  const { makeCall } = useTelephony();
   const { data: lead, isLoading } = useLeadDetailApi(leadId);
 
   const { mutate: updateLead } = useLeadUpdateApi(() => {
@@ -162,6 +164,25 @@ export const LeadDetail: React.FC = () => {
             </Button>
           )}
 
+          {lead.phone && (
+            <Button
+              size="sm"
+              onClick={() =>
+                makeCall(lead.phone!, {
+                  name: lead.leadName,
+                  type: "lead",
+                  id: lead.id,
+                  phone: lead.phone!,
+                  companyName: lead.companyName || undefined,
+                })
+              }
+              className="rounded-[2px] h-9 text-xs border-emerald-300 text-emerald-800 bg-emerald-50 hover:bg-emerald-100 gap-1.5 cursor-pointer shadow-2xs font-semibold"
+            >
+              <PhoneCall className="w-3.5 h-3.5 text-emerald-600" />
+              Dial Prospect
+            </Button>
+          )}
+
           <Button
             variant="outline"
             size="sm"
@@ -265,14 +286,30 @@ export const LeadDetail: React.FC = () => {
               )}
 
               {lead.phone && (
-                <div className="flex items-center gap-2">
-                  <Phone className="w-3.5 h-3.5 text-spruce-mist shrink-0" />
-                  <a
-                    href={`tel:${lead.phone}`}
-                    className="text-spruce-800 hover:underline"
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <Phone className="w-3.5 h-3.5 text-spruce-mist shrink-0" />
+                    <span className="text-spruce-800 font-mono">
+                      {lead.phone}
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      makeCall(lead.phone!, {
+                        name: lead.leadName,
+                        type: "lead",
+                        id: lead.id,
+                        phone: lead.phone!,
+                        companyName: lead.companyName || undefined,
+                      })
+                    }
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] bg-emerald-50 text-emerald-800 border border-emerald-300 text-[10.5px] font-semibold hover:bg-emerald-100 transition-colors cursor-pointer"
+                    title="Call with in-browser softphone"
                   >
-                    {lead.phone}
-                  </a>
+                    <PhoneCall className="w-3 h-3 text-emerald-600" />
+                    Call
+                  </button>
                 </div>
               )}
             </div>

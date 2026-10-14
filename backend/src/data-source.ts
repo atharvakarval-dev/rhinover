@@ -1,3 +1,5 @@
+import * as dotenv from 'dotenv';
+dotenv.config();
 import { ConfigModule } from '@nestjs/config';
 import { DataSource } from 'typeorm';
 import { Signer } from '@aws-sdk/rds-signer';

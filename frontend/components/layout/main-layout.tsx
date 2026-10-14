@@ -14,6 +14,8 @@ import { BreadcrumbUrl } from '../common/bread-crumb-url';
 import { CommandPalette } from '../common/command-palette';
 import { CurrentUserSetupForm } from '../forms/current-user-setup-form';
 import { OrganizationSwitcher } from '../common/organization-switcher';
+import { TelephonyProvider } from '@/context/telephony-context';
+import { GlobalDialer } from '@/components/telephony/global-dialer';
 
 interface IProps {
   children: ReactNode;
@@ -31,7 +33,8 @@ export default function Page({ children }: IProps) {
   }
 
   return (
-    <SidebarProvider className="bg-[#fffcf6] min-h-screen" defaultOpen={true}>
+    <TelephonyProvider>
+      <SidebarProvider className="bg-[#fffcf6] min-h-screen" defaultOpen={true}>
       <AppSidebar />
       <SidebarInset className="bg-[#fffcf6] h-screen overflow-hidden flex flex-col">
         <header className="flex h-13 shrink-0 items-center justify-between border-b border-charcoal-100 bg-pure-white px-5 shadow-[0_1px_2px_rgba(0,0,0,0.02)] transition-[width,height] ease-linear">
@@ -53,6 +56,8 @@ export default function Page({ children }: IProps) {
           <CurrentUserSetupForm />
         </main>
       </SidebarInset>
+      <GlobalDialer />
     </SidebarProvider>
+  </TelephonyProvider>
   );
 }

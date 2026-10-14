@@ -22,9 +22,19 @@ import { CallType, CallStatus, TelephonyMedium } from '../enums/call-log.enum';
 @Index('idx_call_logs_deal_id', ['dealId'])
 @Index('idx_call_logs_lead_id', ['leadId'])
 @Index('idx_call_logs_contact_id', ['contactId'])
+@Index('idx_call_logs_call_sid', ['callSid'])
 export class CallLog extends BaseEntity {
   @DeleteDateColumn({ name: 'deleted_at', nullable: true })
   deletedAt: Date | null;
+
+  @Column({ name: 'call_sid', type: 'varchar', length: 64, nullable: true })
+  callSid: string | null;
+
+  @Column({ name: 'direction', length: 20, default: 'outbound' })
+  direction: string;
+
+  @Column({ name: 'recording_duration', type: 'integer', nullable: true })
+  recordingDuration: number | null;
 
   @Column({ name: 'organization_id' })
   organizationId: number;
