@@ -31,8 +31,9 @@ jobs:
           npm install
 
       - name: Build All Apps
-        run: npx turbo run build
+        run: npx turbo run build --concurrency=2
         env:
+          NODE_OPTIONS: '--max-old-space-size=4096'
           COREPACK_ENABLE_STRICT: '0'
           NEXT_PUBLIC_API_URL: 'https://rhinover.com'
 

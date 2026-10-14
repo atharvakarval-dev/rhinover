@@ -62,6 +62,8 @@ import { formatDateAndTime } from '@/utils/date';
 import { NurtureEnrollmentModal } from '@/components/nurture/NurtureEnrollmentModal';
 import { ClosedLostModal } from '@/components/modals/closed-lost-modal';
 import { LogCallModal } from '@/components/modals/log-call-modal';
+import { ErpnextExportModal } from '@/components/modals/erpnext-export-modal';
+import { Receipt } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 import DealCompanyUpdate from '../components/deal-company-update';
@@ -128,6 +130,7 @@ const DealsDetail = () => {
   const [isNurtureModalOpen, setIsNurtureModalOpen] = useState(false);
   const [isLostModalOpen, setIsLostModalOpen] = useState(false);
   const [isLogCallModalOpen, setIsLogCallModalOpen] = useState(false);
+  const [isErpnextModalOpen, setIsErpnextModalOpen] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
   const [copiedEmailId, setCopiedEmailId] = useState<number | null>(null);
 
@@ -305,6 +308,16 @@ const DealsDetail = () => {
           <Button
             variant="outline"
             size="sm"
+            className="rounded-full text-xs font-[475] border-charcoal-200 hover:border-emerald-700 hover:bg-emerald-50 text-emerald-900"
+            onClick={() => setIsErpnextModalOpen(true)}
+          >
+            <Receipt className="size-3.5 mr-1.5 text-emerald-700" />
+            Export to ERPNext
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
             className="rounded-full text-xs font-[475] text-zest-800 border-charcoal-200 hover:border-zest-700 hover:bg-zest-blush/40"
             disabled={isArchiving}
             onClick={() =>
@@ -365,6 +378,23 @@ const DealsDetail = () => {
                 <Pencil className="size-4 text-spruce-400 opacity-0 group-hover:opacity-100 transition-opacity" />
               </div>
             </DealUpdateForm>
+
+            {((data as any)?.erpnextQuotationId || (data as any)?.erpnextInvoiceId) && (
+              <div className="flex items-center gap-2 pt-1 flex-wrap">
+                {(data as any)?.erpnextQuotationId && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-mono font-medium">
+                    <Receipt className="size-3 text-emerald-700" />
+                    ERPNext Quotation: {(data as any).erpnextQuotationId}
+                  </span>
+                )}
+                {(data as any)?.erpnextInvoiceId && (
+                  <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[4px] bg-blue-50 text-blue-800 border border-blue-200 text-xs font-mono font-medium">
+                    <Receipt className="size-3 text-blue-700" />
+                    ERPNext Invoice: {(data as any).erpnextInvoiceId}
+                  </span>
+                )}
+              </div>
+            )}
 
             {(data as any)?.closedLostReason && (
               <div className="flex items-start gap-2.5 p-3 rounded-[6px] bg-rose-50 border border-rose-200 text-rose-900 text-xs mt-3">
@@ -1148,6 +1178,24 @@ const DealsDetail = () => {
             ? `${data.contacts[0].firstName || ''} ${data.contacts[0].lastName || ''}`.trim()
             : undefined,
           phoneNumber: (data?.contacts?.[0] as any)?.phone,
+        }}
+      />
+
+      <ErpnextExportModal
+        isOpen={isErpnextModalOpen}
+        onClose={() => setIsErpnextModalOpen(false)}
+        dealId={Number(params.id)}
+        dealName={data?.name || "Deal"}
+        dealAmount={data?.amount}
+        currency={data?.currency || "USD"}
+        defaultCustomerName={
+          data?.companies?.[0]?.name ||
+          (data?.contacts?.[0]
+            ? `${data.contacts[0].firstName || ''} ${data.contacts[0].lastName || ''}`.trim()
+            : undefined)
+        }
+        onSuccess={() => {
+          queryClient.invalidateQueries({ queryKey: ["deal-detail", Number(params.id)] });
         }}
       />
     </div>

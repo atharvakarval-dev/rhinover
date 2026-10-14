@@ -35,6 +35,7 @@ import { ProductModule } from './modules/products/product.module';
 import { TerritoryModule } from './modules/territories/territory.module';
 import { SlaModule } from './modules/sla/sla.module';
 import { TelephonyModule } from './modules/telephony/telephony.module';
+import { ErpnextModule } from './modules/erpnext/erpnext.module';
 
 @Module({
   imports: [
@@ -75,6 +76,7 @@ import { TelephonyModule } from './modules/telephony/telephony.module';
     TerritoryModule,
     SlaModule,
     TelephonyModule,
+    ErpnextModule,
   ],
   controllers: [AppController],
   providers: [AppService, BaseEntitySubscriber],

@@ -1,7 +1,15 @@
 import Link from "next/link";
-import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe, Timer, Phone } from "lucide-react";
+import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe, Timer, Phone, Receipt } from "lucide-react";
 
 const settingsItems = [
+  {
+    title: "ERPNext & Accounting Gateway",
+    category: "ERP & Financial Sync",
+    description: "Bi-directional synchronization for ERPNext items, customer ledger, quotation generation, and 1-click sales invoicing.",
+    href: "/settings/erpnext",
+    icon: Receipt,
+    badge: "Frappe REST API",
+  },
   {
     title: "Telephony & Cloud Softphone",
     category: "Voice Communications",

@@ -63,6 +63,10 @@ export class Product extends BaseEntity {
   })
   taxRate: number;
 
+  @Expose()
+  @Column({ name: 'erpnext_item_code', type: 'varchar', length: 140, nullable: true })
+  erpnextItemCode: string | null;
+
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'organization_id' })
   organization: Organization;

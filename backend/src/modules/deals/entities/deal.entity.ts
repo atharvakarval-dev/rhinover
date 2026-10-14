@@ -91,6 +91,16 @@ export class Deal extends BaseEntity {
   @Column({ name: 'closed_lost_notes', type: 'text', nullable: true })
   closedLostNotes: string;
 
+  // ERPNext Accounting Integration References
+  @Column({ name: 'erpnext_customer_id', type: 'varchar', length: 140, nullable: true })
+  erpnextCustomerId: string | null;
+
+  @Column({ name: 'erpnext_quotation_id', type: 'varchar', length: 140, nullable: true })
+  erpnextQuotationId: string | null;
+
+  @Column({ name: 'erpnext_invoice_id', type: 'varchar', length: 140, nullable: true })
+  erpnextInvoiceId: string | null;
+
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'organization_id' })
   organization: Organization;
