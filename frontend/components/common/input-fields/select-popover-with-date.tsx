@@ -101,7 +101,7 @@ export const SelectPopoverWithDate = <T extends SelectPanenlOption>(
           </div>
         </PopoverTrigger>
         <PopoverContent
-          className="w-auto p-0 border border-charcoal-200 shadow-xl rounded-[8px] bg-pure-white overflow-hidden z-[110]"
+          className="w-auto p-0 border border-charcoal-200 shadow-xl rounded-[8px] bg-pure-white overflow-hidden z-[200]"
           align="start"
           sideOffset={6}
         >

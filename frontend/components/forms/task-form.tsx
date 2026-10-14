@@ -21,6 +21,8 @@ import {
 } from "@/hooks/components/forms/useTaskCreateForm";
 import { generateTimeSlots } from "@/utils/date";
 
+import { useWatch } from "react-hook-form";
+
 export interface TaskFormProps {
   onSuccess?: () => void;
   id?: number;
@@ -29,6 +31,11 @@ export interface TaskFormProps {
 export const TaskForm = (props: TaskFormProps) => {
   const { form, onSubmit, isPending, dueOnDateOptions, reminder } =
     useTaskCreateForm(props);
+
+  const dueOn = useWatch({
+    control: form.control,
+    name: "dueOn",
+  });
 
   return (
     <FormContainer<TaskFormValues>
@@ -84,7 +91,7 @@ export const TaskForm = (props: TaskFormProps) => {
           <div>
             <FormSelectPopover
               options={generateTimeSlots(
-                new Date(form.getValues("dueOn")[0]?.value ?? new Date()),
+                dueOn?.[0]?.value ? new Date(dueOn[0].value) : new Date(),
               )}
               form={form}
               name="dueOnTime"

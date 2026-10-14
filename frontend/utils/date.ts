@@ -30,8 +30,11 @@ export const buildUtcDate = (dateObj: string) => {
 export const generateTimeSlots = (date = new Date(), interval = 15) => {
   const slots = [];
   let remainingHours = 0;
-  if(isToday(date)) {
-    remainingHours = 24 - differenceInHours(endOfDay(date), new Date());
+  const targetDate = date instanceof Date && !isNaN(date.getTime()) ? date : new Date(date);
+  const validDate = !isNaN(targetDate.getTime()) ? targetDate : new Date();
+
+  if (isToday(validDate)) {
+    remainingHours = Math.max(0, 24 - differenceInHours(endOfDay(validDate), new Date()));
   }
 
   for (let hour = remainingHours; hour < 24; hour++) {
