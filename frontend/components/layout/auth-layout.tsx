@@ -67,7 +67,7 @@ export const AuthLayout = ({
 
         {/* Brand Header */}
         <div className="relative z-10 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-3 group">
+          <a href="/" className="flex items-center gap-3 group">
             <div className="size-10 rounded-[2px] bg-[#0b363b] border border-[#a1c2c6]/20 flex items-center justify-center p-1.5 transition-transform group-hover:scale-105">
               <Image
                 src="/logos/app-icon.png"
@@ -85,7 +85,7 @@ export const AuthLayout = ({
                 CRM Workspace
               </span>
             </div>
-          </Link>
+          </a>
 
           {/* Operational Status Badge */}
           <div className="flex items-center gap-2 px-2.5 py-1 rounded-[2px] bg-[#032125] border border-[#0b363b]">
