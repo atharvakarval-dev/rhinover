@@ -1,9 +1,5 @@
 import React from "react";
-
-import { X, File } from "lucide-react";
-
-import { Icon } from "@/components/common/icon";
-import { Text } from '@/components/common/text';
+import { X, FileText, Download } from "lucide-react";
 import { useFileViewer } from "@/hooks/components/common/useFileViewer";
 import { cn } from "@/lib/utils";
 
@@ -11,21 +7,41 @@ interface FileViewerProps {
   file: {
     id: number;
     originalName: string;
-  },
+  };
   className?: string;
-  onRemove: () => void;
+  onRemove?: () => void;
 }
 
 export const FileViewer = ({ file, className, onRemove }: FileViewerProps) => {
-  const { setFileId } = useFileViewer()
+  const { setFileId } = useFileViewer();
+
   return (
     <div
-      key={file.id}
-      className={cn('flex items-center p-1 border-1 rounded mb-2', className)}
+      className={cn(
+        "inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-[6px] border border-charcoal-200 bg-charcoal-50/70 hover:bg-charcoal-100/70 text-xs text-spruce-950 font-medium transition-colors shadow-2xs group my-1",
+        className
+      )}
     >
-      <Icon color="primary" icon={File} className='mr-2' />
-      <Text onClick={() => setFileId(file.id)} className="cursor-pointer" variant="caption">{file.originalName}</Text>
-      <Icon icon={X} onClick={onRemove} className='ml-2 cursor-pointer hover:text-primary' size="xs" />
+      <FileText className="size-3.5 text-spruce-700 shrink-0" />
+      <span
+        onClick={() => setFileId(file.id)}
+        className="cursor-pointer truncate max-w-[180px] hover:text-spruce-800 hover:underline"
+        title={file.originalName}
+      >
+        {file.originalName}
+      </span>
+      {onRemove && (
+        <button
+          type="button"
+          onClick={onRemove}
+          className="p-0.5 rounded text-charcoal-400 hover:text-red-600 hover:bg-red-50 transition-colors ml-1 cursor-pointer"
+          aria-label="Remove attachment"
+        >
+          <X className="size-3 stroke-[2.2]" />
+        </button>
+      )}
     </div>
-  )
-}
+  );
+};
+
+export default FileViewer;

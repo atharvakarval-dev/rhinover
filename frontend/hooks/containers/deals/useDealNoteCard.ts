@@ -16,7 +16,7 @@ import {
 import { NoteAssociationOption } from "@/services/notes/inotes-service";
 
 export const useDealNoteCard = (note: DealNote) => {
-  const [files, setFiles] = useState(note.files);
+  const [files, setFiles] = useState(note.files || []);
   const [open, setOpen] = useState(false);
   const [noteEditable, setNoteEditable] = useState(false);
   const [noteText, setNoteText] = useState(note.note);
@@ -95,8 +95,7 @@ export const useDealNoteCard = (note: DealNote) => {
 
   const { mutate: handleFileRemove } = useRemoveUploadedFileApi(
     (variables: RemoveUploadedFileRequestType) => {
-      const fileList = files.filter((file) => file.id !== variables.id);
-      setFiles(fileList);
+      setFiles((current) => (current || []).filter((file) => file.id !== variables.id));
     },
   );
 
@@ -135,7 +134,7 @@ export const useDealNoteCard = (note: DealNote) => {
         return assignUploadedFile(payload);
       });
       const response = await Promise.all(fileAssign);
-      setFiles([...files, ...response]);
+      setFiles((current) => [...(current || []), ...response]);
     } catch (error) {
       setUploadError(
         error instanceof Error ? error.message : "Unable to upload attachment.",

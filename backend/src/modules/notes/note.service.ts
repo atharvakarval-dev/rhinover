@@ -1,4 +1,4 @@
-﻿import {
+import {
   forwardRef,
   Inject,
   Injectable,
@@ -312,7 +312,7 @@ export class NoteService {
           ],
         });
       });
-      Object.assign(note, { associations, files: noteFilesMap[note.id] });
+      Object.assign(note, { associations, files: noteFilesMap[note.id] || [] });
     });
 
     return { notes, total };

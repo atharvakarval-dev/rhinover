@@ -1,11 +1,6 @@
-import React from 'react';
-
-import { UploadIcon } from 'lucide-react';
-
-import { Icon } from '@/components/common/icon';
-import { Text } from '@/components/common/text';
-import { Spinner } from '@/components/ui/spinner';
-import { useFileUpload } from '@/hooks/components/common/useFileUpload';
+import React from "react";
+import { UploadCloud, Loader2 } from "lucide-react";
+import { useFileUpload } from "@/hooks/components/common/useFileUpload";
 
 export interface UploadedFile {
   uuidName: string;
@@ -20,23 +15,35 @@ export interface FileUploadProps {
 
 export const FileUpload = ({ onChange }: FileUploadProps) => {
   const {
-    handleFileSelect, handleFileInputClick, fileInputRef, isUploading
+    handleFileSelect,
+    handleFileInputClick,
+    fileInputRef,
+    isUploading,
   } = useFileUpload({ onChange });
 
   return (
-    <div className="flex items-center cursor-pointer" onClick={handleFileInputClick}>
-      {isUploading ? <Spinner className='mr-2' /> : <Icon color="primary" icon={UploadIcon} className="mr-2" />}
-      <Text color="primary">Attach File</Text>
+    <div
+      className="inline-flex items-center gap-1.5 text-xs font-medium text-spruce-800 hover:text-spruce-950 transition-colors cursor-pointer select-none group"
+      onClick={handleFileInputClick}
+    >
+      {isUploading ? (
+        <Loader2 className="size-3.5 animate-spin text-spruce-700" />
+      ) : (
+        <UploadCloud className="size-3.5 text-spruce-700 group-hover:text-spruce-900 transition-colors" />
+      )}
+      <span>{isUploading ? "Uploading..." : "Attach File"}</span>
       <input
         ref={fileInputRef}
-        id="fileInput"
         type="file"
         className="hidden"
         multiple
         onChange={(e) => {
-          handleFileSelect(Array.from(e.target.files ?? []))
+          handleFileSelect(Array.from(e.target.files ?? []));
+          e.target.value = "";
         }}
       />
     </div>
-  )
-}
+  );
+};
+
+export default FileUpload;
