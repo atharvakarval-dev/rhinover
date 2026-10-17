@@ -55,6 +55,10 @@ export const GlobalDialer: React.FC = () => {
     isDialerOpen,
     isMinimized,
     callNotes,
+    activeProvider,
+    setActiveProvider,
+    isTwilioConfigured,
+    isExotelConfigured,
     makeCall,
     hangUp,
     acceptCall,
@@ -177,8 +181,17 @@ export const GlobalDialer: React.FC = () => {
                   : "Ringing..."
                 : "Phone Dialer"}
             </div>
-            <div className="text-[10px] text-spruce-400 mt-0.5">
-              Twilio WebRTC Softphone
+            <div className="text-[10px] text-spruce-400 mt-0.5 flex items-center gap-1.5">
+              <span>{activeProvider === "exotel" ? "Exotel Cellular Bridge" : "Twilio WebRTC"}</span>
+              {isTwilioConfigured && isExotelConfigured && callStatus === "idle" && (
+                <button
+                  type="button"
+                  onClick={() => setActiveProvider(activeProvider === "twilio" ? "exotel" : "twilio")}
+                  className="text-[9px] underline text-emerald-400 hover:text-emerald-300 font-medium"
+                >
+                  (switch to {activeProvider === "twilio" ? "Exotel" : "Twilio"})
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -245,8 +258,10 @@ export const GlobalDialer: React.FC = () => {
               {formatTime(callDuration)}
             </span>
           ) : callStatus === "calling" ? (
-            <span className="text-[11px] text-spruce-600 animate-pulse">
-              Establishing audio connection…
+            <span className="text-[11px] text-spruce-600 animate-pulse font-medium">
+              {activeProvider === "exotel"
+                ? "Calling your phone first... Answer to bridge lead"
+                : "Establishing audio connection…"}
             </span>
           ) : callStatus === "ringing" ? (
             <span className="text-[11px] font-semibold text-amber-700 animate-pulse">
@@ -418,7 +433,9 @@ export const GlobalDialer: React.FC = () => {
             className="w-full flex items-center justify-center gap-2 py-2.5 rounded-[3px] bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-pure-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
             <PhoneCall className="w-4 h-4" />
-            Place Call
+            {activeProvider === "exotel"
+              ? "Call via My Phone (Exotel Bridge)"
+              : "Place Call via Browser (Twilio)"}
           </button>
         )}
       </div>

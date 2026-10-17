@@ -23,6 +23,8 @@ export type CallDirection = "inbound" | "outbound" | null;
 export type CallStatus = "idle" | "calling" | "ringing" | "connected" | "ended";
 export type DeviceState = "offline" | "ready" | "error" | "unsupported";
 
+export type TelephonyProviderType = "twilio" | "exotel";
+
 export interface TelephonyContextType {
   deviceState: DeviceState;
   callStatus: CallStatus;
@@ -36,7 +38,12 @@ export interface TelephonyContextType {
   callSid: string | null;
   callNotes: string;
   isConfigured: boolean;
-  makeCall: (number: string, contact?: ContactInfo) => Promise<void>;
+  isTwilioConfigured: boolean;
+  isExotelConfigured: boolean;
+  activeProvider: TelephonyProviderType;
+  setActiveProvider: (provider: TelephonyProviderType) => void;
+  makeCall: (number: string, contact?: ContactInfo, forceProvider?: TelephonyProviderType) => Promise<void>;
+  makeExotelCall: (number: string, contact?: ContactInfo) => Promise<void>;
   hangUp: () => void;
   acceptCall: () => void;
   rejectCall: () => void;
@@ -44,7 +51,7 @@ export interface TelephonyContextType {
   sendDigits: (digits: string) => void;
   setCallNotes: (notes: string) => void;
   saveCallNotes: () => Promise<void>;
-  openDialer: (initialNumber?: string, contact?: ContactInfo) => void;
+  openDialer: (initialNumber?: string, contact?: ContactInfo, preferredProvider?: TelephonyProviderType) => void;
   closeDialer: () => void;
   toggleMinimize: () => void;
 }
@@ -65,7 +72,9 @@ export const TelephonyProvider: React.FC<{ children: React.ReactNode }> = ({
   const [isMinimized, setIsMinimized] = useState(false);
   const [callSid, setCallSid] = useState<string | null>(null);
   const [callNotes, setCallNotes] = useState("");
-  const [isConfigured, setIsConfigured] = useState(false);
+  const [isTwilioConfigured, setIsTwilioConfigured] = useState(false);
+  const [isExotelConfigured, setIsExotelConfigured] = useState(false);
+  const [activeProvider, setActiveProvider] = useState<TelephonyProviderType>("twilio");
 
   const deviceRef = useRef<any>(null);
   const activeCallRef = useRef<any>(null);
@@ -88,9 +97,25 @@ export const TelephonyProvider: React.FC<{ children: React.ReactNode }> = ({
     }, 1000);
   };
 
+  // Fetch Exotel configuration status
+  const checkExotel = useCallback(async () => {
+    try {
+      const res = await api.get<{ enabled?: boolean; isConfigured?: boolean }>("/telephony/exotel/settings");
+      const configured = Boolean(res.data?.enabled && res.data?.isConfigured);
+      setIsExotelConfigured(configured);
+      return configured;
+    } catch (_) {
+      setIsExotelConfigured(false);
+      return false;
+    }
+  }, []);
+
   // Initialize Twilio WebRTC Device
   const initDevice = useCallback(async () => {
     if (typeof window === "undefined") return;
+
+    // Check Exotel status in parallel
+    const exotelReadyPromise = checkExotel();
 
     try {
       // 1. Fetch WebRTC access token from backend
@@ -103,11 +128,16 @@ export const TelephonyProvider: React.FC<{ children: React.ReactNode }> = ({
 
       const { token } = res.data;
       if (!token) {
+        setIsTwilioConfigured(false);
         setDeviceState("offline");
+        const exotelReady = await exotelReadyPromise;
+        if (exotelReady) {
+          setActiveProvider("exotel");
+        }
         return;
       }
 
-      setIsConfigured(true);
+      setIsTwilioConfigured(true);
 
       // Dynamically load Twilio Voice SDK
       const { Device } = await import("@twilio/voice-sdk");
@@ -151,6 +181,7 @@ export const TelephonyProvider: React.FC<{ children: React.ReactNode }> = ({
         activeCallRef.current = call;
         const fromNumber = call.parameters?.From || "Unknown Caller";
         setCurrentNumber(fromNumber);
+        setActiveProvider("twilio");
         setCallDirection("inbound");
         setCallStatus("ringing");
         setIsDialerOpen(true);
@@ -218,11 +249,14 @@ export const TelephonyProvider: React.FC<{ children: React.ReactNode }> = ({
       await device.register();
       deviceRef.current = device;
     } catch (err: any) {
-      // Non-fatal: org might not have Twilio credentials configured yet
-      setIsConfigured(false);
+      setIsTwilioConfigured(false);
       setDeviceState("offline");
+      const exotelReady = await exotelReadyPromise;
+      if (exotelReady) {
+        setActiveProvider("exotel");
+      }
     }
-  }, []);
+  }, [checkExotel]);
 
   useEffect(() => {
     initDevice();
@@ -236,13 +270,74 @@ export const TelephonyProvider: React.FC<{ children: React.ReactNode }> = ({
     };
   }, [initDevice]);
 
-  // Make Outbound Call
-  const makeCall = async (number: string, contact?: ContactInfo) => {
+  // Make Exotel Cellular Bridge Call
+  const makeExotelCall = async (number: string, contact?: ContactInfo) => {
     if (!number || !number.trim()) {
       toast.error("Please enter a valid phone number to call");
       return;
     }
 
+    const cleanNumber = number.trim();
+    setCurrentNumber(cleanNumber);
+    if (contact) setContactInfo(contact);
+    else setContactInfo({ name: cleanNumber, phone: cleanNumber, type: "unknown" });
+
+    setActiveProvider("exotel");
+    setIsDialerOpen(true);
+    setIsMinimized(false);
+    setCallDirection("outbound");
+    setCallStatus("calling");
+    setCallNotes("");
+    setIsMuted(false);
+
+    try {
+      const payload: Record<string, any> = {
+        toNumber: cleanNumber,
+      };
+      if (contact?.type === "lead" && contact.id) payload.leadId = contact.id;
+      if (contact?.type === "deal" && contact.id) payload.dealId = contact.id;
+      if (contact?.type === "contact" && contact.id) payload.contactId = contact.id;
+
+      const res = await api.post<{ message: string; callSid: string }>("/telephony/exotel/call", payload);
+
+      setCallSid(res.data.callSid);
+      setCallStatus("connected");
+      startTimer();
+      toast.success(res.data.message || "Exotel is dialing your phone. Answer to connect to the lead!");
+    } catch (err: any) {
+      stopTimer();
+      setCallStatus("ended");
+      toast.error(err?.response?.data?.message || err?.message || "Exotel call failed to connect");
+      setTimeout(() => {
+        setCallStatus("idle");
+      }, 3000);
+    }
+  };
+
+  // Make Outbound Call (Smart Provider Routing)
+  const makeCall = async (
+    number: string,
+    contact?: ContactInfo,
+    forceProvider?: TelephonyProviderType,
+  ) => {
+    if (!number || !number.trim()) {
+      toast.error("Please enter a valid phone number to call");
+      return;
+    }
+
+    // Determine target provider
+    const targetProvider: TelephonyProviderType =
+      forceProvider ||
+      (activeProvider === "exotel" || (!isTwilioConfigured && isExotelConfigured)
+        ? "exotel"
+        : "twilio");
+
+    if (targetProvider === "exotel") {
+      return makeExotelCall(number, contact);
+    }
+
+    // Twilio WebRTC Call
+    setActiveProvider("twilio");
     const cleanNumber = number.trim();
     setCurrentNumber(cleanNumber);
     if (contact) setContactInfo(contact);
@@ -261,7 +356,11 @@ export const TelephonyProvider: React.FC<{ children: React.ReactNode }> = ({
       }
 
       if (!deviceRef.current) {
-        toast.error("Telephony client is offline. Check Twilio settings.");
+        if (isExotelConfigured) {
+          toast.info("Browser VoIP offline. Switching to Exotel mobile bridge...");
+          return makeExotelCall(number, contact);
+        }
+        toast.error("No telephony provider ready. Please check Twilio or Exotel settings.");
         setCallStatus("idle");
         return;
       }
@@ -379,9 +478,14 @@ export const TelephonyProvider: React.FC<{ children: React.ReactNode }> = ({
     }
   };
 
-  const openDialer = (initialNumber?: string, contact?: ContactInfo) => {
+  const openDialer = (
+    initialNumber?: string,
+    contact?: ContactInfo,
+    preferredProvider?: TelephonyProviderType,
+  ) => {
     if (initialNumber) setCurrentNumber(initialNumber);
     if (contact) setContactInfo(contact);
+    if (preferredProvider) setActiveProvider(preferredProvider);
     setIsDialerOpen(true);
     setIsMinimized(false);
   };
@@ -398,6 +502,8 @@ export const TelephonyProvider: React.FC<{ children: React.ReactNode }> = ({
     setIsMinimized((m) => !m);
   };
 
+  const isConfigured = isTwilioConfigured || isExotelConfigured;
+
   return (
     <TelephonyContext.Provider
       value={{
@@ -413,7 +519,12 @@ export const TelephonyProvider: React.FC<{ children: React.ReactNode }> = ({
         callSid,
         callNotes,
         isConfigured,
+        isTwilioConfigured,
+        isExotelConfigured,
+        activeProvider,
+        setActiveProvider,
         makeCall,
+        makeExotelCall,
         hangUp,
         acceptCall,
         rejectCall,
