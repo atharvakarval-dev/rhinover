@@ -159,9 +159,11 @@ export class BillingService {
     const cycleCode = dto.billingCycle === 'YEARLY' ? 'YR' : 'MO';
     const orderId = `RHN-${dto.plan}-${cycleCode}-${organizationId}-${timestamp}`;
 
-    const merchantVpa = this.configService.get<string>('YOUPI_MERCHANT_VPA') || 'rhinover@upi';
+    const merchantVpa = this.configService.get<string>('YOUPI_MERCHANT_VPA') || 'atharva.shashikant.karval@okicici';
     const merchantName = this.configService.get<string>('YOUPI_MERCHANT_NAME') || 'Rhinover CRM';
-    const transactionNote = encodeURIComponent(`Rhinover ${planConfig.name} (${dto.billingCycle})`);
+    const planLabel = dto.plan === 'GROWTH' ? 'Growth' : 'Pro';
+    const cycleLabel = dto.billingCycle === 'YEARLY' ? 'Annual' : 'Monthly';
+    const transactionNote = encodeURIComponent(`Rhinover ${planLabel} ${cycleLabel}`);
 
     // Standard NPCI UPI Intent URI for zero-fee payment
     const upiUri = `upi://pay?pa=${merchantVpa}&pn=${encodeURIComponent(merchantName)}&am=${priceInfo.rupees}&tr=${orderId}&tn=${transactionNote}&cu=INR`;
