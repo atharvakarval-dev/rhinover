@@ -306,11 +306,6 @@ export class TelephonyService {
         startTime: new Date(),
       });
       await this.callLogRepository.save(callLog);
-
-      // Trigger SLA First Response if lead is attached
-      if (lead && organizationId) {
-        await this.slaService.markFirstResponse(lead.id, organizationId);
-      }
     } catch (err) {
       this.logger.error(`Failed to create outbound call log: ${err.message}`);
     }
@@ -459,6 +454,27 @@ export class TelephonyService {
     callLog.endTime = new Date();
 
     await this.callLogRepository.save(callLog);
+
+    // Record First Response on SLA ONLY when call actually connects
+    if (
+      mappedStatus === CallStatus.IN_PROGRESS ||
+      mappedStatus === CallStatus.COMPLETED
+    ) {
+      if (callLog.leadId) {
+        await this.slaService.markFirstResponse(
+          callLog.leadId,
+          callLog.organizationId,
+          callLog.startTime || new Date(),
+        );
+      }
+      if (callLog.dealId) {
+        await this.slaService.markFirstResponseForDeal(
+          callLog.dealId,
+          callLog.organizationId,
+          callLog.startTime || new Date(),
+        );
+      }
+    }
   }
 
   async handleRecordingCallback(body: Record<string, any>) {
@@ -726,22 +742,6 @@ export class TelephonyService {
     });
     await this.callLogRepository.save(callLog);
 
-    // Record First Response on SLA
-    if (dto.leadId) {
-      await this.slaService.markFirstResponse(
-        dto.leadId,
-        user.organizationId,
-        callLog.startTime,
-      );
-    }
-    if (dto.dealId) {
-      await this.slaService.markFirstResponseForDeal(
-        dto.dealId,
-        user.organizationId,
-        callLog.startTime,
-      );
-    }
-
     return {
       message:
         'Exotel is dialing your phone. Please answer to connect to the lead.',
@@ -784,5 +784,26 @@ export class TelephonyService {
     callLog.endTime = new Date();
 
     await this.callLogRepository.save(callLog);
+
+    // Record First Response on SLA ONLY when call actually connects (in-progress or completed)
+    if (
+      mappedStatus === CallStatus.IN_PROGRESS ||
+      mappedStatus === CallStatus.COMPLETED
+    ) {
+      if (callLog.leadId) {
+        await this.slaService.markFirstResponse(
+          callLog.leadId,
+          callLog.organizationId,
+          callLog.startTime || new Date(),
+        );
+      }
+      if (callLog.dealId) {
+        await this.slaService.markFirstResponseForDeal(
+          callLog.dealId,
+          callLog.organizationId,
+          callLog.startTime || new Date(),
+        );
+      }
+    }
   }
 }
