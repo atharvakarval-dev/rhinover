@@ -100,19 +100,19 @@ export default function BillingSettingsPage() {
             <div>
               <div className="flex items-center gap-2.5">
                 <h2 className="text-xl font-bold text-spruce-900">
-                  {plan?.name || sub.plan}
+                  {plan?.name || sub?.plan || 'Free Starter'}
                 </h2>
                 <span
                   className={`text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
-                    sub.status === 'ACTIVE'
+                    (sub?.status || 'ACTIVE') === 'ACTIVE'
                       ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
                       : 'bg-amber-100 text-amber-800 border border-amber-300'
                   }`}
                 >
-                  {sub.status}
+                  {sub?.status || 'ACTIVE'}
                 </span>
                 <span className="text-xs text-spruce-500 font-medium">
-                  ({sub.billingCycle.toLowerCase()} cycle)
+                  ({(sub?.billingCycle || 'MONTHLY').toLowerCase()} cycle)
                 </span>
               </div>
               <p className="text-xs text-spruce-600 mt-1 max-w-lg">
@@ -122,12 +122,12 @@ export default function BillingSettingsPage() {
 
             <div className="text-right">
               <div className="text-2xl font-bold text-spruce-900">
-                ₹{sub.amountRupees}
+                ₹{sub?.amountRupees || '0.00'}
                 <span className="text-xs text-spruce-500 font-normal">
-                  /{sub.billingCycle === 'YEARLY' ? 'year' : 'month'}
+                  /{(sub?.billingCycle || 'MONTHLY') === 'YEARLY' ? 'year' : 'month'}
                 </span>
               </div>
-              {sub.endDate && (
+              {sub?.endDate && (
                 <p className="text-[11px] text-spruce-500 mt-0.5">
                   Valid until: {new Date(sub.endDate).toLocaleDateString()}
                 </p>
@@ -325,8 +325,8 @@ export default function BillingSettingsPage() {
               <div key={ord.id} className="p-4 flex items-center justify-between text-xs hover:bg-[#fffdf8]">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <span className="font-semibold text-spruce-900">{ord.plan} Plan</span>
-                    <span className="text-spruce-500">({ord.billingCycle.toLowerCase()})</span>
+                    <span className="font-semibold text-spruce-900">{ord?.plan || 'PRO'} Plan</span>
+                    <span className="text-spruce-500">({(ord?.billingCycle || 'MONTHLY').toLowerCase()})</span>
                     <span
                       className={`text-[10px] font-bold px-2 py-0.5 rounded ${
                         ord.status === 'SUCCESS'

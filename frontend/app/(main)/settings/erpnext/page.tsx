@@ -611,7 +611,7 @@ export default function ErpnextSettingsPage() {
                       {log.remoteDocname ? (
                         settings?.erpnextSiteUrl ? (
                           <a
-                            href={`${settings.erpnextSiteUrl.replace(/\/+$/, "")}/app/${log.entityType.toLowerCase().replace("_", "-")}/${encodeURIComponent(
+                            href={`${settings.erpnextSiteUrl.replace(/\/+$/, "")}/app/${(log.entityType || '').toLowerCase().replace("_", "-")}/${encodeURIComponent(
                               log.remoteDocname
                             )}`}
                             target="_blank"

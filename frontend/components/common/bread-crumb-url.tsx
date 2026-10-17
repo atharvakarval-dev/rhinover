@@ -58,7 +58,7 @@ export const BreadcrumbUrl = () => {
         return false;
       });
 
-      const icon = ROUTE_ICONS[segment.toLowerCase()];
+      const icon = ROUTE_ICONS[(segment || '').toLowerCase()];
       const isId = /^\d+$/.test(segment) || segment.length > 20;
       const rawLabel = route?.breadcrumbLabel || segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, ' ');
       const label = isId ? `#${segment.slice(0, 8)}` : rawLabel;

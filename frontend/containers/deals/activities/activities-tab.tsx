@@ -194,15 +194,15 @@ export default function ActivitiesTab({
         <ol className="space-y-3 relative before:absolute before:left-3.5 before:top-2 before:bottom-2 before:w-[1px] before:bg-charcoal-200">
           {items.map((item) => {
             const isCall =
-              item.title.toLowerCase().includes("call") ||
-              item.title.toLowerCase().includes("telephony") ||
+              (item.title || "").toLowerCase().includes("call") ||
+              (item.title || "").toLowerCase().includes("telephony") ||
               item.metadata?.source === "CallLog" ||
               typeof item.metadata?.callLogId === "number";
 
             const isIncoming =
               item.metadata?.type === "Incoming" ||
-              item.title.toLowerCase().includes("incoming") ||
-              item.title.toLowerCase().includes("inbound");
+              (item.title || "").toLowerCase().includes("incoming") ||
+              (item.title || "").toLowerCase().includes("inbound");
 
             return (
               <li
