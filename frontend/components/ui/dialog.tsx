@@ -51,7 +51,6 @@ function DialogContent({
   className,
   children,
   showCloseButton = true,
-  style,
   ...props
 }: React.ComponentProps<typeof DialogPrimitive.Content> & {
   showCloseButton?: boolean
@@ -59,26 +58,29 @@ function DialogContent({
   return (
     <DialogPortal data-slot="dialog-portal">
       <DialogOverlay />
-      <DialogPrimitive.Content
-        data-slot="dialog-content"
-        style={{ transform: "translate(-50%, -50%)", ...style }}
-        className={cn(
-          "bg-pure-white text-spruce-900 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-98 data-[state=open]:zoom-in-98 fixed top-1/2 left-1/2 z-50 grid w-full max-w-[calc(100%-2rem)] gap-4 rounded-[4px] border border-charcoal-100 p-6 shadow-2xl duration-200 sm:max-w-lg",
-          className
-        )}
-        {...props}
-      >
-        {children}
-        {showCloseButton && (
-          <DialogPrimitive.Close
-            data-slot="dialog-close"
-            className="focus:shadow-[0_0_0_4px_#abffae] absolute top-4 right-4 rounded-full p-1 text-spruce-mist opacity-70 transition-opacity hover:opacity-100 hover:text-spruce-900 focus:outline-hidden disabled:pointer-events-none"
+      <div className="fixed inset-0 z-50 overflow-y-auto">
+        <div className="flex min-h-full justify-center p-3 sm:p-6 text-center">
+          <DialogPrimitive.Content
+            data-slot="dialog-content"
+            className={cn(
+              "my-auto relative w-full max-w-[calc(100%-2rem)] sm:max-w-lg bg-pure-white text-spruce-900 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-98 data-[state=open]:zoom-in-98 rounded-[4px] border border-charcoal-100 p-6 shadow-2xl duration-200 text-left align-middle",
+              className
+            )}
+            {...props}
           >
-            <XIcon className="size-4" />
-            <span className="sr-only">Close</span>
-          </DialogPrimitive.Close>
-        )}
-      </DialogPrimitive.Content>
+            {children}
+            {showCloseButton && (
+              <DialogPrimitive.Close
+                data-slot="dialog-close"
+                className="focus:shadow-[0_0_0_4px_#abffae] absolute top-4 right-4 rounded-full p-1 text-spruce-mist opacity-70 transition-opacity hover:opacity-100 hover:text-spruce-900 focus:outline-hidden disabled:pointer-events-none cursor-pointer"
+              >
+                <XIcon className="size-4" />
+                <span className="sr-only">Close</span>
+              </DialogPrimitive.Close>
+            )}
+          </DialogPrimitive.Content>
+        </div>
+      </div>
     </DialogPortal>
   )
 }

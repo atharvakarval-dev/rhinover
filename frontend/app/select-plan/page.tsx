@@ -8,6 +8,8 @@ import {
   ShieldCheck,
   Zap,
   Receipt,
+  ArrowRight,
+  LayoutDashboard,
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useCurrentUserDetailsApi } from '@/hooks/http-api/users/useCurrentUserDetailsFetchApi';
@@ -37,6 +39,14 @@ export default function SelectPlanPage() {
   const activeOrg = userData?.organizations?.[0];
   const activeOrgId = activeOrg?.id;
 
+  // Immediate exit to CRM Dashboard / Deals
+  const handleExitToCrm = () => {
+    if (activeOrgId) {
+      localStorage.setItem(`rhinover_plan_selected_org_${activeOrgId}`, 'SKIPPED');
+    }
+    router.push(ROUTES.DEALS.url);
+  };
+
   // Handle Free Starter selection
   const handleSelectFree = async () => {
     try {
@@ -48,7 +58,7 @@ export default function SelectPlanPage() {
       }
 
       toast.success('Started on Free Starter tier! Welcome to Rhinover CRM.');
-      window.location.href = ROUTES.DEALS.url;
+      router.push(ROUTES.DEALS.url);
     } catch {
       toast.error('Unable to activate Free tier. Please try again.');
     } finally {
@@ -82,7 +92,7 @@ export default function SelectPlanPage() {
     setIsCheckoutOpen(false);
     toast.success('Workspace upgraded successfully! Redirecting to deals...');
     setTimeout(() => {
-      window.location.href = ROUTES.DEALS.url;
+      router.push(ROUTES.DEALS.url);
     }, 1200);
   };
 
@@ -90,7 +100,7 @@ export default function SelectPlanPage() {
     <div className="min-h-screen bg-[#fffcf6] text-spruce-950 flex flex-col justify-between selection:bg-emerald-500 selection:text-white">
       {/* Top Navbar Connected to Rhinover Branding */}
       <header className="border-b border-charcoal-100 bg-white/95 backdrop-blur-md px-6 py-3.5 sticky top-0 z-30 shadow-[0_1px_3px_rgba(0,0,0,0.02)]">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
           {/* Logo & Product Title */}
           <div className="flex items-center gap-3">
             <div className="size-9 rounded-[3px] bg-[#0b363b] border border-[#a1c2c6]/20 flex items-center justify-center p-1.5 shadow-xs">
@@ -116,15 +126,24 @@ export default function SelectPlanPage() {
             </div>
           </div>
 
-          {/* Right Header Status Badges */}
+          {/* Right Header: Exit Button + Status Badges */}
           <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={handleExitToCrm}
+              className="px-3.5 py-1.5 rounded-lg border border-charcoal-200 bg-white hover:bg-[#f5f2e9] text-spruce-900 text-xs font-bold transition-all flex items-center gap-1.5 shadow-2xs cursor-pointer active:scale-95"
+            >
+              <LayoutDashboard className="size-3.5 text-emerald-700" />
+              <span>Go to CRM Dashboard</span>
+              <ArrowRight className="size-3.5 text-spruce-500" />
+            </button>
+
             <div className="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-[2px] bg-[#f5f2e9] border border-charcoal-200">
               <span className="size-1.5 rounded-[2px] bg-[#10b981] animate-pulse" />
               <span className="text-[11px] font-medium text-spruce-700">All systems online</span>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-spruce-600">
-              <span className="hidden md:inline">Logged in as:</span>
+            <div className="hidden lg:flex items-center gap-2 text-xs text-spruce-600">
               <span className="font-semibold text-spruce-900 bg-white border border-charcoal-200 px-2.5 py-1 rounded-md shadow-2xs">
                 {userData?.email || 'Active User'}
               </span>
@@ -147,6 +166,17 @@ export default function SelectPlanPage() {
           <p className="text-sm text-spruce-600">
             Activate your workspace for <strong className="text-spruce-900">{activeOrg?.name || 'your organisation'}</strong>. All paid plans include instant zero-fee Indian UPI checkout.
           </p>
+
+          {/* Quick Exit Link for convenience */}
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={handleExitToCrm}
+              className="text-xs text-emerald-700 hover:text-emerald-800 font-semibold underline underline-offset-4 cursor-pointer"
+            >
+              Not ready to choose now? Skip setup and explore CRM Dashboard →
+            </button>
+          </div>
 
           {/* Billing Cycle Switcher */}
           <div className="pt-2 flex items-center justify-center">
@@ -265,9 +295,16 @@ export default function SelectPlanPage() {
         </div>
       </main>
 
-      {/* Footer */}
-      <footer className="border-t border-charcoal-100 bg-white py-4 text-center text-xs text-spruce-500">
-        Rhinover CRM • Powered by Sovereign Indian Payment Gateway • VPA: atharva.shashikant.karval@okicici
+      {/* Footer with Exit Button */}
+      <footer className="border-t border-charcoal-100 bg-white py-4 px-6 text-center text-xs text-spruce-500 flex flex-col sm:flex-row items-center justify-between max-w-7xl mx-auto w-full gap-2">
+        <span>Rhinover CRM • Powered by Sovereign Indian Payment Gateway • VPA: atharva.shashikant.karval@okicici</span>
+        <button
+          type="button"
+          onClick={handleExitToCrm}
+          className="text-emerald-700 hover:text-emerald-800 font-semibold cursor-pointer"
+        >
+          Skip and Enter CRM →
+        </button>
       </footer>
 
       {/* Single YOUPI Checkout Modal */}

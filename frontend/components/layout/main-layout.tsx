@@ -68,15 +68,16 @@ export default function Page({ children }: IProps) {
     const planKey = `rhinover_plan_selected_org_${activeOrgId}`;
     const hasSelected = localStorage.getItem(planKey);
 
-    // If on a paid plan, mark as selected
-    if (subData.subscription?.plan === 'PRO' || subData.subscription?.plan === 'GROWTH') {
-      localStorage.setItem(planKey, 'PAID');
+    // If user already has a subscription or made a choice, mark as selected and allow normal navigation
+    if (hasSelected || subData.subscription) {
+      if (!hasSelected && subData.subscription) {
+        localStorage.setItem(planKey, subData.subscription.plan || 'FREE');
+      }
       return;
     }
 
-    // If user hasn't chosen and is on a regular CRM page, redirect to select-plan
+    // If new user hasn't chosen and is on a regular CRM page, redirect to select-plan
     if (
-      !hasSelected &&
       pathname !== ROUTES.SELECT_PLAN.url &&
       !pathname?.startsWith('/settings/billing')
     ) {

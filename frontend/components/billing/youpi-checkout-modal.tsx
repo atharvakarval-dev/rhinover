@@ -177,11 +177,10 @@ export function YoupiCheckoutModal({
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent
         showCloseButton={false}
-        style={{ transform: 'translate(-50%, -50%)' }}
-        className="sm:max-w-[480px] w-[95vw] max-h-[88vh] flex flex-col p-0 overflow-hidden bg-[#fffdfa] text-spruce-950 border border-charcoal-200 shadow-[0_20px_70px_rgba(0,0,0,0.25)] rounded-2xl focus:outline-none relative z-[100]"
+        className="sm:max-w-[460px] w-full max-h-[min(90dvh,680px)] flex flex-col p-0 overflow-hidden bg-pure-white text-spruce-900 border border-charcoal-100 shadow-2xl rounded-[4px] focus:outline-none relative"
       >
         {/* Rhinover Header */}
-        <div className="shrink-0 bg-gradient-to-r from-[#123e34] via-[#0e3029] to-[#08221c] text-white px-5 pt-4 pb-4 border-b border-emerald-900/40 relative">
+        <div className="shrink-0 bg-[#032125] text-white px-5 pt-4 pb-4 border-b border-[#0b363b] relative">
           {/* Top row: Brand Logo + Countdown + Close */}
           <div className="flex items-center justify-between mb-2">
             <div className="flex items-center gap-2.5">
