@@ -17,6 +17,9 @@ export class Stage extends BaseEntity {
   @Column({ default: 0 })
   probability: number;
 
+  @Column({ name: 'max_dwell_hours', type: 'int', nullable: true })
+  maxDwellHours: number | null;
+
   @ManyToOne(() => Pipeline, (pipeline) => pipeline.stages, {
     onDelete: 'CASCADE',
     orphanedRowAction: 'delete',

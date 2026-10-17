@@ -70,6 +70,14 @@ describe('WhatsAppService', () => {
       findOne: jest.fn(),
     };
 
+    const templateRepo = {
+      find: jest.fn().mockResolvedValue([]),
+      findOne: jest.fn(),
+      create: jest.fn((v: any) => v) as any,
+      save: jest.fn().mockImplementation((v) => Promise.resolve({ id: 1, ...v })),
+      remove: jest.fn().mockResolvedValue({} as any),
+    };
+
     activityService = {
       create: jest.fn().mockResolvedValue({} as any),
     };
@@ -89,6 +97,7 @@ describe('WhatsAppService', () => {
       dealRepo as Repository<Deal>,
       contactRepo as Repository<Contact>,
       membershipRepo as Repository<OrganizationUser>,
+      templateRepo as any,
       activityService as ActivityService,
       notificationService as NotificationService,
       slaService as SlaService,

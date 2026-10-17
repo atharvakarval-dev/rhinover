@@ -29,6 +29,7 @@ import { DealItem } from './deal-item.entity';
   'stageId',
 ])
 @Index('idx_deals_organization_id_sla_status', ['organizationId', 'slaStatus'])
+@Index('idx_deals_stage_dwell_status', ['organizationId', 'stageDwellStatus'])
 export class Deal extends BaseEntity {
   @DeleteDateColumn({ name: 'deleted_at', nullable: true })
   deletedAt: Date | null;
@@ -122,6 +123,32 @@ export class Deal extends BaseEntity {
 
   @Column({ name: 'sla_breached_at', type: 'timestamptz', nullable: true })
   slaBreachedAt: Date | null;
+
+  // Stage Dwell-Time SLA Tracking
+  @Column({
+    name: 'stage_entered_at',
+    type: 'timestamptz',
+    default: () => 'CURRENT_TIMESTAMP',
+  })
+  stageEnteredAt: Date;
+
+  @Column({ name: 'stage_dwell_due_at', type: 'timestamptz', nullable: true })
+  stageDwellDueAt: Date | null;
+
+  @Column({
+    name: 'stage_dwell_status',
+    type: 'varchar',
+    length: 20,
+    default: 'NOT_APPLICABLE',
+  })
+  stageDwellStatus: string;
+
+  @Column({
+    name: 'stage_dwell_breached_at',
+    type: 'timestamptz',
+    nullable: true,
+  })
+  stageDwellBreachedAt: Date | null;
 
   @Column({ type: 'varchar', length: 64, nullable: true })
   source: string | null;

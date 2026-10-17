@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { WhatsAppSettings } from './entities/whatsapp-settings.entity';
 import { WhatsAppMessage } from './entities/whatsapp-message.entity';
+import { WhatsAppTemplate } from './entities/whatsapp-template.entity';
 import { Lead } from '../leads/entities/lead.entity';
 import { Deal } from '../deals/entities/deal.entity';
 import { Contact } from '../contacts/entities/contact.entity';
@@ -17,6 +18,7 @@ import { WhatsAppController } from './whatsapp.controller';
     TypeOrmModule.forFeature([
       WhatsAppSettings,
       WhatsAppMessage,
+      WhatsAppTemplate,
       Lead,
       Deal,
       Contact,

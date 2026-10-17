@@ -27,9 +27,15 @@ import {
   WhatsAppMessageDirection,
   WhatsAppMessageStatus,
 } from './entities/whatsapp-message.entity';
+import { WhatsAppTemplate } from './entities/whatsapp-template.entity';
 import { UpdateWhatsAppSettingsDto } from './dto/whatsapp-settings.dto';
 import { SendWhatsAppMessageDto } from './dto/send-whatsapp-message.dto';
 import { ListWhatsAppMessagesDto } from './dto/list-whatsapp-messages.dto';
+import {
+  CreateWhatsAppTemplateDto,
+  UpdateWhatsAppTemplateDto,
+  PreviewWhatsAppTemplateDto,
+} from './dto/whatsapp-template.dto';
 
 @Injectable()
 export class WhatsAppService {
@@ -48,6 +54,8 @@ export class WhatsAppService {
     private readonly contactRepository: Repository<Contact>,
     @InjectRepository(OrganizationUser)
     private readonly membershipRepository: Repository<OrganizationUser>,
+    @InjectRepository(WhatsAppTemplate)
+    private readonly templateRepository: Repository<WhatsAppTemplate>,
     private readonly activityService: ActivityService,
     private readonly notificationService: NotificationService,
     private readonly slaService: SlaService,
@@ -87,6 +95,9 @@ export class WhatsAppService {
         webhookVerifyToken: null,
         businessPhoneNumber: null,
         enabled: false,
+        autoReplyEnabled: true,
+        autoReplyTemplate:
+          'Hi {{firstName}}, thank you for reaching out to {{companyName}}! We have received your inquiry regarding "{{requirement}}" and our team will connect with you shortly.',
         isConfigured: false,
       };
     }
@@ -103,6 +114,10 @@ export class WhatsAppService {
       webhookVerifyToken: mask(settings.webhookVerifyToken),
       businessPhoneNumber: settings.businessPhoneNumber,
       enabled: settings.enabled,
+      autoReplyEnabled: settings.autoReplyEnabled ?? true,
+      autoReplyTemplate:
+        settings.autoReplyTemplate ??
+        'Hi {{firstName}}, thank you for reaching out to {{companyName}}! We have received your inquiry regarding "{{requirement}}" and our team will connect with you shortly.',
       isConfigured: Boolean(
         settings.enabled &&
         settings.phoneNumberId &&
@@ -142,6 +157,10 @@ export class WhatsAppService {
       settings.businessPhoneNumber = dto.businessPhoneNumber.trim() || null;
     }
     if (dto.enabled !== undefined) settings.enabled = dto.enabled;
+    if (dto.autoReplyEnabled !== undefined) settings.autoReplyEnabled = dto.autoReplyEnabled;
+    if (dto.autoReplyTemplate !== undefined) {
+      settings.autoReplyTemplate = dto.autoReplyTemplate.trim();
+    }
 
     return this.settingsRepository.save(settings);
   }
@@ -546,5 +565,103 @@ export class WhatsAppService {
       .getOne();
 
     return { lead, contact };
+  }
+
+  // ==================== TEMPLATES & AUTO-RESPONDER ====================
+
+  renderTemplate(
+    templateText: string,
+    variables: Record<string, string | number | undefined | null>,
+  ): string {
+    let rendered = templateText;
+    for (const [key, val] of Object.entries(variables)) {
+      const strVal = val !== undefined && val !== null ? String(val) : '';
+      const regex = new RegExp(`{{\\s*${key}\\s*}}`, 'gi');
+      rendered = rendered.replace(regex, strVal);
+    }
+    return rendered;
+  }
+
+  async getInboundAutoReply(
+    organizationId: number,
+    variables: {
+      firstName?: string;
+      lastName?: string;
+      fullName?: string;
+      requirement?: string;
+      companyName?: string;
+      dealName?: string;
+      ownerName?: string;
+      slaMinutes?: number | string;
+    },
+  ): Promise<{ enabled: boolean; body: string } | null> {
+    const settings = await this.settingsRepository.findOne({
+      where: { organizationId },
+    });
+    if (!settings || !settings.enabled || settings.autoReplyEnabled === false) {
+      return null;
+    }
+
+    const rawTemplate =
+      settings.autoReplyTemplate ||
+      'Hi {{firstName}}, thank you for reaching out to {{companyName}}! We have received your inquiry regarding "{{requirement}}" and our team will connect with you shortly.';
+
+    const body = this.renderTemplate(rawTemplate, variables);
+    return { enabled: true, body };
+  }
+
+  async listTemplates(): Promise<WhatsAppTemplate[]> {
+    const user = this.currentUser();
+    return this.templateRepository.find({
+      where: { organizationId: user.organizationId },
+      order: { createdAt: 'DESC' },
+    });
+  }
+
+  async createTemplate(
+    dto: CreateWhatsAppTemplateDto,
+  ): Promise<WhatsAppTemplate> {
+    const user = this.currentUser();
+    await this.requireAdmin(user);
+    const template = this.templateRepository.create({
+      ...dto,
+      organizationId: user.organizationId,
+      isActive: dto.isActive ?? true,
+    });
+    return this.templateRepository.save(template);
+  }
+
+  async updateTemplate(
+    id: number,
+    dto: UpdateWhatsAppTemplateDto,
+  ): Promise<WhatsAppTemplate> {
+    const user = this.currentUser();
+    await this.requireAdmin(user);
+    const template = await this.templateRepository.findOne({
+      where: { id, organizationId: user.organizationId },
+    });
+    if (!template) {
+      throw new NotFoundException(`WhatsApp template #${id} not found`);
+    }
+    Object.assign(template, dto);
+    return this.templateRepository.save(template);
+  }
+
+  async removeTemplate(id: number): Promise<{ success: boolean }> {
+    const user = this.currentUser();
+    await this.requireAdmin(user);
+    const template = await this.templateRepository.findOne({
+      where: { id, organizationId: user.organizationId },
+    });
+    if (!template) {
+      throw new NotFoundException(`WhatsApp template #${id} not found`);
+    }
+    await this.templateRepository.remove(template);
+    return { success: true };
+  }
+
+  previewTemplate(dto: PreviewWhatsAppTemplateDto): { rendered: string } {
+    const rendered = this.renderTemplate(dto.template, dto.variables || {});
+    return { rendered };
   }
 }

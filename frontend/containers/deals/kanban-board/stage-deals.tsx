@@ -131,6 +131,12 @@ const StageDeals: FC<StageDealsProps> = (props) => {
                           )}
                         </div>
                       )}
+
+                      {deal.stageDwellStatus === "BREACHED" && (
+                        <div className="mt-1.5 flex items-center gap-1 text-[10px] font-semibold text-rose-700 bg-rose-50 px-1.5 py-0.5 rounded-[2px] border border-rose-200 w-fit">
+                          ⚠️ Stagnant in Stage
+                        </div>
+                      )}
                     </div>
                   )}
                 </Draggable>

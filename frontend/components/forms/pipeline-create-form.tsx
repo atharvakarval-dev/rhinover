@@ -99,7 +99,7 @@ export const PipelineCreateForm = (props: IProps) => {
                 </span>
                 <button
                   type="button"
-                  onClick={() => append({ value: "", probability: "0" })}
+                  onClick={() => append({ value: "", probability: "0", maxDwellHours: "" })}
                   className="inline-flex items-center gap-1 text-xs text-spruce-800 font-medium hover:text-spruce-950 cursor-pointer"
                 >
                   <Plus className="size-3 text-spruce-700" />
@@ -128,14 +128,23 @@ export const PipelineCreateForm = (props: IProps) => {
                             required
                           />
                         </div>
-                        <div className="w-24 relative">
+                        <div className="w-20 relative">
                           <FormTextInput
                             form={form}
                             {...form.register(`stages.${index}.probability`)}
                             type="number"
                             label=""
-                            placeholder="0-100"
+                            placeholder="0-100%"
                             required
+                          />
+                        </div>
+                        <div className="w-20 relative">
+                          <FormTextInput
+                            form={form}
+                            {...form.register(`stages.${index}.maxDwellHours`)}
+                            type="number"
+                            label=""
+                            placeholder="SLA (hrs)"
                           />
                         </div>
                       </div>

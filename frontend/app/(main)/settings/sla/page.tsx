@@ -21,6 +21,7 @@ import {
   Building,
   UserCheck,
   Zap,
+  Hourglass,
 } from "lucide-react";
 import { toast } from "sonner";
 import { api } from "@/config/http-api/http-api";
@@ -99,6 +100,32 @@ export interface AtRiskLead {
   } | null;
 }
 
+export interface StagnantDeal {
+  id: number;
+  name: string;
+  amount: number | null;
+  stageId: number;
+  stage?: {
+    id: number;
+    name: string;
+    maxDwellHours: number | null;
+  };
+  pipeline?: {
+    id: number;
+    name: string;
+  };
+  owner?: {
+    id: number;
+    firstName: string;
+    lastName: string | null;
+    email: string;
+  } | null;
+  stageEnteredAt: string;
+  stageDwellDueAt: string | null;
+  stageDwellStatus: "PENDING" | "BREACHED" | "NOT_APPLICABLE";
+  stageDwellBreachedAt: string | null;
+}
+
 const DEFAULT_WORKING_HOURS: WorkingHoursMap = {
   mon: { enabled: true, start: "09:00", end: "18:00" },
   tue: { enabled: true, start: "09:00", end: "18:00" },
@@ -143,10 +170,12 @@ const DAY_LABELS: Record<keyof WorkingHoursMap, string> = {
 };
 
 export default function SlaSettingsPage() {
-  const [activeTab, setActiveTab] = useState<"policies" | "at_risk" | "stats">("policies");
+  const [activeTab, setActiveTab] = useState<"policies" | "at_risk" | "stats" | "stage_dwell">("policies");
   const [policies, setPolicies] = useState<SlaPolicy[]>([]);
   const [stats, setStats] = useState<SlaStats | null>(null);
   const [atRiskLeads, setAtRiskLeads] = useState<AtRiskLead[]>([]);
+  const [stagnantDeals, setStagnantDeals] = useState<StagnantDeal[]>([]);
+  const [checkingDwell, setCheckingDwell] = useState(false);
   const [loading, setLoading] = useState(true);
 
   // Policy Form Modal State
@@ -192,11 +221,33 @@ export default function SlaSettingsPage() {
     }
   }, []);
 
+  const fetchStagnantDeals = useCallback(async () => {
+    try {
+      const res = await api.get<StagnantDeal[]>("/sla/stagnant-deals?limit=50");
+      setStagnantDeals(res.data);
+    } catch {
+      // ignore
+    }
+  }, []);
+
+  const handleCheckDwellBreaches = async () => {
+    setCheckingDwell(true);
+    try {
+      const res = await api.post<number>("/sla/check-stage-dwell-breaches");
+      toast.success(`Stagnation check complete. Flagged ${res.data} stagnant deals.`);
+      await fetchStagnantDeals();
+    } catch {
+      toast.error("Failed to run stagnation check");
+    } finally {
+      setCheckingDwell(false);
+    }
+  };
+
   const refreshAll = useCallback(async () => {
     setLoading(true);
-    await Promise.all([fetchPolicies(), fetchStats(), fetchAtRisk()]);
+    await Promise.all([fetchPolicies(), fetchStats(), fetchAtRisk(), fetchStagnantDeals()]);
     setLoading(false);
-  }, [fetchPolicies, fetchStats, fetchAtRisk]);
+  }, [fetchPolicies, fetchStats, fetchAtRisk, fetchStagnantDeals]);
 
   useEffect(() => {
     refreshAll();
@@ -404,6 +455,18 @@ export default function SlaSettingsPage() {
         >
           <BarChart3 className="w-4 h-4" />
           30-Day Compliance Analytics
+        </button>
+
+        <button
+          onClick={() => setActiveTab("stage_dwell")}
+          className={`pb-3 flex items-center gap-2 border-b-2 transition-colors ${
+            activeTab === "stage_dwell"
+              ? "border-rose-600 text-rose-700 font-bold"
+              : "border-transparent text-spruce-mist hover:text-spruce-800"
+          }`}
+        >
+          <Hourglass className="w-4 h-4 text-rose-600" />
+          Stage Dwell Watch ({stagnantDeals.length})
         </button>
       </div>
 
@@ -773,6 +836,158 @@ export default function SlaSettingsPage() {
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {/* ================= TAB 4: STAGE DWELL WATCH ================= */}
+      {activeTab === "stage_dwell" && (
+        <div className="space-y-4">
+          <div className="bg-rose-50/60 border border-rose-200 rounded-[2px] p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+            <div className="flex items-start gap-3">
+              <Hourglass className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
+              <div className="text-xs text-rose-950">
+                <span className="font-semibold text-rose-900">Pipeline Stage Dwell-Time SLAs (Stagnation Watch):</span>{" "}
+                Identifies deals that remain stuck in pipeline stages beyond their maximum dwell limit (configured in Pipeline Settings). 
+                Stagnant deals trigger manager breach alerts and pinpoint where revenue is bottlenecked.
+              </div>
+            </div>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={handleCheckDwellBreaches}
+              disabled={checkingDwell}
+              className="h-8 text-xs shrink-0 flex items-center gap-1.5 border-rose-300 text-rose-800 hover:bg-rose-100/50 bg-pure-white"
+            >
+              {checkingDwell ? (
+                <RefreshCw className="w-3.5 h-3.5 animate-spin text-rose-600" />
+              ) : (
+                <Zap className="w-3.5 h-3.5 text-rose-600" />
+              )}
+              {checkingDwell ? "Checking Deals..." : "Run Stagnation Check"}
+            </Button>
+          </div>
+
+          {stagnantDeals.length === 0 ? (
+            <div className="bg-pure-white border border-charcoal-100 rounded-[2px] p-12 text-center">
+              <CheckCircle2 className="w-10 h-10 text-emerald-600 mx-auto mb-3" />
+              <h3 className="text-sm font-semibold text-spruce-900 mb-1">
+                No Stagnant Deals Found!
+              </h3>
+              <p className="text-xs text-spruce-mist max-w-sm mx-auto">
+                All active pipeline deals are progressing smoothly within their configured stage dwell hour targets.
+              </p>
+            </div>
+          ) : (
+            <div className="bg-pure-white border border-charcoal-100 rounded-[2px] overflow-hidden shadow-2xs">
+              <table className="w-full text-left text-xs">
+                <thead>
+                  <tr className="bg-charcoal-mist border-b border-charcoal-100 text-[11px] font-semibold text-spruce-mist uppercase tracking-wider">
+                    <th className="py-2.5 px-3">Deal Name</th>
+                    <th className="py-2.5 px-3">Pipeline & Stage</th>
+                    <th className="py-2.5 px-3">Max Stage Dwell</th>
+                    <th className="py-2.5 px-3">Stage Entered</th>
+                    <th className="py-2.5 px-3">Assigned Owner</th>
+                    <th className="py-2.5 px-3">Status</th>
+                    <th className="py-2.5 px-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-charcoal-100">
+                  {stagnantDeals.map((deal) => {
+                    const isBreached = deal.stageDwellStatus === "BREACHED";
+                    return (
+                      <tr
+                        key={deal.id}
+                        className="hover:bg-charcoal-mist/40 transition-colors"
+                      >
+                        <td className="py-3 px-3">
+                          <Link
+                            href={`/deals/${deal.id}`}
+                            className="font-semibold text-spruce-900 hover:text-emerald-700 hover:underline flex items-center gap-1.5"
+                          >
+                            {deal.name}
+                            <ExternalLink className="w-3 h-3 text-spruce-mist" />
+                          </Link>
+                          {deal.amount !== null && deal.amount !== undefined && (
+                            <span className="text-[11px] text-spruce-mist">
+                              ${deal.amount.toLocaleString()}
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 text-spruce-700">
+                          <div>
+                            <span className="font-medium text-spruce-900">
+                              {deal.stage?.name || `Stage #${deal.stageId}`}
+                            </span>
+                            {deal.pipeline && (
+                              <div className="text-[11px] text-spruce-mist">
+                                {deal.pipeline.name}
+                              </div>
+                            )}
+                          </div>
+                        </td>
+                        <td className="py-3 px-3 text-spruce-700 font-medium">
+                          {deal.stage?.maxDwellHours ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-[2px] bg-charcoal-mist text-spruce-800 border border-charcoal-200">
+                              <Clock className="w-3 h-3 text-spruce-mist" />
+                              {deal.stage.maxDwellHours} hrs max
+                            </span>
+                          ) : (
+                            <span className="text-spruce-mist">—</span>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 text-spruce-700">
+                          {deal.stageEnteredAt ? (
+                            <div>
+                              <div>{new Date(deal.stageEnteredAt).toLocaleDateString()}</div>
+                              <div className="text-[11px] text-spruce-mist">
+                                {new Date(deal.stageEnteredAt).toLocaleTimeString([], {
+                                  hour: "2-digit",
+                                  minute: "2-digit",
+                                })}
+                              </div>
+                            </div>
+                          ) : (
+                            "—"
+                          )}
+                        </td>
+                        <td className="py-3 px-3 text-spruce-700">
+                          {deal.owner ? (
+                            <span>
+                              {deal.owner.firstName} {deal.owner.lastName || ""}
+                            </span>
+                          ) : (
+                            <span className="text-spruce-mist italic">Unassigned</span>
+                          )}
+                        </td>
+                        <td className="py-3 px-3">
+                          {isBreached ? (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-[2px] bg-rose-50 text-rose-700 border border-rose-200">
+                              <AlertTriangle className="w-3 h-3 text-rose-600" />
+                              Breached (Stagnant)
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-[2px] bg-amber-50 text-amber-700 border border-amber-200">
+                              <Clock className="w-3 h-3 text-amber-600" />
+                              Pending
+                            </span>
+                          )}
+                        </td>
+                        <td className="py-3 px-3 text-right">
+                          <Link
+                            href={`/deals/${deal.id}`}
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-spruce-900 hover:text-emerald-700"
+                          >
+                            Open Deal
+                            <ExternalLink className="w-3 h-3" />
+                          </Link>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
       )}
 

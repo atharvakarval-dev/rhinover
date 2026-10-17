@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import { GripVertical, Trash, PlusCircle, Pencil, X } from "lucide-react";
+import { GripVertical, Trash, PlusCircle, Pencil, X, Clock } from "lucide-react";
 
 import { Icon } from "@/components/common/icon";
 import { Text } from "@/components/common/text";
@@ -32,6 +32,7 @@ const PipelineDetail = () => {
     setPipelineName,
     handleStageNameChange,
     handleStageProbabilityChange,
+    handleStageMaxDwellHoursChange,
     handleAddStage,
     handleRemoveStage,
     handleSaveStages,
@@ -133,6 +134,9 @@ const PipelineDetail = () => {
                 <TableHead className="w-40 text-[11px] font-medium uppercase tracking-wider text-spruce-700">
                   Win Probability (%)
                 </TableHead>
+                <TableHead className="w-44 text-[11px] font-medium uppercase tracking-wider text-spruce-700">
+                  Max Dwell SLA
+                </TableHead>
                 <TableHead className="w-16 text-center" />
               </TableRow>
             </TableHeader>
@@ -188,6 +192,34 @@ const PipelineDetail = () => {
                     ) : (
                       <div className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-xs font-medium bg-verdant-100/80 text-verdant-800 border border-verdant-300">
                         {stage.probability}%
+                      </div>
+                    )}
+                  </TableCell>
+                  <TableCell>
+                    {pipelineEdit ? (
+                      <div className="flex items-center gap-1.5">
+                        <Input
+                          value={stage.maxDwellHours ?? ""}
+                          onChange={(e) =>
+                            handleStageMaxDwellHoursChange(index, e.target.value)
+                          }
+                          className="h-8 w-20 text-sm"
+                          placeholder="No SLA"
+                          type="number"
+                          min={1}
+                        />
+                        <span className="text-xs text-spruce-600">hrs max</span>
+                      </div>
+                    ) : (
+                      <div>
+                        {stage.maxDwellHours ? (
+                          <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[2px] text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200">
+                            <Clock className="w-3 h-3 text-rose-500" />
+                            {stage.maxDwellHours} hrs max
+                          </div>
+                        ) : (
+                          <span className="text-xs text-spruce-mist">—</span>
+                        )}
                       </div>
                     )}
                   </TableCell>

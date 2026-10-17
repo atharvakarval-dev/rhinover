@@ -7,7 +7,20 @@ export interface IWhatsAppSettings {
   webhookVerifyToken: string | null;
   businessPhoneNumber: string | null;
   enabled: boolean;
+  autoReplyEnabled?: boolean;
+  autoReplyTemplate?: string | null;
   isConfigured: boolean;
+}
+
+export interface IWhatsAppTemplate {
+  id: number;
+  organizationId: number;
+  name: string;
+  category: string;
+  body: string;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type WhatsAppMessageDirection = 'inbound' | 'outbound';

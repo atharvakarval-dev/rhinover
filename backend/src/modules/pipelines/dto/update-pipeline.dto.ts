@@ -28,6 +28,11 @@ export class StageDto {
   @Min(0)
   @Max(100)
   probability: number;
+
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  maxDwellHours?: number | null;
 }
 
 export class UpdatePipelineDto {

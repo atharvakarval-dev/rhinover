@@ -14,6 +14,7 @@ const pipelineCreateSchema = z.object({
       z.object({
         value: z.string().min(1, "Stage name is required"),
         probability: z.string().min(1, "Required"),
+        maxDwellHours: z.string().optional(),
       }),
     )
     .min(1, "At least one stage is required"),
@@ -21,7 +22,7 @@ const pipelineCreateSchema = z.object({
 
 const formDefaultValues = {
   name: "",
-  stages: [{ value: "", probability: "0" }],
+  stages: [{ value: "", probability: "0", maxDwellHours: "" }],
 };
 
 export const usePipelineCreateForm = () => {
@@ -79,6 +80,10 @@ export const usePipelineCreateForm = () => {
         name: stage.value,
         probability: parseInt(stage.probability),
         sequenceNo: index + 1,
+        maxDwellHours:
+          stage.maxDwellHours && stage.maxDwellHours.trim() !== ""
+            ? parseInt(stage.maxDwellHours, 10)
+            : null,
       })),
     };
     createPipeline(payload);

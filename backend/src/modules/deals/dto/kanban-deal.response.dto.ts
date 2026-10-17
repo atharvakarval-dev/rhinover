@@ -69,6 +69,33 @@ class DealDto {
 
   @Expose()
   updatedAt: Date;
+
+  @Expose()
+  slaPolicyId?: number;
+
+  @Expose()
+  slaStatus?: string;
+
+  @Expose()
+  slaDueAt?: Date;
+
+  @Expose()
+  firstResponseAt?: Date;
+
+  @Expose()
+  source?: string;
+
+  @Expose()
+  stageEnteredAt?: Date;
+
+  @Expose()
+  stageDwellDueAt?: Date;
+
+  @Expose()
+  stageDwellStatus?: string;
+
+  @Expose()
+  stageDwellBreachedAt?: Date;
 }
 
 export class KanbanDealResponseDto {

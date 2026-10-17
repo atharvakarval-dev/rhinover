@@ -3,9 +3,11 @@ import { ClsService } from 'nestjs-cls';
 import { Repository } from 'typeorm';
 import { TelephonyService } from './telephony.service';
 import { TwilioSettings } from './entities/twilio-settings.entity';
+import { ExotelSettings } from './entities/exotel-settings.entity';
 import { UserTelephony } from './entities/user-telephony.entity';
 import { CallLog } from '../call-logs/entities/call-log.entity';
 import { Lead } from '../leads/entities/lead.entity';
+import { Deal } from '../deals/entities/deal.entity';
 import { Contact } from '../contacts/entities/contact.entity';
 import { User } from '../users/entities/user.entity';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
@@ -15,9 +17,11 @@ import { NotificationService } from '../notifications/notification.service';
 describe('TelephonyService', () => {
   let service: TelephonyService;
   let twilioSettingsRepo: Partial<Repository<TwilioSettings>>;
+  let exotelSettingsRepo: Partial<Repository<ExotelSettings>>;
   let userTelephonyRepo: Partial<Repository<UserTelephony>>;
   let callLogRepo: Partial<Repository<CallLog>>;
   let leadRepo: Partial<Repository<Lead>>;
+  let dealRepo: Partial<Repository<Deal>>;
   let contactRepo: Partial<Repository<Contact>>;
   let userRepo: Partial<Repository<User>>;
   let membershipRepo: Partial<Repository<OrganizationUser>>;
@@ -41,6 +45,11 @@ describe('TelephonyService', () => {
       save: jest.fn(),
     };
 
+    exotelSettingsRepo = {
+      findOne: jest.fn(),
+      save: jest.fn(),
+    };
+
     userTelephonyRepo = {
       findOne: jest.fn(),
       save: jest.fn(),
@@ -53,6 +62,10 @@ describe('TelephonyService', () => {
     };
 
     leadRepo = {
+      createQueryBuilder: jest.fn(),
+    };
+
+    dealRepo = {
       createQueryBuilder: jest.fn(),
     };
 
@@ -78,9 +91,11 @@ describe('TelephonyService', () => {
 
     service = new TelephonyService(
       twilioSettingsRepo as Repository<TwilioSettings>,
+      exotelSettingsRepo as Repository<ExotelSettings>,
       userTelephonyRepo as Repository<UserTelephony>,
       callLogRepo as Repository<CallLog>,
       leadRepo as Repository<Lead>,
+      dealRepo as Repository<Deal>,
       contactRepo as Repository<Contact>,
       userRepo as Repository<User>,
       membershipRepo as Repository<OrganizationUser>,
