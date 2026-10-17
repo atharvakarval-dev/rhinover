@@ -17,6 +17,7 @@ import { OrganizationRole } from '../organizations/enums/organization-role.enum'
 import { CallLog } from '../call-logs/entities/call-log.entity';
 import { CallStatus, CallType, TelephonyMedium } from '../call-logs/enums/call-log.enum';
 import { Lead } from '../leads/entities/lead.entity';
+import { Deal } from '../deals/entities/deal.entity';
 import { Contact } from '../contacts/entities/contact.entity';
 import { User } from '../users/entities/user.entity';
 import { SlaService } from '../sla/sla.service';
@@ -45,6 +46,8 @@ export class TelephonyService {
     private readonly callLogRepository: Repository<CallLog>,
     @InjectRepository(Lead)
     private readonly leadRepository: Repository<Lead>,
+    @InjectRepository(Deal)
+    private readonly dealRepository: Repository<Deal>,
     @InjectRepository(Contact)
     private readonly contactRepository: Repository<Contact>,
     @InjectRepository(User)
@@ -673,6 +676,28 @@ export class TelephonyService {
       throw new BadRequestException(
         'You do not have a verified mobile number in your profile. Please add your mobile number to receive Exotel bridge calls.',
       );
+    }
+
+    // Validate that linked deal and lead belong to caller's organization
+    if (dto.dealId) {
+      const deal = await this.dealRepository.findOne({
+        where: { id: dto.dealId, organizationId: user.organizationId },
+      });
+      if (!deal) {
+        throw new BadRequestException(
+          `Deal #${dto.dealId} not found in your organization.`,
+        );
+      }
+    }
+    if (dto.leadId) {
+      const lead = await this.leadRepository.findOne({
+        where: { id: dto.leadId, organizationId: user.organizationId },
+      });
+      if (!lead) {
+        throw new BadRequestException(
+          `Lead #${dto.leadId} not found in your organization.`,
+        );
+      }
     }
 
     const cleanTo = dto.toNumber.replace(/\D/g, '');

@@ -14,6 +14,7 @@ import { SubmitDealDto } from './dto/sdk-deal.dto';
 import { Auth } from '../../common/enums/auth.enum';
 import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 import { Lead } from '../leads/entities/lead.entity';
+import { User } from '../users/entities/user.entity';
 import { LeadStatus, LeadTemperature } from '../leads/enums/lead-status.enum';
 import { TerritoryService } from '../territories/territory.service';
 import { SlaService } from '../sla/sla.service';
@@ -161,6 +162,14 @@ export class SdkService {
         // Round-robin selection based on timestamp
         const index = Math.floor(Math.random() * orgUsers.length);
         assignedOwnerId = orgUsers[index].userId;
+      } else {
+        // Fallback: pick any user in the system to satisfy not-null constraint on contact owner_id
+        const fallbackUser = await this.dataSource.getRepository(User).findOne({
+          order: { id: 'ASC' },
+        });
+        if (fallbackUser) {
+          assignedOwnerId = fallbackUser.id;
+        }
       }
     }
 
