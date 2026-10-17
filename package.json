@@ -5,9 +5,7 @@
   "workspaces": [
     "frontend",
     "backend",
-    "landing",
-    "sdk",
-    "assests"
+    "landing"
   ],
   "scripts": {
     "dev": "turbo run dev",

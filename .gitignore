@@ -45,5 +45,5 @@ Thumbs.db
 deploy.tar.gz
 live_site*.html
 
-crm-develop/
-sdk/
+/crm-develop/
+/sdk/
