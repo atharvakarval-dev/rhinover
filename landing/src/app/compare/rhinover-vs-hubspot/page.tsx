@@ -13,10 +13,13 @@ export const metadata = pageMetadata({
 
 const comparisonData = [
   { feature: "Ready-to-use CRM workspace", rhino: "Yes", rhinoIcon: true, hub: "Yes", hubIcon: true },
-  { feature: "Custom modules & objects", rhino: "Built for you", rhinoIcon: true, hub: "Enterprise plans only", hubIcon: false },
-  { feature: "Custom CRM implementation", rhino: "Direct service from our team", rhinoIcon: true, hub: "Via external agency partners", hubIcon: false },
-  { feature: "Workflow automation", rhino: "Custom built to fit", rhinoIcon: true, hub: "Yes", hubIcon: true },
-  { feature: "Dedicated engineering", rhino: "Available", rhinoIcon: true, hub: "No", hubIcon: false },
+  { feature: "Speed-to-lead first-response SLAs (<5m countdown)", rhino: "Built-in with connection verification", rhinoIcon: true, hub: "Enterprise tier only ($500+/mo)", hubIcon: false },
+  { feature: "Dual Exotel (India) & Twilio (Global) click-to-call", rhino: "Included natively", rhinoIcon: true, hub: "Third-party marketplace add-ons", hubIcon: false },
+  { feature: "Custom WhatsApp auto-responder templates", rhino: "Built-in with dynamic tags", rhinoIcon: true, hub: "Requires Zapier/Sinch integration", hubIcon: false },
+  { feature: "Pipeline stage dwell-time stagnation alerts", rhino: "Built-in with manager alerts", rhinoIcon: true, hub: "Complex custom report required", hubIcon: false },
+  { feature: "Custom modules & business objects", rhino: "Built directly for you", rhinoIcon: true, hub: "Enterprise plans only", hubIcon: false },
+  { feature: "Custom CRM implementation", rhino: "Direct service from our core team", rhinoIcon: true, hub: "Via external agency partners ($150/hr)", hubIcon: false },
+  { feature: "Pricing structure", rhino: "Affordable flat team plans", rhinoIcon: true, hub: "Steep per-seat fee ($90–$150/user/mo)", hubIcon: false },
 ];
 
 export default function CompareHubSpotPage() {

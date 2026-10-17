@@ -9,9 +9,10 @@ import { Button } from "./ui/button";
 
 const navItems = [
   { label: "Product", href: "/#product" },
+  { label: "Affordable CRM", href: "/affordable-customizable-crm" },
+  { label: "Speed-to-Lead", href: "/solutions/speed-to-lead" },
   { label: "Custom CRM", href: "/custom-crm" },
-  { label: "Solutions", href: "/solutions/recruitment-crm" },
-  { label: "About", href: "/about" },
+  { label: "Compare", href: "/compare/rhinover-vs-hubspot" },
   { label: "FAQs", href: "/#faqs" },
 ];
 
@@ -83,10 +84,12 @@ export const Footer = () => (
       <div>
         <h2 className="mb-4 text-sm font-semibold">Product & Solutions</h2>
         <div className="flex flex-col items-start gap-3 text-sm text-[#a1c2c6]">
+          <Link href="/affordable-customizable-crm" className="hover:text-white">Affordable Customizable CRM</Link>
+          <Link href="/solutions/speed-to-lead" className="hover:text-white">Speed-to-Lead System</Link>
           <Link href="/custom-crm" className="hover:text-white">Custom CRM</Link>
           <Link href="/solutions/recruitment-crm" className="hover:text-white">Recruitment CRM</Link>
           <Link href="/compare/rhinover-vs-hubspot" className="hover:text-white">Rhinover vs HubSpot</Link>
-          <Link href="/#product" className="hover:text-white">Features</Link>
+          <Link href="/llms.txt" className="hover:text-white text-xs opacity-80">AI Documentation (llms.txt)</Link>
         </div>
       </div>
       <div>

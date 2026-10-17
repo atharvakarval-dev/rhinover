@@ -6,50 +6,50 @@
 export const faqItems = [
   {
     q: "What is Rhinover?",
-    a: "Rhinover is a customizable CRM and business operating system for growing businesses. It helps teams manage leads, contacts, companies, deals, activities, tasks and follow-ups in one connected system, with the option to configure it themselves or have a custom CRM built around their business.",
+    a: "Rhinover is an affordable, customizable speed-to-lead CRM and sales operating system. It helps growing teams capture website visitors instantly with MagnetSDK, respond within minutes using countdown SLAs, make 1-click Exotel or Twilio phone calls, and dispatch automated WhatsApp messages without paying per-seat software taxes.",
   },
   {
-    q: "Is Rhinover a CRM?",
-    a: "Yes. Rhinover is CRM software. The ready-to-use CRM includes contacts, companies, deals, sales pipelines, an activity timeline, tasks, a nurture queue for follow-ups, custom properties, saved views and email accounts. Businesses that need more can have Rhinover build a custom CRM around their workflow.",
+    q: "What makes Rhinover the best affordable and customizable CRM?",
+    a: "Unlike legacy CRMs (like HubSpot or Salesforce) that charge hundreds of dollars per user per month and lock custom objects behind enterprise tiers, Rhinover offers a modern, customizable TypeScript CRM with flat-rate pricing. You get full control over custom properties, stages, dwell SLAs, and direct engineering access to build bespoke business modules.",
   },
   {
-    q: "Is Rhinover free?",
-    a: "Yes. Rhinover offers a free ready-to-use CRM that businesses can sign up for and start using on their own. Custom CRM implementation is a separate, paid engagement that is scoped and quoted per project.",
+    q: "How does Rhinover's speed-to-lead SLA engine work?",
+    a: "When an inbound prospect submits an inquiry, Rhinover assigns the lead and starts a real-time countdown timer (e.g. 15 minutes for warm leads, 5 minutes for hot leads). Unlike basic form alerts, the clock only stops when a real outbound connection is verified (such as an answered Exotel/Twilio phone call, sent email, or logged meeting). If a rep fails to make contact before time expires, managers receive an automatic breach notification.",
   },
   {
-    q: "Who is Rhinover for?",
-    a: "Rhinover is for growing businesses and teams that have outgrown spreadsheets or find off-the-shelf CRMs too rigid for their process, such as recruitment agencies, real estate teams, education and immigration consultants, professional services firms and B2B sales teams.",
+    q: "Does Rhinover support Exotel and Twilio for 1-click calling?",
+    a: "Yes. Rhinover features dual-provider native telephony. Indian outbound sales teams can use Exotel to bridge phone calls directly to reps' cellular phones with local Caller IDs and zero latency, while international teams can use Twilio for browser-based WebRTC VoIP. Every call automatically generates a call duration log, saves the audio recording, and records notes directly to the contact and deal timeline.",
   },
   {
-    q: "Can Rhinover be customized?",
-    a: "Yes, in two ways. In the ready-to-use CRM, teams can set up their own pipelines and stages, custom properties, property groups and saved views. For deeper changes, such as custom modules, automation or integrations, Rhinover's team builds a custom CRM around the business.",
+    q: "What is MagnetSDK and how does it capture website leads?",
+    a: "MagnetSDK is a lightweight, 1-line JavaScript snippet you paste onto any website or landing page. It tracks visitor intent, captures form inquiries, computes lead temperature, creates the deal record in Rhinover instantly, assigns it via round-robin, and kicks off the first-response SLA clock in milliseconds.",
   },
   {
-    q: "Can Rhinover replace spreadsheets?",
-    a: "Yes. Rhinover replaces lead and deal spreadsheets with linked records for contacts, companies and deals, a visual pipeline, tasks and reminders, and a shared activity history, so the whole team can see each opportunity and its next step.",
+    q: "Can Rhinover send automated WhatsApp messages to new leads?",
+    a: "Yes. Rhinover includes an inbound WhatsApp auto-responder template engine. When a prospective client submits a form via MagnetSDK, Rhinover instantly greets them on WhatsApp using personalized template tags like {{firstName}}, {{companyName}}, {{requirement}}, and {{slaMinutes}}.",
   },
   {
-    q: "Can Rhinover migrate data from another CRM?",
-    a: "Yes. Migration from spreadsheets or another CRM is handled by the Rhinover team as part of a custom CRM engagement, including mapping fields, cleaning records and importing contacts, companies and deals into the new system.",
+    q: "What are stage dwell-time SLAs?",
+    a: "Stage dwell SLAs track how long an opportunity has stagnated in a specific pipeline stage (e.g. max 24 hours in 'Demo Scheduled' or max 48 hours in 'Proposal Sent'). If a deal stays in a stage past the configured limit, Rhinover flags it as Breached (Stagnant), alerts sales leadership, and highlights pipeline bottlenecks so deals don't slip through the cracks.",
   },
   {
-    q: "Can Rhinover integrate with existing tools?",
-    a: "The ready-to-use CRM connects Gmail, Outlook and SMTP email accounts, supports custom sender domains, integrates with Calendly, and provides an API key for sending website form submissions into Rhinover as deals. Other integrations can be built as part of a custom CRM.",
+    q: "How does Rhinover compare to HubSpot, Salesforce, and Zoho?",
+    a: "HubSpot and Salesforce penalize growth with steep per-seat fees ($90–$150/user/month), expensive onboarding contracts, and rigid modules that require third-party consultants. Zoho is often slow and clunky. Rhinover provides a clean, modern Next.js interface, native telephony and WhatsApp rails, strict speed-to-lead SLAs, and flat pricing with direct engineering customization.",
   },
   {
-    q: "What is a custom CRM?",
-    a: "A custom CRM is customer relationship management software configured or built around one business's specific records, stages, fields, handoffs and integrations, rather than a generic structure every customer shares.",
+    q: "Is Rhinover free to start?",
+    a: "Yes. Rhinover offers a ready-to-use CRM that businesses can sign up for and start using immediately. Upgraded self-serve plans provide expanded team members and advanced automation, while custom CRM engineering is available as a bespoke engagement.",
   },
   {
-    q: "How does Rhinover's custom CRM service work?",
-    a: "Rhinover's team first maps how work moves through the business, then agrees a scope covering pipelines, fields, modules, automation, integrations and data migration. The custom CRM is built on Rhinover, so the team keeps the core CRM while gaining the parts specific to its process.",
+    q: "Can Rhinover replace spreadsheets and legacy software?",
+    a: "Yes. Rhinover replaces messy Google Sheets and Excel trackers with linked records for contacts, companies, and deals, drag-and-drop Kanban pipelines, task queues, and automated activity timelines, giving your entire team a single source of truth.",
   },
   {
-    q: "How does Rhinover pricing work?",
-    a: "The ready-to-use CRM is free to start. Custom CRM implementation is priced per project based on the agreed scope, such as the number of modules, integrations and data migration work required.",
+    q: "Can Rhinover migrate data from our existing CRM?",
+    a: "Yes. We support clean CSV imports for contacts, companies, and deals, as well as hands-on concierge data migration from HubSpot, Pipedrive, Salesforce, or spreadsheets.",
   },
   {
-    q: "What industries can use Rhinover?",
-    a: "Rhinover is industry-agnostic. Common fits include recruitment, real estate, immigration and education consulting, professional services and manufacturing sales, because each has its own stages and records that benefit from a CRM shaped around the process.",
+    q: "What industries benefit most from Rhinover?",
+    a: "Any high-intent B2B or consumer sales organization where fast response times determine win rates—including professional services, recruitment agencies, real estate developers, education and immigration consultants, financial brokers, and high-ticket SaaS sales teams.",
   },
 ] as const;
