@@ -14,13 +14,15 @@ type SampleDeal = {
   initials: string;
   tint: string;
   stageIndex: number;
+  sla?: string;
+  source?: string;
 };
 
 const stages = ["Intro / Qualification", "Demo Call", "Proposal", "Closed Won"];
 
 const sampleDeals: Omit<SampleDeal, "stageIndex">[] = [
-  { id: "meridian", name: "Meridian Fleet", amount: "₹8,40,000", close: "22 Oct", priority: "High", initials: "MF", tint: "bg-[#e4e9df] text-[#385242]" },
-  { id: "northstar", name: "Northstar Health", amount: "$12,400", close: "28 Oct", priority: "Medium", initials: "NH", tint: "bg-[#dce9e9] text-[#315c59]" },
+  { id: "meridian", name: "Meridian Fleet", amount: "₹8,40,000", close: "22 Oct", priority: "High", initials: "MF", tint: "bg-[#e4e9df] text-[#385242]", sla: "⚡ 02:45 SLA", source: "MagnetSDK" },
+  { id: "northstar", name: "Northstar Health", amount: "$12,400", close: "28 Oct", priority: "Medium", initials: "NH", tint: "bg-[#dce9e9] text-[#315c59]", sla: "⚡ 04:12 SLA", source: "Website Inbound" },
   { id: "ivory", name: "Ivory Campus", amount: "₹6,20,000", close: "13 Nov", priority: "High", initials: "IC", tint: "bg-[#eee4d4] text-[#78623c]" },
   { id: "cedar", name: "Cedar & Stone", amount: "₹3,20,000", close: "04 Nov", priority: "Medium", initials: "CS", tint: "bg-[#f0e4d9] text-[#79533f]" },
   { id: "orbit", name: "Orbit Mobility", amount: "₹5,60,000", close: "19 Nov", priority: "High", initials: "OM", tint: "bg-[#e8e0ed] text-[#655073]" },
@@ -67,7 +69,18 @@ function DealCard({ deal, onMove, onStageChange, canDrag }: { deal: SampleDeal; 
         </div>
         {won ? <span className="grid size-5 shrink-0 place-items-center rounded-full bg-[#e6efe0] text-[#5d8157]"><Check size={11}/></span> : <span aria-hidden="true" className="-mr-1 -mt-1 grid size-5 shrink-0 place-items-center text-[#9aa39a]"><GripVertical size={13}/></span>}
       </div>
-      <div className="mt-2.5 flex items-end justify-between gap-1.5 border-t border-[#f0f1ec] pt-2">
+      {deal.sla && (
+        <div className="mt-2 flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1 rounded-[2px] bg-[#edf7ed] border border-[#c4e3c4] px-1.5 py-0.5 text-[7px] font-semibold text-[#276437]">
+            <span className="size-1 rounded-full bg-[#35874a] animate-ping" />
+            {deal.sla}
+          </span>
+          {deal.source && (
+            <span className="text-[7.5px] font-medium text-[#505f52] truncate">{deal.source}</span>
+          )}
+        </div>
+      )}
+      <div className="mt-2 flex items-end justify-between gap-1.5 border-t border-[#f0f1ec] pt-2">
         <div className="min-w-0"><p className="text-[7px] uppercase tracking-[.1em] text-[#505f52] sm:text-[8px]">Deal value</p><p className="mt-0.5 truncate text-[11px] font-semibold tracking-[-.02em] text-[#203d33] sm:text-xs">{deal.amount}</p></div>
         <span className={`inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-1 text-[7px] font-medium sm:px-2 sm:text-[8px] ${deal.priority === "High" ? "bg-[#fff0e8] text-[#a95635]" : "bg-[#eef3e9] text-[#54704d]"}`}><span className={`size-1 rounded-full ${deal.priority === "High" ? "bg-[#ca704d]" : "bg-[#72906a]"}`}/>{deal.priority}</span>
       </div>
@@ -172,20 +185,20 @@ export const Hero = () => (
       <div className="relative z-10 mx-auto min-w-0 w-full max-w-[620px] xl:mx-0">
         <p className="flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[.18em] text-[#505f52] sm:text-[11px]">
           <span className="h-px w-8 bg-[#8a4b32]" />
-          Rhinover — The System Behind Your Growth
+          Rhinover — The Speed-to-Lead Sales System
         </p>
         <h1 className="mt-6 text-[clamp(2.5rem,6.2vw,4.5rem)] font-medium leading-[1.02] tracking-[-.06em] text-[#12342b] [text-wrap:balance]">
-          A customizable CRM and business operating system.
+          The CRM that calls your website leads in under 2 minutes.
         </h1>
-        <p className="mt-6 max-w-[500px] text-[15px] leading-[1.7] text-[#5d6b5d] sm:text-[17px]">
-          Bring leads, deals, and daily workflows into one connected system. Start with the free CRM, or work with us to shape a custom workspace around your specific process.
+        <p className="mt-6 max-w-[520px] text-[15px] leading-[1.7] text-[#5d6b5d] sm:text-[17px]">
+          Capture inbound visitors with MagnetSDK, trigger instant WhatsApp outreach, alert sales reps with countdown SLA timers, and connect 1-click phone calls (Exotel &amp; Twilio) — all with flat pricing and zero per-seat fees.
         </p>
         <div className="mt-9 flex flex-col gap-4 sm:flex-row sm:items-center">
           <Link href="/register" className="group inline-flex h-[52px] items-center justify-center gap-2 rounded-full bg-[#123e34] px-7 text-[13px] font-semibold text-white transition hover:bg-[#1b5144] focus-visible:outline focus-visible:outline-4 focus-visible:outline-[#a5bd91]/60">
-            Start with the free CRM <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
+            Start Free (Zero Per-Seat Fee) <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
           </Link>
           <Link href="/onboarding" className="inline-flex h-[52px] items-center justify-center gap-2 rounded-full border border-[#b8c2b4] bg-transparent px-6 text-[13px] font-medium text-[#284639] transition hover:bg-white/50">
-            Explore a custom build <ChevronRight size={14} />
+            See Speed-to-Lead in Action <ChevronRight size={14} />
           </Link>
         </div>
       </div>

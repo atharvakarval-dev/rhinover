@@ -8,9 +8,9 @@ import { faqItems } from "@/lib/faqs";
 import { faqJsonLd, pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
-  title: "Rhinover | Customizable CRM & Business Operating System",
+  title: "Rhinover | Speed-to-Lead CRM & Sales Operating System",
   description:
-    "Rhinover is a customizable CRM for growing businesses. Manage leads, contacts, deals and follow-ups, or have a CRM built around the way your business works.",
+    "Rhinover is the speed-to-lead CRM that calls your website leads in under 2 minutes. MagnetSDK visitor capture, automated WhatsApp outreach, countdown SLAs, and 1-click cellular phone dialing with zero per-seat fees.",
   path: "/",
   absoluteTitle: true,
 });

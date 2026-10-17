@@ -1,38 +1,38 @@
 "use client";
 
-import { LayoutGrid, Settings, Zap, BarChart, Database, Network } from "lucide-react";
+import { LayoutGrid, Zap, PhoneCall, MessageSquare, Timer, ShieldCheck } from "lucide-react";
 
 export function CapabilitiesSection() {
   const capabilities = [
     {
-      title: "Core CRM Records",
-      description: "Manage contacts, companies, deals, tasks, meetings, and quotes with linked records and timelines.",
-      icon: Database,
+      title: "Speed-to-Lead SLA Engine",
+      description: "Countdown timers that alert your sales reps the second an inbound inquiry lands, holding the team to under 5-minute response times.",
+      icon: Timer,
     },
     {
-      title: "Configurable Pipelines",
-      description: "Map out multiple sales pipelines with customizable stages to match the way your deals actually close.",
-      icon: LayoutGrid,
-    },
-    {
-      title: "Custom Properties",
-      description: "Capture the exact data you need with property groups, custom field types, and validation rules.",
-      icon: Settings,
-    },
-    {
-      title: "Workflow Automation",
-      description: "We build custom automations to handle routing, handoffs, and follow-ups without manual data entry.",
+      title: "Inbound MagnetSDK Capture",
+      description: "Drop 1 line of code onto any website to capture qualified visitors, calculate heat score, and route them to reps via round-robin.",
       icon: Zap,
     },
     {
-      title: "Custom Integrations",
-      description: "Connect Rhinover to the tools your team already uses, from forms to billing systems.",
-      icon: Network,
+      title: "WhatsApp & 1-Click Dialing",
+      description: "Instant automated WhatsApp welcome touch, plus 1-click cellular phone bridging (Exotel) and browser VoIP (Twilio).",
+      icon: PhoneCall,
     },
     {
-      title: "Reporting & Views",
-      description: "Use global search, AND/OR filters, and saved views to quickly track the metrics that matter.",
-      icon: BarChart,
+      title: "Visual Kanban & Stage SLAs",
+      description: "Track deal velocity with customizable stages, deal values, and SLA indicators directly on every opportunity card.",
+      icon: LayoutGrid,
+    },
+    {
+      title: "Zero Per-Seat Tax",
+      description: "Flat predictable pricing for up to 15 reps. No penalizing your business for hiring more sales development representatives.",
+      icon: ShieldCheck,
+    },
+    {
+      title: "Unified Interaction Timeline",
+      description: "Call recordings, call notes, WhatsApp conversation threads, tasks, and meetings all synced directly to the deal record.",
+      icon: MessageSquare,
     },
   ];
 
@@ -40,8 +40,8 @@ export function CapabilitiesSection() {
     <section className="bg-white px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
       <div className="mx-auto max-w-[1220px]">
         <div className="mb-12 md:mb-16">
-          <p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#505f52] sm:text-[11px]">Everything you need</p>
-          <h2 className="mt-3 max-w-[630px] text-[clamp(2rem,4.8vw,3.5rem)] font-medium leading-[1.03] tracking-[-.05em] text-[#12342b]">A system designed for flexibility.</h2>
+          <p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#505f52] sm:text-[11px]">Built for Outbound &amp; Speed-to-Lead</p>
+          <h2 className="mt-3 max-w-[630px] text-[clamp(2rem,4.8vw,3.5rem)] font-medium leading-[1.03] tracking-[-.05em] text-[#12342b]">Everything needed to close leads while they&apos;re hot.</h2>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 sm:gap-8 lg:gap-10">
           {capabilities.map((cap) => (
