@@ -167,4 +167,11 @@ export const ROUTES = {
             public: true,
         },
     },
+    SETTINGS_BILLING: {
+        url: '/settings/billing',
+        breadcrumbLabel: 'Billing & Subscriptions',
+        access: {
+            public: true,
+        },
+    },
 }

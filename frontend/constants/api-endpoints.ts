@@ -44,4 +44,9 @@ export const apiEndpoints = {
   products: '/products',
   whatsapp: '/whatsapp',
   leadSync: '/lead-sync',
+  billingCurrent: '/billing/current',
+  billingPlans: '/billing/plans',
+  billingCreateOrder: '/billing/create-order',
+  billingVerifyUtr: '/billing/verify-utr',
+  billingOrders: '/billing/orders',
 } as const;

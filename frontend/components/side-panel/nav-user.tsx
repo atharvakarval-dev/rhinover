@@ -1,6 +1,6 @@
 "use client";
 
-import { ChevronsUpDown, LogOut, LockIcon, Settings } from "lucide-react";
+import { ChevronsUpDown, LogOut, LockIcon, Settings, Zap } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 
@@ -112,6 +112,13 @@ export function NavUser() {
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator className="bg-charcoal-100 my-1" />
+              <DropdownMenuItem
+                onClick={() => router.push(ROUTES.SETTINGS_BILLING.url)}
+                className="flex items-center gap-2.5 px-2.5 py-2 text-sm text-emerald-800 hover:bg-emerald-50 hover:text-emerald-950 font-medium cursor-pointer rounded-[2px] transition-colors"
+              >
+                <Zap className="size-4 text-emerald-600" />
+                <span>Plans & Billing (YOUPI UPI)</span>
+              </DropdownMenuItem>
               <DropdownMenuItem
                 onClick={() => router.push(ROUTES.SETTINGS.url)}
                 className="flex items-center gap-2.5 px-2.5 py-2 text-sm text-spruce-900 hover:bg-charcoal-mist hover:text-spruce-950 font-medium cursor-pointer rounded-[2px] transition-colors"

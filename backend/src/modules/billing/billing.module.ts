@@ -1,0 +1,23 @@
+import { Module } from '@nestjs/common';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { BillingController } from './billing.controller';
+import { BillingService } from './billing.service';
+import { Subscription } from './entities/subscription.entity';
+import { PaymentOrder } from './entities/payment-order.entity';
+import { OrganizationUser } from '../organizations/entities/organization-user.entity';
+import { Pipeline } from '../pipelines/entities/pipeline.entity';
+
+@Module({
+  imports: [
+    TypeOrmModule.forFeature([
+      Subscription,
+      PaymentOrder,
+      OrganizationUser,
+      Pipeline,
+    ]),
+  ],
+  controllers: [BillingController],
+  providers: [BillingService],
+  exports: [BillingService],
+})
+export class BillingModule {}

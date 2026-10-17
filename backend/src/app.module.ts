@@ -38,6 +38,7 @@ import { TelephonyModule } from './modules/telephony/telephony.module';
 import { ErpnextModule } from './modules/erpnext/erpnext.module';
 import { WhatsAppModule } from './modules/whatsapp/whatsapp.module';
 import { LeadSyncModule } from './modules/lead-sync/lead-sync.module';
+import { BillingModule } from './modules/billing/billing.module';
 
 @Module({
   imports: [
@@ -81,6 +82,7 @@ import { LeadSyncModule } from './modules/lead-sync/lead-sync.module';
     ErpnextModule,
     WhatsAppModule,
     LeadSyncModule,
+    BillingModule,
   ],
   controllers: [AppController],
   providers: [AppService, BaseEntitySubscriber],

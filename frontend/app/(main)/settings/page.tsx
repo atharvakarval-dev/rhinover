@@ -1,7 +1,15 @@
 import Link from "next/link";
-import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe, Timer, Phone, Receipt, MessageSquare, Facebook } from "lucide-react";
+import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe, Timer, Phone, Receipt, MessageSquare, Facebook, Zap } from "lucide-react";
 
 const settingsItems = [
+  {
+    title: "Billing, Subscription & Plans",
+    category: "Workspace Plans & UPI",
+    description: "Manage your Free, Pro (₹999/mo), and Growth (₹2,499/mo) plans with 0% gateway fee UPI via YOUPI PG.",
+    href: "/settings/billing",
+    icon: Zap,
+    badge: "0% UPI Gateway",
+  },
   {
     title: "Lead Ingestion & Facebook Lead Ads",
     category: "Ad Ingestion & Marketing",
