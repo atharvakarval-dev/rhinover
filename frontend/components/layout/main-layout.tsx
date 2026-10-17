@@ -16,6 +16,7 @@ import { CurrentUserSetupForm } from '../forms/current-user-setup-form';
 import { OrganizationSwitcher } from '../common/organization-switcher';
 import { TelephonyProvider } from '@/context/telephony-context';
 import { GlobalDialer } from '@/components/telephony/global-dialer';
+import { PostRegistrationPlanModal } from '@/components/billing/post-registration-plan-modal';
 
 interface IProps {
   children: ReactNode;
@@ -54,6 +55,7 @@ export default function Page({ children }: IProps) {
         <main className="flex-1 overflow-auto p-6 bg-[#fffcf6]">
           {children}
           <CurrentUserSetupForm />
+          <PostRegistrationPlanModal />
         </main>
       </SidebarInset>
       <GlobalDialer />
