@@ -6,33 +6,33 @@ export function CapabilitiesSection() {
   const capabilities = [
     {
       title: "Speed-to-Lead SLA Engine",
-      description: "Countdown timers that alert your sales reps the second an inbound inquiry lands, holding the team to under 5-minute response times.",
+      description: "Live ticking countdown timers (<5m for Hot leads) alert reps in real-time. Verified connection stops the clock, holding teams to guaranteed first response.",
       icon: Timer,
     },
     {
       title: "Inbound MagnetSDK Capture",
-      description: "Drop 1 line of code onto any website to capture qualified visitors, calculate heat score, and route them to reps via round-robin.",
+      description: "1-line JavaScript snippet captures website visitor inquiries, calculates lead temperature, and routes to reps via round-robin in under 100ms.",
       icon: Zap,
     },
     {
-      title: "WhatsApp & 1-Click Dialing",
-      description: "Instant automated WhatsApp welcome touch, plus 1-click cellular phone bridging (Exotel) and browser VoIP (Twilio).",
+      title: "Exotel + Twilio 1-Click Dialing",
+      description: "Bridge cellular phone calls with local Indian Caller IDs (Exotel) or browser WebRTC VoIP (Twilio), with automatic call recording & duration logging.",
       icon: PhoneCall,
     },
     {
-      title: "Visual Kanban & Stage SLAs",
-      description: "Track deal velocity with customizable stages, deal values, and SLA indicators directly on every opportunity card.",
+      title: "WhatsApp Auto-Responder Engine",
+      description: "Automated instant greetings dispatched via WhatsApp with dynamic placeholder tags ({{firstName}}, {{companyName}}, {{requirement}}, {{slaMinutes}}).",
+      icon: MessageSquare,
+    },
+    {
+      title: "Stage Dwell-Time SLAs",
+      description: "Configure max dwell hours per stage (e.g. 24h in Demo, 48h in Proposal). Automatically detects and flags stagnant deals before revenue is lost.",
       icon: LayoutGrid,
     },
     {
-      title: "Zero Per-Seat Tax",
-      description: "Flat predictable pricing for up to 15 reps. No penalizing your business for hiring more sales development representatives.",
+      title: "Affordable & Customizable",
+      description: "Flat, predictable team pricing with zero per-seat penalty fees. Custom properties, bespoke stages, and direct engineering customization.",
       icon: ShieldCheck,
-    },
-    {
-      title: "Unified Interaction Timeline",
-      description: "Call recordings, call notes, WhatsApp conversation threads, tasks, and meetings all synced directly to the deal record.",
-      icon: MessageSquare,
     },
   ];
 
