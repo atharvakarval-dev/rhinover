@@ -20,4 +20,7 @@ export class SubmitDealDto {
   @IsString()
   @IsOptional()
   requirement?: string;
+
+  @IsOptional()
+  metadata?: Record<string, any>;
 }

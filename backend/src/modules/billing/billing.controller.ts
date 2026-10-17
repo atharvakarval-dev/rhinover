@@ -9,6 +9,7 @@ import {
   UseGuards,
   HttpCode,
   HttpStatus,
+  BadRequestException,
 } from '@nestjs/common';
 import type { Request } from 'express';
 import { ClsService } from 'nestjs-cls';
@@ -29,12 +30,12 @@ export class BillingController {
 
   private getOrgId(): number {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
-    return currentUser.organizationId;
+    return currentUser?.organizationId || -1;
   }
 
   private getUserId(): number {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
-    return currentUser.id;
+    return currentUser?.id || -1;
   }
 
   @Public()
@@ -52,8 +53,12 @@ export class BillingController {
   @Post('create-order')
   @UseGuards(JwtAuthGuard)
   async createPaymentOrder(@Body() dto: CreatePaymentOrderDto) {
+    const orgId = this.getOrgId();
+    if (!orgId || orgId <= 0) {
+      throw new BadRequestException('Please complete organization registration first.');
+    }
     return await this.billingService.createPaymentOrder(
-      this.getOrgId(),
+      orgId,
       this.getUserId(),
       dto,
     );
@@ -62,7 +67,11 @@ export class BillingController {
   @Post('select-free')
   @UseGuards(JwtAuthGuard)
   async selectFreePlan() {
-    return await this.billingService.selectFreePlan(this.getOrgId());
+    const orgId = this.getOrgId();
+    if (!orgId || orgId <= 0) {
+      throw new BadRequestException('Please complete organization registration first.');
+    }
+    return await this.billingService.selectFreePlan(orgId);
   }
 
   @Post('simulate-expiry')

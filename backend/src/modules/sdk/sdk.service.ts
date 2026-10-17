@@ -1,4 +1,4 @@
-﻿import { Injectable, NotFoundException } from '@nestjs/common';
+import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { DataSource, Repository } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
@@ -63,14 +63,38 @@ export class SdkService {
     const { id: userId, organizationId } = this.cls.get<CurrentUserContext>(
       Auth.CURRENT_USER,
     );
-    const apiKey = `msk_${userId}_${organizationId}_${randomBytes(16).toString('hex')}`;
+    const apiKey = `rsk_${userId}_${organizationId}_${randomBytes(16).toString('hex')}`;
     const record = this.sdkApiKeyRepository.create({
       apiKey,
       organizationId,
       pipelineId,
+      isActive: true,
     });
     await this.sdkApiKeyRepository.save(record);
     return { apiKey };
+  }
+
+  async getApiKeys() {
+    const { organizationId, id: userId } = this.cls.get<CurrentUserContext>(
+      Auth.CURRENT_USER,
+    );
+    let keys = await this.sdkApiKeyRepository.find({
+      where: { organizationId, isActive: true },
+      order: { createdAt: 'DESC' },
+    });
+
+    if (!keys || keys.length === 0) {
+      const apiKey = `rsk_${userId}_${organizationId}_${randomBytes(16).toString('hex')}`;
+      const record = this.sdkApiKeyRepository.create({
+        apiKey,
+        organizationId,
+        isActive: true,
+      });
+      await this.sdkApiKeyRepository.save(record);
+      keys = [record];
+    }
+
+    return keys;
   }
 
   getConfig() {
@@ -121,8 +145,9 @@ export class SdkService {
         await manager.save(contact);
       }
 
+      const requirementSnippet = (submitDealParams.requirement || 'Web Inquiry').trim().slice(0, 60);
       const deal = manager.create(Deal, {
-        name: `${submitDealParams.firstName} â€” ${(submitDealParams.requirement || '').slice(0, 60)}`,
+        name: `${submitDealParams.firstName} — ${requirementSnippet}`,
         organizationId,
         pipelineId: pipeline.id,
         stageId: firstStage.id,

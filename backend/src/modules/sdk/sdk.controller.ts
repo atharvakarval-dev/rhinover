@@ -27,6 +27,12 @@ export class SdkController {
     return plainToInstance(GenerateApiKeyResponseDto, response);
   }
 
+  @Get('api-keys')
+  @UseGuards(JwtAuthGuard)
+  async getApiKeys() {
+    return await this.sdkService.getApiKeys();
+  }
+
   @Public()
   @Get('config')
   @UseGuards(SdkApiKeyGuard)

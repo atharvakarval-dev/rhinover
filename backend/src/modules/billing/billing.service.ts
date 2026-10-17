@@ -38,6 +38,41 @@ export class BillingService {
   }
 
   async getSubscription(organizationId: number) {
+    const freePlan = BILLING_PLANS.FREE;
+
+    if (!organizationId || organizationId <= 0) {
+      return {
+        subscription: {
+          id: 0,
+          organizationId: 0,
+          plan: 'FREE',
+          billingCycle: 'MONTHLY',
+          status: 'ACTIVE',
+          amountRupees: '0.00',
+          amountPaise: 0,
+          maxUsers: freePlan.limits.maxUsers,
+          maxPipelines: freePlan.limits.maxPipelines,
+          features: freePlan.features,
+          startDate: new Date(),
+          endDate: null,
+          lastPaymentUtr: null,
+          lastOrderId: null,
+          lastPaymentId: null,
+        } as any,
+        planConfig: freePlan,
+        usage: {
+          users: { current: 1, max: freePlan.limits.maxUsers },
+          pipelines: { current: 1, max: freePlan.limits.maxPipelines },
+        },
+        isPro: false,
+        isGrowth: false,
+        isExpired: false,
+        isGracePeriod: false,
+        graceDaysRemaining: 0,
+        isHardLocked: false,
+      };
+    }
+
     let sub = await this.subscriptionRepo.findOne({
       where: { organizationId },
     });

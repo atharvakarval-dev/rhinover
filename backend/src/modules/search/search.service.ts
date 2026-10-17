@@ -439,6 +439,13 @@ export class SearchService {
 
   async listViews(objectType?: string) {
     const user = this.user();
+    if (!user || !user.organizationId || user.organizationId <= 0) {
+      if (objectType) {
+        return this.getStandardViews(objectType);
+      }
+      return [];
+    }
+
     let existing = await this.views
       .createQueryBuilder('view')
       .where('view.organizationId = :organizationId', {
