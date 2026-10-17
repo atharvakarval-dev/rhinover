@@ -63,4 +63,17 @@ export class SlaController {
   manualFirstResponse(@Param('leadId', ParseIntPipe) leadId: number) {
     return this.slaService.manualFirstResponse(leadId);
   }
+
+  @Get('stagnant-deals')
+  stagnantDeals(@Query('limit') limit?: string) {
+    const n = Number(limit);
+    return this.slaService.getStagnantDeals(
+      Number.isFinite(n) && n > 0 ? Math.min(n, 100) : 50,
+    );
+  }
+
+  @Post('check-stage-dwell-breaches')
+  checkStageDwellBreaches() {
+    return this.slaService.checkStageDwellBreaches();
+  }
 }

@@ -59,6 +59,21 @@ export const usePipelineDetail = () => {
     [stages, setStages],
   );
 
+  // Handle stage max dwell hours change
+  const handleStageMaxDwellHoursChange = useCallback(
+    (position: number, newHours: string) => {
+      const parsed = newHours.trim() === "" ? null : parseInt(newHours, 10);
+      setStages(
+        stages.map((stage, index) =>
+          index === position
+            ? { ...stage, maxDwellHours: isNaN(parsed as number) ? null : parsed }
+            : stage,
+        ),
+      );
+    },
+    [stages, setStages],
+  );
+
   // Check if there are any changes
   const hasChanges = useMemo(() => {
     if (pipelineDetail?.stages.length !== stages.length) {
@@ -79,14 +94,15 @@ export const usePipelineDetail = () => {
       return true;
     }
 
-    // Check if names or probabilities changed
+    // Check if names, probabilities, or maxDwellHours changed
     const dataChanged = stages.some((stage) => {
       const originalStage = pipelineDetail.stages?.find(
         (s) => s.id === stage.id,
       );
       return (
         originalStage?.name !== stage.name ||
-        originalStage?.probability !== stage.probability
+        originalStage?.probability !== stage.probability ||
+        (originalStage?.maxDwellHours ?? null) !== (stage.maxDwellHours ?? null)
       );
     });
 
@@ -124,13 +140,17 @@ export const usePipelineDetail = () => {
     }
   }, [pipelineDetail, setStages]);
 
-  // Save all stage changes (names, probability, and order)
+  // Save all stage changes (names, probability, maxDwellHours, and order)
   const handleSaveStages = useCallback(() => {
     const updatedStages = stages.map((stage, index) => ({
       id: stage.id,
       name: stage.name,
       probability: stage.probability,
       sequenceNo: index + 1,
+      maxDwellHours:
+        stage.maxDwellHours !== null && stage.maxDwellHours !== undefined && stage.maxDwellHours !== ("" as any)
+          ? Number(stage.maxDwellHours)
+          : null,
     }));
 
     const payload = {
@@ -163,6 +183,7 @@ export const usePipelineDetail = () => {
     setPipelineEdit,
     handleStageNameChange,
     handleStageProbabilityChange,
+    handleStageMaxDwellHoursChange,
     handleAddStage,
     handleRemoveStage,
     handleSaveStages,

@@ -1,7 +1,11 @@
 import {
   Body,
   Controller,
+  Delete,
   Get,
+  Param,
+  ParseIntPipe,
+  Patch,
   Post,
   Put,
   Query,
@@ -12,6 +16,11 @@ import { WhatsAppService } from './whatsapp.service';
 import { UpdateWhatsAppSettingsDto } from './dto/whatsapp-settings.dto';
 import { SendWhatsAppMessageDto } from './dto/send-whatsapp-message.dto';
 import { ListWhatsAppMessagesDto } from './dto/list-whatsapp-messages.dto';
+import {
+  CreateWhatsAppTemplateDto,
+  UpdateWhatsAppTemplateDto,
+  PreviewWhatsAppTemplateDto,
+} from './dto/whatsapp-template.dto';
 
 @Controller('whatsapp')
 export class WhatsAppController {
@@ -41,6 +50,41 @@ export class WhatsAppController {
   @UseGuards(JwtAuthGuard)
   listMessages(@Query() query: ListWhatsAppMessagesDto) {
     return this.whatsAppService.listMessages(query);
+  }
+
+  // ==================== TEMPLATES ====================
+
+  @Get('templates')
+  @UseGuards(JwtAuthGuard)
+  listTemplates() {
+    return this.whatsAppService.listTemplates();
+  }
+
+  @Post('templates')
+  @UseGuards(JwtAuthGuard)
+  createTemplate(@Body() dto: CreateWhatsAppTemplateDto) {
+    return this.whatsAppService.createTemplate(dto);
+  }
+
+  @Patch('templates/:id')
+  @UseGuards(JwtAuthGuard)
+  updateTemplate(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateWhatsAppTemplateDto,
+  ) {
+    return this.whatsAppService.updateTemplate(id, dto);
+  }
+
+  @Delete('templates/:id')
+  @UseGuards(JwtAuthGuard)
+  removeTemplate(@Param('id', ParseIntPipe) id: number) {
+    return this.whatsAppService.removeTemplate(id);
+  }
+
+  @Post('templates/preview')
+  @UseGuards(JwtAuthGuard)
+  previewTemplate(@Body() dto: PreviewWhatsAppTemplateDto) {
+    return this.whatsAppService.previewTemplate(dto);
   }
 
   // ==================== PUBLIC META WEBHOOKS ====================

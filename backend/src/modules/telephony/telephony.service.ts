@@ -17,6 +17,7 @@ import { OrganizationRole } from '../organizations/enums/organization-role.enum'
 import { CallLog } from '../call-logs/entities/call-log.entity';
 import { CallStatus, CallType, TelephonyMedium } from '../call-logs/enums/call-log.enum';
 import { Lead } from '../leads/entities/lead.entity';
+import { Deal } from '../deals/entities/deal.entity';
 import { Contact } from '../contacts/entities/contact.entity';
 import { User } from '../users/entities/user.entity';
 import { SlaService } from '../sla/sla.service';
@@ -45,6 +46,8 @@ export class TelephonyService {
     private readonly callLogRepository: Repository<CallLog>,
     @InjectRepository(Lead)
     private readonly leadRepository: Repository<Lead>,
+    @InjectRepository(Deal)
+    private readonly dealRepository: Repository<Deal>,
     @InjectRepository(Contact)
     private readonly contactRepository: Repository<Contact>,
     @InjectRepository(User)
@@ -306,11 +309,6 @@ export class TelephonyService {
         startTime: new Date(),
       });
       await this.callLogRepository.save(callLog);
-
-      // Trigger SLA First Response if lead is attached
-      if (lead && organizationId) {
-        await this.slaService.markFirstResponse(lead.id, organizationId);
-      }
     } catch (err) {
       this.logger.error(`Failed to create outbound call log: ${err.message}`);
     }
@@ -459,6 +457,27 @@ export class TelephonyService {
     callLog.endTime = new Date();
 
     await this.callLogRepository.save(callLog);
+
+    // Record First Response on SLA ONLY when call actually connects
+    if (
+      mappedStatus === CallStatus.IN_PROGRESS ||
+      mappedStatus === CallStatus.COMPLETED
+    ) {
+      if (callLog.leadId) {
+        await this.slaService.markFirstResponse(
+          callLog.leadId,
+          callLog.organizationId,
+          callLog.startTime || new Date(),
+        );
+      }
+      if (callLog.dealId) {
+        await this.slaService.markFirstResponseForDeal(
+          callLog.dealId,
+          callLog.organizationId,
+          callLog.startTime || new Date(),
+        );
+      }
+    }
   }
 
   async handleRecordingCallback(body: Record<string, any>) {
@@ -659,6 +678,28 @@ export class TelephonyService {
       );
     }
 
+    // Validate that linked deal and lead belong to caller's organization
+    if (dto.dealId) {
+      const deal = await this.dealRepository.findOne({
+        where: { id: dto.dealId, organizationId: user.organizationId },
+      });
+      if (!deal) {
+        throw new BadRequestException(
+          `Deal #${dto.dealId} not found in your organization.`,
+        );
+      }
+    }
+    if (dto.leadId) {
+      const lead = await this.leadRepository.findOne({
+        where: { id: dto.leadId, organizationId: user.organizationId },
+      });
+      if (!lead) {
+        throw new BadRequestException(
+          `Lead #${dto.leadId} not found in your organization.`,
+        );
+      }
+    }
+
     const cleanTo = dto.toNumber.replace(/\D/g, '');
     const cleanFrom = repPhone.replace(/\D/g, '');
 
@@ -726,22 +767,6 @@ export class TelephonyService {
     });
     await this.callLogRepository.save(callLog);
 
-    // Record First Response on SLA
-    if (dto.leadId) {
-      await this.slaService.markFirstResponse(
-        dto.leadId,
-        user.organizationId,
-        callLog.startTime,
-      );
-    }
-    if (dto.dealId) {
-      await this.slaService.markFirstResponseForDeal(
-        dto.dealId,
-        user.organizationId,
-        callLog.startTime,
-      );
-    }
-
     return {
       message:
         'Exotel is dialing your phone. Please answer to connect to the lead.',
@@ -784,5 +809,26 @@ export class TelephonyService {
     callLog.endTime = new Date();
 
     await this.callLogRepository.save(callLog);
+
+    // Record First Response on SLA ONLY when call actually connects (in-progress or completed)
+    if (
+      mappedStatus === CallStatus.IN_PROGRESS ||
+      mappedStatus === CallStatus.COMPLETED
+    ) {
+      if (callLog.leadId) {
+        await this.slaService.markFirstResponse(
+          callLog.leadId,
+          callLog.organizationId,
+          callLog.startTime || new Date(),
+        );
+      }
+      if (callLog.dealId) {
+        await this.slaService.markFirstResponseForDeal(
+          callLog.dealId,
+          callLog.organizationId,
+          callLog.startTime || new Date(),
+        );
+      }
+    }
   }
 }

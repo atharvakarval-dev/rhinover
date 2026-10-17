@@ -14,6 +14,7 @@ import { SubmitDealDto } from './dto/sdk-deal.dto';
 import { Auth } from '../../common/enums/auth.enum';
 import { CurrentUserContext } from 'src/common/interfaces/current-user-context.interface';
 import { Lead } from '../leads/entities/lead.entity';
+import { User } from '../users/entities/user.entity';
 import { LeadStatus, LeadTemperature } from '../leads/enums/lead-status.enum';
 import { TerritoryService } from '../territories/territory.service';
 import { SlaService } from '../sla/sla.service';
@@ -161,6 +162,14 @@ export class SdkService {
         // Round-robin selection based on timestamp
         const index = Math.floor(Math.random() * orgUsers.length);
         assignedOwnerId = orgUsers[index].userId;
+      } else {
+        // Fallback: pick any user in the system to satisfy not-null constraint on contact owner_id
+        const fallbackUser = await this.dataSource.getRepository(User).findOne({
+          order: { id: 'ASC' },
+        });
+        if (fallbackUser) {
+          assignedOwnerId = fallbackUser.id;
+        }
       }
     }
 
@@ -210,6 +219,17 @@ export class SdkService {
       await this.slaService.applyPolicyToLead(lead, manager);
       dueAtTime = lead.slaDueAt;
 
+      // Compute stage dwell SLA if initial stage has limit
+      const stageEnteredAt = new Date();
+      let stageDwellDueAt: Date | null = null;
+      let stageDwellStatus = SlaStatus.NOT_APPLICABLE;
+      if (firstStage.maxDwellHours && firstStage.maxDwellHours > 0) {
+        stageDwellDueAt = new Date(
+          stageEnteredAt.getTime() + firstStage.maxDwellHours * 3600 * 1000,
+        );
+        stageDwellStatus = SlaStatus.PENDING;
+      }
+
       // Create Deal with synchronized SLA tracking
       const deal = manager.create(Deal, {
         name: `${submitDealParams.firstName} — ${requirementSnippet}`,
@@ -222,6 +242,9 @@ export class SdkService {
         slaPolicyId: lead.slaPolicyId,
         slaDueAt: lead.slaDueAt,
         slaStatus: lead.slaStatus || SlaStatus.PENDING,
+        stageEnteredAt,
+        stageDwellDueAt,
+        stageDwellStatus,
       });
       await manager.save(deal);
       createdDealId = deal.id;
@@ -241,11 +264,11 @@ export class SdkService {
     });
 
     // 3. Post-transaction async triggers (Rep Notification + Instant WhatsApp Warm Touch)
-    if (assignedOwnerId && createdDealId) {
-      const dueLabel = dueAtTime
-        ? new Date(dueAtTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-        : 'immediately';
+    const dueLabel = dueAtTime
+      ? new Date(dueAtTime).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      : 'shortly';
 
+    if (assignedOwnerId && createdDealId) {
       try {
         await this.notificationService.create({
           organizationId,
@@ -260,16 +283,30 @@ export class SdkService {
       }
     }
 
-    // 4. Automated WhatsApp Welcome Greeting (if prospect provided phone number)
+    // 4. Automated WhatsApp Welcome Greeting (using customizable inbound template)
     if (submitDealParams.phone) {
       try {
-        await this.whatsAppService.sendSystemMessage({
+        const autoReply = await this.whatsAppService.getInboundAutoReply(
           organizationId,
-          toNumber: submitDealParams.phone,
-          body: `Hi ${submitDealParams.firstName}, thank you for reaching out to us! We have received your inquiry and a specialist is reviewing your details to connect with you shortly.`,
-          leadId: createdLeadId ?? undefined,
-          dealId: createdDealId ?? undefined,
-        });
+          {
+            firstName,
+            lastName,
+            fullName: submitDealParams.firstName,
+            requirement: requirementSnippet,
+            dealName: `${submitDealParams.firstName} — ${requirementSnippet}`,
+            slaMinutes: dueLabel,
+          },
+        );
+
+        if (autoReply?.enabled) {
+          await this.whatsAppService.sendSystemMessage({
+            organizationId,
+            toNumber: submitDealParams.phone,
+            body: autoReply.body,
+            leadId: createdLeadId ?? undefined,
+            dealId: createdDealId ?? undefined,
+          });
+        }
       } catch (err: any) {
         this.logger.warn(`Automated WhatsApp greeting failed: ${err?.message || err}`);
       }

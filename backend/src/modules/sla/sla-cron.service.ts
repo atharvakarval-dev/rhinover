@@ -29,6 +29,7 @@ export class SlaCronService implements OnModuleInit, OnModuleDestroy {
     this.running = true;
     try {
       await this.slaService.checkBreaches();
+      await this.slaService.checkStageDwellBreaches();
     } catch (error) {
       this.logger.error(`SLA breach check failed: ${error.message}`);
     } finally {

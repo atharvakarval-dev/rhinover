@@ -13,6 +13,9 @@ import {
   Save,
   Phone,
   Lock,
+  Zap,
+  Sparkles,
+  Bot,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -35,6 +38,10 @@ export default function WhatsAppSettingsPage() {
   const [webhookVerifyToken, setWebhookVerifyToken] = useState("");
   const [businessPhoneNumber, setBusinessPhoneNumber] = useState("");
   const [enabled, setEnabled] = useState(false);
+  const [autoReplyEnabled, setAutoReplyEnabled] = useState(true);
+  const [autoReplyTemplate, setAutoReplyTemplate] = useState(
+    "Hi {{firstName}}, thank you for reaching out to {{companyName}}! We have received your inquiry regarding \"{{requirement}}\" and our team will connect with you shortly."
+  );
 
   const [hostOrigin, setHostOrigin] = useState("");
 
@@ -52,11 +59,15 @@ export default function WhatsAppSettingsPage() {
       setWebhookVerifyToken(settings.webhookVerifyToken || "rhinover_whatsapp_secret");
       setBusinessPhoneNumber(settings.businessPhoneNumber || "");
       setEnabled(settings.enabled || false);
+      setAutoReplyEnabled(settings.autoReplyEnabled ?? true);
+      if (settings.autoReplyTemplate) {
+        setAutoReplyTemplate(settings.autoReplyTemplate);
+      }
     }
   }, [settings]);
 
   const { mutate: updateSettings, isPending: isSaving } = useWhatsAppUpdateSettingsApi(() => {
-    toast.success("WhatsApp credentials updated successfully");
+    toast.success("WhatsApp settings updated successfully");
   });
 
   const handleSave = () => {
@@ -67,6 +78,8 @@ export default function WhatsAppSettingsPage() {
       webhookVerifyToken: webhookVerifyToken.trim() || undefined,
       businessPhoneNumber: businessPhoneNumber.trim() || undefined,
       enabled,
+      autoReplyEnabled,
+      autoReplyTemplate: autoReplyTemplate.trim() || undefined,
     });
   };
 
@@ -205,7 +218,123 @@ export default function WhatsAppSettingsPage() {
             className="bg-emerald-600 hover:bg-emerald-700 text-pure-white text-xs gap-1.5 cursor-pointer"
           >
             {isSaving ? <Spinner className="size-3.5" /> : <Save className="size-3.5" />}
-            Save Credentials
+            Save Configuration
+          </Button>
+        </div>
+      </div>
+
+      {/* Inbound Speed-to-Lead Auto-Responder Card */}
+      <div className="bg-pure-white rounded-lg border border-charcoal-200 p-6 shadow-xs space-y-5">
+        <div className="flex items-center justify-between pb-3 border-b border-charcoal-150">
+          <div className="flex items-center gap-2.5">
+            <div className="size-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <Bot className="size-4.5" />
+            </div>
+            <div>
+              <h3 className="text-sm font-semibold text-charcoal-900 flex items-center gap-1.5">
+                Speed-to-Lead WhatsApp Auto-Responder
+                <span className="text-[10px] uppercase font-bold tracking-wider px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                  Differentiator
+                </span>
+              </h3>
+              <p className="text-xs text-charcoal-500">
+                Instantly reply to inbound web inquiries captured via MagnetSDK before your competitor rep even dials.
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-medium text-charcoal-600">
+              {autoReplyEnabled ? "Enabled" : "Disabled"}
+            </span>
+            <Switch
+              checked={autoReplyEnabled}
+              onCheckedChange={setAutoReplyEnabled}
+            />
+          </div>
+        </div>
+
+        {autoReplyEnabled && (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-1">
+            <div className="lg:col-span-7 space-y-3">
+              <div>
+                <label className="text-xs font-medium text-charcoal-700 block mb-1">
+                  Message Template
+                </label>
+                <textarea
+                  rows={4}
+                  value={autoReplyTemplate}
+                  onChange={(e) => setAutoReplyTemplate(e.target.value)}
+                  placeholder="Type your WhatsApp greeting template..."
+                  className="w-full text-xs font-sans rounded-md border border-charcoal-300 p-2.5 focus:outline-none focus:ring-1 focus:ring-emerald-500 resize-none"
+                />
+                <div className="flex items-center justify-between mt-1 text-[11px] text-charcoal-400">
+                  <span>Supports markdown: *bold*, _italics_</span>
+                  <span>{autoReplyTemplate.length} characters</span>
+                </div>
+              </div>
+
+              <div>
+                <label className="text-[11px] font-semibold text-charcoal-600 uppercase tracking-wider block mb-1.5">
+                  Insert Personalization Variables
+                </label>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { tag: "{{firstName}}", label: "First Name" },
+                    { tag: "{{companyName}}", label: "Company" },
+                    { tag: "{{requirement}}", label: "Inquiry Note" },
+                    { tag: "{{slaMinutes}}", label: "SLA Target" },
+                    { tag: "{{dealName}}", label: "Deal Name" },
+                  ].map((item) => (
+                    <button
+                      key={item.tag}
+                      type="button"
+                      onClick={() => setAutoReplyTemplate((prev) => `${prev} ${item.tag}`)}
+                      className="px-2 py-1 text-[11px] rounded bg-charcoal-100 hover:bg-emerald-50 hover:text-emerald-700 text-charcoal-700 border border-charcoal-200 transition-colors cursor-pointer flex items-center gap-1 font-mono"
+                    >
+                      <Sparkles className="size-2.5 text-emerald-600" />
+                      {item.tag}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Live WhatsApp Mockup Card */}
+            <div className="lg:col-span-5 flex flex-col justify-center">
+              <label className="text-[11px] font-semibold text-charcoal-600 uppercase tracking-wider block mb-1.5">
+                Live Visitor Preview
+              </label>
+              <div className="rounded-xl border border-[#d1d7db] bg-[#efeae2] p-4 shadow-inner relative overflow-hidden">
+                <div className="text-[10px] text-center text-[#54656f] mb-3">
+                  Today
+                </div>
+                <div className="max-w-[90%] ml-auto bg-[#d9fdd3] text-[#111b21] rounded-lg rounded-tr-none px-3 py-2 text-xs shadow-xs space-y-1">
+                  <p className="whitespace-pre-wrap leading-relaxed text-[11px]">
+                    {autoReplyTemplate
+                      .replace(/\{\{\s*firstName\s*\}\}/gi, "Ananya")
+                      .replace(/\{\{\s*companyName\s*\}\}/gi, "Rhinover Enterprise")
+                      .replace(/\{\{\s*requirement\s*\}\}/gi, "API Integration")
+                      .replace(/\{\{\s*slaMinutes\s*\}\}/gi, "15 minutes")
+                      .replace(/\{\{\s*dealName\s*\}\}/gi, "Ananya — API Integration")}
+                  </p>
+                  <div className="flex items-center justify-end gap-1 text-[9px] text-[#667781]">
+                    <span>10:42 AM</span>
+                    <span className="text-[#53bdeb]">✓✓</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <div className="pt-3 border-t border-charcoal-150 flex justify-end">
+          <Button
+            onClick={handleSave}
+            disabled={isSaving}
+            className="bg-emerald-600 hover:bg-emerald-700 text-pure-white text-xs gap-1.5 cursor-pointer"
+          >
+            {isSaving ? <Spinner className="size-3.5" /> : <Save className="size-3.5" />}
+            Save Auto-Responder
           </Button>
         </div>
       </div>

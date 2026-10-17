@@ -72,6 +72,10 @@ export interface DealType {
   slaStatus?: "PENDING" | "MET" | "BREACHED" | "NOT_APPLICABLE" | null;
   slaDueAt?: string | null;
   firstResponseAt?: string | null;
+  stageEnteredAt?: string | null;
+  stageDwellDueAt?: string | null;
+  stageDwellStatus?: "PENDING" | "BREACHED" | "NOT_APPLICABLE" | null;
+  stageDwellBreachedAt?: string | null;
   source?: string | null;
   createdAt: Date;
   updatedAt: Date;

@@ -11,6 +11,7 @@ import { User } from '../users/entities/user.entity';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 import { SlaModule } from '../sla/sla.module';
 import { NotificationModule } from '../notifications/notification.module';
+import { Deal } from '../deals/entities/deal.entity';
 import { TelephonyService } from './telephony.service';
 import { TelephonyController } from './telephony.controller';
 
@@ -22,6 +23,7 @@ import { TelephonyController } from './telephony.controller';
       UserTelephony,
       CallLog,
       Lead,
+      Deal,
       Contact,
       User,
       OrganizationUser,

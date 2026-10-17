@@ -24,4 +24,12 @@ export class UpdateWhatsAppSettingsDto {
   @IsBoolean()
   @IsOptional()
   enabled?: boolean;
+
+  @IsBoolean()
+  @IsOptional()
+  autoReplyEnabled?: boolean;
+
+  @IsString()
+  @IsOptional()
+  autoReplyTemplate?: string;
 }

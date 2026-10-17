@@ -512,4 +512,93 @@ export class SlaService {
       take: limit,
     });
   }
+
+  // ==================== STAGE DWELL-TIME SLA ====================
+
+  async checkStageDwellBreaches(): Promise<number> {
+    const now = new Date();
+    const overdueDeals = await this.dealRepository.find({
+      where: {
+        stageDwellStatus: SlaStatus.PENDING,
+        stageDwellDueAt: LessThan(now),
+      },
+      relations: ['stage', 'pipeline', 'owner'],
+      take: 500,
+    });
+
+    for (const deal of overdueDeals) {
+      try {
+        await this.dealRepository.update(
+          { id: deal.id },
+          {
+            stageDwellStatus: SlaStatus.BREACHED,
+            stageDwellBreachedAt: now,
+          },
+        );
+
+        const policy = deal.slaPolicyId
+          ? await this.policyRepository.findOne({ where: { id: deal.slaPolicyId } })
+          : null;
+
+        const recipients = new Set<number>();
+        if (deal.ownerId) {
+          recipients.add(deal.ownerId);
+        } else {
+          const orgAdmin = await this.membershipRepository.findOne({
+            where: {
+              organizationId: deal.organizationId,
+              role: OrganizationRole.ADMIN,
+            },
+          });
+          if (orgAdmin) recipients.add(orgAdmin.userId);
+        }
+        if (policy?.escalationUserId) recipients.add(policy.escalationUserId);
+
+        const stageName = deal.stage?.name || 'Current Stage';
+        const dwellLimit = deal.stage?.maxDwellHours ? `${deal.stage.maxDwellHours}h` : '';
+
+        for (const userId of recipients) {
+          const isEscalation =
+            userId === policy?.escalationUserId && userId !== deal.ownerId;
+          await this.notificationService.create({
+            organizationId: deal.organizationId,
+            userId,
+            type: 'stage_dwell_breach',
+            title: isEscalation
+              ? '⚠️ Escalation: Deal Stagnation Alert'
+              : '⚠️ Stage SLA Breached: Deal Stagnating',
+            message: `Deal "${deal.name}" exceeded the ${dwellLimit} dwell limit in stage "${stageName}".`,
+            meta: {
+              dealId: deal.id,
+              stageId: deal.stageId,
+              dwellHours: deal.stage?.maxDwellHours,
+              escalation: isEscalation,
+            },
+          });
+        }
+      } catch (error: any) {
+        this.logger.error(
+          `Failed to process stage dwell breach for deal ${deal.id}: ${error?.message || error}`,
+        );
+      }
+    }
+
+    if (overdueDeals.length) {
+      this.logger.log(`Flagged ${overdueDeals.length} stage dwell breaches on deals`);
+    }
+    return overdueDeals.length;
+  }
+
+  async getStagnantDeals(limit = 50) {
+    const user = this.currentUser();
+    return this.dealRepository.find({
+      where: {
+        organizationId: user.organizationId,
+        stageDwellStatus: In([SlaStatus.BREACHED, SlaStatus.PENDING]),
+      },
+      relations: ['stage', 'pipeline', 'owner'],
+      order: { stageDwellDueAt: 'ASC' },
+      take: limit,
+    });
+  }
 }

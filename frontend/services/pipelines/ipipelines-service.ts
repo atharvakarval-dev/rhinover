@@ -19,6 +19,7 @@ export interface StageType {
   name: string;
   sequenceNo: number;
   probability: number;
+  maxDwellHours?: number | null;
 }
 
 export interface PipelineDetailType {
@@ -49,6 +50,7 @@ export interface StageRequestType {
   id?: number;
   name: string;
   sequenceNo: number;
+  maxDwellHours?: number | null;
 }
 
 export interface CreatePipelineRequestType {

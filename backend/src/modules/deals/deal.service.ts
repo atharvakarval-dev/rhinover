@@ -29,6 +29,7 @@ import { RecordAssociation } from '../associations/entities/record-association.e
 import { AssociationObjectType } from '../associations/association-object-type.enum';
 import { CustomPropertyService } from '../custom-properties/custom-property.service';
 import { CustomPropertyObjectType } from '../custom-properties/custom-property.enums';
+import { SlaStatus } from '../sla/enums/sla-status.enum';
 
 interface DealChangeSet {
   old: Partial<Deal>;
@@ -67,15 +68,26 @@ export class DealService {
     } = createDealParams;
     await this.validateReferences(createDealParams, currentUser.organizationId);
 
-    // Resolve probability from stage if not explicitly set
+    // Resolve probability & stage dwell SLA from stage
+    const stage = dealData.stageId
+      ? await this.stageRepository.findOne({ where: { id: dealData.stageId } })
+      : null;
+
     let probability = dealData.probability;
-    if (probability === undefined && dealData.stageId) {
-      const stage = await this.stageRepository.findOne({
-        where: { id: dealData.stageId },
-      });
-      if (stage) probability = stage.probability;
+    if (probability === undefined && stage) {
+      probability = stage.probability;
     }
     probability = probability ?? 100;
+
+    const stageEnteredAt = new Date();
+    let stageDwellDueAt: Date | null = null;
+    let stageDwellStatus = SlaStatus.NOT_APPLICABLE;
+    if (stage?.maxDwellHours && stage.maxDwellHours > 0) {
+      stageDwellDueAt = new Date(
+        stageEnteredAt.getTime() + stage.maxDwellHours * 3600 * 1000,
+      );
+      stageDwellStatus = SlaStatus.PENDING;
+    }
 
     // Calculate items and total amount
     let computedAmount = dealData.amount ?? 0;
@@ -116,6 +128,9 @@ export class DealService {
         amount: computedAmount,
         probability,
         expectedDealValue,
+        stageEnteredAt,
+        stageDwellDueAt,
+        stageDwellStatus,
         organizationId: currentUser.organizationId,
         dealCompanies: companyIds?.map((companyId) => ({ companyId })),
         dealContacts: contactIds?.map((contactId) => ({ contactId })),
@@ -368,17 +383,29 @@ export class DealService {
         deal.amount = Math.round(computedAmount * 100) / 100;
       }
 
-      // Update probability if stage changed
+      // Update probability and Stage Dwell SLA if stage changed
       if (
         dealParams.stageId &&
-        dealParams.stageId !== deal.stageId &&
-        dealParams.probability === undefined
+        dealParams.stageId !== deal.stageId
       ) {
         const newStage = await this.stageRepository.findOne({
           where: { id: dealParams.stageId },
         });
         if (newStage) {
-          deal.probability = newStage.probability;
+          if (dealParams.probability === undefined) {
+            deal.probability = newStage.probability;
+          }
+          deal.stageEnteredAt = new Date();
+          deal.stageDwellBreachedAt = null;
+          if (newStage.maxDwellHours && newStage.maxDwellHours > 0) {
+            deal.stageDwellDueAt = new Date(
+              deal.stageEnteredAt.getTime() + newStage.maxDwellHours * 3600 * 1000,
+            );
+            deal.stageDwellStatus = SlaStatus.PENDING;
+          } else {
+            deal.stageDwellDueAt = null;
+            deal.stageDwellStatus = SlaStatus.NOT_APPLICABLE;
+          }
         }
       }
       if (dealParams.probability !== undefined) {

@@ -32,6 +32,17 @@ export class WhatsAppSettings extends BaseEntity {
   @Column({ default: false })
   enabled: boolean;
 
+  @Column({ name: 'auto_reply_enabled', default: true })
+  autoReplyEnabled: boolean;
+
+  @Column({
+    name: 'auto_reply_template',
+    type: 'text',
+    default:
+      'Hi {{firstName}}, thank you for reaching out to {{companyName}}! We have received your inquiry regarding "{{requirement}}" and our team will connect with you shortly.',
+  })
+  autoReplyTemplate: string;
+
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'organization_id' })
   organization: Organization;
