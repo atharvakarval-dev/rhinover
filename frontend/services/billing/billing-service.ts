@@ -56,6 +56,10 @@ export interface CurrentSubscriptionResponse {
   };
   isPro: boolean;
   isGrowth: boolean;
+  isExpired: boolean;
+  isGracePeriod: boolean;
+  graceDaysRemaining: number;
+  isHardLocked: boolean;
 }
 
 export interface CreatePaymentOrderRequest {
@@ -145,4 +149,21 @@ export const verifyManualUtrService = async (
 
 export const getRecentOrdersService = async (): Promise<PaymentOrderRecord[]> => {
   return await handleRequest<PaymentOrderRecord[]>('get', apiEndpoints.billingOrders);
+};
+
+export const selectFreePlanService = async (): Promise<{ success: boolean; subscription: SubscriptionData }> => {
+  return await handleRequest<{ success: boolean; subscription: SubscriptionData }>(
+    'post',
+    `${apiEndpoints.billingCurrent.replace('/current', '')}/select-free`,
+  );
+};
+
+export const simulateExpiryService = async (
+  mode: 'GRACE_DAY_1' | 'GRACE_DAY_2' | 'GRACE_DAY_3' | 'HARD_LOCK' | 'RESET_ACTIVE',
+): Promise<CurrentSubscriptionResponse> => {
+  return await handleRequest<CurrentSubscriptionResponse>(
+    'post',
+    `${apiEndpoints.billingCurrent.replace('/current', '')}/simulate-expiry`,
+    { mode },
+  );
 };

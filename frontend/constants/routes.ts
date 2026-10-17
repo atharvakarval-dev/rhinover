@@ -174,4 +174,11 @@ export const ROUTES = {
             public: true,
         },
     },
+    SELECT_PLAN: {
+        url: '/select-plan',
+        breadcrumbLabel: 'Select Plan',
+        access: {
+            public: false,
+        },
+    },
 }

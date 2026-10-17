@@ -23,6 +23,8 @@ export const useCurrentUserSetupForm = () => {
       if (response?.token) {
         setAuthToken(response.token);
       }
+      // Force navigation to select-plan so newly registered user chooses their subscription plan
+      window.location.href = '/select-plan';
     });
 
   const form = useForm<z.infer<typeof organisationFormSchema>>({

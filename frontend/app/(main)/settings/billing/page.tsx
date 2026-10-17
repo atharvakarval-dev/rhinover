@@ -197,6 +197,107 @@ export default function BillingSettingsPage() {
         </div>
       )}
 
+      {/* Option B: 3-Day Grace Period & Hard Lockout Status & Testing Deck */}
+      <div className="p-5 bg-gradient-to-r from-[#faf7ef] to-[#f4eee1] rounded-sm border border-amber-300/80 shadow-2xs space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <AlertTriangle className="size-4 text-amber-600" />
+            <h3 className="text-sm font-bold text-spruce-900">
+              Option B (3-Day Grace Period & Day 4 Hard Lockwall)
+            </h3>
+          </div>
+          <div className="flex items-center gap-2">
+            {subData?.isGracePeriod && (
+              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500 text-white animate-pulse">
+                Grace Period Active: {subData.graceDaysRemaining} day(s) left
+              </span>
+            )}
+            {subData?.isHardLocked && (
+              <span className="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-rose-600 text-white">
+                Hard Lockwall Active (Day 4+)
+              </span>
+            )}
+            {!subData?.isGracePeriod && !subData?.isHardLocked && (
+              <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+                Workspace Active & Unrestricted
+              </span>
+            )}
+          </div>
+        </div>
+
+        <p className="text-xs text-spruce-600">
+          Option B Rules: When a paid subscription expires, a persistent amber warning banner appears for 3 days (&quot;Expires in X days — Renew now&quot;). On Day 4+, access to deals, contacts, and pipelines is hard locked until renewed via YOUPI UPI.
+        </p>
+
+        <div className="pt-2 border-t border-amber-200/70 flex flex-wrap items-center gap-2">
+          <span className="text-[11px] font-semibold text-spruce-700">Simulate State:</span>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              const res = await (await import('@/services/billing/billing-service')).simulateExpiryService('GRACE_DAY_1');
+              setSubData(res);
+              toast.info('Simulated Grace Period: Day 1 (3 days remaining). Banner active!');
+            }}
+            className="text-[11px] h-7 px-2.5 bg-white border-amber-300 hover:bg-amber-50 text-amber-900"
+          >
+            Grace Day 1 (3 days left)
+          </Button>
+
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              const res = await (await import('@/services/billing/billing-service')).simulateExpiryService('GRACE_DAY_2');
+              setSubData(res);
+              toast.info('Simulated Grace Period: Day 2 (2 days remaining). Banner active!');
+            }}
+            className="text-[11px] h-7 px-2.5 bg-white border-amber-300 hover:bg-amber-50 text-amber-900"
+          >
+            Grace Day 2 (2 days left)
+          </Button>
+
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              const res = await (await import('@/services/billing/billing-service')).simulateExpiryService('GRACE_DAY_3');
+              setSubData(res);
+              toast.info('Simulated Grace Period: Day 3 (1 day left). Banner active!');
+            }}
+            className="text-[11px] h-7 px-2.5 bg-white border-amber-300 hover:bg-amber-50 text-amber-900"
+          >
+            Grace Day 3 (1 day left)
+          </Button>
+
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              const res = await (await import('@/services/billing/billing-service')).simulateExpiryService('HARD_LOCK');
+              setSubData(res);
+              toast.warning('Simulated Day 4+ Hard Lockout! Lockwall engaged.');
+            }}
+            className="text-[11px] h-7 px-2.5 bg-rose-50 border-rose-300 hover:bg-rose-100 text-rose-900 font-bold"
+          >
+            Hard Lockwall (Day 4+)
+          </Button>
+
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={async () => {
+              const res = await (await import('@/services/billing/billing-service')).simulateExpiryService('RESET_ACTIVE');
+              setSubData(res);
+              toast.success('Reset to Active plan (30 days valid). Workspace unlocked!');
+            }}
+            className="text-[11px] h-7 px-2.5 bg-emerald-50 border-emerald-300 hover:bg-emerald-100 text-emerald-900 font-bold"
+          >
+            Reset Active (30 Days)
+          </Button>
+        </div>
+      </div>
+
       {/* Pricing Matrix */}
       <div>
         <div className="mb-4">

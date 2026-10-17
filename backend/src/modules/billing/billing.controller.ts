@@ -59,6 +59,18 @@ export class BillingController {
     );
   }
 
+  @Post('select-free')
+  @UseGuards(JwtAuthGuard)
+  async selectFreePlan() {
+    return await this.billingService.selectFreePlan(this.getOrgId());
+  }
+
+  @Post('simulate-expiry')
+  @UseGuards(JwtAuthGuard)
+  async simulateExpiry(@Body() body: { mode: 'GRACE_DAY_1' | 'GRACE_DAY_2' | 'GRACE_DAY_3' | 'HARD_LOCK' | 'RESET_ACTIVE' }) {
+    return await this.billingService.simulateExpiry(this.getOrgId(), body.mode);
+  }
+
   @Get('order/:orderId')
   @UseGuards(JwtAuthGuard)
   async checkOrderStatus(@Param('orderId') orderId: string) {

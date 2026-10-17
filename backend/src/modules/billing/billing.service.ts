@@ -60,10 +60,29 @@ export class BillingService {
       sub = await this.subscriptionRepo.save(sub);
     }
 
-    // Check expiration if endDate is set
-    if (sub.endDate && new Date() > new Date(sub.endDate) && sub.status === 'ACTIVE') {
-      sub.status = 'EXPIRED';
-      await this.subscriptionRepo.save(sub);
+    // Option B: 3-day grace period logic
+    let isGracePeriod = false;
+    let graceDaysRemaining = 0;
+    let isHardLocked = false;
+
+    if (sub.endDate) {
+      const now = new Date();
+      const endDate = new Date(sub.endDate);
+      if (now > endDate) {
+        sub.status = 'EXPIRED';
+        const diffMs = now.getTime() - endDate.getTime();
+        const daysPast = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+
+        if (daysPast <= 3) {
+          isGracePeriod = true;
+          graceDaysRemaining = Math.max(1, 4 - daysPast);
+        } else {
+          isHardLocked = true;
+        }
+        await this.subscriptionRepo.save(sub);
+      }
+    } else if (sub.status === 'EXPIRED') {
+      isHardLocked = true;
     }
 
     // Compute live usage metrics
@@ -83,6 +102,10 @@ export class BillingService {
       },
       isPro: sub.plan === 'PRO' && sub.status === 'ACTIVE',
       isGrowth: sub.plan === 'GROWTH' && sub.status === 'ACTIVE',
+      isExpired: sub.status === 'EXPIRED',
+      isGracePeriod,
+      graceDaysRemaining,
+      isHardLocked,
     };
   }
 
@@ -303,5 +326,89 @@ export class BillingService {
     sub.lastPaymentId = order.youpiPaymentId;
 
     return await this.subscriptionRepo.save(sub);
+  }
+
+  async selectFreePlan(organizationId: number) {
+    let sub = await this.subscriptionRepo.findOne({
+      where: { organizationId },
+    });
+
+    const freePlan = BILLING_PLANS.FREE;
+    if (!sub) {
+      sub = this.subscriptionRepo.create({
+        organizationId,
+        plan: 'FREE',
+        billingCycle: 'MONTHLY',
+        status: 'ACTIVE',
+        amountRupees: '0.00',
+        amountPaise: 0,
+        maxUsers: freePlan.limits.maxUsers,
+        maxPipelines: freePlan.limits.maxPipelines,
+        features: freePlan.features,
+        startDate: new Date(),
+        endDate: null,
+      });
+    } else {
+      sub.plan = 'FREE';
+      sub.billingCycle = 'MONTHLY';
+      sub.status = 'ACTIVE';
+      sub.amountRupees = '0.00';
+      sub.amountPaise = 0;
+      sub.maxUsers = freePlan.limits.maxUsers;
+      sub.maxPipelines = freePlan.limits.maxPipelines;
+      sub.features = freePlan.features;
+    }
+
+    sub = await this.subscriptionRepo.save(sub);
+    return {
+      success: true,
+      subscription: sub,
+    };
+  }
+
+  async simulateExpiry(
+    organizationId: number,
+    mode: 'GRACE_DAY_1' | 'GRACE_DAY_2' | 'GRACE_DAY_3' | 'HARD_LOCK' | 'RESET_ACTIVE',
+  ) {
+    let sub = await this.subscriptionRepo.findOne({
+      where: { organizationId },
+    });
+
+    if (!sub) {
+      sub = this.subscriptionRepo.create({
+        organizationId,
+        plan: 'PRO',
+        billingCycle: 'MONTHLY',
+        status: 'ACTIVE',
+        amountRupees: '999.00',
+        amountPaise: 99900,
+        maxUsers: 5,
+        maxPipelines: 5,
+        features: BILLING_PLANS.PRO.features,
+        startDate: new Date(),
+        endDate: null,
+      });
+    }
+
+    const now = new Date();
+    if (mode === 'GRACE_DAY_1') {
+      sub.status = 'EXPIRED';
+      sub.endDate = new Date(now.getTime() - 1 * 24 * 60 * 60 * 1000);
+    } else if (mode === 'GRACE_DAY_2') {
+      sub.status = 'EXPIRED';
+      sub.endDate = new Date(now.getTime() - 2 * 24 * 60 * 60 * 1000);
+    } else if (mode === 'GRACE_DAY_3') {
+      sub.status = 'EXPIRED';
+      sub.endDate = new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000);
+    } else if (mode === 'HARD_LOCK') {
+      sub.status = 'EXPIRED';
+      sub.endDate = new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000);
+    } else if (mode === 'RESET_ACTIVE') {
+      sub.status = 'ACTIVE';
+      sub.endDate = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+    }
+
+    await this.subscriptionRepo.save(sub);
+    return await this.getSubscription(organizationId);
   }
 }

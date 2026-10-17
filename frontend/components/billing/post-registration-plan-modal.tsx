@@ -26,6 +26,7 @@ import { useCurrentUserDetailsApi } from '@/hooks/http-api/users/useCurrentUserD
 import {
   getCurrentSubscriptionService,
   createPaymentOrderService,
+  selectFreePlanService,
   CurrentSubscriptionResponse,
   CreatePaymentOrderResponse,
 } from '@/services/billing/billing-service';
@@ -75,7 +76,10 @@ export function PostRegistrationPlanModal() {
     checkPlanStatus();
   }, [activeOrgId, isUserLoading]);
 
-  const handleSelectFree = () => {
+  const handleSelectFree = async () => {
+    try {
+      await selectFreePlanService();
+    } catch {}
     if (activeOrgId) {
       localStorage.setItem(`rhinover_plan_selected_org_${activeOrgId}`, 'FREE');
     }

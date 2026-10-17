@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
+import { APP_GUARD } from '@nestjs/core';
 import { ConfigModule, ConfigService } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ClsModule } from 'nestjs-cls';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
+import { SubscriptionActiveGuard } from './modules/billing/guards/subscription-active.guard';
 import { AuthModule } from './modules/auth/auth.module';
 import { OrganizationModule } from './modules/organizations/organization.module';
 import { PipelineModule } from './modules/pipelines/pipeline.module';
@@ -85,6 +87,13 @@ import { BillingModule } from './modules/billing/billing.module';
     BillingModule,
   ],
   controllers: [AppController],
-  providers: [AppService, BaseEntitySubscriber],
+  providers: [
+    AppService,
+    BaseEntitySubscriber,
+    {
+      provide: APP_GUARD,
+      useClass: SubscriptionActiveGuard,
+    },
+  ],
 })
 export class AppModule {}
