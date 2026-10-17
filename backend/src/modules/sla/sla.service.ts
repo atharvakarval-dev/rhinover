@@ -11,6 +11,7 @@ import { ClsService } from 'nestjs-cls';
 import { Auth } from '../../common/enums/auth.enum';
 import { CurrentUserContext } from '../../common/interfaces/current-user-context.interface';
 import { Lead } from '../leads/entities/lead.entity';
+import { Deal } from '../deals/entities/deal.entity';
 import { LeadStatus } from '../leads/enums/lead-status.enum';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 import { OrganizationRole } from '../organizations/enums/organization-role.enum';
@@ -32,6 +33,8 @@ export class SlaService {
     private readonly policyRepository: Repository<SlaPolicy>,
     @InjectRepository(Lead)
     private readonly leadRepository: Repository<Lead>,
+    @InjectRepository(Deal)
+    private readonly dealRepository: Repository<Deal>,
     @InjectRepository(OrganizationUser)
     private readonly membershipRepository: Repository<OrganizationUser>,
     private readonly notificationService: NotificationService,
@@ -200,6 +203,45 @@ export class SlaService {
     lead.slaStatus = SlaStatus.PENDING;
   }
 
+  /** Attaches the best-matching SLA policy to a newly created Deal. */
+  async applyPolicyToDeal(deal: Deal, manager?: EntityManager): Promise<void> {
+    const repo = manager
+      ? manager.getRepository(SlaPolicy)
+      : this.policyRepository;
+    const dealRepo = manager
+      ? manager.getRepository(Deal)
+      : this.dealRepository;
+
+    const policies = await repo.find({
+      where: { organizationId: deal.organizationId, isActive: true },
+    });
+    if (!policies.length) return;
+
+    // Default policy or highest priority policy
+    const policy = policies.find((p) => p.isDefault) || policies[0];
+    if (!policy) return;
+
+    const start = deal.createdAt ? new Date(deal.createdAt) : new Date();
+    const due = computeSlaDueDate(start, policy.firstResponseMinutes, {
+      businessHoursOnly: policy.businessHoursOnly,
+      timezone: policy.timezone,
+      workingHours: policy.workingHours,
+      holidays: policy.holidays,
+    });
+
+    await dealRepo.update(
+      { id: deal.id },
+      {
+        slaPolicyId: policy.id,
+        slaDueAt: due,
+        slaStatus: SlaStatus.PENDING,
+      },
+    );
+    deal.slaPolicyId = policy.id;
+    deal.slaDueAt = due;
+    deal.slaStatus = SlaStatus.PENDING;
+  }
+
   // ==================== FIRST RESPONSE TRACKING ====================
 
   /**
@@ -247,6 +289,52 @@ export class SlaService {
     } catch (error) {
       // SLA tracking must never block the originating action.
       this.logger.warn(`markFirstResponse failed for lead ${leadId}: ${error.message}`);
+    }
+  }
+
+  /**
+   * Records the first response for a deal (outbound call, email, status change).
+   */
+  async markFirstResponseForDeal(
+    dealId: number,
+    organizationId: number,
+    at: Date = new Date(),
+  ): Promise<void> {
+    try {
+      const deal = await this.dealRepository.findOne({
+        where: { id: dealId, organizationId },
+        select: [
+          'id',
+          'organizationId',
+          'firstResponseAt',
+          'slaDueAt',
+          'slaStatus',
+          'slaBreachedAt',
+        ],
+      });
+      if (!deal || deal.firstResponseAt) return;
+
+      const breached =
+        deal.slaStatus === SlaStatus.BREACHED ||
+        (!!deal.slaDueAt && at.getTime() > new Date(deal.slaDueAt).getTime());
+
+      let status = deal.slaStatus;
+      if (deal.slaStatus !== SlaStatus.NOT_APPLICABLE) {
+        status = breached ? SlaStatus.BREACHED : SlaStatus.MET;
+      }
+
+      await this.dealRepository.update(
+        { id: dealId },
+        {
+          firstResponseAt: at,
+          slaStatus: status,
+          ...(breached && !deal.slaBreachedAt && status === SlaStatus.BREACHED
+            ? { slaBreachedAt: at }
+            : {}),
+        },
+      );
+    } catch (error) {
+      this.logger.warn(`markFirstResponseForDeal failed for deal ${dealId}: ${error.message}`);
     }
   }
 

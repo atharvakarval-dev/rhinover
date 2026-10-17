@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 
 import { TwilioSettings } from './entities/twilio-settings.entity';
+import { ExotelSettings } from './entities/exotel-settings.entity';
 import { UserTelephony } from './entities/user-telephony.entity';
 import { CallLog } from '../call-logs/entities/call-log.entity';
 import { Lead } from '../leads/entities/lead.entity';
@@ -17,6 +18,7 @@ import { TelephonyController } from './telephony.controller';
   imports: [
     TypeOrmModule.forFeature([
       TwilioSettings,
+      ExotelSettings,
       UserTelephony,
       CallLog,
       Lead,

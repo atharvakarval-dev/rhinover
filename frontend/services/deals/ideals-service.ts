@@ -68,6 +68,11 @@ export interface DealType {
   contacts?: DealContact[];
   dealItems?: DealItemType[];
   items?: DealItemType[];
+  slaPolicyId?: number | null;
+  slaStatus?: "PENDING" | "MET" | "BREACHED" | "NOT_APPLICABLE" | null;
+  slaDueAt?: string | null;
+  firstResponseAt?: string | null;
+  source?: string | null;
   createdAt: Date;
   updatedAt: Date;
 }

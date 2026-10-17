@@ -21,6 +21,7 @@ import { formatAmount } from "@/utils/currency";
 import { formatDateAndTime } from "@/utils/date";
 
 import { DealPriorityTag } from "../components/deal-priority/priority-tag";
+import { SlaBadge } from "@/components/common/sla-badge";
 
 export interface StageDealsProps {
   stage: {
@@ -111,6 +112,23 @@ const StageDeals: FC<StageDealsProps> = (props) => {
                       {deal.closeDate && (
                         <div className="mt-1 text-[11px] text-spruce-mist font-[475]">
                           Close: {formatDateAndTime(deal.closeDate)}
+                        </div>
+                      )}
+
+                      {deal.slaStatus && deal.slaStatus !== "NOT_APPLICABLE" && (
+                        <div className="mt-2 pt-2 border-t border-charcoal-100 flex items-center justify-between gap-1.5 flex-wrap">
+                          <SlaBadge
+                            status={deal.slaStatus}
+                            dueAt={deal.slaDueAt}
+                            firstResponseAt={deal.firstResponseAt}
+                            createdAt={deal.createdAt ? String(deal.createdAt) : null}
+                            compact
+                          />
+                          {deal.source === "MAGNET_SDK" && (
+                            <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded-[2px] border border-emerald-200">
+                              ⚡ Web Lead
+                            </span>
+                          )}
                         </div>
                       )}
                     </div>

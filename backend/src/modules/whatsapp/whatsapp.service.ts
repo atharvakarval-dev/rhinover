@@ -260,8 +260,103 @@ export class WhatsAppService {
         saved.sentAt,
       );
     }
+    if (dto.dealId) {
+      await this.slaService.markFirstResponseForDeal(
+        dto.dealId,
+        user.organizationId,
+        saved.sentAt,
+      );
+    }
 
     return saved;
+  }
+
+  /**
+   * Dispatches an automated system message (e.g., instant welcome touch for web leads)
+   * without requiring an active user context in CLS.
+   */
+  async sendSystemMessage(params: {
+    organizationId: number;
+    toNumber: string;
+    body: string;
+    leadId?: number;
+    dealId?: number;
+    contactId?: number;
+    templateName?: string;
+  }): Promise<WhatsAppMessage | null> {
+    const settings = await this.settingsRepository.findOne({
+      where: { organizationId: params.organizationId },
+    });
+
+    if (
+      !settings ||
+      !settings.enabled ||
+      !settings.phoneNumberId ||
+      !settings.accessToken
+    ) {
+      return null;
+    }
+
+    const cleanTo = params.toNumber.replace(/\D/g, '');
+    if (!cleanTo) return null;
+
+    let metaMessageId = `auto_${Date.now()}`;
+    try {
+      const url = `https://graph.facebook.com/v19.0/${settings.phoneNumberId}/messages`;
+      const payload: Record<string, any> = {
+        messaging_product: 'whatsapp',
+        recipient_type: 'individual',
+        to: cleanTo,
+        type: 'text',
+        text: { body: params.body },
+      };
+
+      if (params.templateName) {
+        payload.type = 'template';
+        payload.template = {
+          name: params.templateName,
+          language: { code: 'en' },
+        };
+      }
+
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${settings.accessToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        if (data.messages?.[0]?.id) {
+          metaMessageId = data.messages[0].id;
+        }
+      } else {
+        const err = await response.text();
+        this.logger.warn(`Meta API auto-message non-ok response: ${err}`);
+      }
+    } catch (e: any) {
+      this.logger.error(`Failed to send automated WhatsApp message: ${e.message}`);
+    }
+
+    const message = this.messageRepository.create({
+      organizationId: params.organizationId,
+      messageId: metaMessageId,
+      direction: WhatsAppMessageDirection.OUTBOUND,
+      fromNumber: settings.businessPhoneNumber || 'WhatsApp',
+      toNumber: params.toNumber,
+      body: params.body,
+      status: WhatsAppMessageStatus.SENT,
+      templateName: params.templateName || null,
+      leadId: params.leadId || null,
+      dealId: params.dealId || null,
+      contactId: params.contactId || null,
+      sentAt: new Date(),
+    });
+
+    return await this.messageRepository.save(message);
   }
 
   async listMessages(dto: ListWhatsAppMessagesDto) {

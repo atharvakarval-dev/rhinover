@@ -28,6 +28,7 @@ import { DealItem } from './deal-item.entity';
   'pipelineId',
   'stageId',
 ])
+@Index('idx_deals_organization_id_sla_status', ['organizationId', 'slaStatus'])
 export class Deal extends BaseEntity {
   @DeleteDateColumn({ name: 'deleted_at', nullable: true })
   deletedAt: Date | null;
@@ -100,6 +101,30 @@ export class Deal extends BaseEntity {
 
   @Column({ name: 'erpnext_invoice_id', type: 'varchar', length: 140, nullable: true })
   erpnextInvoiceId: string | null;
+
+  // SLA & Speed-to-Lead Tracking
+  @Column({ name: 'sla_policy_id', type: 'int', nullable: true })
+  slaPolicyId: number | null;
+
+  @Column({
+    name: 'sla_status',
+    type: 'varchar',
+    length: 20,
+    default: 'NOT_APPLICABLE',
+  })
+  slaStatus: string;
+
+  @Column({ name: 'sla_due_at', type: 'timestamptz', nullable: true })
+  slaDueAt: Date | null;
+
+  @Column({ name: 'first_response_at', type: 'timestamptz', nullable: true })
+  firstResponseAt: Date | null;
+
+  @Column({ name: 'sla_breached_at', type: 'timestamptz', nullable: true })
+  slaBreachedAt: Date | null;
+
+  @Column({ type: 'varchar', length: 64, nullable: true })
+  source: string | null;
 
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'organization_id' })

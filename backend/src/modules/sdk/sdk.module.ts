@@ -9,6 +9,11 @@ import { Pipeline } from '../pipelines/entities/pipeline.entity';
 import { Deal } from '../deals/entities/deal.entity';
 import { DealContact } from '../deals/entities/deal-contact.entity';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
+import { Lead } from '../leads/entities/lead.entity';
+import { TerritoryModule } from '../territories/territory.module';
+import { SlaModule } from '../sla/sla.module';
+import { WhatsAppModule } from '../whatsapp/whatsapp.module';
+import { NotificationModule } from '../notifications/notification.module';
 import { SdkApiKeyStrategy } from './guards/sdk-api-key.strategy';
 
 @Module({
@@ -20,7 +25,12 @@ import { SdkApiKeyStrategy } from './guards/sdk-api-key.strategy';
       Deal,
       DealContact,
       OrganizationUser,
+      Lead,
     ]),
+    TerritoryModule,
+    SlaModule,
+    WhatsAppModule,
+    NotificationModule,
   ],
   controllers: [SdkController],
   providers: [SdkService, SdkApiKeyGuard, SdkApiKeyStrategy],

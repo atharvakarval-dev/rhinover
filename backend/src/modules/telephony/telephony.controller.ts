@@ -15,6 +15,10 @@ import type { Response } from 'express';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { TelephonyService } from './telephony.service';
 import { UpdateTwilioSettingsDto } from './dto/twilio-settings.dto';
+import {
+  UpdateExotelSettingsDto,
+  InitiateExotelCallDto,
+} from './dto/exotel-settings.dto';
 
 @Controller('telephony')
 export class TelephonyController {
@@ -53,6 +57,35 @@ export class TelephonyController {
   @UseGuards(JwtAuthGuard)
   lookup(@Query('phone') phone: string) {
     return this.telephonyService.lookup(phone);
+  }
+
+  // ==================== EXOTEL TELEPHONY ====================
+
+  @Get('exotel/settings')
+  @UseGuards(JwtAuthGuard)
+  getExotelSettings() {
+    return this.telephonyService.getExotelSettings();
+  }
+
+  @Put('exotel/settings')
+  @UseGuards(JwtAuthGuard)
+  updateExotelSettings(@Body() dto: UpdateExotelSettingsDto) {
+    return this.telephonyService.updateExotelSettings(dto);
+  }
+
+  @Post('exotel/call')
+  @UseGuards(JwtAuthGuard)
+  initiateExotelCall(@Body() dto: InitiateExotelCallDto) {
+    return this.telephonyService.initiateExotelCall(dto);
+  }
+
+  @Post('exotel/callback')
+  async handleExotelCallback(
+    @Body() body: Record<string, any>,
+    @Res() res: Response,
+  ) {
+    await this.telephonyService.handleExotelWebhook(body);
+    res.status(200).send({ status: 'ok' });
   }
 
   // ==================== PUBLIC TWILIO WEBHOOKS ====================

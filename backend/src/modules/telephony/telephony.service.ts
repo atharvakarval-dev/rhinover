@@ -22,8 +22,13 @@ import { User } from '../users/entities/user.entity';
 import { SlaService } from '../sla/sla.service';
 import { NotificationService } from '../notifications/notification.service';
 import { TwilioSettings } from './entities/twilio-settings.entity';
+import { ExotelSettings } from './entities/exotel-settings.entity';
 import { UserTelephony } from './entities/user-telephony.entity';
 import { UpdateTwilioSettingsDto } from './dto/twilio-settings.dto';
+import {
+  UpdateExotelSettingsDto,
+  InitiateExotelCallDto,
+} from './dto/exotel-settings.dto';
 
 @Injectable()
 export class TelephonyService {
@@ -32,6 +37,8 @@ export class TelephonyService {
   constructor(
     @InjectRepository(TwilioSettings)
     private readonly twilioSettingsRepository: Repository<TwilioSettings>,
+    @InjectRepository(ExotelSettings)
+    private readonly exotelSettingsRepository: Repository<ExotelSettings>,
     @InjectRepository(UserTelephony)
     private readonly userTelephonyRepository: Repository<UserTelephony>,
     @InjectRepository(CallLog)
@@ -527,5 +534,255 @@ export class TelephonyService {
       .getOne();
 
     return { lead, contact };
+  }
+
+  // ==================== EXOTEL TELEPHONY ====================
+
+  async getExotelSettings(): Promise<
+    Partial<ExotelSettings> & { isConfigured: boolean }
+  > {
+    const user = this.currentUser();
+    const settings = await this.exotelSettingsRepository.findOne({
+      where: { organizationId: user.organizationId },
+    });
+
+    if (!settings) {
+      return {
+        organizationId: user.organizationId,
+        accountSid: null,
+        apiKey: null,
+        apiToken: null,
+        subdomain: 'api.exotel.com',
+        callerId: null,
+        recordCalls: true,
+        enabled: false,
+        isConfigured: false,
+      };
+    }
+
+    const mask = (val: string | null) =>
+      val ? `${val.slice(0, 4)}••••••••${val.slice(-4)}` : null;
+
+    return {
+      id: settings.id,
+      organizationId: settings.organizationId,
+      accountSid: settings.accountSid,
+      apiKey: settings.apiKey,
+      apiToken: mask(settings.apiToken),
+      subdomain: settings.subdomain,
+      callerId: settings.callerId,
+      recordCalls: settings.recordCalls,
+      enabled: settings.enabled,
+      createdAt: settings.createdAt,
+      updatedAt: settings.updatedAt,
+      isConfigured: Boolean(
+        settings.accountSid &&
+          settings.apiKey &&
+          settings.apiToken &&
+          settings.callerId &&
+          settings.enabled,
+      ),
+    };
+  }
+
+  async updateExotelSettings(
+    dto: UpdateExotelSettingsDto,
+  ): Promise<ExotelSettings> {
+    const user = this.currentUser();
+    await this.requireAdmin(user);
+
+    let settings = await this.exotelSettingsRepository.findOne({
+      where: { organizationId: user.organizationId },
+    });
+
+    if (!settings) {
+      settings = this.exotelSettingsRepository.create({
+        organizationId: user.organizationId,
+        recordCalls: dto.recordCalls ?? true,
+        enabled: dto.enabled ?? false,
+      });
+    }
+
+    if (dto.accountSid !== undefined)
+      settings.accountSid = dto.accountSid.trim() || null;
+    if (dto.apiKey !== undefined) settings.apiKey = dto.apiKey.trim() || null;
+    if (dto.apiToken !== undefined && !dto.apiToken.includes('••••')) {
+      settings.apiToken = dto.apiToken.trim() || null;
+    }
+    if (dto.subdomain !== undefined)
+      settings.subdomain = dto.subdomain.trim() || 'api.exotel.com';
+    if (dto.callerId !== undefined)
+      settings.callerId = dto.callerId.trim() || null;
+    if (dto.recordCalls !== undefined) settings.recordCalls = dto.recordCalls;
+    if (dto.enabled !== undefined) settings.enabled = dto.enabled;
+
+    return this.exotelSettingsRepository.save(settings);
+  }
+
+  async initiateExotelCall(
+    dto: InitiateExotelCallDto,
+  ): Promise<{ message: string; callSid: string }> {
+    const user = this.currentUser();
+    const settings = await this.exotelSettingsRepository.findOne({
+      where: { organizationId: user.organizationId },
+    });
+
+    if (
+      !settings ||
+      !settings.enabled ||
+      !settings.accountSid ||
+      !settings.apiKey ||
+      !settings.apiToken ||
+      !settings.callerId
+    ) {
+      throw new BadRequestException(
+        'Exotel telephony is not configured or enabled for your organization.',
+      );
+    }
+
+    // Determine sales rep phone number
+    const userRecord = await this.userRepository.findOne({
+      where: { id: user.id },
+    });
+    const userTel = await this.userTelephonyRepository.findOne({
+      where: { userId: user.id },
+    });
+    const repPhone =
+      userTel?.assignedNumber ||
+      (userRecord?.mobileNumber
+        ? `${userRecord.countryCode || '+91'}${userRecord.mobileNumber}`
+        : null);
+
+    if (!repPhone) {
+      throw new BadRequestException(
+        'You do not have a verified mobile number in your profile. Please add your mobile number to receive Exotel bridge calls.',
+      );
+    }
+
+    const cleanTo = dto.toNumber.replace(/\D/g, '');
+    const cleanFrom = repPhone.replace(/\D/g, '');
+
+    const endpoint = `https://${settings.subdomain}/v1/Accounts/${settings.accountSid}/Calls/connect.json`;
+    const authHeader =
+      'Basic ' +
+      Buffer.from(`${settings.apiKey}:${settings.apiToken}`).toString('base64');
+
+    const params = new URLSearchParams();
+    params.append('From', cleanFrom);
+    params.append('To', cleanTo);
+    params.append('CallerId', settings.callerId);
+    params.append('CallType', 'trans');
+    params.append('Record', settings.recordCalls ? 'true' : 'false');
+
+    let exotelCallSid = `exo_${Date.now()}`;
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          Authorization: authHeader,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+        body: params.toString(),
+      });
+
+      if (!response.ok) {
+        const errText = await response.text();
+        this.logger.error(
+          `Exotel call connect failed (${response.status}): ${errText}`,
+        );
+        throw new BadRequestException(`Exotel API error: ${errText}`);
+      }
+
+      const data = await response.json();
+      if (data.Call?.Sid) {
+        exotelCallSid = data.Call.Sid;
+      }
+    } catch (err: any) {
+      if (err instanceof BadRequestException) throw err;
+      throw new BadRequestException(
+        `Failed to connect Exotel call: ${err?.message || err}`,
+      );
+    }
+
+    // Create call log
+    const callLog = this.callLogRepository.create({
+      organizationId: user.organizationId,
+      ownerId: user.id,
+      callSid: exotelCallSid,
+      type: CallType.OUTGOING,
+      status: CallStatus.INITIATED,
+      telephonyMedium: TelephonyMedium.EXOTEL,
+      fromNumber: cleanFrom,
+      toNumber: cleanTo,
+      callerName: userRecord
+        ? `${userRecord.firstName} ${userRecord.lastName || ''}`.trim()
+        : 'Sales Rep',
+      receiverName: dto.toNumber,
+      leadId: dto.leadId || null,
+      dealId: dto.dealId || null,
+      contactId: dto.contactId || null,
+      direction: 'outbound',
+      startTime: new Date(),
+    });
+    await this.callLogRepository.save(callLog);
+
+    // Record First Response on SLA
+    if (dto.leadId) {
+      await this.slaService.markFirstResponse(
+        dto.leadId,
+        user.organizationId,
+        callLog.startTime,
+      );
+    }
+    if (dto.dealId) {
+      await this.slaService.markFirstResponseForDeal(
+        dto.dealId,
+        user.organizationId,
+        callLog.startTime,
+      );
+    }
+
+    return {
+      message:
+        'Exotel is dialing your phone. Please answer to connect to the lead.',
+      callSid: exotelCallSid,
+    };
+  }
+
+  async handleExotelWebhook(payload: Record<string, any>): Promise<void> {
+    const callSid = payload.CallSid || payload.Sid;
+    if (!callSid) return;
+
+    const callLog = await this.callLogRepository.findOne({
+      where: { callSid },
+    });
+    if (!callLog) {
+      this.logger.warn(
+        `Exotel webhook received for unknown callSid: ${callSid}`,
+      );
+      return;
+    }
+
+    const statusStr = (payload.Status || '').toLowerCase();
+    let mappedStatus = CallStatus.COMPLETED;
+    if (statusStr.includes('busy')) mappedStatus = CallStatus.BUSY;
+    else if (statusStr.includes('no-answer') || statusStr.includes('failed'))
+      mappedStatus = CallStatus.NO_ANSWER;
+    else if (statusStr.includes('completed'))
+      mappedStatus = CallStatus.COMPLETED;
+    else if (statusStr.includes('in-progress'))
+      mappedStatus = CallStatus.IN_PROGRESS;
+
+    const duration =
+      payload.RecordingDuration ||
+      payload.Duration ||
+      payload.DialCallDuration;
+
+    callLog.status = mappedStatus;
+    if (duration) callLog.recordingDuration = parseInt(duration, 10);
+    if (payload.RecordingUrl) callLog.recordingUrl = payload.RecordingUrl;
+    callLog.endTime = new Date();
+
+    await this.callLogRepository.save(callLog);
   }
 }
