@@ -84,14 +84,16 @@ export const AiSettingsCard: React.FC = () => {
     PROVIDER_OPTIONS.find((p) => p.id === provider) || PROVIDER_OPTIONS[0];
 
   const handleTestKey = async () => {
-    const keyToTest = apiKey.trim() || settings?.maskedKey;
     if (!apiKey.trim()) {
-      toast.error("Please enter an API key to test.");
+      toast.error("Please enter an API key to test.", { id: "ai-key-test" });
       return;
     }
 
     try {
       setTestStatus(null);
+      toast.loading(`Testing connection to ${currentProviderOpt.name}...`, {
+        id: "ai-key-test",
+      });
       const res = await testKey({
         provider,
         apiKey: apiKey.trim(),
@@ -101,14 +103,14 @@ export const AiSettingsCard: React.FC = () => {
 
       setTestStatus(res);
       if (res.valid) {
-        toast.success(res.message);
+        toast.success(res.message, { id: "ai-key-test" });
       } else {
-        toast.error(res.message);
+        toast.error(res.message, { id: "ai-key-test" });
       }
     } catch (err: any) {
       const msg = err?.response?.data?.message || err.message || "Key test failed";
       setTestStatus({ valid: false, message: msg });
-      toast.error(msg);
+      toast.error(msg, { id: "ai-key-test" });
     }
   };
 
@@ -263,18 +265,18 @@ export const AiSettingsCard: React.FC = () => {
         {/* Test status banner */}
         {testStatus && (
           <div
-            className={`flex items-start gap-2 rounded-lg p-3 text-xs leading-relaxed border ${
+            className={`flex items-center gap-2.5 rounded-lg p-3 text-xs leading-relaxed border transition-all ${
               testStatus.valid
-                ? "border-emerald-200 bg-emerald-50 text-emerald-900"
-                : "border-red-200 bg-red-50 text-red-900"
+                ? "border-emerald-500/30 bg-[#00191c] text-emerald-100 shadow-[0_4px_16px_-2px_rgba(0,25,28,0.5)]"
+                : "border-red-500/30 bg-[#00191c] text-red-100 shadow-[0_4px_16px_-2px_rgba(0,25,28,0.5)]"
             }`}
           >
             {testStatus.valid ? (
-              <CheckCircle2 className="size-4 shrink-0 mt-0.5 text-emerald-600" />
+              <CheckCircle2 className="size-4 shrink-0 text-[#abffae] drop-shadow-[0_0_6px_rgba(171,255,174,0.6)]" />
             ) : (
-              <AlertCircle className="size-4 shrink-0 mt-0.5 text-red-600" />
+              <AlertCircle className="size-4 shrink-0 text-[#ff6b6b] drop-shadow-[0_0_6px_rgba(255,107,107,0.6)]" />
             )}
-            <span>{testStatus.message}</span>
+            <span className="font-medium tracking-[0.01em]">{testStatus.message}</span>
           </div>
         )}
 

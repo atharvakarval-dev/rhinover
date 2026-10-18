@@ -1,4 +1,4 @@
-import { Toaster } from "sonner";
+import { Toaster } from "@/components/ui/sonner";
 
 import CustomQueryClientProvider from "@/contexts/react-query/query-client-provider";
 
@@ -31,11 +31,7 @@ export default function RootLayout({
       </head>
       <body suppressHydrationWarning={true} className="bg-background text-foreground font-sans min-h-screen">
         <CustomQueryClientProvider>
-          <Toaster
-            position="bottom-left"
-            closeButton
-            richColors
-          />
+          <Toaster />
           {children}
         </CustomQueryClientProvider>
       </body>

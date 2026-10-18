@@ -22,11 +22,11 @@ export const useAiSettingsApi = () => {
   const update = useMutation({
     mutationFn: (payload: UpdateAiSettingsRequest) => updateAiSettingsService(payload),
     onSuccess: (data) => {
-      toast.success("AI Configuration saved successfully!");
+      toast.success("AI Configuration saved successfully!", { id: "save-ai-settings" });
       queryClient.setQueryData(["agent-ai-settings"], data);
     },
     onError: (err: any) => {
-      toast.error(err?.response?.data?.message || "Failed to save AI configuration");
+      toast.error(err?.response?.data?.message || "Failed to save AI configuration", { id: "save-ai-settings" });
     },
   });
 
