@@ -1,13 +1,23 @@
 "use client";
 
-import { LayoutGrid, Zap, PhoneCall, MessageSquare, Timer, ShieldCheck } from "lucide-react";
+import { LayoutGrid, Zap, PhoneCall, MessageSquare, Timer, ShieldCheck, Sparkles } from "lucide-react";
 
 export function CapabilitiesSection() {
   const capabilities = [
     {
+      title: "Autonomous Executive Briefs",
+      description: "The moment a lead arrives, the background research agent synthesizes a 1-page dossier with proven company intelligence, talking points, and anticipated pain points before reps dial.",
+      icon: Sparkles,
+    },
+    {
       title: "Speed-to-Lead SLA Engine",
       description: "Live ticking countdown timers (<5m for Hot leads) alert reps in real-time. Verified connection stops the clock, holding teams to guaranteed first response.",
       icon: Timer,
+    },
+    {
+      title: "Grounded Evidence Ledger",
+      description: "Zero model guessing. Facts like job titles and direct phone numbers are confirmed by observed evidence (email signatures, web forms, verified domains) with 1-click conflict settlement.",
+      icon: ShieldCheck,
     },
     {
       title: "Inbound MagnetSDK Capture",
@@ -24,24 +34,14 @@ export function CapabilitiesSection() {
       description: "Automated instant greetings dispatched via WhatsApp with dynamic placeholder tags ({{firstName}}, {{companyName}}, {{requirement}}, {{slaMinutes}}).",
       icon: MessageSquare,
     },
-    {
-      title: "Stage Dwell-Time SLAs",
-      description: "Configure max dwell hours per stage (e.g. 24h in Demo, 48h in Proposal). Automatically detects and flags stagnant deals before revenue is lost.",
-      icon: LayoutGrid,
-    },
-    {
-      title: "Affordable & Customizable",
-      description: "Flat, predictable team pricing with zero per-seat penalty fees. Custom properties, bespoke stages, and direct engineering customization.",
-      icon: ShieldCheck,
-    },
   ];
 
   return (
     <section className="bg-white px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
       <div className="mx-auto max-w-[1220px]">
         <div className="mb-12 md:mb-16">
-          <p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#505f52] sm:text-[11px]">Built for Outbound &amp; Speed-to-Lead</p>
-          <h2 className="mt-3 max-w-[630px] text-[clamp(2rem,4.8vw,3.5rem)] font-medium leading-[1.03] tracking-[-.05em] text-[#12342b]">Everything needed to close leads while they&apos;re hot.</h2>
+          <p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#505f52] sm:text-[11px]">Agentic Intelligence &amp; Speed-to-Lead</p>
+          <h2 className="mt-3 max-w-[630px] text-[clamp(2rem,4.8vw,3.5rem)] font-medium leading-[1.03] tracking-[-.05em] text-[#12342b]">Autonomous dossiers. Live SLAs. Everything to close hot leads.</h2>
         </div>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3 sm:gap-8 lg:gap-10">
           {capabilities.map((cap) => (
