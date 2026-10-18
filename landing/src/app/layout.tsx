@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Poppins } from "next/font/google";
+import { Newsreader, Poppins } from "next/font/google";
 import "./globals.css";
 import { JsonLd } from "@/components/json-ld";
 import { Analytics } from "@/components/analytics";
@@ -18,6 +18,13 @@ const poppins = Poppins({
   weight: ["300", "400", "500", "600", "700", "800"],
   variable: "--font-sans",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-newsreader",
   display: "swap",
 });
 
@@ -88,7 +95,7 @@ const organizationGraph = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${poppins.variable} font-sans h-full antialiased`}>
+    <html lang="en" className={`${poppins.variable} ${newsreader.variable} font-sans h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <JsonLd data={organizationGraph} />
         {children}

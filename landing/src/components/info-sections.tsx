@@ -1,329 +1,209 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion";
-import { Button } from "./ui/button";
-import { Check, CheckCircle2, ChevronRight, BarChart3, Clock, Bell, Zap, Mail, Hand, Smartphone, ArrowRight } from "lucide-react";
-import { motion, AnimatePresence } from "framer-motion";
-import { faqItems } from "@/lib/faqs";
+import React from "react";
+import Image from "next/image";
 import Link from "next/link";
+import { Check, ArrowRight } from "lucide-react";
+import { faqItems } from "@/lib/faqs";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "./ui/accordion";
 
-const triggerAvatars = [
-  { text: 'A', bg: 'bg-purple-500 text-white' },
-  { text: 'W', bg: 'bg-green-200 text-green-800' },
-  { text: 'C', bg: 'bg-pink-600 text-white' },
-  { text: 'D', bg: 'bg-slate-600 text-white' },
-  { text: 'E', bg: 'bg-rose-500 text-white' },
-  { text: 'G', bg: 'bg-blue-200 text-blue-800' },
-  { text: 'S', bg: 'bg-orange-200 text-orange-800' },
-];
-
-export const AutomationSection = () => {
+export const HowItWorksStepsSection = () => {
   return (
-    <section className="py-24 bg-[#fffcf6] overflow-hidden font-sans">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <div className="grid lg:grid-cols-2 gap-16 items-center">
-          <div>
-            <h2 className="text-4xl md:text-[56px] leading-[1.05] font-medium tracking-tight text-[#032125] mb-6">
-              Let your business run itself.
-            </h2>
-            <p className="text-[18px] leading-[1.6] text-[#354d51] mb-8 max-w-lg font-medium">
-              Build powerful automations that trigger actions, update records, and notify your team exactly when they need to know.
-            </p>
-            <Button className="rounded-full bg-[#abffae] hover:bg-[#abffae]/90 text-[#032125] px-6 py-2 shadow-[0_0_0_4px_rgba(171,255,174,0)] hover:shadow-[0_0_0_4px_rgba(171,255,174,0.3)] transition-all font-medium">
-              Start automating
-            </Button>
-          </div>
-          
-          <div className="relative w-full max-w-[540px] mx-auto">
-            <div className="bg-[#ffffff] border border-[#ebebeb] rounded-[2px] shadow-none flex flex-col overflow-hidden">
-              
-              {/* Chat / Command Input */}
-              <div className="border-b border-[#ebebeb] bg-[#fafafa] p-5 flex items-start gap-4">
-                <div className="w-8 h-8 rounded-[9999px] bg-[#0b363b] flex items-center justify-center shrink-0 mt-1">
-                  <span className="text-white text-[12px] font-bold">U</span>
-                </div>
-                <div>
-                  <div className="text-[#354d51] text-[12px] font-bold tracking-widest uppercase mb-1.5">Text to Workflow</div>
-                  <div className="text-[#032125] text-[16px] font-medium leading-[1.5]">
-                    "Create a workflow that detects high-intent leads and routes them to the enterprise team."
-                  </div>
-                </div>
-              </div>
-              
-              {/* AI Processing & Flow */}
-              <div className="p-6 bg-[#ffffff]">
-                <div className="flex items-center gap-3 mb-8">
-                  <motion.div 
-                    animate={{ rotate: 360 }} 
-                    transition={{ duration: 4, repeat: Infinity, ease: "linear" }}
-                    className="w-6 h-6 flex items-center justify-center shrink-0 text-[#abffae] bg-[#032125] rounded-[2px]"
-                  >
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-                  </motion.div>
-                  <span className="text-[#354d51] text-[13px] font-bold tracking-[0.05em] uppercase">Rhinover AI building workflow...</span>
-                </div>
-
-                {/* Abstract Flow Visual */}
-                <div className="flex items-center w-full">
-                  
-                  {/* Node 1: Trigger */}
-                  <motion.div initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} className="w-[72px] h-[72px] bg-[#fafafa] border border-[#ebebeb] rounded-[2px] flex flex-col items-center justify-center gap-2 z-10 shrink-0">
-                    <Zap className="w-5 h-5 text-[#032125]" />
-                    <span className="text-[9px] font-bold tracking-wider text-[#354d51]">NEW LEAD</span>
-                  </motion.div>
-
-                  <div className="flex-1 h-px bg-[#ebebeb] z-0"></div>
-
-                  {/* Node 2: AI Agent */}
-                  <motion.div initial={{ opacity: 0, scale: 0.9 }} whileInView={{ opacity: 1, scale: 1 }} transition={{ delay: 0.2 }} className="w-[88px] h-[88px] bg-[#0b363b] rounded-[2px] flex flex-col items-center justify-center gap-2 z-10 shadow-[0_0_0_4px_rgba(171,255,174,0.15)] relative shrink-0">
-                    <div className="absolute -top-1.5 -right-1.5 w-3 h-3 bg-[#abffae] rounded-[9999px] shadow-[0_0_10px_rgba(171,255,174,0.8)]"></div>
-                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#abffae" strokeWidth="2"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
-                    <span className="text-[10px] font-bold tracking-wider text-[#ffffff]">INTENT</span>
-                  </motion.div>
-
-                  {/* Branching Line */}
-                  <div className="w-[24px] flex items-center relative shrink-0">
-                     <div className="w-full h-px bg-[#ebebeb]"></div>
-                     <div className="absolute right-0 w-px h-[68px] bg-[#ebebeb] top-1/2 -translate-y-1/2"></div>
-                  </div>
-                  
-                  {/* Node 3: Actions */}
-                  <div className="flex flex-col gap-[24px] z-10">
-                    <motion.div initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} transition={{ delay: 0.4 }} className="flex items-center gap-3 bg-[#ffffff] border border-[#ebebeb] rounded-[2px] p-2 pr-4 shadow-none min-w-[130px] relative">
-                      <div className="absolute -left-[12px] w-[12px] h-px bg-[#ebebeb]"></div>
-                      <div className="w-7 h-7 bg-[#e2f4ff] flex items-center justify-center rounded-[2px] shrink-0"><Bell className="w-4 h-4 text-[#123a88]" /></div>
-                      <span className="text-[12px] font-bold text-[#032125] truncate">Sales Alert</span>
-                    </motion.div>
-                    
-                    <motion.div initial={{ opacity: 0, x: -10 }} whileInView={{ opacity: 1, x: 0 }} transition={{ delay: 0.5 }} className="flex items-center gap-3 bg-[#ffffff] border border-[#ebebeb] rounded-[2px] p-2 pr-4 shadow-none min-w-[130px] relative">
-                      <div className="absolute -left-[12px] w-[12px] h-px bg-[#ebebeb]"></div>
-                      <div className="w-7 h-7 bg-[#fdf0e9] flex items-center justify-center rounded-[2px] shrink-0"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#863d1c" strokeWidth="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
-                      <span className="text-[12px] font-bold text-[#032125] truncate">CRM Update</span>
-                    </motion.div>
-                  </div>
-
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-};
-
-const aiMessages = [
-  'Received: "Build a lead qualification workflow with AI scoring..."',
-  "Chunking requirements â†’ 847 tokens â†’ generating schema",
-  "Semantic search: found 3 similar CRM modules in repository",
-  "Compiling UI blocks and injecting into Rhinover core (1,204 tokens)",
-  "Agent inference: 3 module tools dispatched in parallel",
-  "Tool: create_data_model â†’ 'Lead_Scoring' table deployed",
-  "Tool: map_integration â†’ Salesforce & Stripe synced",
-  "Tool: deploy_workflow â†’ automation 'Lead_Route' active",
-  "Workflow complete. Custom CRM module ready in 842ms.",
-  "Idle. Listening for next trigger event...",
-];
-
-function AnimatedDot({ path, duration, delay, size, opacity }: { path: string; duration: number; delay: number; size: number; opacity: number }) {
-  return (
-    <circle r={size} fill="#0052FF" opacity={opacity}>
-      <animateMotion dur={`${duration}s`} repeatCount="indefinite" begin={`${delay}s`} path={path} />
-    </circle>
-  );
-}
-
-function PulsingDot({ cx, cy, color, duration, delay = 0 }: { cx: number; cy: number; color: string; duration: number; delay?: number }) {
-  return (
-    <motion.circle cx={cx} cy={cy} r={2.8} fill={color} animate={{ opacity: [0.15, 1, 0.15] }} transition={{ duration, delay, repeat: Infinity, ease: "easeInOut" }} />
-  );
-}
-
-function StatusIndicator({ cx, cy, color, pulsing = false, duration = 1.9, delay = 0 }: { cx: number; cy: number; color: string; pulsing?: boolean; duration?: number; delay?: number }) {
-  if (pulsing) {
-    return (
-      <motion.circle cx={cx} cy={cy} r={3} fill={color} animate={{ opacity: [0.3, 1, 0.3] }} transition={{ duration, delay, repeat: Infinity, ease: "easeInOut" }} />
-    );
-  }
-  return <circle cx={cx} cy={cy} r={3} fill={color} opacity={0.95} />
-}
-
-export const AnalyticsSection = () => {
-  const [messageIndex, setMessageIndex] = useState(0);
-  const [workflows, setWorkflows] = useState(1247);
-
-  useEffect(() => {
-    const messageInterval = setInterval(() => {
-      setMessageIndex((prev) => (prev + 1) % aiMessages.length);
-    }, 2700);
-
-    const workflowInterval = setInterval(() => {
-      setWorkflows((prev) => prev + 1);
-    }, 7200);
-
-    return () => {
-      clearInterval(messageInterval);
-      clearInterval(workflowInterval);
-    };
-  }, []);
-
-  const paths = {
-    p1: "M116,88 L158,88",
-    p2: "M268,88 L306,88",
-    p3: "M411,88 C425,88 435,50 448,50",
-    p4: "M411,88 L448,88",
-    p5: "M411,88 C425,88 435,126 448,126",
-  };
-
-  return (
-    <section className="py-24 bg-[#fffcf6] overflow-hidden font-sans">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
-          
-          <div className="flex flex-col items-start text-left">
-            <h2 className="text-4xl md:text-[56px] leading-[1.05] font-medium tracking-tight mb-6 text-[#032125]">
-              Describe a workflow in plain language.
-            </h2>
-            <p className="text-[#354d51] text-[18px] leading-[1.6] mb-8 max-w-lg">
-              Rhinover turns it into a workflow you can review, edit and activate.
-            </p>
-            <div className="flex items-center gap-4">
-              <Button className="rounded-full bg-[#abffae] hover:bg-[#abffae]/90 text-[#032125] px-6 py-2 shadow-[0_0_0_4px_rgba(171,255,174,0)] hover:shadow-[0_0_0_4px_rgba(171,255,174,0.3)] transition-all font-medium">
-                Get started
-              </Button>
-              <Button variant="outline" className="rounded-full border-[#0b363b] text-[#032125] px-6 py-2 hover:shadow-[0_0_0_4px_rgba(255,255,255,1)] hover:bg-[#fafafa] font-medium">
-                Book a demo
-              </Button>
-            </div>
-          </div>
-
-          <div className="bg-[#ffffff] border border-[#ebebeb] rounded-[2px] overflow-hidden w-full lg:w-[620px] max-w-full shadow-none">
-          {/* Header */}
-          <div className="px-[18px] py-[11px] border-b border-[#ebebeb] flex items-center justify-between bg-[#fafafa]">
-            <div className="flex items-center gap-[7px]">
-              <motion.span
-                className="w-[6px] h-[6px] rounded-[9999px] bg-[#abffae] inline-block shadow-[0_0_0_2px_rgba(171,255,174,0.3)]"
-                animate={{ opacity: [1, 0.5, 1] }}
-                transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }}
-              />
-              <span className="text-[10px] text-[#354d51] tracking-[0.1em] font-mono font-bold uppercase">
-                RHINOVER AI Â· LIVE
-              </span>
-            </div>
-            <span className="text-[10px] text-[#354d51] font-mono font-medium">
-              Ready
-            </span>
-          </div>
-
-          {/* SVG Pipeline Visualization */}
-          <svg width="100%" viewBox="0 0 580 172" className="block bg-[#ffffff]">
-            <defs>
-              <marker id="ma-spruce" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto">
-                <path d="M2 1.5L7.5 5L2 8.5" fill="none" stroke="#a1c2c6" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-              </marker>
-            </defs>
-
-            {/* Connection Paths */}
-            <path d={paths.p1} fill="none" stroke="#a1c2c6" strokeWidth="1.5" strokeDasharray="3 5" markerEnd="url(#ma-spruce)" />
-            <path d={paths.p2} fill="none" stroke="#a1c2c6" strokeWidth="1.5" strokeDasharray="3 5" markerEnd="url(#ma-spruce)" />
-            <path d={paths.p3} fill="none" stroke="#a1c2c6" strokeWidth="1.5" strokeDasharray="3 5" opacity="0.6" />
-            <path d={paths.p4} fill="none" stroke="#a1c2c6" strokeWidth="1.5" strokeDasharray="3 5" opacity="0.6" />
-            <path d={paths.p5} fill="none" stroke="#a1c2c6" strokeWidth="1.5" strokeDasharray="3 5" opacity="0.6" />
-
-            {/* Animated dots along paths */}
-            <AnimatedDot path={paths.p1} duration={1.05} delay={0} size={2.5} opacity={1} />
-            <AnimatedDot path={paths.p1} duration={1.05} delay={0.35} size={1.8} opacity={0.65} />
-            <AnimatedDot path={paths.p1} duration={1.05} delay={0.7} size={1.3} opacity={0.35} />
-
-            <AnimatedDot path={paths.p2} duration={0.88} delay={0.18} size={2.5} opacity={1} />
-            <AnimatedDot path={paths.p2} duration={0.88} delay={0.62} size={1.8} opacity={0.65} />
-
-            <AnimatedDot path={paths.p3} duration={1.3} delay={0.08} size={2.2} opacity={0.9} />
-            <AnimatedDot path={paths.p3} duration={1.3} delay={0.65} size={1.5} opacity={0.55} />
-
-            <AnimatedDot path={paths.p4} duration={1.15} delay={0.28} size={2.2} opacity={0.9} />
-            <AnimatedDot path={paths.p4} duration={1.15} delay={0.85} size={1.5} opacity={0.55} />
-
-            <AnimatedDot path={paths.p5} duration={1.4} delay={0.45} size={2.2} opacity={0.9} />
-            <AnimatedDot path={paths.p5} duration={1.4} delay={1.0} size={1.5} opacity={0.55} />
-
-            {/* Trigger Node */}
-            <rect x="16" y="66" width="100" height="44" rx="2" fill="#fafafa" stroke="#ebebeb" strokeWidth="1" />
-            <text x="66" y="83" textAnchor="middle" fontSize="9.5" fill="#354d51" letterSpacing=".07em">TRIGGER</text>
-            <text x="66" y="100" textAnchor="middle" fontSize="12" fill="#032125" fontWeight="500">User Query</text>
-            <text x="66" y="122" textAnchor="middle" fontSize="8.5" fill="#a1c2c6" fontFamily="monospace">node-01</text>
-
-            {/* Schema Store Node */}
-            <rect x="158" y="66" width="110" height="44" rx="2" fill="#fafafa" stroke="#ebebeb" strokeWidth="1" />
-            <text x="213" y="83" textAnchor="middle" fontSize="9.5" fill="#354d51" letterSpacing=".07em">SCHEMA DB</text>
-            <text x="213" y="100" textAnchor="middle" fontSize="12" fill="#032125" fontWeight="500">Semantic Search</text>
-            <text x="213" y="122" textAnchor="middle" fontSize="8.5" fill="#a1c2c6" fontFamily="monospace">vector-store</text>
-
-            {/* LLM Agent Node - Dark Section Card Style */}
-            <rect x="306" y="53" width="105" height="70" rx="2" fill="#0b363b" stroke="#0b363b" strokeWidth="1.5" />
-            <rect x="318" y="53.5" width="80" height="1" rx="0.5" fill="#437278" />
-            <text x="358" y="78" textAnchor="middle" fontSize="9.5" fill="#a1c2c6" letterSpacing=".07em" fontWeight="600">RHINOVER AI</text>
-            <text x="358" y="97" textAnchor="middle" fontSize="13" fill="#ffffff" fontWeight="500">Processing</text>
-            <PulsingDot cx={346} cy={113} color="#abffae" duration={1.2} delay={0} />
-            <PulsingDot cx={358} cy={113} color="#abffae" duration={1.2} delay={0.4} />
-            <PulsingDot cx={370} cy={113} color="#abffae" duration={1.2} delay={0.8} />
-            <text x="358" y="139" textAnchor="middle" fontSize="8.5" fill="#a1c2c6" fontFamily="monospace">claude-3-sonnet</text>
-
-            {/* Output Nodes */}
-            <rect x="448" y="35" width="116" height="30" rx="2" fill="#fafafa" stroke="#ebebeb" strokeWidth="1" />
-            <text x="490" y="54" textAnchor="middle" fontSize="11" fill="#032125" fontWeight="400">Deploy Schema</text>
-            <StatusIndicator cx={550} cy={43} color="#abffae" />
-
-            <rect x="448" y="73" width="116" height="30" rx="2" fill="#fafafa" stroke="#ebebeb" strokeWidth="1" />
-            <text x="490" y="92" textAnchor="middle" fontSize="11" fill="#032125" fontWeight="400">Integrations</text>
-            <StatusIndicator cx={550} cy={81} color="#437278" pulsing duration={1.9} />
-
-            <rect x="448" y="111" width="116" height="30" rx="2" fill="#fafafa" stroke="#ebebeb" strokeWidth="1" />
-            <text x="490" y="130" textAnchor="middle" fontSize="11" fill="#032125" fontWeight="400">Build UI</text>
-            <StatusIndicator cx={550} cy={119} color="#437278" pulsing duration={2.2} delay={0.35} />
+    <section className="how-it-works-section" id="how-it-works">
+      {/* 1. Trust Bar Frame (Exact Sketch Border Box matching Image 3) */}
+      <div className="trust-bar-wrap">
+        <div className="trust-bar-box">
+          {/* Hand-drawn sketchy border SVG dynamically framing the box */}
+          <svg
+            className="trust-sketch-border"
+            viewBox="0 0 1107 152"
+            fill="none"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M1104.91 122.976C1105.54 131.126 1105.81 131.874 1105.92 143.476C1105.93 145.104 1105.96 146.823 1105.98 149.527C1105.96 150.196 1105.6 150.577 1104.96 150.682C1104.45 150.695 1103.93 150.708 1103.41 150.734C1102.69 150.76 1101.94 150.773 1101.19 150.8C1099.7 150.839 1098.15 150.878 1096.56 150.931C1093.4 150.997 174.941 151.062 171.528 151.127C164.703 151.232 157.472 151.298 150.279 151.298C135.895 151.324 121.628 151.18 110.879 151.075C105.748 150.983 91.2713 150.891 86.1921 150.76C80.4304 150.563 80.916 150.484 75.6661 150.012C75.5874 150.012 75.5218 149.946 75.5349 149.894C75.5349 149.841 75.6005 149.802 75.6661 149.789C81.2966 149.25 80.4304 149.224 86.1921 149.067C94.3031 148.922 111.523 149.067 119.686 149.08C129.989 149.145 142.273 149.224 154.676 149.185C160.884 149.132 167.105 149.093 173.129 149.04C176.135 148.988 1094.24 148.949 1097.11 148.91C1098.55 148.883 1099.97 148.844 1101.36 148.818C1102.06 148.805 1102.75 148.792 1103.44 148.778H1103.96C1103.96 148.778 1104.01 148.752 1104 148.726C1104 145.445 1104 142.991 1104 140.628C1103.96 134.748 1104.05 135.09 1104.25 129.223C1104.33 126.283 1104.43 125.548 1104.66 123.002C1104.66 122.923 1104.71 122.857 1104.77 122.857C1104.83 122.857 1104.88 122.923 1104.88 123.002L1104.91 122.976Z"
+              fill="black"
+            />
+            <path
+              d="M68.0521 1.60119C80.9273 1.1812 82.1348 0.944954 100.43 0.997452C112.308 0.997452 126.916 0.958078 142.259 0.787459C149.923 0.682462 157.772 0.577466 165.542 0.459344C173.443 0.301849 1097.15 0.144371 1104.64 0C1104.93 0 1105.17 0.0787474 1105.37 0.183744C1105.58 0.301866 1105.77 0.498734 1105.88 0.695603C1106.13 1.03684 1106.05 1.79807 1106.06 2.17868C1106.06 2.74304 1106.06 3.3074 1106.06 3.87176C1106.06 4.98735 1106.06 6.10294 1106.06 7.2054C1106.06 9.41033 1106.08 11.5628 1106.09 13.6758C1106.1 17.9019 1106.11 21.9574 1106.13 25.8292C1106.15 33.5858 1106.17 40.6206 1106.18 46.8942C1106.17 54.9921 1106.27 77.8813 1106.18 85.8742C1106.05 94.9696 1105.94 94.2215 1105.52 102.503C1105.52 102.634 1105.46 102.726 1105.41 102.726C1105.35 102.726 1105.31 102.621 1105.3 102.503C1104.72 93.6046 1104.71 94.9696 1104.5 85.8874C1104.29 73.0909 1104.19 45.8967 1104.08 33.0084C1104.04 24.0049 1104 13.9908 1103.95 2.09994C1096.56 2.24431 172.957 2.40178 165.095 2.55928C157.116 2.65115 149.005 2.75615 140.985 2.86115C124.96 2.99239 109.316 2.97926 95.8631 2.84802C86.584 2.79552 87.109 2.70365 77.8431 2.38866C73.2101 2.24429 72.042 2.11304 68.0259 1.8243C67.8946 1.8243 67.8027 1.75868 67.8027 1.69305C67.8027 1.64056 67.9077 1.58806 68.0259 1.58806L68.0521 1.60119Z"
+              fill="black"
+            />
+            <path
+              d="M4.45179 1.91564C7.85106 1.44316 8.16605 1.19379 12.9697 1.24629C22.485 1.29879 38.707 0.931298 48.2748 0.85255C50.401 0.865675 56.4252 0.786927 58.5251 0.905049C60.9138 1.06254 60.7169 1.16754 62.8956 1.6269C62.935 1.6269 62.9612 1.69252 62.9481 1.74502C62.9481 1.79752 62.9219 1.8369 62.8956 1.85002C60.5594 2.38813 60.9138 2.40125 58.5251 2.585C55.1652 2.74249 48.0254 2.83436 44.6393 2.93936C35.0715 3.10998 21.3169 3.42497 11.7359 3.08373C9.29477 3.03123 9.43914 2.95249 6.99797 2.65062C5.77738 2.50625 5.47551 2.40125 4.42555 2.12564C4.38617 2.12564 4.37305 2.06001 4.37305 2.00751C4.37305 1.95502 4.3993 1.90252 4.43867 1.90252L4.45179 1.91564Z"
+              fill="black"
+            />
+            <path
+              d="M1.03932 3.9239C1.61681 8.96375 1.8793 9.43623 1.9318 16.6023C2.07617 30.8293 2.15491 55.018 2.11554 69.2713C2.07617 72.4474 2.11554 81.4115 1.99742 84.5483C1.83992 88.1051 1.73493 87.8163 1.28869 91.0581C1.28869 91.1106 1.22307 91.15 1.17057 91.15C1.11807 91.15 1.0787 91.1106 1.06557 91.0712C0.514339 87.5801 0.501215 88.1182 0.31747 84.5614C0.146851 79.5478 0.120601 68.8907 0.0681031 63.8377C0.0287293 49.5581 -0.0631428 29.0838 0.0681031 14.8304C0.0681031 11.1949 0.159975 11.4049 0.383093 7.76941C0.48809 5.95822 0.593087 5.49885 0.829329 3.9239C0.829329 3.8714 0.894952 3.83203 0.947451 3.83203C0.999949 3.83203 1.05245 3.8714 1.05245 3.9239H1.03932Z"
+              fill="black"
+            />
+            <path
+              d="M1.48836 99.2991C2.03959 105.98 2.30208 106.596 2.30208 116.099C2.30208 125.194 2.30208 137.387 2.30208 149.75C4.99263 149.711 7.69629 149.684 10.3606 149.645C13.5499 149.632 16.6998 149.619 19.7447 149.593C25.8214 149.593 31.5043 149.579 36.321 149.566C40.5209 149.619 52.3724 149.435 56.5198 149.422C61.2315 149.461 60.8509 149.566 65.1558 149.868C65.2214 149.868 65.2739 149.921 65.2739 149.986C65.2739 150.039 65.2214 150.091 65.1689 150.091C60.5753 150.8 61.284 150.8 56.5723 151.102C49.9312 151.469 35.8092 151.601 29.1156 151.64C24.9814 151.653 20.4534 151.679 15.676 151.692C13.2874 151.706 10.8331 151.732 8.3394 151.745C7.09256 151.758 5.8326 151.771 4.55951 151.784L2.65645 151.811C2.48583 151.797 1.6196 151.863 1.06837 151.797C0.556513 151.627 0.254647 151.338 0.202148 150.695C0.228398 144.198 0.254647 137.557 0.280896 131.179C0.333394 124.971 0.385893 119.012 0.425267 113.697C0.438391 108.88 0.530263 109.156 0.779631 104.352C0.897752 101.95 1.00275 101.347 1.25212 99.2597C1.25212 99.1941 1.31774 99.1416 1.37024 99.1416C1.42274 99.1416 1.47523 99.1941 1.47523 99.2597L1.48836 99.2991Z"
+              fill="black"
+            />
           </svg>
 
-          {/* Message Display */}
-          <div className="border-t border-[#ebebeb] px-[18px] py-[9px] h-[52px] bg-[#fafafa]">
-            <div className="flex gap-2 items-start h-full">
-              <span className="text-[#0a6de6] font-mono text-[13px] leading-[1.5] shrink-0">â€º</span>
-              <div className="relative flex-1 overflow-hidden h-full">
-                <AnimatePresence mode="wait">
-                  <motion.div
-                    key={messageIndex}
-                    initial={{ opacity: 0, y: 5 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -5 }}
-                    transition={{ duration: 0.25 }}
-                    className="font-mono text-[11px] text-[#354d51] leading-[1.55] absolute inset-0"
-                  >
-                    {aiMessages[messageIndex]}
-                  </motion.div>
-                </AnimatePresence>
+          {/* Internal Content Frame - Everything Inside */}
+          <div className="trust-inner-content">
+            {/* Star Badge Icon */}
+            <div className="trust-icon-box shrink-0">
+              <Image
+                src="/userinterviews/67feea9151a787e40d33779c_badge-white.svg"
+                alt="star badge icon"
+                width={40}
+                height={40}
+                className="icon-40w object-contain"
+              />
+            </div>
+
+            {/* Metrics text */}
+            <div className="trust-stats-content">
+              <p className="stat-bar-txt desktop-only">
+                <span className="bold-big">&lt; 2 MINUTES</span> to first contact{" "}
+                <span className="pipe-sep">|</span>{" "}
+                <span className="bold-big">100%</span> verified connection rate{" "}
+                <span className="pipe-sep">|</span>{" "}
+                <span className="bold-big">3.4x</span> faster deal velocity
+                <br />
+                <span className="bold-big">1-CLICK</span> Exotel &amp; Twilio dialers{" "}
+                <span className="pipe-sep">|</span>{" "}
+                <span className="bold-big">WHATSAPP</span> automated outreach{" "}
+                <span className="pipe-sep">|</span>{" "}
+                <span className="bold-big">₹0</span> per-seat penalty fees
+              </p>
+              <p className="stat-bar-txt mobile-only">
+                <span className="bold-big">&lt; 2 MINUTES</span> to first contact
+                <br />
+                <span className="bold-big">100%</span> verified connection rate
+                <br />
+                <span className="bold-big">3.4x</span> faster deal velocity
+                <br />
+                <span className="bold-big">1-CLICK</span> Exotel &amp; Twilio dialers
+                <br />
+                <span className="bold-big">WHATSAPP</span> automated outreach
+                <br />
+                <span className="bold-big">₹0</span> per-seat penalty fees
+              </p>
+            </div>
+
+            {/* Sparkle Icon */}
+            <div className="trust-icon-box shrink-0 hide-mobile">
+              <Image
+                src="/userinterviews/67feea900fe3c0b37907f19d_stars-white.svg"
+                alt="sparkle icon"
+                width={40}
+                height={40}
+                className="icon-40w object-contain"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Main 2-Column Steps Layout (Matching Image 2) */}
+      <div className="body-content-container flex-h mobile-v top-align">
+        {/* Left Column: Title + Eyebrow + Mascot in Top Right Corner aligning with 'Start closing deals' */}
+        <div className="how-it-works-left-col">
+          <div className="how-it-works-header-row">
+            <div className="how-it-works-title-wrap">
+              <h2 className="h2">Start closing deals</h2>
+              <div className="eyebrow-strikethrough-wrap">
+                <span className="ibmplex-eyebrow z-1 _20px">SEE HOW IT WORKS</span>
+                <div className="strikethrough neutral" />
               </div>
             </div>
+
+            {/* Mascot situated in the top right corner aligned with 'Start closing deals' */}
+            <div className="how-it-works-mascot-wrap shrink-0">
+              <Image
+                src="/userinterviews/67feedbb0534f99dba13c192_start-recruiting.svg"
+                alt="Start closing deals speed-to-lead workflow"
+                width={130}
+                height={85}
+                className="how-it-works-mascot-img"
+                priority
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Right Column: 3 Structured Steps with Clean Dividers */}
+        <div className="steps-group">
+          {/* Top horizontal divider line above Step 1 (matching reference) */}
+          <div className="steps-group-divider top-divider" />
+
+          {/* Step 1: target icon on left, STEP 1: next to it, line extending to right */}
+          <div className="step-div _1">
+            <div className="step-icon-header">
+              <Image
+                src="/userinterviews/67feee67ce384b4caa8495fd_target.svg"
+                alt="target bullseye icon"
+                width={34}
+                height={34}
+                className="icon-40w shrink-0"
+              />
+              <span className="step-label-txt">STEP 1:</span>
+              <div className="strikethrough neutral" />
+            </div>
+            <div className="step-text-wrap">
+              <h3 className="para-new _20pt _500">Capture and qualify website visitors</h3>
+              <p className="ibm-para larger-line-height">
+                MagnetSDK detects high-intent visitors and routes them to reps in seconds
+              </p>
+            </div>
           </div>
 
-          {/* Stats Footer */}
-          <div className="border-t border-[#ebebeb] bg-[#ffffff] px-[18px] py-[10px] flex gap-[22px] items-center">
-            <div>
-              <div className="text-[9px] text-[#354d51] tracking-[0.09em] mb-[3px] font-bold">WORKFLOWS</div>
-              <motion.div key={workflows} initial={{ scale: 1.05 }} animate={{ scale: 1 }} className="text-[16px] text-[#032125] font-mono font-medium">{workflows.toLocaleString()}</motion.div>
+          <div className="steps-group-divider" />
+
+          {/* Step 2: integrate icon on left, STEP 2: next to it, line extending to right */}
+          <div className="step-div _2">
+            <div className="step-icon-header">
+              <Image
+                src="/userinterviews/67feefa7464b6bc0e77c9f53_Integrate.svg"
+                alt="integration tools icon"
+                width={34}
+                height={34}
+                className="icon-40w shrink-0"
+              />
+              <span className="step-label-txt">STEP 2:</span>
+              <div className="strikethrough neutral" />
             </div>
-            <div>
-              <div className="text-[9px] text-[#354d51] tracking-[0.09em] mb-[3px] font-bold">STATUS</div>
-              <div className="text-[16px] text-[#032125] font-mono font-medium">Active</div>
-            </div>
-            <div>
-              <div className="text-[9px] text-[#354d51] tracking-[0.09em] mb-[3px] font-bold">LAST RUN</div>
-              <div className="text-[16px] text-[#032125] font-mono font-medium">Just now</div>
-            </div>
-            <div className="ml-auto text-right">
-              <div className="text-[9px] text-[#354d51] tracking-[0.09em] mb-[3px] font-bold">STACK</div>
-              <div className="text-[10px] text-[#0a6de6] font-mono font-medium">Production</div>
+            <div className="step-text-wrap">
+              <h3 className="para-new _20pt _500">Connect 1-click calls and WhatsApp</h3>
+              <p className="ibm-para larger-line-height">
+                Built-in Exotel &amp; Twilio dialers, automated WhatsApp follow-ups, and email sync
+              </p>
             </div>
           </div>
+
+          <div className="steps-group-divider" />
+
+          {/* Step 3: stars icon on left, STEP 3: next to it, line extending to right */}
+          <div className="step-div _3">
+            <div className="step-icon-header">
+              <Image
+                src="/userinterviews/67d305c576e2a852c6a04a2d_stars.svg"
+                alt="sparkle stars icon"
+                width={34}
+                height={34}
+                className="icon-40w shrink-0"
+              />
+              <span className="step-label-txt">STEP 3:</span>
+              <div className="strikethrough neutral" />
+            </div>
+            <div className="step-text-wrap">
+              <h3 className="para-new _20pt _500">Automate every follow-up in your pipeline</h3>
+              <p className="ibm-para larger-line-height">
+                Live SLA countdown timers, stage dwell alerts, and zero lost opportunities
+              </p>
+            </div>
+          </div>
+
+          {/* CTA Button without redundant line */}
+          <div className="align-left-wrap mobile-c">
+            <Link href="/#pricing" className="primary-button w-button">
+              See plans &amp; pricing
+            </Link>
           </div>
         </div>
       </div>
@@ -331,86 +211,24 @@ export const AnalyticsSection = () => {
   );
 };
 
-export const HowItWorksSection = () => {
-  return (
-    <section id="how-it-works" className="scroll-mt-24 bg-[#fffcf6] px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
-      <div className="mx-auto max-w-[1100px]">
-        <div className="mb-10 max-w-2xl">
-          <p className="text-xs font-semibold uppercase tracking-[.15em] text-[#6f8974]">A straightforward start</p>
-          <h2 className="mt-4 text-3xl font-medium leading-tight tracking-[-.03em] text-[#032125] sm:text-5xl">Start simple. Get specific when you’re ready.</h2>
-          <p className="mt-4 text-base leading-7 text-[#505f52]">Choose a ready-to-use CRM, or tell us where your current process needs a better fit.</p>
-        </div>
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            ["01", "Show us how work moves", "Walk us through how a lead arrives, who follows up, and what happens next."],
-            ["02", "Choose what to improve", "Together, identify the handoffs, information, and tasks that matter most to your team."],
-            ["03", "Make a plan that fits", "Start with the free CRM or review a clear scope for a custom Rhinover setup."],
-          ].map(([number, title, description]) => <article key={number} className="border-t border-[#cbd8cb] pt-5"><span className="text-xs font-semibold tracking-[.12em] text-[#505f52]">{number}</span><h3 className="mt-4 text-lg font-medium text-[#163e39]">{title}</h3><p className="mt-2 text-sm leading-6 text-[#505f52]">{description}</p></article>)}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-export const WorkflowBenefitsSection = () => {
-  return (
-    <section className="py-32 bg-[#fafafa] border-y border-[#ebebeb]">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
-        <div className="text-center mb-24">
-          <p className="text-[#354d51] font-medium tracking-wider uppercase text-sm mb-4">Built around real work</p>
-          <h2 className="text-4xl md:text-[56px] leading-[1.05] font-medium tracking-tight text-[#032125]">
-            Start with the work that matters.
-          </h2>
-        </div>
-        <div className="grid gap-4 md:grid-cols-3">
-          {[
-            ["01", "Bring your leads together", "Replace scattered spreadsheets and inbox searches with one clear view of every opportunity."],
-            ["02", "Keep the next step visible", "Give your team a shared place to track ownership, progress, and follow-ups."],
-            ["03", "Shape the system as you grow", "Start with the essentials and identify where a custom workflow will make the biggest difference."],
-          ].map(([number, title, description]) => <article key={number} className="border border-[#e6ebe5] bg-white p-6 sm:p-8"><span className="text-xs font-semibold tracking-[.12em] text-[#505f52]">{number}</span><h3 className="mt-5 text-xl font-medium text-[#163e39]">{title}</h3><p className="mt-3 text-sm leading-6 text-[#505f52]">{description}</p></article>)}
-        </div>
-      </div>
-    </section>
-  );
-};
-
-export const PricingSection = () => {
-  return (
-    <section className="scroll-mt-24 bg-[#f7f9f5] px-5 py-20 sm:px-8 sm:py-24 lg:px-12" id="pricing">
-      <div className="mx-auto max-w-[1100px]">
-        <div className="mx-auto mb-10 max-w-2xl text-center">
-          <p className="text-xs font-semibold uppercase tracking-[.15em] text-[#6f8974]">Getting started</p>
-          <h2 className="mt-4 text-3xl font-medium leading-tight tracking-[-.03em] text-[#032125] sm:text-5xl">Choose the right way in.</h2>
-          <p className="mt-4 text-base leading-7 text-[#505f52]">Try the ready-to-use CRM at no cost, or talk with us about a system shaped around your business.</p>
-        </div>
-        <div className="grid gap-4 md:grid-cols-2">
-          <article className="flex flex-col border border-[#e2e9e1] bg-white p-7 sm:p-9">
-            <span className="text-xs font-semibold uppercase tracking-[.13em] text-[#6f8974]">Self-serve</span><h3 className="mt-4 text-2xl font-medium text-[#163e39]">Start free</h3>
-            <p className="mt-3 max-w-md text-sm leading-6 text-[#505f52]">Get your leads and daily sales work organized in Rhinover. Explore the product at your own pace.</p>
-            <ul className="mt-6 space-y-3 text-sm text-[#42584a]">{["A ready-to-use CRM workspace", "Keep leads, contacts, and deals together", "Start with the essentials"].map(item => <li key={item} className="flex items-center gap-2"><Check size={15} className="text-[#5a8b62]"/>{item}</li>)}</ul>
-            <Link href="/login" className="mt-8 inline-flex h-11 items-center justify-center gap-2 self-start rounded-full border border-[#b9c9bc] px-5 text-sm font-medium text-[#173e38] transition hover:bg-[#f5f8f3]">Explore the free CRM <ArrowRight size={15}/></Link>
-          </article>
-          <article className="flex flex-col border border-[#17443e] bg-[#032125] p-7 text-white sm:p-9">
-            <span className="text-xs font-semibold uppercase tracking-[.13em] text-[#abffae]">For a specific process</span><h3 className="mt-4 text-2xl font-medium">Build around your workflow</h3>
-            <p className="mt-3 max-w-md text-sm leading-6 text-[#b5c9c4]">Map how your team handles leads, handoffs, and follow-ups. We’ll help scope a Rhinover setup that fits.</p>
-            <ul className="mt-6 space-y-3 text-sm text-[#e0ebe5]">{["A conversation about your current process", "A clear recommendation for your needs", "Custom implementation scoped with you"].map(item => <li key={item} className="flex items-center gap-2"><Check size={15} className="text-[#abffae]"/>{item}</li>)}</ul>
-            <Link href="/onboarding" className="mt-8 inline-flex h-11 items-center justify-center gap-2 self-start rounded-full bg-[#abffae] px-5 text-sm font-semibold text-[#032125] transition hover:bg-[#95ed99]">Talk about a custom CRM <ArrowRight size={15}/></Link>
-          </article>
-        </div>
-      </div>
-    </section>
-  )
-}
+// Aliases for compatibility across other pages
+export const AutomationSection = HowItWorksStepsSection;
+export const AnalyticsSection = () => null;
+export const HowItWorksSection = HowItWorksStepsSection;
 
 export const FAQSection = () => {
   return (
     <section id="faqs" className="scroll-mt-20 border-t border-[#e3e7de] bg-[#fbfaf5] px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
       <div className="mx-auto grid max-w-[1220px] gap-8 lg:grid-cols-[.7fr_1.3fr] lg:gap-16">
-        <div><p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#505f52] sm:text-[11px]">Good questions</p><h2 className="mt-4 max-w-[400px] text-[clamp(2rem,4.6vw,3.5rem)] font-medium leading-[1.03] tracking-[-.05em] text-[#12342b]">Before you move forward.</h2><p className="mt-4 max-w-[350px] text-[12px] leading-5 text-[#505f52] sm:text-[13px] sm:leading-6">A few answers about starting with Rhinover and planning a custom setup.</p></div>
-        
+        <div>
+          <p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#505f52] sm:text-[11px]">Good questions</p>
+          <h2 className="mt-4 max-w-[400px] text-[clamp(2rem,4.6vw,3.5rem)] font-medium leading-[1.03] tracking-[-.05em] text-[#12342b]">Before you move forward.</h2>
+          <p className="mt-4 max-w-[350px] text-[12px] leading-5 text-[#505f52] sm:text-[13px] sm:leading-6">A few answers about starting with Rhinover and planning a custom setup.</p>
+        </div>
+
         <Accordion className="w-full">
           {faqItems.map((faq, i) => (
-              <AccordionItem key={i} value={`item-${i}`} className="border-[#dfe5da]">
+            <AccordionItem key={i} value={`item-${i}`} className="border-[#dfe5da]">
               <AccordionTrigger className="py-5 text-left text-[14px] font-medium text-[#1b3b30] hover:no-underline hover:text-[#8a4b32] sm:py-6 sm:text-base">
                 {faq.q}
               </AccordionTrigger>
@@ -430,24 +248,52 @@ export const TwoWaysSection = () => {
     <section id="solutions" className="scroll-mt-20 bg-[#f5f2e9] px-5 py-20 font-sans sm:px-8 sm:py-24 lg:px-12 lg:py-28">
       <div className="mx-auto max-w-[1220px]">
         <div className="mb-9 flex flex-col gap-3 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
-          <div><p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#505f52] sm:text-[11px]">Start where you are</p><h2 className="mt-3 max-w-[630px] text-[clamp(2rem,4.8vw,3.5rem)] font-medium leading-[1.03] tracking-[-.05em] text-[#12342b]">Start simple. Make it yours as you grow.</h2></div>
+          <div>
+            <p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#505f52] sm:text-[11px]">Start where you are</p>
+            <h2 className="mt-3 max-w-[630px] text-[clamp(2rem,4.8vw,3.5rem)] font-medium leading-[1.03] tracking-[-.05em] text-[#12342b]">Start simple. Make it yours as you grow.</h2>
+          </div>
           <p className="max-w-[350px] text-[12px] leading-5 text-[#505f52] sm:text-[13px] sm:leading-6">Start organizing your sales work today. Bring us in when your process calls for something more specific.</p>
         </div>
         <div className="grid gap-3 min-[620px]:grid-cols-2 sm:gap-4">
           <article className="flex min-w-0 flex-col rounded-sm border border-[#e1e3d9] bg-[#fbfaf5] p-5 sm:p-7 lg:p-9">
-            <div className="flex items-center justify-between gap-2"><span className="rounded-full bg-[#eaf0e3] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[.12em] text-[#63765b] sm:text-[9px]">Self-serve</span><span className="text-[9px] font-medium uppercase tracking-[.12em] text-[#505f52]">01 / Start</span></div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="rounded-full bg-[#eaf0e3] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[.12em] text-[#63765b] sm:text-[9px]">Self-serve</span>
+              <span className="text-[9px] font-medium uppercase tracking-[.12em] text-[#505f52]">01 / Start</span>
+            </div>
             <h3 className="mt-6 text-[22px] font-medium tracking-[-.035em] text-[#15372c] sm:mt-8 sm:text-[28px]">Get your deals in order.</h3>
             <p className="mt-3 max-w-[440px] text-[12px] leading-5 text-[#69776a] sm:text-[13px] sm:leading-6">Use Rhinover’s ready-to-go CRM to bring leads, deals and follow-ups into one shared view.</p>
-            <ul className="mt-5 space-y-2.5 text-[10px] text-[#526651] sm:mt-6 sm:text-[11px]">{["One place for open deals and next steps","Stage, value, close date and priority","Start free, at your own pace"].map((item)=><li key={item} className="flex items-start gap-2"><span className="mt-0.5 grid size-3.5 shrink-0 place-items-center rounded-full bg-[#e5eddf] text-[#5d7b5b]"><Check size={9}/></span>{item}</li>)}</ul>
-            <Link href="/register" className="group mt-7 inline-flex h-10 items-center justify-center gap-2 self-start rounded-full border border-[#bfcbbb] px-4 text-[10px] font-semibold text-[#315540] transition hover:bg-white sm:mt-8 sm:h-11 sm:px-5 sm:text-[11px]">Start with the free CRM <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5"/></Link>
+            <ul className="mt-5 space-y-2.5 text-[10px] text-[#526651] sm:mt-6 sm:text-[11px]">
+              {["One place for open deals and next steps", "Stage, value, close date and priority", "Start free, at your own pace"].map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <span className="mt-0.5 grid size-3.5 shrink-0 place-items-center rounded-full bg-[#e5eddf] text-[#5d7b5b]"><Check size={9} /></span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <Link href="/register" className="group mt-7 inline-flex h-10 items-center justify-center gap-2 self-start rounded-full border border-[#bfcbbb] px-4 text-[10px] font-semibold text-[#315540] transition hover:bg-white sm:mt-8 sm:h-11 sm:px-5 sm:text-[11px]">
+              Start with the free CRM <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
+            </Link>
           </article>
           <article className="relative flex min-w-0 flex-col overflow-hidden rounded-sm border border-[#123d34] bg-[#0b332d] p-5 text-[#f8f5e8] sm:p-7 lg:p-9">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 size-44 rounded-full border border-white/[.08] sm:size-56"/><div aria-hidden="true" className="pointer-events-none absolute -right-1 -top-5 size-32 rounded-full border border-white/[.07] sm:size-40"/>
-            <div className="relative flex items-center justify-between gap-2"><span className="rounded-full bg-[#d5dfbd]/15 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[.12em] text-[#d4ddbd] sm:text-[9px]">Built around your process</span><span className="text-[9px] font-medium uppercase tracking-[.12em] text-white/40">02 / Shape</span></div>
+            <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 size-44 rounded-full border border-white/[.08] sm:size-56" />
+            <div aria-hidden="true" className="pointer-events-none absolute -right-1 -top-5 size-32 rounded-full border border-white/[.07] sm:size-40" />
+            <div className="relative flex items-center justify-between gap-2">
+              <span className="rounded-full bg-[#d5dfbd]/15 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[.12em] text-[#d4ddbd] sm:text-[9px]">Built around your process</span>
+              <span className="text-[9px] font-medium uppercase tracking-[.12em] text-white/40">02 / Shape</span>
+            </div>
             <h3 className="relative mt-6 text-[22px] font-medium tracking-[-.035em] sm:mt-8 sm:text-[28px]">Make the system fit.</h3>
             <p className="relative mt-3 max-w-[440px] text-[12px] leading-5 text-[#c1cfc0] sm:text-[13px] sm:leading-6">Map your actual pipeline, handoffs and customer details. Then scope the Rhinover setup your team needs.</p>
-            <ul className="relative mt-5 space-y-2.5 text-[10px] text-[#e0e6d8] sm:mt-6 sm:text-[11px]">{["Begin with your team’s current workflow","Prioritize the steps that slow deals down","Agree on a practical custom scope"].map((item)=><li key={item} className="flex items-start gap-2"><span className="mt-0.5 grid size-3.5 shrink-0 place-items-center rounded-full bg-white/10 text-[#d6e4c1]"><Check size={9}/></span>{item}</li>)}</ul>
-            <Link href="/onboarding" className="group relative mt-7 inline-flex h-10 items-center justify-center gap-2 self-start rounded-full bg-[#dbe9b7] px-4 text-[10px] font-semibold text-[#193a30] transition hover:bg-[#ebf4d4] sm:mt-8 sm:h-11 sm:px-5 sm:text-[11px]">Explore a custom build <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5"/></Link>
+            <ul className="relative mt-5 space-y-2.5 text-[10px] text-[#e0e6d8] sm:mt-6 sm:text-[11px]">
+              {["Begin with your team’s current workflow", "Prioritize the steps that slow deals down", "Agree on a practical custom scope"].map((item) => (
+                <li key={item} className="flex items-start gap-2">
+                  <span className="mt-0.5 grid size-3.5 shrink-0 place-items-center rounded-full bg-white/10 text-[#d6e4c1]"><Check size={9} /></span>
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <Link href="/onboarding" className="group relative mt-7 inline-flex h-10 items-center justify-center gap-2 self-start rounded-full bg-[#dbe9b7] px-4 text-[10px] font-semibold text-[#193a30] transition hover:bg-[#ebf4d4] sm:mt-8 sm:h-11 sm:px-5 sm:text-[11px]">
+              Explore a custom build <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
+            </Link>
           </article>
         </div>
       </div>

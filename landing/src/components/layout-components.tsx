@@ -138,3 +138,6 @@ export const CTA = () => (
     </div>
   </section>
 );
+
+export { RhinoverTicketFooter } from "./rhinover-ticket-footer";
+
