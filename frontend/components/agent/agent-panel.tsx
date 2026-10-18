@@ -12,7 +12,9 @@ import {
   HelpCircle,
   Check,
 } from "lucide-react";
+import Link from "next/link";
 import { useLeadChatApi } from "@/hooks/http-api/agent/useLeadChatApi";
+import { useAiSettingsApi } from "@/hooks/http-api/agent/useAiSettingsApi";
 import { ContactBriefCard } from "./contact-brief-card";
 import { FactsLedger } from "./facts-ledger";
 import { Button } from "@/components/ui/button";
@@ -56,8 +58,28 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
     "Summarize their business background",
   ];
 
+  const { data: aiSettings } = useAiSettingsApi();
+
   return (
     <div className="flex flex-col gap-4">
+      {/* BYOK Status Banner if no key configured */}
+      {!aiSettings?.hasKey && (
+        <div className="flex items-center justify-between rounded-lg border border-spruce-200 bg-spruce-50/60 p-3 text-xs text-spruce-900">
+          <div className="flex items-center gap-2">
+            <Sparkles className="size-4 text-spruce-700 shrink-0" />
+            <span>
+              Running on heuristic mode. Connect your own <strong>OpenAI, Gemini, or Claude API key</strong> to unlock autonomous live research and custom AI copilot responses.
+            </span>
+          </div>
+          <Link
+            href="/settings"
+            className="shrink-0 rounded-md bg-spruce-800 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-spruce-900 transition-colors"
+          >
+            Configure Key →
+          </Link>
+        </div>
+      )}
+
       {/* Top Toggle */}
       <div className="flex items-center justify-between border-b border-charcoal-100 pb-3">
         <div className="flex items-center gap-1 rounded-lg bg-charcoal-50 p-1">
