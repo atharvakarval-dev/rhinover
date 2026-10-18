@@ -19,7 +19,7 @@ export class OutboundEmailDraft extends BaseEntity {
   @Column({ name: 'campaign_id', type: 'int' })
   campaignId: number;
 
-  @Column({ name: 'prospectId', type: 'int' })
+  @Column({ name: 'prospect_id', type: 'int' })
   prospectId: number;
 
   @Column({ name: 'step_number', type: 'int', default: 1 })
