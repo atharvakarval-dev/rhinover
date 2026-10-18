@@ -17,10 +17,20 @@ import { SearchLeadDto } from './dto/search-lead.dto';
 import { ConvertToDealDto } from './dto/convert-to-deal.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 
+import { SdkService } from '../sdk/sdk.service';
+
 @Controller('leads')
 @UseGuards(JwtAuthGuard)
 export class LeadController {
-  constructor(private readonly leadService: LeadService) {}
+  constructor(
+    private readonly leadService: LeadService,
+    private readonly sdkService: SdkService,
+  ) {}
+
+  @Get(':id/journey')
+  async getJourney(@Param('id', ParseIntPipe) id: number) {
+    return this.sdkService.getLeadJourney(id);
+  }
 
   @Post()
   async create(@Body() createLeadDto: CreateLeadDto) {

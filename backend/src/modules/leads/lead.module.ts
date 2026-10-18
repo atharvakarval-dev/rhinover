@@ -13,6 +13,7 @@ import { ActivityModule } from '../activites/activity.module';
 import { CustomPropertyModule } from '../custom-properties/custom-property.module';
 import { TerritoryModule } from '../territories/territory.module';
 import { SlaModule } from '../sla/sla.module';
+import { SdkModule } from '../sdk/sdk.module';
 
 @Module({
   imports: [
@@ -29,6 +30,7 @@ import { SlaModule } from '../sla/sla.module';
     CustomPropertyModule,
     TerritoryModule,
     SlaModule,
+    SdkModule,
   ],
   controllers: [LeadController],
   providers: [LeadService],

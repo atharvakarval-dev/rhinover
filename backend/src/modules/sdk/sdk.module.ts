@@ -14,6 +14,9 @@ import { TerritoryModule } from '../territories/territory.module';
 import { SlaModule } from '../sla/sla.module';
 import { WhatsAppModule } from '../whatsapp/whatsapp.module';
 import { NotificationModule } from '../notifications/notification.module';
+import { WebVisitor } from './entities/web-visitor.entity';
+import { WebEvent } from './entities/web-event.entity';
+import { WebTrackingConfig } from './entities/web-tracking-config.entity';
 import { SdkApiKeyStrategy } from './guards/sdk-api-key.strategy';
 
 @Module({
@@ -26,6 +29,9 @@ import { SdkApiKeyStrategy } from './guards/sdk-api-key.strategy';
       DealContact,
       OrganizationUser,
       Lead,
+      WebVisitor,
+      WebEvent,
+      WebTrackingConfig,
     ]),
     TerritoryModule,
     SlaModule,
@@ -34,5 +40,6 @@ import { SdkApiKeyStrategy } from './guards/sdk-api-key.strategy';
   ],
   controllers: [SdkController],
   providers: [SdkService, SdkApiKeyGuard, SdkApiKeyStrategy],
+  exports: [SdkService],
 })
 export class SdkModule {}

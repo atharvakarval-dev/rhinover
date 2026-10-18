@@ -58,4 +58,5 @@ export const apiEndpoints = {
   agentLeadClarify: (id: number | string) => `/agent/leads/${id}/clarify`,
   agentSettings: '/agent/settings',
   agentTestKey: '/agent/settings/test',
+  leadJourney: (id: number | string) => `/leads/${id}/journey`,
 };

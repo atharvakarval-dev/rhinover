@@ -44,3 +44,7 @@ export const convertLeadToDealService = async ({
   ...payload
 }: ConvertToDealRequestType): Promise<ConvertToDealResponseType> =>
   handleRequest("post", `${apiEndpoints.leads}/${leadId}/convert`, payload);
+
+export const fetchLeadJourneyService = async (
+  id: number | string,
+): Promise<any> => handleRequest("get", apiEndpoints.leadJourney(id));

@@ -21,6 +21,14 @@ export class SubmitDealDto {
   @IsOptional()
   requirement?: string;
 
+  @IsString()
+  @IsOptional()
+  visitorId?: string;
+
+  @IsString()
+  @IsOptional()
+  sessionId?: string;
+
   @IsOptional()
   metadata?: Record<string, any>;
 }

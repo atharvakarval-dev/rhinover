@@ -27,6 +27,7 @@ import {
 import { toast } from "sonner";
 import { WhatsAppChatTab } from "@/components/whatsapp/whatsapp-chat-tab";
 import { AgentPanel } from "@/components/agent/agent-panel";
+import { WebJourneyCard } from "@/components/leads/web-journey-card";
 
 import { useLeadDetailApi } from "@/hooks/http-api/leads/useLeadDetailApi";
 import { useLeadUpdateApi } from "@/hooks/http-api/leads/useLeadUpdateApi";
@@ -55,8 +56,8 @@ export const LeadDetail: React.FC = () => {
   const [convertModalOpen, setConvertModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [logCallOpen, setLogCallOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"activity" | "whatsapp" | "notes" | "tasks" | "agent">(
-    "agent",
+  const [activeTab, setActiveTab] = useState<"journey" | "agent" | "activity" | "whatsapp" | "notes" | "tasks">(
+    "journey",
   );
 
   const { makeCall } = useTelephony();
@@ -400,6 +401,17 @@ export const LeadDetail: React.FC = () => {
                   {new Date(lead.createdAt).toLocaleDateString()}
                 </span>
               </div>
+              <div className="pt-2 border-t border-charcoal-100 flex items-center justify-between">
+                <span className="text-[11px] text-spruce-mist">Pre-Conversion</span>
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("journey")}
+                  className="text-[11px] font-semibold text-emerald-700 hover:text-emerald-800 hover:underline inline-flex items-center gap-1 cursor-pointer"
+                >
+                  <Globe className="size-3" />
+                  View Web Journey →
+                </button>
+              </div>
             </div>
           </div>
 
@@ -411,6 +423,18 @@ export const LeadDetail: React.FC = () => {
         <div className="lg:col-span-8 bg-pure-white border border-charcoal-100 rounded-[3px] p-5 shadow-xs">
           {/* Tabs header */}
           <div className="flex items-center gap-4 border-b border-charcoal-100 pb-2.5 mb-4 overflow-x-auto no-scrollbar whitespace-nowrap">
+            <button
+              type="button"
+              onClick={() => setActiveTab("journey")}
+              className={`text-xs font-semibold pb-1 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeTab === "journey"
+                  ? "border-emerald-600 text-emerald-800"
+                  : "border-transparent text-spruce-mist hover:text-spruce-900"
+              }`}
+            >
+              <Globe className="size-3 text-emerald-600" />
+              Pre-Conversion Web Journey
+            </button>
             <button
               type="button"
               onClick={() => setActiveTab("agent")}
@@ -469,6 +493,9 @@ export const LeadDetail: React.FC = () => {
               Action Items
             </button>
           </div>
+
+          {/* Tab: Web Journey */}
+          {activeTab === "journey" && <WebJourneyCard leadId={lead.id} />}
 
           {/* Tab: Agent Intelligence & Dossier */}
           {activeTab === "agent" && <AgentPanel leadId={lead.id} />}
