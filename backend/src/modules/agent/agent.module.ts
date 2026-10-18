@@ -9,6 +9,13 @@ import { AgentTask } from './entities/agent-task.entity';
 import { AgentConversation } from './entities/agent-conversation.entity';
 import { AgentAiSettings } from './entities/agent-ai-settings.entity';
 import { Lead } from '../leads/entities/lead.entity';
+import { WebEvent } from '../sdk/entities/web-event.entity';
+import { Task } from '../tasks/entities/task.entity';
+import { TaskAssociation } from '../tasks/entities/task-association.entity';
+import { Note } from '../notes/entities/note.entity';
+import { NoteAssociation } from '../notes/entities/note-association.entity';
+import { WhatsAppModule } from '../whatsapp/whatsapp.module';
+import { ActivityModule } from '../activites/activity.module';
 
 @Module({
   imports: [
@@ -19,7 +26,14 @@ import { Lead } from '../leads/entities/lead.entity';
       AgentConversation,
       AgentAiSettings,
       Lead,
+      WebEvent,
+      Task,
+      TaskAssociation,
+      Note,
+      NoteAssociation,
     ]),
+    WhatsAppModule,
+    ActivityModule,
   ],
   controllers: [AgentController],
   providers: [AgentService, LlmService],

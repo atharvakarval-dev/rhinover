@@ -72,7 +72,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
             </span>
           </div>
           <Link
-            href="/settings"
+            href="/settings/ai"
             className="shrink-0 rounded-md bg-spruce-800 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-spruce-900 transition-colors"
           >
             Configure Key →

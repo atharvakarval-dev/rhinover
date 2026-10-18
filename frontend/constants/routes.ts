@@ -167,6 +167,13 @@ export const ROUTES = {
             public: true,
         },
     },
+    SETTINGS_AI: {
+        url: '/settings/ai',
+        breadcrumbLabel: 'AI & Copilot Settings',
+        access: {
+            public: true,
+        },
+    },
     SETTINGS_BILLING: {
         url: '/settings/billing',
         breadcrumbLabel: 'Billing & Subscriptions',

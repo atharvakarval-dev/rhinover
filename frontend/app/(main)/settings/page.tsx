@@ -1,7 +1,15 @@
 import Link from "next/link";
-import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe, Timer, Phone, Receipt, MessageSquare, Facebook, Zap } from "lucide-react";
+import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe, Timer, Phone, Receipt, MessageSquare, Facebook, Zap, Sparkles } from "lucide-react";
 
 const settingsItems = [
+  {
+    title: "AI Agent & Copilot (Bring Your Own Key)",
+    category: "Autonomous Intelligence & LLM",
+    description: "Connect your OpenAI, Google Gemini, Anthropic Claude, or OpenRouter API keys to empower the CRM sales agent with live web journey synthesis and task execution.",
+    href: "/settings/ai",
+    icon: Sparkles,
+    badge: "BYOK Keys",
+  },
   {
     title: "Billing, Subscription & Plans",
     category: "Workspace Plans & UPI",

@@ -173,6 +173,9 @@ const IntegrationsSettings = () => {
         </div>
       </div>
 
+      {/* AI Intelligence & BYOK LLM Keys */}
+      <AiSettingsCard />
+
       {/* Calendly Integration Card */}
       <div className="bg-pure-white p-6 rounded-[2px] border border-charcoal-100 shadow-2xs space-y-6">
         <div>

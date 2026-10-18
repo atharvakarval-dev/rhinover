@@ -17,10 +17,22 @@ import { AgentTask, TaskKind, TaskLane, TaskStatus } from './entities/agent-task
 import { AgentConversation, MessageRole } from './entities/agent-conversation.entity';
 import { AgentAiSettings } from './entities/agent-ai-settings.entity';
 import { Lead } from '../leads/entities/lead.entity';
+import { WebEvent } from '../sdk/entities/web-event.entity';
+import { Task as CrmTask } from '../tasks/entities/task.entity';
+import { TaskAssociation } from '../tasks/entities/task-association.entity';
+import { TrackableType as TaskTrackableType } from '../tasks/enums/trackable-type.enum';
+import { Status as TaskStatusEnum } from '../tasks/enums/status.enum';
+import { Note } from '../notes/entities/note.entity';
+import { NoteAssociation } from '../notes/entities/note-association.entity';
+import { WhatsAppService } from '../whatsapp/whatsapp.service';
+import { ActivityService } from '../activites/activity.service';
+import { ActionType as ActivityActionType } from '../activites/enums/action-type.enum';
+import { TrackableType as ActivityTrackableType } from '../activites/enums/trackable-type.enum';
 import { DecideFactDto } from './dto/decide-fact.dto';
 import { ClarifyDto } from './dto/clarify.dto';
 import { UpdateAiSettingsDto } from './dto/update-ai-settings.dto';
 import { TestAiKeyDto } from './dto/test-ai-key.dto';
+import { ExecuteActionDto } from './dto/execute-action.dto';
 import { LlmService } from './llm.service';
 
 @Injectable()
@@ -37,13 +49,25 @@ export class AgentService {
     @InjectRepository(ContactBrief)
     private readonly briefRepository: Repository<ContactBrief>,
     @InjectRepository(AgentTask)
-    private readonly taskRepository: Repository<AgentTask>,
+    private readonly agentTaskRepository: Repository<AgentTask>,
     @InjectRepository(AgentConversation)
     private readonly conversationRepository: Repository<AgentConversation>,
     @InjectRepository(AgentAiSettings)
     private readonly aiSettingsRepository: Repository<AgentAiSettings>,
     @InjectRepository(Lead)
     private readonly leadRepository: Repository<Lead>,
+    @InjectRepository(WebEvent)
+    private readonly webEventRepository: Repository<WebEvent>,
+    @InjectRepository(CrmTask)
+    private readonly crmTaskRepository: Repository<CrmTask>,
+    @InjectRepository(TaskAssociation)
+    private readonly taskAssociationRepository: Repository<TaskAssociation>,
+    @InjectRepository(Note)
+    private readonly noteRepository: Repository<Note>,
+    @InjectRepository(NoteAssociation)
+    private readonly noteAssociationRepository: Repository<NoteAssociation>,
+    private readonly whatsAppService: WhatsAppService,
+    private readonly activityService: ActivityService,
   ) {}
 
   private getCurrentUser(): CurrentUserContext {
@@ -87,7 +111,37 @@ export class AgentService {
     const source = lead.source || 'Inbound Web Capture';
     const temp = lead.leadTemperature || 'WARM';
 
+    // Fetch pre-conversion web journey events
+    const webEvents = await this.webEventRepository.find({
+      where: { leadId, organizationId },
+      order: { occurredAt: 'ASC' },
+      take: 20,
+    });
+
+    let webJourneySummary = '';
+    const visitedPages: string[] = [];
+    let totalDwellMs = 0;
+    let initialCampaign = '';
+    let initialReferrer = '';
+
+    if (webEvents && webEvents.length > 0) {
+      for (const ev of webEvents) {
+        if (ev.dwellTimeMs) totalDwellMs += ev.dwellTimeMs;
+        if (!initialCampaign && ev.utmCampaign) initialCampaign = ev.utmCampaign;
+        if (!initialReferrer && ev.referrer) initialReferrer = ev.referrer;
+        if (ev.eventType === 'page_view' && ev.path) {
+          visitedPages.push(`${ev.path} (${ev.title || 'Page'}, ${Math.round((ev.dwellTimeMs || 0) / 1000)}s)`);
+        }
+      }
+      const dwellFormatted = totalDwellMs > 0 ? `${Math.round(totalDwellMs / 1000)}s` : '0s';
+      webJourneySummary = `Visited ${visitedPages.length} pre-conversion pages: ${visitedPages.slice(0, 4).join(' -> ')}. Total dwell time: ${dwellFormatted}.${initialCampaign ? ` Campaign: "${initialCampaign}".` : ''}${initialReferrer ? ` Referrer: "${initialReferrer}".` : ''}`;
+    }
+
     let summary = `${leadName} is a ${temp.toLowerCase()} inbound prospect serving as ${role} at ${company} (${industry}). Captured via ${source}, with an active speed-to-lead response target.`;
+    if (webJourneySummary) {
+      summary += ` ${webJourneySummary}`;
+    }
+
     let companyOverview = `${company} operates in the ${industry} space${lead.website ? ` (website: ${lead.website})` : ''}. Estimated revenue: ${lead.annualRevenue || 'Growth Stage'}, Team size: ${lead.noOfEmployees || '10-50 employees'}.`;
 
     let talkingPoints = [
@@ -96,6 +150,13 @@ export class AgentService {
       `Inquire about ${company}'s current sales process bottlenecks and response velocity.`,
       `Offer a tailored demo focusing on ${industry}-specific CRM automation.`,
     ];
+
+    if (visitedPages.some((p) => p.toLowerCase().includes('pricing'))) {
+      talkingPoints.unshift('Prospect spent significant dwell time evaluating your pricing tiers. Lead with transparent pricing, fast ROI, and 0% UPI gateway fee options.');
+    }
+    if (initialCampaign) {
+      talkingPoints.unshift(`Acknowledge their direct response to your "${initialCampaign}" marketing campaign.`);
+    }
 
     let painPoints = [
       `Slow response times leading to lead decay and lost opportunities.`,
@@ -126,11 +187,13 @@ Annual Revenue: ${lead.annualRevenue || 'N/A'}
 Employee Count: ${lead.noOfEmployees || 'N/A'}
 Inbound Source: ${source}
 Lead Temperature: ${temp}
+Pre-Conversion Web Browsing Journey: ${webJourneySummary || 'Direct form submission / No prior web tracking history'}
+SLA Target: ${lead.slaStatus || 'PENDING'} (Due: ${lead.slaDueAt ? new Date(lead.slaDueAt).toLocaleTimeString() : 'Immediate'})
 
 Return a JSON object with:
-- "summary": string (concise 2-sentence executive summary)
+- "summary": string (concise 2-sentence executive summary emphasizing what they browsed and their intent)
 - "companyOverview": string (brief description of what their company does and their market)
-- "talkingPoints": string[] (3-4 tailored outreach talking points)
+- "talkingPoints": string[] (3-4 tailored outreach talking points incorporating their pre-conversion browsing)
 - "painPoints": string[] (3 business bottlenecks or friction points)
 - "recommendedAction": string (actionable speed-to-lead instruction for the sales rep)`;
 
@@ -162,7 +225,7 @@ Return a JSON object with:
       companyOverview,
       talkingPoints,
       painPoints,
-      recentInteractions: `Lead captured via ${source}. Speed-to-lead countdown initiated.`,
+      recentInteractions: `Lead captured via ${source}. ${webJourneySummary ? `Observed web path: ${visitedPages.slice(0, 3).join(', ')}.` : ''} Speed-to-lead countdown active.`,
       recommendedAction,
       generatedByModel: modelName,
     });
@@ -170,15 +233,19 @@ Return a JSON object with:
     const savedBrief = await this.briefRepository.save(brief);
 
     // Also populate initial grounded facts if none exist yet
-    await this.seedInitialFacts(lead);
+    await this.seedInitialFacts(lead, initialCampaign, visitedPages[0]);
 
     return savedBrief;
   }
 
   /**
-   * Populate grounded evidence facts observed from the inbound submission
+   * Populate grounded evidence facts observed from the inbound submission & web journey
    */
-  private async seedInitialFacts(lead: Lead): Promise<void> {
+  private async seedInitialFacts(
+    lead: Lead,
+    campaign?: string,
+    topPage?: string,
+  ): Promise<void> {
     const existing = await this.factRepository.count({
       where: { leadId: lead.id, organizationId: lead.organizationId },
     });
@@ -229,6 +296,30 @@ Return a JSON object with:
         field: 'companyName',
         value: lead.companyName,
         source: 'inbound.form',
+        evidenceTier: EvidenceTier.STRONG,
+        status: FactStatus.ACCEPTED,
+      });
+    }
+
+    if (campaign) {
+      initialFacts.push({
+        organizationId: lead.organizationId,
+        leadId: lead.id,
+        field: 'acquisitionCampaign',
+        value: campaign,
+        source: 'web_journey.utm',
+        evidenceTier: EvidenceTier.STRONG,
+        status: FactStatus.ACCEPTED,
+      });
+    }
+
+    if (topPage) {
+      initialFacts.push({
+        organizationId: lead.organizationId,
+        leadId: lead.id,
+        field: 'topInterestPage',
+        value: topPage,
+        source: 'web_journey.tracker',
         evidenceTier: EvidenceTier.STRONG,
         status: FactStatus.ACCEPTED,
       });
