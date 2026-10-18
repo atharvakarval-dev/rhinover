@@ -9,8 +9,8 @@
   - `send_whatsapp`: Sends Meta Cloud WhatsApp templates/intros via `WhatsAppService`.
   - `update_lead`: Updates lead properties (`leadTemperature`, `status`, etc.).
   - `add_timeline_note`: Records strategic observations to the lead timeline via `Note` entity and `ActivityService`.
-- **Native Autonomous Outbound Sales Agent ("Harvey"):**
-  - Fully integrated in Rhinover (`backend/src/modules/agent/outbound-agent.service.ts` + `frontend/app/(main)/agent/outbound/page.tsx`).
+- **Native Autonomous Outbound Sales Agent ("Barney"):**
+  - Fully integrated in Rhinover (`backend/src/modules/agent/outbound-agent.service.ts` + `frontend/app/(main)/barney/page.tsx`).
   - Pure BYOK: Uses tenant's configured AI API keys (OpenAI, Gemini, Claude, OpenRouter) configured in `/settings/ai` with zero desktop CLI or subscription requirements.
   - Generates 3-step personalized sequences (AIDA hook, proof/metrics, breakup) using prospect signals and target audience positioning.
   - Outbox Approval Desk: Review gate to 1-click approve, edit, or reject AI drafts before emails leave.
