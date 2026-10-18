@@ -33,7 +33,10 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
     onFilterChange({ pipelineId: selected[0]?.value });
   }, [onFilterChange]);
 
+  const [selectedOwnerName, setSelectedOwnerName] = React.useState<string>('');
+
   const handleOwnerChange = React.useCallback((selected: any[]) => {
+    setSelectedOwnerName(selected[0]?.label || '');
     onFilterChange({ ownerId: selected[0]?.value });
   }, [onFilterChange]);
 
@@ -44,7 +47,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         ['Generated At', new Date().toISOString()],
         ['Date Range Scope', filters.dateRange || 'THIS_WEEK'],
         ['Pipeline Filter', filters.pipelineId ? `Pipeline #${filters.pipelineId}` : 'All Pipelines'],
-        ['Owner Filter', filters.ownerId ? `User #${filters.ownerId}` : 'All Owners'],
+        ['Owner Filter', filters.ownerId ? (selectedOwnerName || 'Assigned Owner') : 'All Owners'],
         [],
         ['Metric', 'Value', 'Delta %'],
         ['Total Leads', kpiData?.totalLeads?.value || 0, `${kpiData?.totalLeads?.delta || 0}%`],
@@ -177,7 +180,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           <SearchableUsereSelect
             enabled
             placeholder="All Owners (Entire Team)"
-            selected={filters.ownerId ? [{ value: filters.ownerId, label: 'Selected Owner' }] : []}
+            selected={filters.ownerId ? [{ value: filters.ownerId, label: selectedOwnerName || 'Assigned Owner' }] : []}
             onSelectionChange={handleOwnerChange}
             mode="single"
             allowClear

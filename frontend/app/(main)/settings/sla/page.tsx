@@ -1214,7 +1214,7 @@ export default function SlaSettingsPage() {
                       formEscalationUserId
                         ? [
                             {
-                              label: formEscalationUserName || `User #${formEscalationUserId}`,
+                              label: formEscalationUserName || "Escalation Manager",
                               value: formEscalationUserId,
                             },
                           ]

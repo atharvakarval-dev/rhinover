@@ -903,7 +903,7 @@ export default function TerritoriesPage() {
                       tManagerId
                         ? [
                             {
-                              label: tManagerName || `User #${tManagerId}`,
+                              label: tManagerName || "Territory Manager",
                               value: tManagerId,
                             },
                           ]
@@ -1009,7 +1009,7 @@ export default function TerritoriesPage() {
                     teamLeaderId
                       ? [
                           {
-                            label: teamLeaderName || `User #${teamLeaderId}`,
+                            label: teamLeaderName || "Team Leader",
                             value: teamLeaderId,
                           },
                         ]

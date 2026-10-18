@@ -20,6 +20,7 @@ import {
   LeadTemperature,
 } from "@/services/leads/ileads-service";
 import { SearchableUsereSelect } from "@/components/common/searchable-user-select";
+import { useCurrentUserDetailsApi } from "@/hooks/http-api/users/useCurrentUserDetailsFetchApi";
 
 export interface LeadFormProps {
   id?: number | null;
@@ -48,6 +49,9 @@ export const LeadForm: React.FC<LeadFormProps> = ({
     }
   };
 
+  const { data: currentUserDetail } = useCurrentUserDetailsApi();
+  const [selectedOwnerLabel, setSelectedOwnerLabel] = React.useState<string>("");
+
   const { data: leadDetail, isLoading: isLoadingDetail } = useLeadDetailApi(
     id || 0,
   );
@@ -73,6 +77,10 @@ export const LeadForm: React.FC<LeadFormProps> = ({
 
   useEffect(() => {
     if (leadDetail && id) {
+      if (leadDetail.owner) {
+        const ownerName = `${leadDetail.owner.firstName || ""} ${leadDetail.owner.lastName || ""}`.trim();
+        setSelectedOwnerLabel(ownerName);
+      }
       reset({
         firstName: leadDetail.firstName || "",
         lastName: leadDetail.lastName || "",
@@ -92,10 +100,17 @@ export const LeadForm: React.FC<LeadFormProps> = ({
         ownerId: leadDetail.ownerId || undefined,
       });
     } else if (!id) {
+      const currentUserName = currentUserDetail
+        ? `${currentUserDetail.firstName || ""} ${currentUserDetail.lastName || ""}`.trim()
+        : "";
+      if (currentUserName) {
+        setSelectedOwnerLabel(currentUserName);
+      }
       reset({
         status: defaultStatus,
         leadTemperature: "WARM",
         leadScore: 50,
+        ownerId: currentUserDetail?.id,
         firstName: "",
         lastName: "",
         email: "",
@@ -108,7 +123,19 @@ export const LeadForm: React.FC<LeadFormProps> = ({
         source: "",
       });
     }
-  }, [leadDetail, id, defaultStatus, reset]);
+  }, [leadDetail, id, defaultStatus, reset, currentUserDetail]);
+
+  useEffect(() => {
+    if (!id && !selectedOwnerLabel && currentUserDetail) {
+      const name = `${currentUserDetail.firstName || ""} ${currentUserDetail.lastName || ""}`.trim();
+      if (name) {
+        setSelectedOwnerLabel(name);
+      }
+      if (!selectedOwner) {
+        setValue("ownerId", currentUserDetail.id);
+      }
+    }
+  }, [currentUserDetail, id, selectedOwner, selectedOwnerLabel, setValue]);
 
   const { mutate: createLead, isPending: isCreating } = useLeadCreateApi(() => {
     toast.success("Lead created successfully");
@@ -410,16 +437,27 @@ export const LeadForm: React.FC<LeadFormProps> = ({
                       selectedOwner
                         ? [
                             {
-                              label: leadDetail?.owner?.firstName
-                                ? `${leadDetail.owner.firstName} ${leadDetail.owner.lastName || ""}`
-                                : `User #${selectedOwner}`,
+                              label:
+                                selectedOwnerLabel ||
+                                (leadDetail?.owner?.firstName
+                                  ? `${leadDetail.owner.firstName} ${leadDetail.owner.lastName || ""}`.trim()
+                                  : currentUserDetail?.id === selectedOwner
+                                  ? `${currentUserDetail.firstName || ""} ${currentUserDetail.lastName || ""}`.trim()
+                                  : "Assigned Team Member"),
                               value: selectedOwner,
                             },
                           ]
                         : []
                     }
                     onSelectionChange={(selected) => {
-                      setValue("ownerId", selected[0]?.value as number);
+                      const first = selected[0];
+                      if (first) {
+                        setValue("ownerId", first.value as number);
+                        setSelectedOwnerLabel(first.label || "Assigned Team Member");
+                      } else {
+                        setValue("ownerId", undefined);
+                        setSelectedOwnerLabel("");
+                      }
                     }}
                     placeholder="Assign to team member..."
                     className="w-full rounded-[2px] text-xs h-9"
