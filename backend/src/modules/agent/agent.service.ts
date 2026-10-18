@@ -421,6 +421,20 @@ Return a JSON object with:
     const brief = await this.getLeadBrief(leadId);
     let agentReply = '';
 
+    const webEvents = await this.webEventRepository.find({
+      where: { leadId, organizationId },
+      order: { occurredAt: 'ASC' },
+      take: 15,
+    });
+    const journeyPages = webEvents
+      .filter((e) => e.eventType === 'page_view' && e.path)
+      .map((e) => `${e.title || e.path} (${Math.round((e.dwellTimeMs || 0) / 1000)}s)`)
+      .slice(0, 5)
+      .join(', ');
+    const campaign =
+      webEvents.find((e) => e.utmCampaign)?.utmCampaign ||
+      webEvents.find((e) => e.referrer)?.referrer;
+
     const aiSettings = await this.aiSettingsRepository.findOne({
       where: { organizationId },
     });
@@ -437,10 +451,15 @@ Overview: ${brief.summary}
 Company Intelligence: ${brief.companyOverview || 'N/A'}
 Recommended Next Move: ${brief.recommendedAction || 'N/A'}
 
+Pre-Conversion Web Journey:
+- Visited Pages: ${journeyPages || 'Direct Form Submission'}
+- Campaign / Referrer: ${campaign || 'Direct / Organic'}
+- SLA Window: Respond within 5 minutes to maximize contact rate.
+
 Guidelines:
 - Answer the sales rep's requests directly.
 - If asked to draft an email or message, write high-converting, professional, tailored copy.
-- If asked for pitch angles, provide 2-3 specific talking points.
+- If asked for pitch angles, provide 2-3 specific talking points referencing their browsing journey.
 - Keep responses concise, actionable, and ready to use.`;
 
         const aiText = await this.llmService.complete(message, systemPrompt, config);
@@ -457,7 +476,9 @@ Guidelines:
       if (lower.includes('email') || lower.includes('draft') || lower.includes('template')) {
         agentReply = `**Draft Outreach Email:**\n\n**Subject:** Quick question regarding ${lead.companyName || 'your business'} & SLA response velocity\n\nHi ${lead.firstName || lead.leadName},\n\nI noticed your recent inquiry and saw you're leading ${lead.jobTitle || 'operations'} at ${lead.companyName || 'your company'}.\n\nTeams like yours typically use Rhinover to cut lead response times to under 5 minutes with automated Exotel calling and WhatsApp flows.\n\nDo you have 10 minutes this Tuesday at 2 PM to explore how we can replicate this for ${lead.companyName || 'your team'}?\n\nBest regards,\nSales Team`;
       } else if (lower.includes('pitch') || lower.includes('talking point') || lower.includes('say')) {
-        agentReply = `**Suggested Pitch Angles for ${lead.leadName}:**\n1. **Speed Advantage:** Mention that responding in under 5 minutes increases contact rate by 8x.\n2. **Multi-Channel:** Mention instant Exotel cellular bridge + WhatsApp follow-ups.\n3. **Custom Properties & ERP Integration:** Highlight that Rhinover connects directly with ERPNext/backends with zero seat markups.`;
+        agentReply = `**Suggested Pitch Angles for ${lead.leadName}:**\n1. **Speed Advantage:** Mention that responding in under 5 minutes increases contact rate by 8x.\n2. **Browsing Intent:** Address interest shown in ${journeyPages ? journeyPages.split(',')[0] : 'platform capabilities'}.\n3. **Multi-Channel:** Mention instant Exotel cellular bridge + WhatsApp follow-ups.\n4. **Custom Properties & ERP Integration:** Highlight that Rhinover connects directly with ERPNext/backends with zero seat markups.`;
+      } else if (lower.includes('journey') || lower.includes('page') || lower.includes('view') || lower.includes('browse') || lower.includes('site')) {
+        agentReply = `**Prospect Pre-Conversion Web Journey:**\n- **Pages Browsed:** ${journeyPages || 'Direct Submission'}\n- **Source/Campaign:** ${campaign || 'Direct / Organic'}\n\n**Strategy Tip:** Focus your call on the exact topics they reviewed on their visit.`;
       } else if (lower.includes('who') || lower.includes('company') || lower.includes('background')) {
         agentReply = `${lead.leadName} is ${lead.jobTitle || 'a decision maker'} at ${lead.companyName || 'an organization'} (${lead.industry || 'Business'}). Lead temperature is **${lead.leadTemperature}**, captured via **${lead.source || 'Inbound'}**.\n\n${brief.companyOverview || ''}`;
       } else {
@@ -474,6 +495,205 @@ Guidelines:
     });
 
     return agentTurn;
+  }
+
+  /**
+   * Executes a CRM action requested by the rep or agent:
+   * - 'create_task': schedules a follow-up / SLA task
+   * - 'send_whatsapp': dispatches an intro WhatsApp template or message
+   * - 'update_lead': updates lead temperature or status
+   * - 'add_timeline_note': records internal sales strategy note
+   */
+  async executeCrmAction(leadId: number, dto: ExecuteActionDto) {
+    const { organizationId, id: userId } = this.getCurrentUser();
+    const lead = await this.leadRepository.findOne({
+      where: { id: leadId, organizationId },
+    });
+
+    if (!lead) {
+      throw new NotFoundException(`Lead #${leadId} not found`);
+    }
+
+    if (dto.action === 'create_task') {
+      const title =
+        dto.params?.title ||
+        `Follow up with ${lead.leadName} (${lead.companyName || 'Inbound Lead'})`;
+      const priority = dto.params?.priority || 'high';
+      const type = dto.params?.type || 'Call';
+      const dueOn = dto.params?.dueOn
+        ? new Date(dto.params.dueOn)
+        : new Date(Date.now() + 24 * 60 * 60 * 1000);
+      const note =
+        dto.params?.note ||
+        `AI Copilot scheduled follow-up. Lead status: ${lead.status}, Temperature: ${lead.leadTemperature}.`;
+
+      const task = this.crmTaskRepository.create({
+        organizationId,
+        title,
+        type,
+        priority,
+        assignedTo: userId,
+        dueOn,
+        note,
+        status: TaskStatusEnum.PENDING,
+      });
+      const savedTask = await this.crmTaskRepository.save(task);
+
+      await this.activityService.create({
+        organizationId,
+        trackableId: lead.id,
+        trackableType: ActivityTrackableType.LEAD,
+        action: ActivityActionType.CREATE,
+        parameters: {
+          taskTitle: title,
+          priority,
+          dueOn: dueOn.toISOString(),
+          type,
+        },
+        ownerId: userId,
+      });
+
+      const confirmationMsg = `⚡ **Follow-Up Task Scheduled**\n- **Title:** ${title}\n- **Due:** ${dueOn.toLocaleDateString()} at ${dueOn.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}\n- **Priority:** ${priority.toUpperCase()}\n- **Assigned:** To your queue`;
+      await this.conversationRepository.save({
+        organizationId,
+        leadId,
+        userId: null,
+        role: MessageRole.AGENT,
+        content: confirmationMsg,
+      });
+
+      return {
+        success: true,
+        action: 'create_task',
+        taskId: savedTask.id,
+        message: 'Follow-up task scheduled successfully.',
+      };
+    }
+
+    if (dto.action === 'send_whatsapp') {
+      if (!lead.phone) {
+        throw new BadRequestException(
+          `Lead #${leadId} does not have a phone number recorded.`,
+        );
+      }
+
+      const body =
+        dto.params?.body ||
+        dto.params?.message ||
+        `Hi ${lead.firstName || lead.leadName}, this is Sales Team from Rhinover. I saw your inquiry and wanted to quickly connect regarding your requirements. Are you available for a quick 2-minute sync?`;
+
+      await this.whatsAppService.sendMessage({
+        toNumber: lead.phone,
+        body,
+        leadId: lead.id,
+      });
+
+      const confirmationMsg = `💬 **WhatsApp Message Dispatched to ${lead.phone}**\n"${body}"`;
+      await this.conversationRepository.save({
+        organizationId,
+        leadId,
+        userId: null,
+        role: MessageRole.AGENT,
+        content: confirmationMsg,
+      });
+
+      return {
+        success: true,
+        action: 'send_whatsapp',
+        message: `WhatsApp message sent to ${lead.phone}.`,
+      };
+    }
+
+    if (dto.action === 'update_lead') {
+      const allowedKeys = [
+        'leadTemperature',
+        'status',
+        'jobTitle',
+        'companyName',
+        'industry',
+      ];
+      const updateData: Record<string, any> = {};
+      if (dto.params) {
+        for (const key of allowedKeys) {
+          if (dto.params[key] !== undefined) {
+            updateData[key] = dto.params[key];
+          }
+        }
+      }
+
+      if (Object.keys(updateData).length === 0) {
+        throw new BadRequestException('No valid lead fields provided to update.');
+      }
+
+      await this.leadRepository.update({ id: leadId, organizationId }, updateData);
+
+      await this.activityService.create({
+        organizationId,
+        trackableId: lead.id,
+        trackableType: ActivityTrackableType.LEAD,
+        action: ActivityActionType.UPDATE,
+        parameters: updateData,
+        ownerId: userId,
+      });
+
+      const confirmationMsg = `🔥 **Lead Record Updated**\n${Object.entries(updateData)
+        .map(([k, v]) => `- **${k}:** ${v}`)
+        .join('\n')}`;
+      await this.conversationRepository.save({
+        organizationId,
+        leadId,
+        userId: null,
+        role: MessageRole.AGENT,
+        content: confirmationMsg,
+      });
+
+      return {
+        success: true,
+        action: 'update_lead',
+        message: 'Lead updated successfully.',
+      };
+    }
+
+    if (dto.action === 'add_timeline_note') {
+      const noteContent = dto.params?.note || dto.params?.content;
+      if (!noteContent) {
+        throw new BadRequestException('Note content is required.');
+      }
+
+      const note = this.noteRepository.create({
+        organizationId,
+        note: noteContent,
+        createdByUser: { id: userId } as any,
+      });
+      const savedNote = await this.noteRepository.save(note);
+
+      await this.activityService.create({
+        organizationId,
+        trackableId: lead.id,
+        trackableType: ActivityTrackableType.LEAD,
+        action: ActivityActionType.MANUAL_ENTRY,
+        parameters: { note: noteContent },
+        ownerId: userId,
+      });
+
+      const confirmationMsg = `📝 **Strategy Note Added to Timeline**\n"${noteContent}"`;
+      await this.conversationRepository.save({
+        organizationId,
+        leadId,
+        userId: null,
+        role: MessageRole.AGENT,
+        content: confirmationMsg,
+      });
+
+      return {
+        success: true,
+        action: 'add_timeline_note',
+        noteId: savedNote.id,
+        message: 'Note logged to lead timeline.',
+      };
+    }
+
+    throw new BadRequestException(`Unsupported action: ${dto.action}`);
   }
 
   /**

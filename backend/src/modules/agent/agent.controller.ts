@@ -14,6 +14,7 @@ import { AgentChatDto } from './dto/agent-chat.dto';
 import { ClarifyDto } from './dto/clarify.dto';
 import { UpdateAiSettingsDto } from './dto/update-ai-settings.dto';
 import { TestAiKeyDto } from './dto/test-ai-key.dto';
+import { ExecuteActionDto } from './dto/execute-action.dto';
 
 @Controller('agent')
 @UseGuards(JwtAuthGuard)
@@ -69,6 +70,14 @@ export class AgentController {
     @Body() dto: AgentChatDto,
   ) {
     return this.agentService.chatWithLeadAgent(id, dto.message);
+  }
+
+  @Post('leads/:id/execute-action')
+  async executeAction(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ExecuteActionDto,
+  ) {
+    return this.agentService.executeCrmAction(id, dto);
   }
 
   @Post('leads/:id/clarify')
