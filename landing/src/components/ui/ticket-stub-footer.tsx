@@ -796,10 +796,13 @@ function Wordmark({
     const measure = () => {
       const w = box.clientWidth
       if (!w) return
+      const isNarrow = w < 640
+      const inset = isNarrow ? 14 : 4
+      const targetW = Math.max(10, w - inset * 2)
       setFont(100, -3)
       const m100 = ctx.measureText(shown)
       const ink100 = m100.actualBoundingBoxLeft + m100.actualBoundingBoxRight || m100.width
-      const fit = fitWord(ink100, m100.actualBoundingBoxAscent || 72, w * 0.995, w * MAX_CAP, shown.length)
+      const fit = fitWord(ink100, m100.actualBoundingBoxAscent || 72, targetW * 0.99, w * MAX_CAP, shown.length)
       const size = fit.size || 1
       // Measure again at the real size: tracking isn't proportional once a short word is spread out.
       g.size = size
@@ -808,13 +811,13 @@ function Wordmark({
         setFont(size, g.track)
         const m0 = ctx.measureText(shown)
         const ink0 = m0.actualBoundingBoxLeft + m0.actualBoundingBoxRight
-        if (shown.length > 1 && ink0 > 0) g.track += (w * 0.995 - ink0) / (shown.length - 1)
+        if (shown.length > 1 && ink0 > 0) g.track += (targetW * 0.99 - ink0) / (shown.length - 1)
       }
       setFont(size, g.track)
       g.font = ctx.font
       const m = ctx.measureText(shown)
       const asc = m.actualBoundingBoxAscent || size * 0.72
-      g.x0 = m.actualBoundingBoxLeft
+      g.x0 = inset + (m.actualBoundingBoxLeft || 0)
       g.dr = 0
       let top = asc
       if (iAt > -1) {
@@ -826,8 +829,8 @@ function Wordmark({
         g.dy = xh + g.dr * 1.55 // above the baseline
         top = Math.max(top, g.dy + g.dr * 1.05)
       }
-      const h = Math.ceil(top + size * 0.05)
-      g.base = h + size * 0.01
+      const h = Math.ceil(top + size * (isNarrow ? 0.12 : 0.05))
+      g.base = h + size * (isNarrow ? 0.02 : 0.01)
       g.dy = g.base - g.dy
       g.w = w
       g.h = h
