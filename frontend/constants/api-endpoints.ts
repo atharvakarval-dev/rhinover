@@ -56,6 +56,7 @@ export const apiEndpoints = {
   agentFactDecide: (id: number | string) => `/agent/facts/${id}/decide`,
   agentLeadChat: (id: number | string) => `/agent/leads/${id}/chat`,
   agentLeadClarify: (id: number | string) => `/agent/leads/${id}/clarify`,
+  agentLeadExecuteAction: (id: number | string) => `/agent/leads/${id}/execute-action`,
   agentSettings: '/agent/settings',
   agentTestKey: '/agent/settings/test',
   leadJourney: (id: number | string) => `/leads/${id}/journey`,

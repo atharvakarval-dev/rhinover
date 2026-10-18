@@ -81,3 +81,22 @@ export interface TestAiKeyResponse {
   valid: boolean;
   message: string;
 }
+
+export type CrmActionType =
+  | 'create_task'
+  | 'send_whatsapp'
+  | 'update_lead'
+  | 'add_timeline_note';
+
+export interface ExecuteAgentActionRequest {
+  action: CrmActionType;
+  params?: Record<string, any>;
+}
+
+export interface ExecuteAgentActionResponse {
+  success: boolean;
+  action: string;
+  message: string;
+  taskId?: number;
+  noteId?: number;
+}

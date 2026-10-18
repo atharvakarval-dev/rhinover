@@ -4,17 +4,19 @@ import React, { useState, useRef, useEffect } from "react";
 import {
   Sparkles,
   Send,
-  MessageSquare,
   Bot,
-  User,
-  ShieldCheck,
   FileText,
-  HelpCircle,
   Check,
+  Zap,
+  CalendarCheck,
+  MessageCircle,
+  Flame,
+  FilePlus2,
 } from "lucide-react";
 import Link from "next/link";
 import { useLeadChatApi } from "@/hooks/http-api/agent/useLeadChatApi";
 import { useAiSettingsApi } from "@/hooks/http-api/agent/useAiSettingsApi";
+import { useAgentActionApi } from "@/hooks/http-api/agent/useAgentActionApi";
 import { ContactBriefCard } from "./contact-brief-card";
 import { FactsLedger } from "./facts-ledger";
 import { Button } from "@/components/ui/button";
@@ -39,6 +41,8 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
     isClarifying,
   } = useLeadChatApi(leadId);
 
+  const { executeAction, isExecuting } = useAgentActionApi(leadId);
+
   useEffect(() => {
     if (chatScrollRef.current) {
       chatScrollRef.current.scrollTop = chatScrollRef.current.scrollHeight;
@@ -53,6 +57,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
   };
 
   const promptSuggestions = [
+    "What pages did this prospect browse?",
     "Draft a personalized email for this lead",
     "What are the best pitch angles for this company?",
     "Summarize their business background",
@@ -80,13 +85,86 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
         </div>
       )}
 
+      {/* 1-Click Agent CRM Actions Bar */}
+      <div className="rounded-xl border border-emerald-200 bg-gradient-to-r from-emerald-50/70 via-white to-spruce-50/50 p-3 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="flex items-center gap-2">
+            <div className="grid size-7 place-items-center rounded-md bg-spruce-800 text-emerald-300 shadow-xs">
+              <Zap className="size-4" />
+            </div>
+            <div>
+              <h5 className="text-xs font-semibold text-spruce-950">
+                1-Click Agent CRM Actions
+              </h5>
+              <p className="text-[10px] text-spruce-mist">
+                Execute automated CRM workflows directly from prospect intelligence
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-1.5">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => executeAction({ action: "create_task" })}
+              disabled={isExecuting}
+              className="h-7.5 px-2.5 text-xs bg-white hover:bg-emerald-50 border-emerald-300 text-emerald-900 font-medium gap-1.5 shadow-2xs cursor-pointer"
+            >
+              <CalendarCheck className="size-3.5 text-emerald-700" />
+              Schedule SLA Task
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => executeAction({ action: "send_whatsapp" })}
+              disabled={isExecuting}
+              className="h-7.5 px-2.5 text-xs bg-white hover:bg-emerald-50 border-emerald-300 text-emerald-900 font-medium gap-1.5 shadow-2xs cursor-pointer"
+            >
+              <MessageCircle className="size-3.5 text-emerald-700" />
+              WhatsApp Intro
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                executeAction({
+                  action: "update_lead",
+                  params: { leadTemperature: "HOT" },
+                })
+              }
+              disabled={isExecuting}
+              className="h-7.5 px-2.5 text-xs bg-white hover:bg-amber-50 border-amber-300 text-amber-950 font-medium gap-1.5 shadow-2xs cursor-pointer"
+            >
+              <Flame className="size-3.5 text-amber-600" />
+              Mark as HOT
+            </Button>
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() =>
+                executeAction({
+                  action: "add_timeline_note",
+                  params: {
+                    note: "AI Copilot: Reviewed prospect journey & recommended high-velocity follow-up.",
+                  },
+                })
+              }
+              disabled={isExecuting}
+              className="h-7.5 px-2.5 text-xs bg-white hover:bg-spruce-50 border-spruce-200 text-spruce-900 font-medium gap-1.5 shadow-2xs cursor-pointer"
+            >
+              <FilePlus2 className="size-3.5 text-spruce-700" />
+              Log Note
+            </Button>
+          </div>
+        </div>
+      </div>
+
       {/* Top Toggle */}
       <div className="flex items-center justify-between border-b border-charcoal-100 pb-3">
         <div className="flex items-center gap-1 rounded-lg bg-charcoal-50 p-1">
           <button
             type="button"
             onClick={() => setActiveSubTab("dossier")}
-            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               activeSubTab === "dossier"
                 ? "bg-white text-spruce-900 shadow-xs"
                 : "text-spruce-mist hover:text-spruce-800"
@@ -98,7 +176,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
           <button
             type="button"
             onClick={() => setActiveSubTab("copilot")}
-            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors ${
+            className={`flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
               activeSubTab === "copilot"
                 ? "bg-white text-spruce-900 shadow-xs"
                 : "text-spruce-mist hover:text-spruce-800"
@@ -140,6 +218,11 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
                 </p>
               </div>
             </div>
+            {aiSettings?.provider && aiSettings.hasKey && (
+              <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-800 border border-emerald-200">
+                Active: {aiSettings.provider} ({aiSettings.model})
+              </span>
+            )}
           </div>
 
           {/* Messages scroller */}
@@ -167,7 +250,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
                       type="button"
                       onClick={() => sendMessage(prompt)}
                       disabled={isSending}
-                      className="text-left rounded-lg border border-spruce-100 bg-spruce-50/50 p-2.5 text-xs text-spruce-800 transition hover:bg-spruce-100/70"
+                      className="text-left rounded-lg border border-spruce-100 bg-spruce-50/50 p-2.5 text-xs text-spruce-800 transition hover:bg-spruce-100/70 cursor-pointer"
                     >
                       &ldquo;{prompt}&rdquo;
                     </button>
@@ -210,7 +293,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
                             })
                           }
                           disabled={isClarifying}
-                          className="h-7 text-xs bg-white hover:bg-spruce-50 border-spruce-200 text-spruce-800 gap-1"
+                          className="h-7 text-xs bg-white hover:bg-spruce-50 border-spruce-200 text-spruce-800 gap-1 cursor-pointer"
                         >
                           <Check className="size-3 text-spruce-600" />
                           {opt.label}
@@ -238,25 +321,23 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
             )}
           </div>
 
-          {/* Quick Prompts Bar if chat is active */}
-          {chatHistory.length > 0 && (
-            <div className="flex items-center gap-1.5 overflow-x-auto border-t border-charcoal-100 bg-[#fbfcfb] px-3 py-1.5">
-              <span className="text-[10px] font-semibold uppercase text-spruce-mist shrink-0">
-                Quick:
-              </span>
-              {promptSuggestions.map((prompt, i) => (
-                <button
-                  key={i}
-                  type="button"
-                  onClick={() => sendMessage(prompt)}
-                  disabled={isSending}
-                  className="shrink-0 rounded-md border border-charcoal-100 bg-white px-2 py-0.5 text-[11px] text-spruce-700 hover:bg-spruce-50"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
-          )}
+          {/* Quick Prompts Bar */}
+          <div className="flex items-center gap-1.5 overflow-x-auto border-t border-charcoal-100 bg-[#fbfcfb] px-3 py-1.5">
+            <span className="text-[10px] font-semibold uppercase text-spruce-mist shrink-0">
+              Suggestions:
+            </span>
+            {promptSuggestions.map((prompt, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => sendMessage(prompt)}
+                disabled={isSending}
+                className="shrink-0 rounded-md border border-charcoal-100 bg-white px-2 py-0.5 text-[11px] text-spruce-700 hover:bg-spruce-50 cursor-pointer"
+              >
+                {prompt}
+              </button>
+            ))}
+          </div>
 
           {/* Message Input Form */}
           <form
@@ -274,7 +355,7 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
               type="submit"
               size="sm"
               disabled={!inputMessage.trim() || isSending}
-              className="h-9 px-3 bg-spruce-800 hover:bg-spruce-900 text-white shrink-0"
+              className="h-9 px-3 bg-spruce-800 hover:bg-spruce-900 text-white shrink-0 cursor-pointer"
             >
               <Send className="size-3.5" />
             </Button>

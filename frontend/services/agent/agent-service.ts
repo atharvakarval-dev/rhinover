@@ -59,3 +59,9 @@ export const testAiKeyService = async (
 ): Promise<import("./iagent-service").TestAiKeyResponse> =>
   handleRequest("post", apiEndpoints.agentTestKey, payload);
 
+export const executeAgentActionService = async (
+  leadId: number | string,
+  payload: import("./iagent-service").ExecuteAgentActionRequest,
+): Promise<import("./iagent-service").ExecuteAgentActionResponse> =>
+  handleRequest("post", apiEndpoints.agentLeadExecuteAction(leadId), payload);
+
