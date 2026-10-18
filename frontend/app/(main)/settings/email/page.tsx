@@ -3,7 +3,7 @@ import { Mail } from "lucide-react";
 
 export default function EmailSettingsPage() {
   return (
-    <div className="w-full max-w-4xl mx-auto space-y-6 pb-12">
+    <div className="w-full max-w-6xl mx-auto space-y-6 pb-12">
       {/* Header */}
       <div className="pb-3 border-b border-charcoal-100">
         <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-[11px] font-semibold tracking-wider uppercase bg-spruce-900/5 text-spruce-700 border border-spruce-700/20 mb-2.5">
