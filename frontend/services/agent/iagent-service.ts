@@ -100,3 +100,74 @@ export interface ExecuteAgentActionResponse {
   taskId?: number;
   noteId?: number;
 }
+
+export interface OutboundCampaignType {
+  id: number;
+  organizationId: number;
+  name: string;
+  targetAudience: string;
+  valueProposition: string;
+  status: 'draft' | 'active' | 'paused' | 'completed';
+  requireApproval: boolean;
+  maxDailySends: number;
+  dailySentCount: number;
+  totalProspects: number;
+  totalSent: number;
+  totalReplied: number;
+  totalInterested: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface OutboundProspectType {
+  id: number;
+  organizationId: number;
+  campaignId: number;
+  companyName: string;
+  website?: string | null;
+  contactName: string;
+  email: string;
+  phone?: string | null;
+  jobTitle?: string | null;
+  city?: string | null;
+  status: 'discovered' | 'profiled' | 'queued' | 'sent' | 'replied' | 'interested' | 'unsubscribed' | 'converted';
+  profileSignals?: Record<string, any> | null;
+  leadId?: number | null;
+  createdAt: string;
+}
+
+export interface OutboundEmailDraftType {
+  id: number;
+  organizationId: number;
+  campaignId: number;
+  prospectId: number;
+  stepNumber: number;
+  subject: string;
+  body: string;
+  framework: string;
+  status: 'pending_approval' | 'approved' | 'rejected' | 'sent' | 'failed';
+  scheduledFor: string;
+  sentAt?: string | null;
+  prospect?: OutboundProspectType;
+}
+
+export interface CreateOutboundCampaignPayload {
+  name: string;
+  targetAudience: string;
+  valueProposition: string;
+  requireApproval?: boolean;
+  maxDailySends?: number;
+}
+
+export interface AddOutboundProspectsPayload {
+  prospects: {
+    companyName: string;
+    website?: string;
+    contactName: string;
+    email: string;
+    phone?: string;
+    jobTitle?: string;
+    city?: string;
+  }[];
+}
+

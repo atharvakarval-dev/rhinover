@@ -174,6 +174,13 @@ export const ROUTES = {
             public: true,
         },
     },
+    OUTBOUND_AGENT: {
+        url: '/agent/outbound',
+        breadcrumbLabel: 'Autonomous Outbound Agent',
+        access: {
+            public: true,
+        },
+    },
     SETTINGS_BILLING: {
         url: '/settings/billing',
         breadcrumbLabel: 'Billing & Subscriptions',

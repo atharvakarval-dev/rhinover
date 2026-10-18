@@ -65,3 +65,68 @@ export const executeAgentActionService = async (
 ): Promise<import("./iagent-service").ExecuteAgentActionResponse> =>
   handleRequest("post", apiEndpoints.agentLeadExecuteAction(leadId), payload);
 
+export const fetchOutboundCampaignsService = async (): Promise<
+  import("./iagent-service").OutboundCampaignType[]
+> => handleRequest("get", apiEndpoints.agentOutboundCampaigns);
+
+export const createOutboundCampaignService = async (
+  payload: import("./iagent-service").CreateOutboundCampaignPayload,
+): Promise<import("./iagent-service").OutboundCampaignType> =>
+  handleRequest("post", apiEndpoints.agentOutboundCampaigns, payload);
+
+export const fetchOutboundCampaignDetailService = async (
+  id: number | string,
+): Promise<{
+  campaign: import("./iagent-service").OutboundCampaignType;
+  prospects: import("./iagent-service").OutboundProspectType[];
+  pendingDraftsCount: number;
+}> => handleRequest("get", apiEndpoints.agentOutboundCampaign(id));
+
+export const addOutboundProspectsService = async (
+  campaignId: number | string,
+  payload: import("./iagent-service").AddOutboundProspectsPayload,
+) => handleRequest("post", apiEndpoints.agentOutboundProspects(campaignId), payload);
+
+export const profileOutboundProspectsService = async (
+  campaignId: number | string,
+) => handleRequest("post", apiEndpoints.agentOutboundProfile(campaignId));
+
+export const generateOutboundSequencesService = async (
+  campaignId: number | string,
+) => handleRequest("post", apiEndpoints.agentOutboundGenerateSequences(campaignId));
+
+export const fetchOutboundOutboxService = async (
+  campaignId?: number | string,
+): Promise<import("./iagent-service").OutboundEmailDraftType[]> =>
+  handleRequest(
+    "get",
+    campaignId
+      ? `${apiEndpoints.agentOutboundOutbox}?campaignId=${campaignId}`
+      : apiEndpoints.agentOutboundOutbox,
+  );
+
+export const approveOutboundDraftService = async (draftId: number | string) =>
+  handleRequest("post", apiEndpoints.agentOutboundApproveDraft(draftId));
+
+export const rejectOutboundDraftService = async (draftId: number | string) =>
+  handleRequest("post", apiEndpoints.agentOutboundRejectDraft(draftId));
+
+export const approveAllOutboundDraftsService = async (
+  campaignId?: number | string,
+) =>
+  handleRequest(
+    "post",
+    campaignId
+      ? `${apiEndpoints.agentOutboundApproveAll}?campaignId=${campaignId}`
+      : apiEndpoints.agentOutboundApproveAll,
+  );
+
+export const sendDueOutboundDraftsService = async () =>
+  handleRequest("post", apiEndpoints.agentOutboundSendDue);
+
+export const processOutboundReplyService = async (payload: {
+  prospectId: number;
+  replyText: string;
+  fromEmail: string;
+}) => handleRequest("post", apiEndpoints.agentOutboundProcessReply, payload);
+

@@ -14,6 +14,7 @@ import {
   UserCheck,
   PhoneCall,
   Package,
+  Bot,
 } from "lucide-react"
 
 import { NavMain, type NavSection } from "@/components/side-panel/nav-main"
@@ -82,6 +83,12 @@ const navSections: NavSection[] = [
   {
     label: "Execution",
     items: [
+      {
+        title: "Autonomous Agent",
+        url: ROUTES.OUTBOUND_AGENT.url,
+        icon: Bot,
+        badge: "Harvey",
+      },
       {
         title: "Tasks",
         url: ROUTES.TASKS.url,

@@ -52,6 +52,11 @@ import { EmailAccountController } from './email-account.controller';
     EmailSenderService,
     EmailAssociationService,
   ],
-  exports: [EmailService, EmailAccountService, EmailAssociationService],
+  exports: [
+    EmailService,
+    EmailAccountService,
+    EmailSenderService,
+    EmailAssociationService,
+  ],
 })
 export class EmailModule {}
