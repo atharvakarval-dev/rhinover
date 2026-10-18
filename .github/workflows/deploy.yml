@@ -83,7 +83,7 @@ jobs:
             echo "Starting PM2 processes..."
             
             # Start fresh
-            pm2 start backend/ecosystem.config.js --name "rhinover-backend" || true
+            pm2 start ~/Rhinover/backend/ecosystem.config.js
             pm2 start npm --name "rhinover-landing" --cwd ~/Rhinover/landing -- run start
             pm2 start npm --name "rhinover-frontend" --cwd ~/Rhinover/frontend -- run start
             pm2 save
