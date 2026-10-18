@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 import { useIntegrationsForm } from "@/hooks/components/forms/settings/useIntegrationsForm";
 import { getSdkApiKeysService, generateSdkApiKeyService, SdkApiKeyRecord } from "@/services/sdk/sdk-service";
+import { AiSettingsCard } from "@/components/agent/ai-settings-card";
 import { toast } from "sonner";
 
 const IntegrationsSettings = () => {
@@ -96,9 +97,12 @@ const IntegrationsSettings = () => {
           Integrations & Client SDK
         </h1>
         <p className="text-sm text-spruce-600 mt-1.5 max-w-xl font-normal leading-relaxed">
-          Connect scheduling platforms and deploy the Rhinover JavaScript SDK to automatically convert website visitors into CRM deals.
+          Connect scheduling platforms, configure your company's own AI API keys, and deploy the Rhinover JavaScript SDK.
         </p>
       </div>
+
+      {/* Bring Your Own AI Key Card */}
+      <AiSettingsCard />
 
       {/* Rhinover SDK Card */}
       <div className="bg-pure-white p-6 rounded-[2px] border border-charcoal-100 shadow-2xs space-y-6">

@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { WhatsAppChatTab } from "@/components/whatsapp/whatsapp-chat-tab";
+import { AgentPanel } from "@/components/agent/agent-panel";
 
 import { useLeadDetailApi } from "@/hooks/http-api/leads/useLeadDetailApi";
 import { useLeadUpdateApi } from "@/hooks/http-api/leads/useLeadUpdateApi";
@@ -54,8 +55,8 @@ export const LeadDetail: React.FC = () => {
   const [convertModalOpen, setConvertModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [logCallOpen, setLogCallOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<"activity" | "whatsapp" | "notes" | "tasks">(
-    "activity",
+  const [activeTab, setActiveTab] = useState<"activity" | "whatsapp" | "notes" | "tasks" | "agent">(
+    "agent",
   );
 
   const { makeCall } = useTelephony();
@@ -412,6 +413,18 @@ export const LeadDetail: React.FC = () => {
           <div className="flex items-center gap-4 border-b border-charcoal-100 pb-2.5 mb-4 overflow-x-auto no-scrollbar whitespace-nowrap">
             <button
               type="button"
+              onClick={() => setActiveTab("agent")}
+              className={`text-xs font-semibold pb-1 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+                activeTab === "agent"
+                  ? "border-emerald-600 text-emerald-800"
+                  : "border-transparent text-spruce-mist hover:text-spruce-900"
+              }`}
+            >
+              <Sparkles className="size-3 text-emerald-600" />
+              Agent Intelligence &amp; Dossier
+            </button>
+            <button
+              type="button"
               onClick={() => setActiveTab("activity")}
               className={`text-xs font-semibold pb-1 border-b-2 transition-all cursor-pointer ${
                 activeTab === "activity"
@@ -456,6 +469,9 @@ export const LeadDetail: React.FC = () => {
               Action Items
             </button>
           </div>
+
+          {/* Tab: Agent Intelligence & Dossier */}
+          {activeTab === "agent" && <AgentPanel leadId={lead.id} />}
 
           {/* Tab: WhatsApp Live Chat */}
           {activeTab === "whatsapp" && (

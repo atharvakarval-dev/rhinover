@@ -41,6 +41,7 @@ import { ErpnextModule } from './modules/erpnext/erpnext.module';
 import { WhatsAppModule } from './modules/whatsapp/whatsapp.module';
 import { LeadSyncModule } from './modules/lead-sync/lead-sync.module';
 import { BillingModule } from './modules/billing/billing.module';
+import { AgentModule } from './modules/agent/agent.module';
 
 @Module({
   imports: [
@@ -85,6 +86,7 @@ import { BillingModule } from './modules/billing/billing.module';
     WhatsAppModule,
     LeadSyncModule,
     BillingModule,
+    AgentModule,
   ],
   controllers: [AppController],
   providers: [

@@ -49,4 +49,13 @@ export const apiEndpoints = {
   billingCreateOrder: '/billing/create-order',
   billingVerifyUtr: '/billing/verify-utr',
   billingOrders: '/billing/orders',
-} as const;
+  agent: '/agent',
+  agentLeadBrief: (id: number | string) => `/agent/leads/${id}/brief`,
+  agentLeadGenerateBrief: (id: number | string) => `/agent/leads/${id}/generate-brief`,
+  agentLeadFacts: (id: number | string) => `/agent/leads/${id}/facts`,
+  agentFactDecide: (id: number | string) => `/agent/facts/${id}/decide`,
+  agentLeadChat: (id: number | string) => `/agent/leads/${id}/chat`,
+  agentLeadClarify: (id: number | string) => `/agent/leads/${id}/clarify`,
+  agentSettings: '/agent/settings',
+  agentTestKey: '/agent/settings/test',
+};
