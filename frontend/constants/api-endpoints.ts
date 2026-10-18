@@ -71,4 +71,11 @@ export const apiEndpoints = {
   agentOutboundSendDue: '/agent/outbound/send-due',
   agentOutboundProcessReply: '/agent/outbound/process-reply',
   leadJourney: (id: number | string) => `/leads/${id}/journey`,
+  emailAccounts: '/email-accounts',
+  emailAccountAuthUrl: (provider: string) => `/email-accounts/auth-url/${provider}`,
+  emailAccountProvider: (email: string) => `/email-accounts/${encodeURIComponent(email)}/provider`,
+  emailAccountRegisterSmtp: '/email-accounts/register-smtp',
+  emailAccountTest: (id: number | string) => `/email-accounts/${id}/test`,
+  emailAccountDelete: (id: number | string) => `/email-accounts/${id}`,
 };
+

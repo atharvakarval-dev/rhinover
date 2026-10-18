@@ -84,10 +84,54 @@ export class EmailAccountService {
     return { provider: detectedProvider, authUrl };
   }
 
+  async getAuthUrl(providerName: string) {
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const providerMap: Record<string, EmailProvider> = {
+      google: EmailProvider.GMAIL,
+      gmail: EmailProvider.GMAIL,
+      microsoft: EmailProvider.OUTLOOK,
+      outlook: EmailProvider.OUTLOOK,
+    };
+
+    const provider = providerMap[providerName.toLowerCase()];
+    if (!provider) {
+      throw new BadRequestException(`Unsupported OAuth provider: ${providerName}`);
+    }
+
+    const state = this.jwtService.sign(
+      {
+        userId: currentUser.id,
+        organizationId: currentUser.organizationId,
+        provider,
+      },
+      { expiresIn: EMAIL_ACCOUNT_CONSTANTS.OAUTH_STATE_EXPIRY },
+    );
+
+    const authUrl = this.getOAuthLoginUrl(provider, state);
+    return { provider, authUrl };
+  }
+
   async processEmailOAuthCallback(
     provider: string,
     params: EmailOAuthCallbackDto,
   ) {
+    const webAppUrl =
+      this.configService.get<string>('WEB_APP_URL') || 'https://rhinover.com';
+
+    if (params.error) {
+      return {
+        url: `${webAppUrl}/email-authenticated?status=error&message=${encodeURIComponent(
+          params.error_description || params.error,
+        )}`,
+      };
+    }
+
+    if (!params.code || !params.state) {
+      return {
+        url: `${webAppUrl}/email-authenticated?status=error&message=missing_authorization_code`,
+      };
+    }
+
     const providerMap: Record<string, EmailProvider> = {
       google: EmailProvider.GMAIL,
       microsoft: EmailProvider.OUTLOOK,
@@ -95,10 +139,23 @@ export class EmailAccountService {
 
     const resolvedProvider = providerMap[provider.toLowerCase()];
     if (!resolvedProvider) {
-      throw new BadRequestException(`Unsupported OAuth provider: ${provider}`);
+      return {
+        url: `${webAppUrl}/email-authenticated?status=error&message=${encodeURIComponent(
+          `Unsupported OAuth provider: ${provider}`,
+        )}`,
+      };
     }
 
-    return this.processOAuthCallback(resolvedProvider, params);
+    try {
+      return await this.processOAuthCallback(resolvedProvider, params);
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Authentication failed';
+      return {
+        url: `${webAppUrl}/email-authenticated?status=error&message=${encodeURIComponent(
+          msg,
+        )}`,
+      };
+    }
   }
 
   async getValidToken(account: EmailAccount) {
@@ -221,9 +278,58 @@ export class EmailAccountService {
     return account;
   }
 
+  async remove(id: number) {
+    const account = await this.findById(id);
+    await this.emailAccountRepository.remove(account);
+    return { success: true, message: 'Email account disconnected successfully.' };
+  }
+
+  async testConnection(id: number) {
+    const account = await this.findById(id);
+    try {
+      if (account.provider === EmailProvider.SMTP) {
+        const encryptionKey = getEncryptionKey(this.configService);
+        const password = decrypt(account.smtpPassword, encryptionKey);
+        await this.verifySmtpConnection({
+          email: account.email,
+          password,
+          smtp: {
+            host: account.smtpHost,
+            port: account.smtpPort,
+            username: account.smtpUsername,
+            password,
+          },
+          trustInvalidCertificate: account.trustInvalidCertificate,
+        } as RegisterSmtpAccountDto);
+      } else {
+        await this.getValidToken(account);
+      }
+      return { success: true, message: 'Email connection verified successfully.' };
+    } catch (err: unknown) {
+      throw new BadRequestException(
+        `Email account test failed: ${errorMessage(err)}`,
+      );
+    }
+  }
+
   private async resolveProvider(email: string) {
-    const domain = email.split('@')[1];
+    const domain = email.split('@')[1]?.toLowerCase();
     if (!domain) throw new BadRequestException('Invalid email address.');
+
+    if (['gmail.com', 'googlemail.com', 'google.com'].includes(domain)) {
+      return EmailProvider.GMAIL;
+    }
+    if (
+      [
+        'outlook.com',
+        'hotmail.com',
+        'live.com',
+        'msn.com',
+        'office365.com',
+      ].includes(domain)
+    ) {
+      return EmailProvider.OUTLOOK;
+    }
 
     try {
       const resolver = new dns.Resolver();
@@ -252,9 +358,8 @@ export class EmailAccountService {
 
       return EmailProvider.SMTP;
     } catch {
-      throw new ServiceUnavailableException(
-        'Unable to resolve email provider at the moment. Please try again.',
-      );
+      // Graceful fallback to SMTP on network or DNS timeout
+      return EmailProvider.SMTP;
     }
   }
 
@@ -262,7 +367,12 @@ export class EmailAccountService {
     provider: EmailProvider,
     params: EmailOAuthCallbackDto,
   ) {
-    const webAppUrl = this.configService.get<string>('WEB_APP_URL');
+    const webAppUrl =
+      this.configService.get<string>('WEB_APP_URL') || 'https://rhinover.com';
+
+    if (!params.state || !params.code) {
+      throw new BadRequestException('Authorization code and state are required.');
+    }
 
     const payload = this.jwtService.verify<OAuthStatePayload>(params.state);
     if (!payload?.userId)

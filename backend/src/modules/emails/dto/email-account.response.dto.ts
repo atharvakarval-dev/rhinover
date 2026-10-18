@@ -8,5 +8,14 @@ export class EmailAccountResponseDto {
   email: string;
 
   @Expose()
+  name: string;
+
+  @Expose()
   provider: string;
+
+  @Expose()
+  createdAt: Date;
+
+  @Expose()
+  updatedAt: Date;
 }

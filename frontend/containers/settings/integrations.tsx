@@ -12,6 +12,7 @@ import { Spinner } from "@/components/ui/spinner";
 import { useIntegrationsForm } from "@/hooks/components/forms/settings/useIntegrationsForm";
 import { getSdkApiKeysService, generateSdkApiKeyService, SdkApiKeyRecord } from "@/services/sdk/sdk-service";
 import { AiSettingsCard } from "@/components/agent/ai-settings-card";
+import { ConnectedEmailAccountsCard } from "@/components/emails/connected-email-accounts-card";
 import { toast } from "sonner";
 
 const IntegrationsSettings = () => {
@@ -94,12 +95,15 @@ const IntegrationsSettings = () => {
           Third-Party Connectors & Developer Tools
         </div>
         <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-spruce-900">
-          Integrations & Client SDK
+          Integrations & Inboxes
         </h1>
         <p className="text-sm text-spruce-600 mt-1.5 max-w-xl font-normal leading-relaxed">
-          Connect scheduling platforms, configure your company's own AI API keys, and deploy the Rhinover JavaScript SDK.
+          Connect your sales inboxes (Google Workspace, Microsoft 365, SMTP), configure BYOK AI model keys, and deploy the Rhinover JavaScript SDK.
         </p>
       </div>
+
+      {/* Connected Email Inboxes */}
+      <ConnectedEmailAccountsCard />
 
       {/* Bring Your Own AI Key Card */}
       <AiSettingsCard />
@@ -173,8 +177,6 @@ const IntegrationsSettings = () => {
         </div>
       </div>
 
-      {/* AI Intelligence & BYOK LLM Keys */}
-      <AiSettingsCard />
 
       {/* Calendly Integration Card */}
       <div className="bg-pure-white p-6 rounded-[2px] border border-charcoal-100 shadow-2xs space-y-6">

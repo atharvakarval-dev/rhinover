@@ -1,7 +1,15 @@
 import Link from "next/link";
-import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe, Timer, Phone, Receipt, MessageSquare, Facebook, Zap, Sparkles } from "lucide-react";
+import { ArrowUpRight, Braces, ListFilter, PlugZap, Settings, Database, Sliders, ShieldCheck, Globe, Timer, Phone, Receipt, MessageSquare, Facebook, Zap, Sparkles, Mail } from "lucide-react";
 
 const settingsItems = [
+  {
+    title: "Email Inboxes & Senders",
+    category: "Email Infrastructure & Sync",
+    description: "Connect Google Workspace / Gmail, Microsoft 365 / Outlook, or custom SMTP/IMAP servers to send outbound sales campaigns and sync email communications.",
+    href: "/settings/email",
+    icon: Mail,
+    badge: "OAuth & SMTP",
+  },
   {
     title: "AI Agent & Copilot (Bring Your Own Key)",
     category: "Autonomous Intelligence & LLM",

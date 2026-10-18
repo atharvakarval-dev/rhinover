@@ -167,6 +167,13 @@ export const ROUTES = {
             public: true,
         },
     },
+    SETTINGS_EMAIL: {
+        url: '/settings/email',
+        breadcrumbLabel: 'Email Inboxes',
+        access: {
+            public: true,
+        },
+    },
     SETTINGS_AI: {
         url: '/settings/ai',
         breadcrumbLabel: 'AI & Copilot Settings',

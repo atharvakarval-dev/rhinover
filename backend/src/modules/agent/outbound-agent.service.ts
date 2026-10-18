@@ -449,6 +449,18 @@ BODY:
       return { success: true, sentCount: 0, message: 'No due drafts waiting to send.' };
     }
 
+    // Verify tenant has a connected email inbox
+    const account = await this.emailAccountRepository.findOne({
+      where: { organizationId },
+    });
+    if (!account) {
+      return {
+        success: false,
+        sentCount: 0,
+        message: 'No connected email inbox found. Please connect your Google Workspace, Outlook, or SMTP account in Settings -> Email Inboxes before sending outbound campaigns.',
+      };
+    }
+
     let sentCount = 0;
     for (const draft of dueDrafts) {
       const prospect = await this.prospectRepository.findOne({
@@ -457,10 +469,6 @@ BODY:
       if (!prospect) continue;
 
       try {
-        // Find tenant's connected email account
-        const account = await this.emailAccountRepository.findOne({
-          where: { organizationId },
-        });
         if (account) {
           await this.emailSenderService.send(
             account,

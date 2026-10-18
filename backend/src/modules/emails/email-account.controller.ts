@@ -2,9 +2,11 @@ import {
   Controller,
   Get,
   Post,
+  Delete,
   Body,
   Query,
   Param,
+  ParseIntPipe,
   UseGuards,
   Redirect,
 } from '@nestjs/common';
@@ -29,6 +31,19 @@ export class EmailAccountController {
     return plainToInstance(ListEmailAccountResponseDto, response);
   }
 
+  @Get('auth-url/:provider')
+  async getAuthUrl(@Param('provider') provider: string) {
+    const response = await this.emailAccountService.getAuthUrl(provider);
+    return plainToInstance(ProviderResponseDto, response);
+  }
+
+  @Get('connect/:provider')
+  @Redirect()
+  async connectProvider(@Param('provider') provider: string) {
+    const { authUrl } = await this.emailAccountService.getAuthUrl(provider);
+    return { url: authUrl };
+  }
+
   @Get(':email/provider')
   async provider(@Param('email') email: string) {
     const response = await this.emailAccountService.provider(email);
@@ -39,6 +54,16 @@ export class EmailAccountController {
   async registerSmtpAccount(@Body() body: RegisterSmtpAccountDto) {
     const response = await this.emailAccountService.registerSmtpAccount(body);
     return plainToInstance(RegisterSmtpAccountResponseDto, response);
+  }
+
+  @Post(':id/test')
+  async testConnection(@Param('id', ParseIntPipe) id: number) {
+    return this.emailAccountService.testConnection(id);
+  }
+
+  @Delete(':id')
+  async remove(@Param('id', ParseIntPipe) id: number) {
+    return this.emailAccountService.remove(id);
   }
 
   @Get('auth/:provider/callback')
@@ -61,3 +86,4 @@ export class EmailAccountController {
     return this.emailAccountService.processEmailOAuthCallback(provider, query);
   }
 }
+
