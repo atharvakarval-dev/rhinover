@@ -84,10 +84,9 @@ const navSections: NavSection[] = [
     label: "Execution",
     items: [
       {
-        title: "Autonomous Agent",
-        url: ROUTES.OUTBOUND_AGENT.url,
+        title: "Barney",
+        url: ROUTES.BARNEY.url,
         icon: Bot,
-        badge: "Harvey",
       },
       {
         title: "Tasks",

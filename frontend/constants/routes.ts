@@ -174,9 +174,16 @@ export const ROUTES = {
             public: true,
         },
     },
+    BARNEY: {
+        url: '/barney',
+        breadcrumbLabel: 'Barney',
+        access: {
+            public: true,
+        },
+    },
     OUTBOUND_AGENT: {
-        url: '/agent/outbound',
-        breadcrumbLabel: 'Autonomous Outbound Agent',
+        url: '/barney',
+        breadcrumbLabel: 'Barney',
         access: {
             public: true,
         },

@@ -14,7 +14,7 @@ import { EmailSenderService } from '../emails/email-sender.service';
 import { LlmService } from './llm.service';
 import { Auth } from '../../common/enums/auth.enum';
 
-describe('OutboundAgentService (Native Harvey Outbound Agent)', () => {
+describe('OutboundAgentService (Native Barney Outbound Agent)', () => {
   let service: OutboundAgentService;
 
   const mockCurrentUser = {
@@ -310,7 +310,7 @@ SUGGESTED_REPLY: Thanks Jane, happy to hop on Tuesday morning. Let's send a cale
           leadName: 'Jane Doe',
           companyName: 'Acme Corp',
           email: 'jane@acme.com',
-          source: 'Harvey Autonomous Outbound',
+          source: 'Barney Autonomous Outbound',
         }),
       );
       // Speed-to-Lead urgent call task created (< 15 mins)

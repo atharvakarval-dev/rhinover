@@ -186,9 +186,9 @@ export default function OutboundAgentPage() {
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h1 className="text-xl font-bold tracking-tight">Autonomous Outbound Sales Agent</h1>
+              <h1 className="text-xl font-bold tracking-tight">Barney</h1>
               <span className="rounded-full bg-emerald-500/20 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-300 border border-emerald-500/30">
-                Harvey Engine
+                Autonomous Outbound
               </span>
             </div>
             <p className="mt-1 text-xs text-spruce-200/90 max-w-2xl leading-relaxed">

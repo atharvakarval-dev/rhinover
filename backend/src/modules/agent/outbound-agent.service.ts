@@ -584,7 +584,7 @@ SUGGESTED_REPLY: <concise 2-sentence professional next move>`;
         phone: prospect.phone,
         jobTitle: prospect.jobTitle,
         city: prospect.city,
-        source: 'Harvey Autonomous Outbound',
+        source: 'Barney Autonomous Outbound',
         leadTemperature: LeadTemperature.HOT,
         status: LeadStatus.NEW,
       };

@@ -76,7 +76,9 @@ jobs:
             echo "Running database migrations on production database..."
             cd ~/Rhinover/backend
             npm run migration:run || echo "Migration command completed with warnings"
-            cd ~/Rhinover
+            echo "Updating Nginx configuration..."
+            sudo cp ~/Rhinover/nginx.conf /etc/nginx/sites-available/default || true
+            sudo nginx -t && sudo systemctl reload nginx || true
             
             echo "Starting PM2 processes..."
             
