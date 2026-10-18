@@ -96,6 +96,8 @@ export const Footer = () => (
         <h2 className="mb-4 text-sm font-semibold">Company</h2>
         <div className="flex flex-col items-start gap-3 text-sm text-[#a1c2c6]">
           <Link href="/about" className="hover:text-white">About Rhinover</Link>
+          <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
+          <Link href="/terms" className="hover:text-white">Terms of Service</Link>
           <Link href="/#how-it-works" className="hover:text-white">How it works</Link>
           <Link href="/#faqs" className="hover:text-white">FAQs</Link>
         </div>
@@ -110,7 +112,14 @@ export const Footer = () => (
       </div>
     </div>
     <div className="mx-auto mt-12 flex max-w-[1200px] flex-col gap-3 border-t border-[#173b3d] pt-5 text-xs text-[#779194] sm:flex-row sm:items-center sm:justify-between">
-      <p>© {new Date().getFullYear()} Rhinover. All rights reserved.</p><p>A little more human, by design.</p>
+      <p>© {new Date().getFullYear()} Rhinover. All rights reserved.</p>
+      <div className="flex items-center gap-4">
+        <Link href="/privacy" className="hover:text-[#a1c2c6]">Privacy Policy</Link>
+        <span>•</span>
+        <Link href="/terms" className="hover:text-[#a1c2c6]">Terms of Service</Link>
+        <span>•</span>
+        <span>A little more human, by design.</span>
+      </div>
     </div>
   </footer>
 );

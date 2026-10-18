@@ -50,4 +50,14 @@ export class EmailAccountController {
   ) {
     return this.emailAccountService.processEmailOAuthCallback(provider, query);
   }
+
+  @Get(':provider/callback')
+  @Public()
+  @Redirect()
+  async handleEmailOAuthCallbackAlias(
+    @Param('provider') provider: string,
+    @Query() query: EmailOAuthCallbackDto,
+  ) {
+    return this.emailAccountService.processEmailOAuthCallback(provider, query);
+  }
 }

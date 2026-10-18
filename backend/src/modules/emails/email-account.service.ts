@@ -1,4 +1,4 @@
-﻿import {
+import {
   BadRequestException,
   Injectable,
   NotFoundException,
@@ -502,12 +502,14 @@ export class EmailAccountService {
   }
 
   private getRedirectUri(provider: EmailProvider) {
-    const appUrl = this.configService.get<string>('APP_URL');
+    const appUrl = this.configService.get<string>('APP_URL') || 'https://rhinover.com';
     const redirectUriMap: Record<EmailProvider, string> = {
-      [EmailProvider.GMAIL]: `${appUrl}${EMAIL_ACCOUNT_CONSTANTS.GOOGLE_CALLBACK_PATH}`,
+      [EmailProvider.GMAIL]:
+        this.configService.get<string>('GOOGLE_REDIRECT_URI') ||
+        `${appUrl}/api/email-accounts/auth/google/callback`,
       [EmailProvider.OUTLOOK]:
         this.configService.get<string>('MICROSOFT_REDIRECT_URI') ||
-        `${appUrl}${EMAIL_ACCOUNT_CONSTANTS.MICROSOFT_CALLBACK_PATH}`,
+        `${appUrl}/api/email-accounts/auth/microsoft/callback`,
       [EmailProvider.SMTP]: '',
     };
     return redirectUriMap[provider];
