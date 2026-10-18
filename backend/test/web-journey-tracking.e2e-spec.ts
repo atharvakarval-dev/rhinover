@@ -447,16 +447,20 @@ describe('Pre-Conversion Web Journey Tracker (E2E Verification)', () => {
   });
 
   it('6. Rate Limiting: Blocks bursts exceeding tenant events per minute without crashing', async () => {
+    const orgRepo = dataSource.getRepository(Organization);
+    const rateOrg = await orgRepo.save(
+      orgRepo.create({ name: `Rate Limit Org ${Date.now()}` }),
+    );
     const vid = `vid_ratelimit_${Date.now()}`;
     const configRepo = dataSource.getRepository(WebTrackingConfig);
 
     await cls.run(async () => {
-      cls.set(Auth.SDK_TENANT, { organizationId: orgA.id, pipelineId: pipelineA.id });
+      cls.set(Auth.SDK_TENANT, { organizationId: rateOrg.id, pipelineId: pipelineA.id });
 
-      // Set custom strict rate limit for orgA (e.g. 3 events per min)
+      // Set custom strict rate limit for rateOrg (3 events per min)
       await configRepo.save(
         configRepo.create({
-          organizationId: orgA.id,
+          organizationId: rateOrg.id,
           isEnabled: true,
           rateLimitPerMinute: 3,
         }),
@@ -471,9 +475,6 @@ describe('Pre-Conversion Web Journey Tracker (E2E Verification)', () => {
       await expect(
         sdkService.trackEvents({ visitorId: vid, events: [{ eventType: 'page_view', path: '/4' }] }),
       ).rejects.toThrow(HttpException);
-
-      // Reset rate limit back to 600
-      await configRepo.update({ organizationId: orgA.id }, { rateLimitPerMinute: 600 });
     });
   });
 
@@ -485,7 +486,13 @@ describe('Pre-Conversion Web Journey Tracker (E2E Verification)', () => {
       cls.set(Auth.SDK_TENANT, { organizationId: orgA.id, pipelineId: pipelineA.id });
 
       // Disable tracking for orgA
-      await configRepo.update({ organizationId: orgA.id }, { isEnabled: false });
+      let config = await configRepo.findOne({ where: { organizationId: orgA.id } });
+      if (!config) {
+        config = configRepo.create({ organizationId: orgA.id, isEnabled: false });
+      } else {
+        config.isEnabled = false;
+      }
+      await configRepo.save(config);
 
       const result = await sdkService.trackEvents({
         visitorId: vid,
@@ -500,7 +507,12 @@ describe('Pre-Conversion Web Journey Tracker (E2E Verification)', () => {
     expect(event).toBeNull();
 
     // Re-enable tracking
-    await configRepo.update({ organizationId: orgA.id }, { isEnabled: true, retentionDays: 30 });
+    const existingConfig = await configRepo.findOne({ where: { organizationId: orgA.id } });
+    if (existingConfig) {
+      existingConfig.isEnabled = true;
+      existingConfig.retentionDays = 30;
+      await configRepo.save(existingConfig);
+    }
 
     // Test retention cleanup: insert an old event (45 days old)
     const oldEvent = dataSource.getRepository(WebEvent).create({
