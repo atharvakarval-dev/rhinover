@@ -10,6 +10,7 @@ import {
   UseGuards,
 } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { Public } from '../../common/decorators/public.decorator';
 import { LeadSyncService } from './lead-sync.service';
 import { ConnectFacebookPageDto } from './dto/connect-facebook-page.dto';
 import { SaveFacebookLeadFormDto } from './dto/save-facebook-form.dto';
@@ -83,6 +84,7 @@ export class LeadSyncController {
 
   // ==================== PUBLIC META WEBHOOKS ====================
 
+  @Public()
   @Get('facebook/webhook')
   verifyWebhook(
     @Query('hub.mode') mode?: string,
@@ -96,6 +98,7 @@ export class LeadSyncController {
     });
   }
 
+  @Public()
   @Post('facebook/webhook')
   handleWebhook(@Body() payload: Record<string, any>) {
     return this.leadSyncService.handleWebhookPayload(payload);
