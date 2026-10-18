@@ -14,6 +14,7 @@ import { JwtAuthGuard } from '../src/modules/auth/jwt-auth.guard';
 import { EmailService } from '../src/modules/emails/email.service';
 import { NoteService } from '../src/modules/notes/note.service';
 import { TaskService } from '../src/modules/tasks/task.service';
+import { CustomPropertyService } from '../src/modules/custom-properties/custom-property.service';
 
 describe('ContactController archive and restore (e2e)', () => {
   let app: INestApplication<App>;
@@ -69,6 +70,13 @@ describe('ContactController archive and restore (e2e)', () => {
         { provide: NoteService, useValue: {} },
         { provide: TaskService, useValue: {} },
         { provide: EmailService, useValue: {} },
+        {
+          provide: CustomPropertyService,
+          useValue: {
+            saveRecordValuesInTransaction: jest.fn(),
+            getRecordValues: jest.fn().mockResolvedValue({}),
+          },
+        },
       ],
     })
       .overrideGuard(JwtAuthGuard)
