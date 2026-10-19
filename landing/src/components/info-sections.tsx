@@ -352,31 +352,33 @@ export const TwoWaysSection = () => {
           </p>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2">
+        <div className="grid gap-5 sm:gap-6 sm:grid-cols-2">
           {/* Card 1: Ready-to-use CRM */}
-          <article className="flex min-w-0 flex-col justify-between rounded-[20px] border border-[#e5e7eb] bg-white p-6 sm:p-8 lg:p-10 shadow-sm hover:shadow-md transition-all duration-300">
+          <article className="flex min-w-0 flex-col justify-between rounded-3xl border border-[#e4eae8] bg-white p-6 sm:p-8 lg:p-10 shadow-xs hover:shadow-md transition-all duration-300">
             <div>
-              <div className="flex items-center justify-between gap-2 border-b border-[#f3f4f6] pb-4">
-                <div className="flex items-center gap-2">
+              {/* Header: Clean Transparent SVG + Tier Tag */}
+              <div className="flex items-center justify-between gap-3 border-b border-[#f0f3f2] pb-4">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <Image
                     src="/68116894be3ff874d944830d_search-em.svg"
-                    alt="Self-serve CRM discovery emblem"
-                    width={26}
-                    height={28}
-                    className="size-6 object-contain shrink-0"
+                    alt=""
+                    width={24}
+                    height={26}
+                    className="h-6 w-auto object-contain shrink-0"
                   />
-                  <span className="rounded-full bg-[#edf7ed] border border-[#bbf7d0] px-3 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#15803d]">
-                    Self-serve CRM
+                  <span className="font-mono text-xs sm:text-[13px] font-bold uppercase tracking-wider text-[#15803d] truncate">
+                    Self-Serve CRM
                   </span>
                 </div>
-                <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#6b7280]">
-                  01 / Ready-to-Use
+                <span className="shrink-0 rounded-md bg-[#edf7ed] border border-[#bbf7d0]/60 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wider text-[#15803d]">
+                  01
                 </span>
               </div>
-              <h3 className="font-newsreader text-[26px] sm:text-[32px] font-normal text-[#111827] leading-snug mt-6 sm:mt-7">
+
+              <h3 className="font-newsreader text-[26px] sm:text-[32px] font-normal text-[#111827] leading-snug mt-5 sm:mt-7">
                 Get your deals in order.
               </h3>
-              <p className="mt-3 text-sm text-[#4b5563] leading-relaxed">
+              <p className="mt-2.5 sm:mt-3 text-sm text-[#4b5563] leading-relaxed">
                 Use Rhinover’s ready-to-go CRM to bring leads, countdown SLAs, automated WhatsApp touches, and rep calls into one shared view.
               </p>
               <ul className="mt-6 space-y-3 font-sans text-xs sm:text-[13px] text-[#374151]">
@@ -386,53 +388,55 @@ export const TwoWaysSection = () => {
                   "Zero per-seat software taxes or user penalties",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[#edf7ed] text-[#15803d]">
-                      <Check size={10} />
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#edf7ed] border border-[#bbf7d0] text-[#15803d]">
+                      <Check size={11} strokeWidth={2.5} />
                     </span>
-                    <span>{item}</span>
+                    <span className="leading-snug">{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="mt-8 pt-6 border-t border-[#f3f4f6]">
+            <div className="mt-7 sm:mt-8 pt-5 sm:pt-6 border-t border-[#f0f3f2]">
               <Link
                 href="/#pricing"
-                className="inline-flex items-center justify-center rounded-full bg-[#1b4d47] hover:bg-[#143c37] px-7 py-3.5 text-sm font-semibold text-white transition-all shadow-sm hover:shadow group"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#1b4d47] hover:bg-[#143c37] px-7 py-3.5 text-sm font-semibold text-white transition-all shadow-xs hover:shadow-md active:scale-[0.99] group text-center"
               >
                 <span>Explore pricing plans</span>
-                <ArrowRight size={14} className="ml-2 transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
           </article>
 
           {/* Card 2: Custom CRM Architecture */}
-          <article className="relative flex min-w-0 flex-col justify-between overflow-hidden rounded-[20px] border border-[#0b363b] bg-[#032125] p-6 sm:p-8 lg:p-10 text-white shadow-sm hover:shadow-md transition-all duration-300">
-            {/* Background ambient rings */}
-            <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 size-48 rounded-full border border-white/[.08]" />
-            <div aria-hidden="true" className="pointer-events-none absolute -right-1 -top-5 size-36 rounded-full border border-white/[.06]" />
+          <article className="relative flex min-w-0 flex-col justify-between overflow-hidden rounded-3xl border border-[#0f3d42] bg-gradient-to-b from-[#03252a] to-[#01171a] p-6 sm:p-8 lg:p-10 text-white shadow-md hover:shadow-xl transition-all duration-300">
+            {/* Soft ambient glow without scratch lines */}
+            <div aria-hidden="true" className="pointer-events-none absolute -top-20 -right-20 size-56 rounded-full bg-[#134e4a]/30 blur-3xl" />
+            <div aria-hidden="true" className="pointer-events-none absolute -bottom-16 -left-16 size-48 rounded-full bg-[#abffae]/5 blur-2xl" />
 
-            <div className="relative">
-              <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-4">
-                <div className="flex items-center gap-2">
+            <div className="relative z-10">
+              {/* Header: Clean Transparent SVG + Tier Tag */}
+              <div className="flex items-center justify-between gap-3 border-b border-white/10 pb-4">
+                <div className="flex items-center gap-2.5 min-w-0">
                   <Image
                     src="/682e1791a330abb9e039ae4f_lock-em.svg"
-                    alt="Custom CRM architecture security lock"
+                    alt=""
                     width={22}
                     height={26}
-                    className="w-5 h-auto object-contain shrink-0"
+                    className="h-6 w-auto object-contain shrink-0"
                   />
-                  <span className="rounded-full bg-[#00191c]/80 border border-[#abffae]/30 px-3 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#abffae]">
-                    Built around your process
+                  <span className="font-mono text-xs sm:text-[13px] font-bold uppercase tracking-wider text-[#abffae] truncate">
+                    Custom Build
                   </span>
                 </div>
-                <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/50">
-                  02 / Custom Build
+                <span className="shrink-0 rounded-md bg-white/10 border border-white/10 px-2.5 py-0.5 font-mono text-[11px] font-bold tracking-wider text-[#abffae]">
+                  02
                 </span>
               </div>
-              <h3 className="font-newsreader text-[26px] sm:text-[32px] font-normal text-white leading-snug mt-6 sm:mt-7">
+
+              <h3 className="font-newsreader text-[26px] sm:text-[32px] font-normal text-white leading-snug mt-5 sm:mt-7">
                 Make the system fit.
               </h3>
-              <p className="mt-3 text-sm text-[#a1c2c6] leading-relaxed">
+              <p className="mt-2.5 sm:mt-3 text-sm text-[#a1c2c6] leading-relaxed">
                 Map your actual pipeline, custom fields, internal handoffs, and telephony routing. Then scope the exact Rhinover build your team needs.
               </p>
               <ul className="mt-6 space-y-3 font-sans text-xs sm:text-[13px] text-[#e2f4ff]">
@@ -442,21 +446,21 @@ export const TwoWaysSection = () => {
                   "Guaranteed fixed scope with dedicated solution architect",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
-                    <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[#abffae] text-[#032125]">
-                      <Check size={10} />
+                    <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#abffae] text-[#032125]">
+                      <Check size={11} strokeWidth={2.5} />
                     </span>
-                    <span>{item}</span>
+                    <span className="leading-snug">{item}</span>
                   </li>
                 ))}
               </ul>
             </div>
-            <div className="relative mt-8 pt-6 border-t border-white/[0.08]">
+            <div className="relative z-10 mt-7 sm:mt-8 pt-5 sm:pt-6 border-t border-white/10">
               <Link
                 href="/custom-crm"
-                className="inline-flex items-center justify-center rounded-full bg-[#abffae] hover:bg-[#96f299] px-7 py-3.5 text-sm font-bold text-[#032125] transition-all shadow-sm group"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#abffae] hover:bg-[#96f299] px-7 py-3.5 text-sm font-bold text-[#032125] transition-all shadow-xs hover:shadow-md active:scale-[0.99] group text-center"
               >
                 <span>Explore custom build</span>
-                <ArrowRight size={14} className="ml-2 transition-transform group-hover:translate-x-0.5" />
+                <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
           </article>
