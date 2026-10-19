@@ -181,6 +181,8 @@ function PipelinePreview() {
 }
 
 export const Hero = () => {
+  const playerRef = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     if (typeof window !== "undefined" && !customElements.get("dotlottie-player")) {
       const s = document.createElement("script");
@@ -188,6 +190,27 @@ export const Hero = () => {
       s.type = "module";
       document.head.appendChild(s);
     }
+  }, []);
+
+  useEffect(() => {
+    const el = playerRef.current;
+    if (!el) return;
+
+    const handleComplete = () => {
+      try {
+        const player = el as any;
+        if (typeof player.pause === "function") {
+          player.pause();
+        }
+      } catch {
+        // no-op
+      }
+    };
+
+    el.addEventListener("complete", handleComplete);
+    return () => {
+      el.removeEventListener("complete", handleComplete);
+    };
   }, []);
 
   return (
@@ -222,12 +245,13 @@ export const Hero = () => {
           data-loading="eager"
         >
           {React.createElement("dotlottie-player", {
+            ref: playerRef,
             src: "https://cdn.prod.website-files.com/59ace8427353c50001765cbd/68003ced8ed6cb4d5f2a9e50_hero-fade-in.lottie",
             background: "transparent",
             speed: "1",
             style: { width: "100%", height: "100%", maxWidth: "1520px" },
             autoplay: true,
-            loop: true,
+            loop: false,
           })}
         </div>
 
