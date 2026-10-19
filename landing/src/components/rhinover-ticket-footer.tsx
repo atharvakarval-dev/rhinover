@@ -121,7 +121,7 @@ export function RhinoverTicketFooter() {
             <div className="absolute -top-20 -left-20 size-72 rounded-full bg-[#134e4a]/25 blur-3xl pointer-events-none" />
 
             {/* TOP: Brand Wordmark + Live SLA Indicator */}
-            <div className="relative z-10 space-y-5">
+            <div className="relative z-10">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <Link href="/" className="inline-flex items-center gap-2.5 group">
                   <Image
@@ -136,139 +136,25 @@ export function RhinoverTicketFooter() {
                     Rhinover
                   </span>
                 </Link>
-
-                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#1b4d48] bg-[#052d2f]/90 px-3 py-1 text-[11px] font-mono tracking-wider text-[#a1c2c6] shadow-xs">
-                  <span className="size-1.5 rounded-full bg-[#abffae] animate-pulse" />
-                  SLA ENGINE v2.4
-                </span>
-              </div>
-
-              {/* Cohesive Proof & Performance Card */}
-              <div className="rounded-2xl border border-white/10 bg-white/[0.04] p-4 sm:p-4.5 backdrop-blur-md space-y-3.5 shadow-sm">
-                <div className="flex items-start justify-between gap-2.5">
-                  <div className="flex items-center gap-2.5">
-                    <div className="size-8 rounded-lg bg-[#abffae]/10 border border-[#abffae]/20 flex items-center justify-center shrink-0">
-                      <Image
-                        src="/userinterviews/67feea900fe3c0b37907f19d_stars-white.svg"
-                        alt="5 Stars"
-                        width={20}
-                        height={20}
-                        className="object-contain"
-                      />
-                    </div>
-                    <div>
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-xs font-bold text-white tracking-tight">4.9 / 5.0</span>
-                        <span className="text-[11px] text-[#abffae] font-medium">• 1,400+ Teams</span>
-                      </div>
-                      <p className="text-[11px] text-[#a1c2c6]">Speed-to-lead benchmark</p>
-                    </div>
-                  </div>
-                  <span className="rounded-md bg-white/10 px-2 py-0.5 text-[9.5px] font-mono text-white/70">
-                    VERIFIED
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 pt-1 border-t border-white/10">
-                  <div className="rounded-xl bg-white/[0.03] border border-white/5 p-2.5">
-                    <p className="text-[9.5px] uppercase font-mono tracking-wider text-[#a1c2c6]">Median Response</p>
-                    <p className="text-xs sm:text-sm font-bold text-[#abffae] font-mono mt-0.5">1 min 42 sec</p>
-                  </div>
-                  <div className="rounded-xl bg-white/[0.03] border border-white/5 p-2.5">
-                    <p className="text-[9.5px] uppercase font-mono tracking-wider text-[#a1c2c6]">Seat Pricing</p>
-                    <p className="text-xs sm:text-sm font-bold text-white font-mono mt-0.5">₹0 / seat</p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-2 pt-0.5 text-[11px] text-[#cadfdc]">
-                  <Image
-                    src="/userinterviews/67feea9151a787e40d33779c_badge-white.svg"
-                    alt="Badge"
-                    width={16}
-                    height={16}
-                    className="shrink-0 opacity-80"
-                  />
-                  <span>Pay for outcomes, not seats. Unlimited team access.</span>
-                </div>
-              </div>
-            </div>
-
-            {/* MIDDLE: Feature Illustration Showcase (Fills void space with ReOps Hero SVG & workflow target/integrate badges) */}
-            <div className="relative z-10 my-4 sm:my-5 rounded-2xl bg-gradient-to-b from-white/[0.08] to-white/[0.03] border border-white/10 p-4 sm:p-5 backdrop-blur-md overflow-hidden group shadow-lg">
-              {/* Subtle ambient light */}
-              <div className="absolute -right-6 -bottom-6 size-32 rounded-full bg-[#abffae]/10 blur-xl pointer-events-none" />
-
-              <div className="flex items-center justify-between gap-4">
-                <div className="min-w-0 flex-1 space-y-1.5">
-                  <div className="inline-flex items-center gap-1.5 rounded-full bg-[#abffae]/15 border border-[#abffae]/30 px-2 py-0.5 text-[10px] font-mono text-[#abffae]">
-                    <span className="size-1.5 rounded-full bg-[#abffae] animate-pulse" />
-                    REVENUE OPS
-                  </div>
-                  <h4 className="font-newsreader text-[17px] sm:text-[19px] font-normal text-white leading-snug">
-                    Zero dropped leads. Instant routing.
-                  </h4>
-                  <p className="text-[11.5px] text-[#a1c2c6] leading-relaxed">
-                    MagnetSDK capture bridges directly to sales reps in &lt; 2 minutes.
-                  </p>
-                </div>
-
-                <div className="relative size-24 sm:size-28 shrink-0 flex items-center justify-center transition-transform group-hover:scale-105 duration-200">
-                  <Image
-                    src="/689a648c14639c6e566902ca_ffaae869fcf3206ab69ccc6eadb95d37_ReOps-heri.svg"
-                    alt="Revenue Operations Engine"
-                    width={130}
-                    height={130}
-                    className="w-full h-full object-contain drop-shadow-md"
-                  />
-                </div>
-              </div>
-
-              {/* Two mini integration pills inside this card */}
-              <div className="grid grid-cols-2 gap-2 pt-3 mt-3 border-t border-white/10 text-xs">
-                <div className="flex items-center gap-2 rounded-xl bg-white/[0.04] border border-white/5 px-2.5 py-1.5 text-[#cadfdc]">
-                  <div className="relative size-5 shrink-0 flex items-center justify-center">
-                    <Image
-                      src="/userinterviews/67feee67ce384b4caa8495fd_target.svg"
-                      alt="Target"
-                      width={18}
-                      height={18}
-                      className="object-contain"
-                    />
-                  </div>
-                  <span className="text-[11px] truncate font-medium">100% Inbound Aim</span>
-                </div>
-
-                <div className="flex items-center gap-2 rounded-xl bg-white/[0.04] border border-white/5 px-2.5 py-1.5 text-[#cadfdc]">
-                  <div className="relative size-5 shrink-0 flex items-center justify-center">
-                    <Image
-                      src="/userinterviews/67feefa7464b6bc0e77c9f53_Integrate.svg"
-                      alt="Integration"
-                      width={18}
-                      height={18}
-                      className="object-contain"
-                    />
-                  </div>
-                  <span className="text-[11px] truncate font-medium">Telephony Bridge</span>
-                </div>
               </div>
             </div>
 
             {/* BOTTOM: Mission Pitch, Social Cloud & Copyright */}
-            <div className="relative z-10 space-y-4 pt-5 border-t border-white/10 mt-2 sm:mt-3">
+            <div className="relative z-10 space-y-6 pt-6">
               <div>
-                <h3 className="font-newsreader text-[25px] sm:text-[28px] font-normal leading-[1.14] text-white">
+                <h3 className="font-newsreader text-[26px] sm:text-[30px] lg:text-[32px] font-normal leading-[1.15] text-white">
                   The system behind your growth.
                 </h3>
-                <p className="mt-2 text-xs sm:text-[13px] text-[#a1c2c6] leading-relaxed">
+                <p className="mt-2.5 text-xs sm:text-[13px] text-[#a1c2c6] leading-relaxed max-w-sm">
                   Connect inbound website buyers with sales reps before competitors even open their inbox.
                 </p>
               </div>
 
-              <div className="pt-1">
-                <SocialCloud className="text-white/80 gap-2.5" />
+              <div>
+                <SocialCloud className="text-white/80 gap-3" />
               </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pt-3 text-[11px] text-[#719195] border-t border-white/5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pt-4 text-[11px] text-[#719195] border-t border-white/10">
                 <p>&copy; {new Date().getFullYear()} Rhinover Technologies Inc.</p>
                 <p className="font-mono text-[10.5px] text-[#86a6aa]">A little more human, by design.</p>
               </div>
