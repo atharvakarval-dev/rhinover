@@ -249,48 +249,183 @@ export const Hero = () => {
   );
 };
 
-export const PipelineSection = () => (
-  <section id="product" className="relative bg-[#fffcf6] py-20 border-t border-[#ebebeb] overflow-hidden">
-    <div className="max-w-7xl mx-auto px-6 md:px-12">
-      {/* Header */}
-      <div className="text-center max-w-3xl mx-auto mb-12">
-        <span className="inline-block py-1 px-3 rounded-[2px] bg-[#fafafa] text-[#354d51] text-xs font-semibold tracking-wider uppercase mb-4 border border-[#ebebeb]">
-          Interactive Pipeline Demo
-        </span>
-        <h2 className="text-3xl md:text-5xl font-medium tracking-tight text-[#032125] mb-4">
-          Speed-to-lead you can test right now
-        </h2>
-        <p className="text-base sm:text-lg text-[#354d51] leading-relaxed">
-          Drag any opportunity across stages to test automated SLA countdowns,
-          instant telephony dispatch, and real-time deal telemetry.
-        </p>
-      </div>
+export const PipelineSection = () => {
+  return (
+    <section id="product" className="relative scroll-mt-24 bg-[#fffcf6] py-14 sm:py-24 border-t border-[#ebebeb] overflow-hidden">
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 lg:px-12">
+        {/* Header matching User Interviews layout */}
+        <div className="mb-6 sm:mb-12 text-center max-w-4xl mx-auto">
+          <h2 className="font-newsreader text-[30px] sm:text-[44px] lg:text-[54px] font-normal leading-[1.1] tracking-[-0.02em] text-[#111827]">
+            The speed-to-lead and sales execution platform
+          </h2>
+          <p className="mt-3 text-sm sm:text-lg text-[#4b5563] max-w-[620px] mx-auto leading-relaxed">
+            Run deals through our ready-to-use workspace, your custom workflow, or both.
+          </p>
 
-      {/* Interactive Deal Board Visual */}
-      <div className="relative mx-auto max-w-5xl">
-        <div className="relative">
-          <div className="mb-3 flex items-center justify-between gap-3 px-1 relative z-10">
-            <span className="inline-flex items-center gap-2 text-[10px] font-bold uppercase tracking-wider text-[#354d51]">
-              <span className="size-2 rounded-full bg-[#abffae] animate-ping" />
-              Live Sales Pipeline // MagnetSDK &amp; SLAs
-            </span>
-            <span className="inline-flex shrink-0 items-center gap-1.5 text-[9px] font-medium uppercase tracking-[0.1em] text-[#437278]">
-              Drag to move deals
-            </span>
+          {/* Filter pills - formatted neatly for mobile & desktop */}
+          <div className="mt-5 sm:mt-6 flex flex-wrap items-center justify-center gap-x-2 gap-y-2.5 text-xs sm:text-sm text-[#4b5563] max-w-[340px] sm:max-w-none mx-auto">
+            <span className="font-normal mr-0.5">For</span>
+            <Link
+              href="/solutions/speed-to-lead"
+              className="inline-flex items-center rounded-full border border-[#111827] bg-white px-3.5 sm:px-4 py-1 text-xs sm:text-[13.5px] font-medium text-[#111827] transition hover:bg-[#f3f4f6]"
+            >
+              <span className="sm:hidden">inbound leads</span>
+              <span className="hidden sm:inline">inbound lead response</span>
+            </Link>
+            <Link
+              href="/#capabilities"
+              className="inline-flex items-center rounded-full border border-[#111827] bg-white px-3.5 sm:px-4 py-1 text-xs sm:text-[13.5px] font-medium text-[#111827] transition hover:bg-[#f3f4f6]"
+            >
+              <span className="sm:hidden">B2B pipelines</span>
+              <span className="hidden sm:inline">B2B sales pipelines</span>
+            </Link>
+            <span className="font-normal mx-0.5">or</span>
+            <Link
+              href="/custom-crm"
+              className="inline-flex items-center rounded-full border border-[#d8d2ea] bg-[#ede9fe] px-3.5 sm:px-4 py-1 text-xs sm:text-[13.5px] font-medium text-[#4338ca] transition hover:bg-[#e4ddfc]"
+            >
+              <span className="sm:hidden">custom CRM</span>
+              <span className="hidden sm:inline">custom CRM architecture</span>
+            </Link>
+          </div>
+        </div>
+
+        {/* Two Parallel Columns matching User Interviews */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-10 items-stretch mt-16 sm:mt-24">
+          {/* COLUMN 1: CRM Setup Criteria / Custom Architecture */}
+          <div className="group relative flex flex-col justify-between rounded-[20px] bg-[#edf7f4] p-5 sm:p-8 lg:p-10 transition-all duration-300 hover:shadow-lg">
+            {/* Walking mascot perched directly on the top-left edge of this column */}
+            <div className="absolute -top-[62px] sm:-top-[82px] lg:-top-[92px] left-3 sm:left-6 lg:left-8 w-[95px] sm:w-[130px] lg:w-[155px] pointer-events-none select-none z-10">
+              <Image
+                src="/67fee959d7ab3afccd68933c_ui-icon-decorative.svg"
+                alt="Rhinover decorative walking character"
+                width={166}
+                height={106}
+                priority
+                className="w-full h-auto object-contain"
+              />
+            </div>
+
+            {/* Top Dashboard Visual - Natural transparent floating image */}
+            <div className="relative mb-5 sm:mb-8 flex items-center justify-center pt-1 sm:pt-2">
+              <Image
+                src="/CRM_Setup_Criteria_Dashboard-removebg-preview.png"
+                alt="Rhinover CRM setup criteria and custom pipeline architecture"
+                width={637}
+                height={391}
+                priority
+                className="w-full h-auto max-w-full sm:max-w-[490px] object-contain transition-transform duration-300 group-hover:scale-[1.01]"
+              />
+            </div>
+
+            {/* Text & Action Content */}
+            <div className="flex flex-1 flex-col justify-between">
+              <div>
+                {/* Product tag with matching User Interviews emblem layout */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-1.5 text-sm sm:text-base font-bold text-[#111827]">
+                    <span className="inline-block size-2 rounded-full bg-[#15803d]" />
+                    <span>setup criteria</span>
+                  </div>
+                  <span className="text-[#9ca3af] font-light">|</span>
+                  <span className="rounded-[3px] bg-[#d7f2e6] px-2 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] text-[#166534]">
+                    CUSTOM CRM ARCHITECTURE
+                  </span>
+                </div>
+
+                <h3 className="font-newsreader text-[24px] sm:text-[32px] lg:text-[36px] font-normal leading-[1.15] tracking-[-0.015em] text-[#111827] mt-3 sm:mt-3.5 mb-3.5 sm:mb-4">
+                  Build a CRM that fits your exact sales process
+                </h3>
+
+                <ul className="space-y-2.5 sm:space-y-3 text-[13.5px] sm:text-[15px] text-[#374151] mb-6 sm:mb-8">
+                  <li className="flex items-start gap-2.5">
+                    <span className="mt-0.5 font-bold text-[#15803d] text-base leading-none">✓</span>
+                    <span>Target SaaS, professional services, agencies &amp; commerce</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="mt-0.5 font-bold text-[#15803d] text-base leading-none">✓</span>
+                    <span>Tailored deal stages, qualification criteria &amp; custom properties</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="mt-0.5 font-bold text-[#15803d] text-base leading-none">✓</span>
+                    <span>Automated handoffs, stage dwell alerts &amp; zero per-seat fees</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="pt-1 sm:pt-2">
+                <Link
+                  href="/onboarding"
+                  className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-[#134e4a] px-8 py-3 sm:py-3.5 text-sm sm:text-[15px] font-semibold text-white shadow-md transition-all duration-200 hover:bg-[#0f3f3c] hover:shadow-lg hover:-translate-y-0.5 self-start"
+                >
+                  Explore Custom Setup
+                </Link>
+              </div>
+            </div>
           </div>
 
-          <div className="relative z-10 shadow-xl shadow-[#032125]/[0.04] rounded-[2px] border border-[#ebebeb] bg-white overflow-hidden">
-            <PipelinePreview />
-          </div>
+          {/* COLUMN 2: Speed-to-Lead Sales Workspace */}
+          <div className="group relative flex flex-col justify-between rounded-[20px] bg-[#f1f6fb] p-5 sm:p-8 lg:p-10 transition-all duration-300 hover:shadow-lg">
+            {/* Top Dashboard Visual - Natural transparent floating image */}
+            <div className="relative mb-5 sm:mb-8 flex items-center justify-center pt-1 sm:pt-2">
+              <Image
+                src="/Rhinover_Sales_Workspace_Dashboard-removebg-preview.png"
+                alt="Rhinover speed-to-lead sales workspace and pipeline CRM"
+                width={639}
+                height={391}
+                priority
+                className="w-full h-auto max-w-full sm:max-w-[490px] object-contain transition-transform duration-300 group-hover:scale-[1.01]"
+              />
+            </div>
 
-          <div className="mt-3.5 flex flex-wrap items-center justify-between gap-2 px-1 text-xs text-[#354d51] relative z-10">
-            <span>Drag any deal across stages to test the workflow.</span>
-            <a href="#automations" className="inline-flex items-center gap-1 font-medium text-[#0b363b] hover:text-[#437278] transition-colors">
-              See automations in action <ArrowRight size={12} />
-            </a>
+            {/* Text & Action Content */}
+            <div className="flex flex-1 flex-col justify-between">
+              <div>
+                {/* Product tag with matching User Interviews emblem layout */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex items-center gap-1.5 text-sm sm:text-base font-bold text-[#111827]">
+                    <span className="inline-block size-2 rounded-full bg-[#1d4ed8]" />
+                    <span>sales workspace</span>
+                  </div>
+                  <span className="text-[#9ca3af] font-light">|</span>
+                  <span className="rounded-[3px] bg-[#dbeafe] px-2 py-0.5 text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.14em] text-[#1e40af]">
+                    SPEED-TO-LEAD CRM
+                  </span>
+                </div>
+
+                <h3 className="font-newsreader text-[24px] sm:text-[32px] lg:text-[36px] font-normal leading-[1.15] tracking-[-0.015em] text-[#111827] mt-3 sm:mt-3.5 mb-3.5 sm:mb-4">
+                  Turn website leads into closed revenue, fast
+                </h3>
+
+                <ul className="space-y-2.5 sm:space-y-3 text-[13.5px] sm:text-[15px] text-[#374151] mb-6 sm:mb-8">
+                  <li className="flex items-start gap-2.5">
+                    <span className="mt-0.5 font-bold text-[#1d4ed8] text-base leading-none">✓</span>
+                    <span>Instant MagnetSDK visitor capture &amp; sub-2-minute SLA countdowns</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="mt-0.5 font-bold text-[#1d4ed8] text-base leading-none">✓</span>
+                    <span>1-click Exotel cellular bridging, Twilio dialer &amp; call recordings</span>
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="mt-0.5 font-bold text-[#1d4ed8] text-base leading-none">✓</span>
+                    <span>Automated WhatsApp outreach sequences &amp; daily nurture queues</span>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="pt-1 sm:pt-2">
+                <Link
+                  href="/register"
+                  className="w-full sm:w-auto inline-flex items-center justify-center rounded-full bg-[#0b363b] px-8 py-3 sm:py-3.5 text-sm sm:text-[15px] font-semibold text-white shadow-md transition-all duration-200 hover:bg-[#072428] hover:shadow-lg hover:-translate-y-0.5 self-start"
+                >
+                  Explore Sales Workspace
+                </Link>
+              </div>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-  </section>
-);
+    </section>
+  );
+};
+
