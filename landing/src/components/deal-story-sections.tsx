@@ -37,7 +37,7 @@ export function DealContextSection() {
                   height={28}
                   className="w-5 h-auto object-contain shrink-0"
                 />
-                <span className="font-mono text-xs font-bold tracking-[0.1em] text-[#111827]">
+                <span className="hidden sm:inline-block font-mono text-xs font-bold tracking-[0.1em] text-[#111827]">
                   SAMPLE DEAL DOSSIER
                 </span>
               </div>
