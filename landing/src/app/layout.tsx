@@ -39,6 +39,11 @@ export const metadata: Metadata = {
   description:
     "Rhinover is a customizable CRM for growing businesses. Manage leads, contacts, deals and follow-ups, or have a CRM built around the way your business works.",
   applicationName: BRAND,
+  icons: {
+    icon: "/logos/app-icon.png",
+    shortcut: "/logos/app-icon.png",
+    apple: "/logos/app-icon.png",
+  },
   robots: { index: true, follow: true },
   openGraph: { type: "website", siteName: BRAND, locale: "en_US" },
   twitter: { card: "summary_large_image" },
