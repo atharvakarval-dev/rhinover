@@ -282,21 +282,43 @@ export const HowItWorksSection = HowItWorksStepsSection;
 
 export const FAQSection = () => {
   return (
-    <section id="faqs" className="scroll-mt-20 border-t border-[#e3e7de] bg-[#fbfaf5] px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
-      <div className="mx-auto grid max-w-[1220px] gap-8 lg:grid-cols-[.7fr_1.3fr] lg:gap-16">
+    <section id="faqs" className="scroll-mt-24 border-t border-[#ebebeb] bg-[#fffcf6] px-5 py-20 sm:px-8 sm:py-24 lg:px-12">
+      <div className="mx-auto grid max-w-[1240px] gap-8 lg:grid-cols-[.75fr_1.25fr] lg:gap-16">
         <div>
-          <p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#505f52] sm:text-[11px]">Good questions</p>
-          <h2 className="mt-4 max-w-[400px] text-[clamp(2rem,4.6vw,3.5rem)] font-medium leading-[1.03] tracking-[-.05em] text-[#12342b]">Before you move forward.</h2>
-          <p className="mt-4 max-w-[350px] text-[12px] leading-5 text-[#505f52] sm:text-[13px] sm:leading-6">A few answers about starting with Rhinover and planning a custom setup.</p>
+          <div className="flex items-center justify-between gap-4 mb-4">
+            <div className="relative inline-flex items-center">
+              <span className="font-mono text-xs sm:text-[13px] font-bold tracking-[0.16em] uppercase text-[#111827] relative z-10">
+                GOOD QUESTIONS
+              </span>
+              <span className="absolute inset-x-0 h-[6px] sm:h-[7px] bg-[#e5e5dc] top-1/2 -translate-y-1/2 -z-0" />
+            </div>
+
+            {/* Hand-drawn Question Badge SVG from User Interviews assets */}
+            <div className="shrink-0 -mt-2">
+              <Image
+                src="/683de8baeef8001f005cc0f7_question-filled.svg"
+                alt="FAQ question mark badge"
+                width={48}
+                height={52}
+                className="w-10 sm:w-12 h-auto object-contain select-none"
+              />
+            </div>
+          </div>
+          <h2 className="font-newsreader text-[34px] sm:text-[46px] lg:text-[52px] font-normal leading-[1.05] tracking-[-0.02em] text-[#111827]">
+            Before you move forward.
+          </h2>
+          <p className="mt-4 max-w-[380px] text-sm sm:text-base text-[#4b5563] leading-relaxed">
+            A few answers about getting started with Rhinover, setting response SLAs, and planning a custom setup.
+          </p>
         </div>
 
         <Accordion className="w-full">
           {faqItems.map((faq, i) => (
-            <AccordionItem key={i} value={`item-${i}`} className="border-[#dfe5da]">
-              <AccordionTrigger className="py-5 text-left text-[14px] font-medium text-[#1b3b30] hover:no-underline hover:text-[#8a4b32] sm:py-6 sm:text-base">
+            <AccordionItem key={i} value={`item-${i}`} className="border-b border-[#e5e7eb] py-2">
+              <AccordionTrigger className="py-4 text-left font-sans text-base sm:text-[17px] font-bold text-[#111827] hover:no-underline hover:text-[#1b4d47] transition-colors">
                 {faq.q}
               </AccordionTrigger>
-              <AccordionContent className="pb-5 text-[12px] leading-6 text-[#69776a] sm:pb-6 sm:text-[13px]">
+              <AccordionContent className="pb-5 font-sans text-sm sm:text-[14.5px] leading-relaxed text-[#4b5563]">
                 {faq.a}
               </AccordionContent>
             </AccordionItem>
@@ -309,55 +331,134 @@ export const FAQSection = () => {
 
 export const TwoWaysSection = () => {
   return (
-    <section id="solutions" className="scroll-mt-20 bg-[#f5f2e9] px-5 py-20 font-sans sm:px-8 sm:py-24 lg:px-12 lg:py-28">
-      <div className="mx-auto max-w-[1220px]">
-        <div className="mb-9 flex flex-col gap-3 sm:mb-12 sm:flex-row sm:items-end sm:justify-between">
+    <section id="solutions" className="scroll-mt-24 bg-[#fffcf6] px-5 py-20 font-sans sm:px-8 sm:py-24 lg:px-12 lg:py-28 border-t border-[#ebebeb]">
+      <div className="mx-auto max-w-[1240px]">
+        <div className="mb-10 sm:mb-14 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[.17em] text-[#505f52] sm:text-[11px]">Start where you are</p>
-            <h2 className="mt-3 max-w-[630px] text-[clamp(2rem,4.8vw,3.5rem)] font-medium leading-[1.03] tracking-[-.05em] text-[#12342b]">Start simple. Make it yours as you grow.</h2>
+            <div className="flex items-center mb-3">
+              <div className="relative inline-flex items-center">
+                <span className="font-mono text-xs sm:text-[13px] font-bold tracking-[0.16em] uppercase text-[#111827] relative z-10">
+                  START WHERE YOU ARE
+                </span>
+                <span className="absolute inset-x-0 h-[6px] sm:h-[7px] bg-[#e5e5dc] top-1/2 -translate-y-1/2 -z-0" />
+              </div>
+            </div>
+            <h2 className="font-newsreader text-[34px] sm:text-[46px] lg:text-[54px] font-normal leading-[1.04] tracking-[-0.02em] text-[#111827] max-w-[660px]">
+              Start simple. Make it yours as you grow.
+            </h2>
           </div>
-          <p className="max-w-[350px] text-[12px] leading-5 text-[#505f52] sm:text-[13px] sm:leading-6">Start organizing your sales work today. Bring us in when your process calls for something more specific.</p>
+          <p className="max-w-[420px] text-sm sm:text-base text-[#4b5563] leading-relaxed pb-1">
+            Start organizing your inbound speed-to-lead and deals today. Bring us in when your workflow calls for bespoke pipeline architecture.
+          </p>
         </div>
-        <div className="grid gap-3 min-[620px]:grid-cols-2 sm:gap-4">
-          <article className="flex min-w-0 flex-col rounded-sm border border-[#e1e3d9] bg-[#fbfaf5] p-5 sm:p-7 lg:p-9">
-            <div className="flex items-center justify-between gap-2">
-              <span className="rounded-full bg-[#eaf0e3] px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[.12em] text-[#63765b] sm:text-[9px]">Self-serve</span>
-              <span className="text-[9px] font-medium uppercase tracking-[.12em] text-[#505f52]">01 / Start</span>
+
+        <div className="grid gap-6 sm:grid-cols-2">
+          {/* Card 1: Ready-to-use CRM */}
+          <article className="flex min-w-0 flex-col justify-between rounded-[20px] border border-[#e5e7eb] bg-white p-6 sm:p-8 lg:p-10 shadow-sm hover:shadow-md transition-all duration-300">
+            <div>
+              <div className="flex items-center justify-between gap-2 border-b border-[#f3f4f6] pb-4">
+                <div className="flex items-center gap-2">
+                  <Image
+                    src="/68116894be3ff874d944830d_search-em.svg"
+                    alt="Self-serve CRM discovery emblem"
+                    width={26}
+                    height={28}
+                    className="size-6 object-contain shrink-0"
+                  />
+                  <span className="rounded-full bg-[#edf7ed] border border-[#bbf7d0] px-3 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#15803d]">
+                    Self-serve CRM
+                  </span>
+                </div>
+                <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-[#6b7280]">
+                  01 / Ready-to-Use
+                </span>
+              </div>
+              <h3 className="font-newsreader text-[26px] sm:text-[32px] font-normal text-[#111827] leading-snug mt-6 sm:mt-7">
+                Get your deals in order.
+              </h3>
+              <p className="mt-3 text-sm text-[#4b5563] leading-relaxed">
+                Use Rhinover’s ready-to-go CRM to bring leads, countdown SLAs, automated WhatsApp touches, and rep calls into one shared view.
+              </p>
+              <ul className="mt-6 space-y-3 font-sans text-xs sm:text-[13px] text-[#374151]">
+                {[
+                  "One place for open opportunities and SLA countdowns",
+                  "Automated Exotel & Twilio 1-click calls and WhatsApp",
+                  "Zero per-seat software taxes or user penalties",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[#edf7ed] text-[#15803d]">
+                      <Check size={10} />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <h3 className="mt-6 text-[22px] font-medium tracking-[-.035em] text-[#15372c] sm:mt-8 sm:text-[28px]">Get your deals in order.</h3>
-            <p className="mt-3 max-w-[440px] text-[12px] leading-5 text-[#69776a] sm:text-[13px] sm:leading-6">Use Rhinover’s ready-to-go CRM to bring leads, deals and follow-ups into one shared view.</p>
-            <ul className="mt-5 space-y-2.5 text-[10px] text-[#526651] sm:mt-6 sm:text-[11px]">
-              {["One place for open deals and next steps", "Stage, value, close date and priority", "Start free, at your own pace"].map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <span className="mt-0.5 grid size-3.5 shrink-0 place-items-center rounded-full bg-[#e5eddf] text-[#5d7b5b]"><Check size={9} /></span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <Link href="/register" className="group mt-7 inline-flex h-10 items-center justify-center gap-2 self-start rounded-full border border-[#bfcbbb] px-4 text-[10px] font-semibold text-[#315540] transition hover:bg-white sm:mt-8 sm:h-11 sm:px-5 sm:text-[11px]">
-              Start with the free CRM <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
-            </Link>
+            <div className="mt-8 pt-6 border-t border-[#f3f4f6]">
+              <Link
+                href="/#pricing"
+                className="inline-flex items-center justify-center rounded-full bg-[#1b4d47] hover:bg-[#143c37] px-7 py-3.5 text-sm font-semibold text-white transition-all shadow-sm hover:shadow group"
+              >
+                <span>Explore pricing plans</span>
+                <ArrowRight size={14} className="ml-2 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
           </article>
-          <article className="relative flex min-w-0 flex-col overflow-hidden rounded-sm border border-[#123d34] bg-[#0b332d] p-5 text-[#f8f5e8] sm:p-7 lg:p-9">
-            <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 size-44 rounded-full border border-white/[.08] sm:size-56" />
-            <div aria-hidden="true" className="pointer-events-none absolute -right-1 -top-5 size-32 rounded-full border border-white/[.07] sm:size-40" />
-            <div className="relative flex items-center justify-between gap-2">
-              <span className="rounded-full bg-[#d5dfbd]/15 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[.12em] text-[#d4ddbd] sm:text-[9px]">Built around your process</span>
-              <span className="text-[9px] font-medium uppercase tracking-[.12em] text-white/40">02 / Shape</span>
+
+          {/* Card 2: Custom CRM Architecture */}
+          <article className="relative flex min-w-0 flex-col justify-between overflow-hidden rounded-[20px] border border-[#0b363b] bg-[#032125] p-6 sm:p-8 lg:p-10 text-white shadow-sm hover:shadow-md transition-all duration-300">
+            {/* Background ambient rings */}
+            <div aria-hidden="true" className="pointer-events-none absolute -right-8 -top-12 size-48 rounded-full border border-white/[.08]" />
+            <div aria-hidden="true" className="pointer-events-none absolute -right-1 -top-5 size-36 rounded-full border border-white/[.06]" />
+
+            <div className="relative">
+              <div className="flex items-center justify-between gap-2 border-b border-white/[0.08] pb-4">
+                <div className="flex items-center gap-2">
+                  <Image
+                    src="/682e1791a330abb9e039ae4f_lock-em.svg"
+                    alt="Custom CRM architecture security lock"
+                    width={22}
+                    height={26}
+                    className="w-5 h-auto object-contain shrink-0"
+                  />
+                  <span className="rounded-full bg-[#00191c]/80 border border-[#abffae]/30 px-3 py-1 font-mono text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#abffae]">
+                    Built around your process
+                  </span>
+                </div>
+                <span className="font-mono text-xs font-bold uppercase tracking-[0.12em] text-white/50">
+                  02 / Custom Build
+                </span>
+              </div>
+              <h3 className="font-newsreader text-[26px] sm:text-[32px] font-normal text-white leading-snug mt-6 sm:mt-7">
+                Make the system fit.
+              </h3>
+              <p className="mt-3 text-sm text-[#a1c2c6] leading-relaxed">
+                Map your actual pipeline, custom fields, internal handoffs, and telephony routing. Then scope the exact Rhinover build your team needs.
+              </p>
+              <ul className="mt-6 space-y-3 font-sans text-xs sm:text-[13px] text-[#e2f4ff]">
+                {[
+                  "Begin with your team’s existing workflow & handoffs",
+                  "Automate the exact handoff bottlenecks slowing deals down",
+                  "Guaranteed fixed scope with dedicated solution architect",
+                ].map((item) => (
+                  <li key={item} className="flex items-start gap-2.5">
+                    <span className="mt-0.5 grid size-4 shrink-0 place-items-center rounded-full bg-[#abffae] text-[#032125]">
+                      <Check size={10} />
+                    </span>
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <h3 className="relative mt-6 text-[22px] font-medium tracking-[-.035em] sm:mt-8 sm:text-[28px]">Make the system fit.</h3>
-            <p className="relative mt-3 max-w-[440px] text-[12px] leading-5 text-[#c1cfc0] sm:text-[13px] sm:leading-6">Map your actual pipeline, handoffs and customer details. Then scope the Rhinover setup your team needs.</p>
-            <ul className="relative mt-5 space-y-2.5 text-[10px] text-[#e0e6d8] sm:mt-6 sm:text-[11px]">
-              {["Begin with your team’s current workflow", "Prioritize the steps that slow deals down", "Agree on a practical custom scope"].map((item) => (
-                <li key={item} className="flex items-start gap-2">
-                  <span className="mt-0.5 grid size-3.5 shrink-0 place-items-center rounded-full bg-white/10 text-[#d6e4c1]"><Check size={9} /></span>
-                  {item}
-                </li>
-              ))}
-            </ul>
-            <Link href="/onboarding" className="group relative mt-7 inline-flex h-10 items-center justify-center gap-2 self-start rounded-full bg-[#dbe9b7] px-4 text-[10px] font-semibold text-[#193a30] transition hover:bg-[#ebf4d4] sm:mt-8 sm:h-11 sm:px-5 sm:text-[11px]">
-              Explore a custom build <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
-            </Link>
+            <div className="relative mt-8 pt-6 border-t border-white/[0.08]">
+              <Link
+                href="/custom-crm"
+                className="inline-flex items-center justify-center rounded-full bg-[#abffae] hover:bg-[#96f299] px-7 py-3.5 text-sm font-bold text-[#032125] transition-all shadow-sm group"
+              >
+                <span>Explore custom build</span>
+                <ArrowRight size={14} className="ml-2 transition-transform group-hover:translate-x-0.5" />
+              </Link>
+            </div>
           </article>
         </div>
       </div>
