@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
-import { Navbar, Footer } from "@/components/layout-components";
-import { Shield, Lock, FileText, CheckCircle2, ArrowLeft } from "lucide-react";
+import { TacticalNavbar } from "@/components/tactical-navbar";
+import { RhinoverTicketFooter } from "@/components/rhinover-ticket-footer";
+import { Shield, Lock, ArrowLeft } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -13,28 +14,31 @@ export const metadata = pageMetadata({
 
 export default function PrivacyPolicyPage() {
   return (
-    <div className="min-h-screen bg-[#fffcf6] text-[#032125]">
-      <Navbar />
+    <div className="min-h-screen bg-[#fffcf6] text-[#032125] font-sans selection:bg-[#abffae] selection:text-[#032125] overflow-x-clip">
+      <TacticalNavbar />
 
-      <div className="mx-auto max-w-4xl px-5 py-16 sm:px-8 sm:py-24">
+      <div className="mx-auto max-w-4xl px-5 pt-32 pb-24 sm:px-8 sm:pt-36">
         {/* Header */}
-        <div className="border-b border-[#ebebeb] pb-8 mb-12">
+        <div className="border-b border-[#e9eee8] pb-8 mb-12">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-[#354d51] hover:text-[#032125] transition-colors mb-4 group"
+            className="inline-flex items-center gap-1.5 text-xs text-[#4b5563] hover:text-[#032125] transition-colors mb-4 group"
           >
             <ArrowLeft className="size-3.5 group-hover:-translate-x-0.5 transition-transform" />
             Back to Home
           </Link>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#0b363b]/10 text-[#0b363b] mb-3">
-            <Shield className="size-3.5" />
-            Legal &amp; Compliance
+          <div className="relative inline-flex items-center mb-3">
+            <span className="font-mono text-xs font-bold tracking-[0.16em] uppercase text-[#111827] relative z-10 flex items-center gap-1.5">
+              <Shield className="size-3.5 text-[#103d34]" />
+              LEGAL &amp; COMPLIANCE
+            </span>
+            <span className="absolute inset-x-0 h-[6px] bg-[#e5e5dc] top-1/2 -translate-y-1/2 -z-0" />
           </div>
-          <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#032125]">
+          <h1 className="font-newsreader text-4xl sm:text-6xl font-normal tracking-tight text-[#111827]">
             Privacy Policy
           </h1>
-          <p className="mt-3 text-sm text-[#354d51]">
-            Last updated: October 18, 2026 • Effective Date: October 18, 2026
+          <p className="mt-3 text-sm text-[#4b5563]">
+            Last updated: October 18, 2026 &bull; Effective Date: October 18, 2026
           </p>
         </div>
 
@@ -50,7 +54,7 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-[#032125]">2. Information We Collect</h2>
             <p>We collect information you provide directly to us as well as data generated through your use of the service:</p>
-            <ul className="list-disc pl-5 space-y-1.5 text-[#354d51]">
+            <ul className="list-disc pl-5 space-y-1.5 text-[#4b5563]">
               <li><strong>Account Credentials:</strong> Name, work email address, organization name, phone number, and password hashes.</li>
               <li><strong>CRM Records:</strong> Leads, contacts, companies, deals, pipelines, notes, tasks, and interaction timelines entered by your team.</li>
               <li><strong>Website Journey Analytics:</strong> Page visit histories, dwell times, and submission referral pathways captured via first-party tracking scripts to assist your sales representatives with context.</li>
@@ -59,7 +63,7 @@ export default function PrivacyPolicyPage() {
           </section>
 
           {/* CRITICAL GOOGLE USER DATA COMPLIANCE SECTION */}
-          <section className="p-6 rounded-2xl bg-[#032125] text-white space-y-4 border border-[#0b363b] shadow-xl">
+          <section className="p-6 sm:p-8 rounded-[24px] bg-[#00191c] text-white space-y-4 border border-white/10 shadow-xl shadow-[#032125]/10">
             <div className="flex items-center gap-2 text-[#abffae]">
               <Lock className="size-5" />
               <h2 className="text-lg font-semibold tracking-tight text-white">
@@ -94,7 +98,7 @@ export default function PrivacyPolicyPage() {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-[#032125]">4. How We Use Collected Data</h2>
             <p>Your data is processed strictly for legitimate operational purposes:</p>
-            <ul className="list-disc pl-5 space-y-1.5 text-[#354d51]">
+            <ul className="list-disc pl-5 space-y-1.5 text-[#4b5563]">
               <li>Operating and maintaining your tenant-isolated CRM workspace.</li>
               <li>Dispatching speed-to-lead follow-ups, SLA notifications, and WhatsApp/Email communications.</li>
               <li>Generating AI-assisted prospect briefing summaries using your own connected API credentials.</li>
@@ -121,16 +125,16 @@ export default function PrivacyPolicyPage() {
             <p>
               If you have any questions, concerns, or requests regarding this Privacy Policy or our data protection practices, please contact us at:
             </p>
-            <div className="p-4 rounded-xl border border-[#ebebeb] bg-white text-xs space-y-1">
+            <div className="p-5 rounded-[16px] border border-[#e5e7eb] bg-white text-xs space-y-1 shadow-xs">
               <p className="font-semibold text-[#032125]">Rhinover Privacy &amp; Data Protection</p>
-              <p className="text-[#354d51]">Email: <a href="mailto:support@rhinover.com" className="text-[#0b363b] underline font-medium">support@rhinover.com</a></p>
-              <p className="text-[#354d51]">Website: <a href="https://rhinover.com" className="text-[#0b363b] underline font-medium">https://rhinover.com</a></p>
+              <p className="text-[#4b5563]">Email: <a href="mailto:support@rhinover.com" className="text-[#103d34] underline font-medium">support@rhinover.com</a></p>
+              <p className="text-[#4b5563]">Website: <a href="https://rhinover.com" className="text-[#103d34] underline font-medium">https://rhinover.com</a></p>
             </div>
           </section>
         </div>
       </div>
 
-      <Footer />
+      <RhinoverTicketFooter />
     </div>
   );
 }

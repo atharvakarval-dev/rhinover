@@ -1,21 +1,17 @@
-import { Navbar, Footer, CTA } from "@/components/layout-components";
+import { TacticalNavbar } from "@/components/tactical-navbar";
+import { RhinoverTicketFooter } from "@/components/rhinover-ticket-footer";
 import { pageMetadata, breadcrumbJsonLd, faqJsonLd } from "@/lib/seo";
 import { JsonLd } from "@/components/json-ld";
 import {
   Check,
-  X,
   ArrowRight,
-  Zap,
   PhoneCall,
   MessageSquare,
   Timer,
-  ShieldCheck,
   Layers,
   Sparkles,
-  ChevronRight,
   Sliders,
   DollarSign,
-  TrendingUp,
 } from "lucide-react";
 import Link from "next/link";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
@@ -58,15 +54,15 @@ const comparisonTable = [
   },
   {
     feature: "Automated WhatsApp Inbound Greeting",
-    rhino: "Native template engine with dynamic variables",
-    hubspot: "Requires third-party Zapier/Sinch integration",
-    salesforce: "Requires third-party AppExchange package",
-    zoho: "Requires third-party WhatsApp add-on",
+    rhino: "Native MagnetSDK 3-second auto-responder",
+    hubspot: "Third-party integrations via Zapier/Sinch",
+    salesforce: "Digital Engagement add-on ($75/user)",
+    zoho: "Requires Zia / Marketplace extension",
   },
   {
-    feature: "Instant Visitor Capture (MagnetSDK)",
-    rhino: "1-line JS snippet with auto lead creation & routing",
-    hubspot: "Generic web forms or heavy tracking scripts",
+    feature: "MagnetSDK Instant Web Capture (<100ms)",
+    rhino: "1-line JS tag creates deal & starts SLA clock",
+    hubspot: "Standard forms with delayed sync",
     salesforce: "Web-to-Lead forms without real-time routing",
     zoho: "Basic web forms without instant SLA countdown",
   },
@@ -143,7 +139,7 @@ const faqs = [
 
 export default function AffordableCustomizableCRMPage() {
   return (
-    <main className="min-h-screen bg-[#fbfaf5] text-[#12342b] font-sans overflow-x-clip">
+    <main className="min-h-screen bg-[#fffcf6] text-[#032125] font-sans selection:bg-[#abffae] selection:text-[#032125] overflow-x-clip">
       <JsonLd
         data={breadcrumbJsonLd([
           { name: "Home", path: "/" },
@@ -151,32 +147,37 @@ export default function AffordableCustomizableCRMPage() {
         ])}
       />
       <JsonLd data={faqJsonLd(faqs)} />
-      <Navbar />
+      <TacticalNavbar />
 
       {/* Hero Header */}
-      <section className="pt-[130px] pb-20 px-5 sm:px-8 lg:px-12 bg-gradient-to-b from-[#f4f1e8] to-[#fbfaf5] relative overflow-hidden">
-        <div className="max-w-[1220px] mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#e8eee3] text-[#345942] text-[11px] font-semibold uppercase tracking-[.15em] mb-6">
-            <Sparkles className="size-3.5 text-[#345942]" />
-            The High-Velocity Sales CRM
+      <section className="pt-32 sm:pt-36 pb-20 px-5 sm:px-8 lg:px-12 relative overflow-hidden">
+        <div className="max-w-[1240px] mx-auto text-center">
+          <div className="relative inline-flex items-center mb-6">
+            <span className="font-mono text-xs sm:text-[13px] font-bold tracking-[0.16em] uppercase text-[#111827] relative z-10 flex items-center gap-2">
+              <Sparkles className="size-3.5 text-[#103d34]" />
+              THE HIGH-VELOCITY SALES CRM &bull; ZERO PER-SEAT TAX
+            </span>
+            <span className="absolute inset-x-0 h-[6px] sm:h-[7px] bg-[#e5e5dc] top-1/2 -translate-y-1/2 -z-0" />
           </div>
-          <h1 className="text-[clamp(2.6rem,6.5vw,4.8rem)] font-medium leading-[1.02] tracking-[-.055em] text-[#12342b] mb-6 [text-wrap:balance]">
+
+          <h1 className="font-newsreader text-[38px] sm:text-[54px] lg:text-[64px] font-normal leading-[1.05] tracking-[-0.02em] text-[#111827] mb-6 [text-wrap:balance]">
             The Affordable, Fully Customizable CRM for Growing Teams.
           </h1>
-          <p className="text-[17px] sm:text-[20px] leading-[1.6] text-[#556557] max-w-[820px] mx-auto mb-10 [text-wrap:balance]">
+          <p className="text-[17px] sm:text-[20px] leading-[1.6] text-[#4b5563] max-w-[820px] mx-auto mb-10 [text-wrap:balance]">
             Stop paying $150/user/month for bloated software that ignores response times. Rhinover gives you instant MagnetSDK visitor capture, connection-verified countdown SLAs, native Exotel &amp; Twilio click-to-call, and automated WhatsApp outreach—at a fraction of the cost.
           </p>
+
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <Link
               href="/register"
-              className="w-full sm:w-auto inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#123e34] px-8 text-[13px] font-semibold text-white shadow-sm transition hover:bg-[#1a5347]"
+              className="group w-full sm:w-auto inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#123e34] px-8 text-sm font-semibold text-white shadow-xs transition hover:bg-[#1b5144] hover:shadow-md hover:-translate-y-0.5"
             >
-              Start Free Ready-to-Use CRM
-              <ArrowRight size={15} />
+              <span>Start Free Ready-to-Use CRM</span>
+              <ArrowRight size={15} className="transition-transform group-hover:translate-x-0.5" />
             </Link>
             <Link
               href="/onboarding"
-              className="w-full sm:w-auto inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#cbd5c4] bg-white px-7 text-[13px] font-medium text-[#294838] transition hover:bg-[#f7f8f4]"
+              className="w-full sm:w-auto inline-flex h-12 items-center justify-center gap-2 rounded-full border border-[#cbd5c4] bg-white px-7 text-sm font-medium text-[#294838] shadow-xs transition hover:bg-[#f7f8f4]"
             >
               Scope a Custom CRM Build
             </Link>
@@ -185,13 +186,16 @@ export default function AffordableCustomizableCRMPage() {
       </section>
 
       {/* Pillars Section */}
-      <section className="py-20 px-5 sm:px-8 lg:px-12 bg-white border-y border-[#e7ebe1]">
-        <div className="max-w-[1220px] mx-auto">
-          <div className="text-center max-w-[700px] mx-auto mb-16">
-            <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-[#505f52] mb-3">
-              Why Teams Switch to Rhinover
-            </p>
-            <h2 className="text-[32px] sm:text-[42px] font-medium tracking-[-.04em] text-[#12342b] leading-tight">
+      <section className="py-20 sm:py-24 px-5 sm:px-8 lg:px-12 bg-white border-y border-[#e9eee8]">
+        <div className="max-w-[1240px] mx-auto">
+          <div className="text-center max-w-[760px] mx-auto mb-16">
+            <div className="relative inline-flex items-center mb-3">
+              <span className="font-mono text-xs sm:text-[13px] font-bold tracking-[0.16em] uppercase text-[#111827] relative z-10">
+                WHY TEAMS SWITCH TO RHINOVER
+              </span>
+              <span className="absolute inset-x-0 h-[6px] sm:h-[7px] bg-[#e5e5dc] top-1/2 -translate-y-1/2 -z-0" />
+            </div>
+            <h2 className="font-newsreader text-[32px] sm:text-[46px] font-normal tracking-[-0.02em] text-[#111827] leading-tight">
               Engineered for Speed-to-Lead and Complete Operational Freedom.
             </h2>
           </div>
@@ -202,13 +206,13 @@ export default function AffordableCustomizableCRMPage() {
               return (
                 <div
                   key={pillar.title}
-                  className="rounded-xl border border-[#e8ece3] bg-[#fbfbf9] p-7 transition hover:shadow-md hover:border-[#ccd6c3]"
+                  className="rounded-[20px] border border-[#e5e7eb] bg-[#fffcf6] p-7 transition hover:border-[#ccd6c3] hover:shadow-md hover:-translate-y-0.5 duration-200"
                 >
-                  <div className="size-11 rounded-lg bg-[#e8eee3] text-[#30533d] flex items-center justify-center mb-5">
+                  <div className="size-11 rounded-lg bg-[#edf7ed] text-[#103d34] flex items-center justify-center mb-5 border border-[#c4e3c4]">
                     <Icon size={22} strokeWidth={1.75} />
                   </div>
-                  <h3 className="text-base font-semibold text-[#183a30] mb-2">{pillar.title}</h3>
-                  <p className="text-[13px] leading-relaxed text-[#556456]">{pillar.description}</p>
+                  <h3 className="text-base font-semibold text-[#0b363b] mb-2">{pillar.title}</h3>
+                  <p className="text-[13.5px] leading-relaxed text-[#4b5563]">{pillar.description}</p>
                 </div>
               );
             })}
@@ -217,39 +221,42 @@ export default function AffordableCustomizableCRMPage() {
       </section>
 
       {/* Feature Comparison Matrix */}
-      <section className="py-24 px-5 sm:px-8 lg:px-12 bg-[#f4f2e9]">
-        <div className="max-w-[1220px] mx-auto">
-          <div className="text-center max-w-[750px] mx-auto mb-14">
-            <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-[#505f52] mb-3">
-              Honest Market Comparison
-            </p>
-            <h2 className="text-[32px] sm:text-[42px] font-medium tracking-[-.04em] text-[#12342b] leading-tight">
+      <section className="py-24 px-5 sm:px-8 lg:px-12 bg-[#fffcf6]">
+        <div className="max-w-[1240px] mx-auto">
+          <div className="text-center max-w-[760px] mx-auto mb-14">
+            <div className="relative inline-flex items-center mb-3">
+              <span className="font-mono text-xs sm:text-[13px] font-bold tracking-[0.16em] uppercase text-[#111827] relative z-10">
+                HONEST MARKET COMPARISON
+              </span>
+              <span className="absolute inset-x-0 h-[6px] sm:h-[7px] bg-[#e5e5dc] top-1/2 -translate-y-1/2 -z-0" />
+            </div>
+            <h2 className="font-newsreader text-[32px] sm:text-[46px] font-normal tracking-[-0.02em] text-[#111827] leading-tight">
               Rhinover vs. Legacy CRM Platforms
             </h2>
-            <p className="text-[15px] text-[#5d6d5f] mt-3">
+            <p className="text-[15px] sm:text-[17px] text-[#4b5563] mt-3">
               See why high-growth outbound teams and agencies choose Rhinover over complex legacy ecosystems.
             </p>
           </div>
 
-          <div className="overflow-x-auto rounded-xl border border-[#dde3d6] bg-white shadow-sm">
+          <div className="overflow-x-auto rounded-[20px] border border-[#e5e7eb] bg-white shadow-xs">
             <table className="w-full text-left text-[13px] sm:text-[14px]">
-              <thead className="bg-[#eef3ea] border-b border-[#dde3d6] text-[#193d33]">
+              <thead className="bg-[#f7f9f6] border-b border-[#e5e7eb] text-[#111827]">
                 <tr>
                   <th className="p-4 sm:p-5 font-semibold w-1/4">Feature / Capability</th>
-                  <th className="p-4 sm:p-5 font-bold w-1/4 bg-[#e5eee0] text-[#144237] border-x border-[#d1dccb]">
+                  <th className="p-4 sm:p-5 font-bold w-1/4 bg-[#edf7ed] text-[#103d34] border-x border-[#c4e3c4]">
                     Rhinover (Speed-to-Lead)
                   </th>
                   <th className="p-4 sm:p-5 font-medium w-1/4">HubSpot Sales Hub</th>
                   <th className="p-4 sm:p-5 font-medium w-1/4">Salesforce</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#edf0e8]">
+              <tbody className="divide-y divide-[#edf0ea]">
                 {comparisonTable.map((row) => (
                   <tr key={row.feature} className="hover:bg-[#fafaf7] transition-colors">
-                    <td className="p-4 sm:p-5 font-medium text-[#1e3b31]">{row.feature}</td>
-                    <td className="p-4 sm:p-5 font-semibold text-[#184537] bg-[#f2f7ef]/60 border-x border-[#dde7d7]">
+                    <td className="p-4 sm:p-5 font-medium text-[#0b363b]">{row.feature}</td>
+                    <td className="p-4 sm:p-5 font-semibold text-[#103d34] bg-[#edf7ed]/40 border-x border-[#dce9dc]">
                       <div className="flex items-start gap-2">
-                        <Check className="size-4 text-[#2e7443] shrink-0 mt-0.5" />
+                        <Check className="size-4 text-[#103d34] shrink-0 mt-0.5" />
                         <span>{row.rhino}</span>
                       </div>
                     </td>
@@ -264,13 +271,16 @@ export default function AffordableCustomizableCRMPage() {
       </section>
 
       {/* FAQ Section */}
-      <section className="py-20 px-5 sm:px-8 lg:px-12 bg-white border-t border-[#e7ebe1]">
-        <div className="max-w-[900px] mx-auto">
+      <section className="py-20 px-5 sm:px-8 lg:px-12 bg-white border-t border-[#e9eee8]">
+        <div className="max-w-[920px] mx-auto">
           <div className="text-center mb-12">
-            <p className="text-[11px] font-semibold uppercase tracking-[.16em] text-[#505f52] mb-2">
-              Frequently Asked Questions
-            </p>
-            <h2 className="text-[30px] sm:text-[38px] font-medium tracking-[-.04em] text-[#12342b]">
+            <div className="relative inline-flex items-center mb-3">
+              <span className="font-mono text-xs sm:text-[13px] font-bold tracking-[0.16em] uppercase text-[#111827] relative z-10">
+                FREQUENTLY ASKED QUESTIONS
+              </span>
+              <span className="absolute inset-x-0 h-[6px] sm:h-[7px] bg-[#e5e5dc] top-1/2 -translate-y-1/2 -z-0" />
+            </div>
+            <h2 className="font-newsreader text-[30px] sm:text-[42px] font-normal tracking-[-0.02em] text-[#111827]">
               Everything you need to know about our affordable customizable CRM.
             </h2>
           </div>
@@ -280,12 +290,12 @@ export default function AffordableCustomizableCRMPage() {
               <AccordionItem
                 key={index}
                 value={`faq-${index}`}
-                className="border border-[#e7ece2] rounded-xl px-5 py-2 bg-[#fdfdfb]"
+                className="border border-[#e5e7eb] rounded-[16px] px-6 py-2 bg-[#fffcf6]"
               >
-                <AccordionTrigger className="text-left font-semibold text-[15px] text-[#17392e] hover:no-underline hover:text-[#2d6e45]">
+                <AccordionTrigger className="text-left font-semibold text-[15px] sm:text-[16px] text-[#0b363b] hover:no-underline hover:text-[#103d34]">
                   {faq.q}
                 </AccordionTrigger>
-                <AccordionContent className="text-[13.5px] leading-relaxed text-[#536354] pt-2 pb-4">
+                <AccordionContent className="text-[14px] leading-relaxed text-[#4b5563] pt-2 pb-4">
                   {faq.a}
                 </AccordionContent>
               </AccordionItem>
@@ -294,8 +304,7 @@ export default function AffordableCustomizableCRMPage() {
         </div>
       </section>
 
-      <CTA />
-      <Footer />
+      <RhinoverTicketFooter />
     </main>
   );
 }

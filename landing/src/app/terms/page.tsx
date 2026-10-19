@@ -1,7 +1,8 @@
 import React from "react";
 import Link from "next/link";
-import { Navbar, Footer } from "@/components/layout-components";
-import { FileText, ArrowLeft, ShieldCheck, Scale } from "lucide-react";
+import { TacticalNavbar } from "@/components/tactical-navbar";
+import { RhinoverTicketFooter } from "@/components/rhinover-ticket-footer";
+import { ArrowLeft, Scale } from "lucide-react";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -13,28 +14,31 @@ export const metadata = pageMetadata({
 
 export default function TermsOfServicePage() {
   return (
-    <div className="min-h-screen bg-[#fffcf6] text-[#032125]">
-      <Navbar />
+    <div className="min-h-screen bg-[#fffcf6] text-[#032125] font-sans selection:bg-[#abffae] selection:text-[#032125] overflow-x-clip">
+      <TacticalNavbar />
 
-      <div className="mx-auto max-w-4xl px-5 py-16 sm:px-8 sm:py-24">
+      <div className="mx-auto max-w-4xl px-5 pt-32 pb-24 sm:px-8 sm:pt-36">
         {/* Header */}
-        <div className="border-b border-[#ebebeb] pb-8 mb-12">
+        <div className="border-b border-[#e9eee8] pb-8 mb-12">
           <Link
             href="/"
-            className="inline-flex items-center gap-1.5 text-xs text-[#354d51] hover:text-[#032125] transition-colors mb-4 group"
+            className="inline-flex items-center gap-1.5 text-xs text-[#4b5563] hover:text-[#032125] transition-colors mb-4 group"
           >
             <ArrowLeft className="size-3.5 group-hover:-translate-x-0.5 transition-transform" />
             Back to Home
           </Link>
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold uppercase tracking-wider bg-[#0b363b]/10 text-[#0b363b] mb-3">
-            <Scale className="size-3.5" />
-            User Agreement
+          <div className="relative inline-flex items-center mb-3">
+            <span className="font-mono text-xs font-bold tracking-[0.16em] uppercase text-[#111827] relative z-10 flex items-center gap-1.5">
+              <Scale className="size-3.5 text-[#103d34]" />
+              USER AGREEMENT
+            </span>
+            <span className="absolute inset-x-0 h-[6px] bg-[#e5e5dc] top-1/2 -translate-y-1/2 -z-0" />
           </div>
-          <h1 className="text-3xl sm:text-5xl font-semibold tracking-tight text-[#032125]">
+          <h1 className="font-newsreader text-4xl sm:text-6xl font-normal tracking-tight text-[#111827]">
             Terms of Service
           </h1>
-          <p className="mt-3 text-sm text-[#354d51]">
-            Last updated: October 18, 2026 • Effective Date: October 18, 2026
+          <p className="mt-3 text-sm text-[#4b5563]">
+            Last updated: October 18, 2026 &bull; Effective Date: October 18, 2026
           </p>
         </div>
 
@@ -64,7 +68,7 @@ export default function TermsOfServicePage() {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-[#032125]">4. Acceptable Use Policy</h2>
             <p>You agree not to use the Service to:</p>
-            <ul className="list-disc pl-5 space-y-1.5 text-[#354d51]">
+            <ul className="list-disc pl-5 space-y-1.5 text-[#4b5563]">
               <li>Distribute unsolicited bulk email (&quot;spam&quot;) or violate applicable anti-spam legislation including the CAN-SPAM Act and GDPR.</li>
               <li>Impersonate any person or entity or misrepresent affiliation with an organization.</li>
               <li>Reverse engineer, decompile, or attempt to extract the source code of the underlying infrastructure.</li>
@@ -112,16 +116,16 @@ export default function TermsOfServicePage() {
             <p>
               Questions regarding these Terms of Service should be directed to our legal and customer support team:
             </p>
-            <div className="p-4 rounded-xl border border-[#ebebeb] bg-white text-xs space-y-1">
+            <div className="p-5 rounded-[16px] border border-[#e5e7eb] bg-white text-xs space-y-1 shadow-xs">
               <p className="font-semibold text-[#032125]">Rhinover Legal Operations</p>
-              <p className="text-[#354d51]">Email: <a href="mailto:support@rhinover.com" className="text-[#0b363b] underline font-medium">support@rhinover.com</a></p>
-              <p className="text-[#354d51]">Website: <a href="https://rhinover.com" className="text-[#0b363b] underline font-medium">https://rhinover.com</a></p>
+              <p className="text-[#4b5563]">Email: <a href="mailto:support@rhinover.com" className="text-[#103d34] underline font-medium">support@rhinover.com</a></p>
+              <p className="text-[#4b5563]">Website: <a href="https://rhinover.com" className="text-[#103d34] underline font-medium">https://rhinover.com</a></p>
             </div>
           </section>
         </div>
       </div>
 
-      <Footer />
+      <RhinoverTicketFooter />
     </div>
   );
 }
