@@ -25,7 +25,7 @@ export function DealContextSection() {
       <div className="mx-auto grid max-w-[1240px] items-center gap-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 xl:gap-20">
         
         {/* Deal Dossier Visual (Left Column) */}
-        <div className="order-2 lg:order-1">
+        <div className="hidden lg:block order-2 lg:order-1">
           <div className="overflow-hidden rounded-[20px] border border-[#e5e7eb] bg-white shadow-sm transition-all hover:shadow-md">
             {/* Header bar with security lock emblem */}
             <div className="flex items-center justify-between gap-3 border-b border-[#f3f4f6] bg-[#fdfdf9] px-5 py-3.5 sm:px-6">
