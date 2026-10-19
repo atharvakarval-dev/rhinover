@@ -132,7 +132,7 @@ export function RhinoverTicketFooter() {
                     className="h-7 sm:h-8 w-auto object-contain brightness-0 invert transition-transform group-hover:scale-105"
                     priority
                   />
-                  <span className="font-newsreader text-2xl sm:text-[26px] font-medium tracking-tight text-white group-hover:text-[#abffae] transition-colors">
+                  <span className="text-xl sm:text-2xl font-medium tracking-tight text-white group-hover:text-[#abffae] transition-colors">
                     Rhinover
                   </span>
                 </Link>
