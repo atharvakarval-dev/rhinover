@@ -100,111 +100,175 @@ export const HowItWorksStepsSection = () => {
         </div>
       </div>
 
-      {/* 2. Main 2-Column Steps Layout (Matching Image 2) */}
-      <div className="body-content-container flex-h mobile-v top-align">
-        {/* Left Column: Title + Eyebrow + Mascot in Top Right Corner aligning with 'Start closing deals' */}
-        <div className="how-it-works-left-col">
-          <div className="how-it-works-header-row">
-            <div className="how-it-works-title-wrap">
-              <h2 className="h2">Start closing deals</h2>
-              <div className="eyebrow-strikethrough-wrap">
-                <span className="ibmplex-eyebrow z-1 _20px">SEE HOW IT WORKS</span>
-                <div className="strikethrough neutral" />
+      {/* 2. Main 2-Column Steps Layout (Matching User Interviews Mobile & Desktop Reference) */}
+      <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-12 mt-10 sm:mt-14">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-16 items-start">
+          
+          {/* LEFT COLUMN: Title + Eyebrow + Mascot */}
+          <div className="lg:col-span-5 flex flex-col">
+            {/* Mobile & Desktop Header Layout */}
+            <div className="flex items-start justify-between gap-4 lg:block">
+              <div className="flex-1 min-w-0">
+                <h2 className="font-newsreader text-[32px] sm:text-[42px] lg:text-[48px] xl:text-[56px] font-normal leading-[1.06] tracking-[-0.02em] text-[#111827]">
+                  Start closing deals
+                </h2>
+                <div className="mt-2.5 sm:mt-3.5 flex items-center">
+                  <div className="relative inline-flex items-center">
+                    <span className="font-mono text-[11px] sm:text-xs xl:text-[13px] font-bold tracking-[0.16em] uppercase text-[#111827] relative z-10">
+                      SEE HOW IT WORKS
+                    </span>
+                    {/* Subtle highlighter stroke through the center */}
+                    <span className="absolute inset-x-0 h-[6px] sm:h-[7px] bg-[#e5e5dc] top-1/2 -translate-y-1/2 -z-0" />
+                  </div>
+                </div>
+              </div>
+
+              {/* Mobile-only Mascot in top-right corner matching reference */}
+              <div className="block lg:hidden shrink-0 -mt-1 sm:-mt-2">
+                <Image
+                  src="/userinterviews/67feedbb0534f99dba13c192_start-recruiting.svg"
+                  alt="Start closing deals speed-to-lead workflow"
+                  width={110}
+                  height={75}
+                  className="w-[90px] sm:w-[115px] h-auto object-contain"
+                  priority
+                />
               </div>
             </div>
 
-            {/* Mascot situated in the top right corner aligned with 'Start closing deals' */}
-            <div className="how-it-works-mascot-wrap shrink-0">
+            {/* Desktop-only Mascot sitting right below the text with a natural, tight gap */}
+            <div className="hidden lg:block mt-7 xl:mt-8 select-none pointer-events-none">
               <Image
                 src="/userinterviews/67feedbb0534f99dba13c192_start-recruiting.svg"
                 alt="Start closing deals speed-to-lead workflow"
-                width={130}
-                height={85}
-                className="how-it-works-mascot-img"
+                width={150}
+                height={95}
+                className="w-[130px] xl:w-[150px] h-auto object-contain"
                 priority
               />
             </div>
           </div>
-        </div>
 
-        {/* Right Column: 3 Structured Steps with Clean Dividers */}
-        <div className="steps-group">
-          {/* Top horizontal divider line above Step 1 (matching reference) */}
-          <div className="steps-group-divider top-divider" />
+          {/* RIGHT COLUMN: 3 Structured Steps with Clean Dividers */}
+          <div className="lg:col-span-7 flex flex-col">
+            {/* Top Divider:
+                On mobile: Full divider separating header row from Step 1
+                On desktop: Rule spanning the entire top of right column
+            */}
+            <div className="w-full h-[1.5px] bg-[#111827] mb-7 lg:mb-8" />
 
-          {/* Step 1: target icon on left, STEP 1: next to it, line extending to right */}
-          <div className="step-div _1">
-            <div className="step-icon-header">
-              <Image
-                src="/userinterviews/67feee67ce384b4caa8495fd_target.svg"
-                alt="target bullseye icon"
-                width={34}
-                height={34}
-                className="icon-40w shrink-0"
-              />
-              <span className="step-label-txt">STEP 1:</span>
-              <div className="strikethrough neutral" />
+            {/* Step 1 */}
+            <div className="flex flex-col sm:flex-row sm:items-start gap-2.5 sm:gap-6">
+              {/* Step indicator with icon and badge */}
+              <div className="flex items-center gap-3 sm:w-[150px] lg:w-[160px] xl:w-[175px] shrink-0">
+                <Image
+                  src="/userinterviews/67feee67ce384b4caa8495fd_target.svg"
+                  alt="Target icon"
+                  width={36}
+                  height={36}
+                  className="size-[32px] sm:size-[36px] object-contain shrink-0"
+                />
+                <div className="flex items-center">
+                  <span className="relative inline-flex items-center">
+                    <span className="font-mono text-xs sm:text-[13px] font-bold tracking-[0.14em] uppercase text-[#111827] relative z-10">
+                      STEP 1:
+                    </span>
+                    <span className="absolute -inset-x-0.5 h-[7px] bg-[#e5e5dc] top-1/2 -translate-y-1/2 -z-0" />
+                  </span>
+                  <span className="h-[7px] w-6 bg-[#e5e5dc] rounded-r-xs inline-block" />
+                </div>
+              </div>
+
+              {/* Step details */}
+              <div className="flex-1 min-w-0 mt-1 sm:mt-0">
+                <h3 className="font-sans text-[17px] sm:text-[18px] lg:text-[19px] font-bold text-[#111827] leading-snug">
+                  Capture and qualify website visitors
+                </h3>
+                <p className="mt-1.5 font-mono text-[13px] sm:text-[13.5px] xl:text-[14px] text-[#4b5563] leading-relaxed">
+                  MagnetSDK detects high-intent visitors and routes them to reps in seconds
+                </p>
+              </div>
             </div>
-            <div className="step-text-wrap">
-              <h3 className="para-new _20pt _500">Capture and qualify website visitors</h3>
-              <p className="ibm-para larger-line-height">
-                MagnetSDK detects high-intent visitors and routes them to reps in seconds
-              </p>
+
+            {/* Divider between Step 1 and Step 2 */}
+            <div className="w-full h-[1px] bg-[#111827] my-6 lg:my-7" />
+
+            {/* Step 2 */}
+            <div className="flex flex-col sm:flex-row sm:items-start gap-2.5 sm:gap-6">
+              <div className="flex items-center gap-3 sm:w-[150px] lg:w-[160px] xl:w-[175px] shrink-0">
+                <Image
+                  src="/userinterviews/67feefa7464b6bc0e77c9f53_Integrate.svg"
+                  alt="Integrate icon"
+                  width={36}
+                  height={36}
+                  className="size-[32px] sm:size-[36px] object-contain shrink-0"
+                />
+                <div className="flex items-center">
+                  <span className="relative inline-flex items-center">
+                    <span className="font-mono text-xs sm:text-[13px] font-bold tracking-[0.14em] uppercase text-[#111827] relative z-10">
+                      STEP 2:
+                    </span>
+                    <span className="absolute -inset-x-0.5 h-[7px] bg-[#e5e5dc] top-1/2 -translate-y-1/2 -z-0" />
+                  </span>
+                  <span className="h-[7px] w-6 bg-[#e5e5dc] rounded-r-xs inline-block" />
+                </div>
+              </div>
+
+              <div className="flex-1 min-w-0 mt-1 sm:mt-0">
+                <h3 className="font-sans text-[17px] sm:text-[18px] lg:text-[19px] font-bold text-[#111827] leading-snug">
+                  Connect 1-click calls and WhatsApp
+                </h3>
+                <p className="mt-1.5 font-mono text-[13px] sm:text-[13.5px] xl:text-[14px] text-[#4b5563] leading-relaxed">
+                  Built-in Exotel &amp; Twilio dialers, automated WhatsApp follow-ups, and email sync
+                </p>
+              </div>
+            </div>
+
+            {/* Divider between Step 2 and Step 3 */}
+            <div className="w-full h-[1px] bg-[#111827] my-6 lg:my-7" />
+
+            {/* Step 3 */}
+            <div className="flex flex-col sm:flex-row sm:items-start gap-2.5 sm:gap-6">
+              <div className="flex items-center gap-3 sm:w-[150px] lg:w-[160px] xl:w-[175px] shrink-0">
+                <Image
+                  src="/userinterviews/67d305c576e2a852c6a04a2d_stars.svg"
+                  alt="Stars icon"
+                  width={36}
+                  height={36}
+                  className="size-[32px] sm:size-[36px] object-contain shrink-0"
+                />
+                <div className="flex items-center">
+                  <span className="relative inline-flex items-center">
+                    <span className="font-mono text-xs sm:text-[13px] font-bold tracking-[0.14em] uppercase text-[#111827] relative z-10">
+                      STEP 3:
+                    </span>
+                    <span className="absolute -inset-x-0.5 h-[7px] bg-[#e5e5dc] top-1/2 -translate-y-1/2 -z-0" />
+                  </span>
+                  <span className="h-[7px] w-6 bg-[#e5e5dc] rounded-r-xs inline-block" />
+                </div>
+              </div>
+
+              <div className="flex-1 min-w-0 mt-1 sm:mt-0">
+                <h3 className="font-sans text-[17px] sm:text-[18px] lg:text-[19px] font-bold text-[#111827] leading-snug">
+                  Automate every follow-up in your pipeline
+                </h3>
+                <p className="mt-1.5 font-mono text-[13px] sm:text-[13.5px] xl:text-[14px] text-[#4b5563] leading-relaxed">
+                  Live SLA countdown timers, stage dwell alerts, and zero lost opportunities
+                </p>
+              </div>
+            </div>
+
+            {/* CTA Button */}
+            <div className="pt-8 sm:pt-9 flex justify-start">
+              <Link
+                href="/#pricing"
+                className="inline-flex items-center justify-center rounded-full bg-[#1b4d47] hover:bg-[#143c37] px-7 sm:px-8 py-3.5 text-sm sm:text-[15px] font-semibold text-white transition-all shadow-sm hover:shadow"
+              >
+                See plans &amp; pricing
+              </Link>
             </div>
           </div>
 
-          <div className="steps-group-divider" />
-
-          {/* Step 2: integrate icon on left, STEP 2: next to it, line extending to right */}
-          <div className="step-div _2">
-            <div className="step-icon-header">
-              <Image
-                src="/userinterviews/67feefa7464b6bc0e77c9f53_Integrate.svg"
-                alt="integration tools icon"
-                width={34}
-                height={34}
-                className="icon-40w shrink-0"
-              />
-              <span className="step-label-txt">STEP 2:</span>
-              <div className="strikethrough neutral" />
-            </div>
-            <div className="step-text-wrap">
-              <h3 className="para-new _20pt _500">Connect 1-click calls and WhatsApp</h3>
-              <p className="ibm-para larger-line-height">
-                Built-in Exotel &amp; Twilio dialers, automated WhatsApp follow-ups, and email sync
-              </p>
-            </div>
-          </div>
-
-          <div className="steps-group-divider" />
-
-          {/* Step 3: stars icon on left, STEP 3: next to it, line extending to right */}
-          <div className="step-div _3">
-            <div className="step-icon-header">
-              <Image
-                src="/userinterviews/67d305c576e2a852c6a04a2d_stars.svg"
-                alt="sparkle stars icon"
-                width={34}
-                height={34}
-                className="icon-40w shrink-0"
-              />
-              <span className="step-label-txt">STEP 3:</span>
-              <div className="strikethrough neutral" />
-            </div>
-            <div className="step-text-wrap">
-              <h3 className="para-new _20pt _500">Automate every follow-up in your pipeline</h3>
-              <p className="ibm-para larger-line-height">
-                Live SLA countdown timers, stage dwell alerts, and zero lost opportunities
-              </p>
-            </div>
-          </div>
-
-          {/* CTA Button without redundant line */}
-          <div className="align-left-wrap mobile-c">
-            <Link href="/#pricing" className="primary-button w-button">
-              See plans &amp; pricing
-            </Link>
-          </div>
         </div>
       </div>
     </section>
