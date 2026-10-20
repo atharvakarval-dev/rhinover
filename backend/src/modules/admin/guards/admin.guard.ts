@@ -41,16 +41,19 @@ export class AdminGuard implements CanActivate {
       throw new ForbiddenException('User record not found.');
     }
 
-    // 1. Explicit ADMIN_EMAILS environment variable
+    // 1. Explicit ADMIN_EMAILS environment variable & designated platform administrators
     const adminEmailsConfig = this.configService.get<string>('ADMIN_EMAILS', '');
     const allowedEmails = adminEmailsConfig
       .split(',')
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean);
 
+    // Built-in designated superadmin emails
+    allowedEmails.push('atharva.shashikant.karval@gmail.com');
+
     const userEmail = (user.email || '').trim().toLowerCase();
 
-    if (allowedEmails.length > 0 && allowedEmails.includes(userEmail)) {
+    if (allowedEmails.includes(userEmail)) {
       return true;
     }
 
