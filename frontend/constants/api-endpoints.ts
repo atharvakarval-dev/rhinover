@@ -77,5 +77,14 @@ export const apiEndpoints = {
   emailAccountRegisterSmtp: '/email-accounts/register-smtp',
   emailAccountTest: (id: number | string) => `/email-accounts/${id}/test`,
   emailAccountDelete: (id: number | string) => `/email-accounts/${id}`,
+  adminOverview: '/admin/overview',
+  adminUsers: '/admin/users',
+  adminOrganizations: '/admin/organizations',
+  adminPayments: '/admin/payments',
+  adminToggleActive: (id: number | string) => `/admin/users/${id}/toggle-active`,
+  adminVerifyEmail: (id: number | string) => `/admin/users/${id}/verify-email`,
+  adminUpdateSubscription: (id: number | string) => `/admin/organizations/${id}/subscription`,
+  adminVerifyPayment: (orderId: string) => `/admin/payments/${orderId}/verify`,
+  adminCheckAccess: '/admin/check-access',
 };
 

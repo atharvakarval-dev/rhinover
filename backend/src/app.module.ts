@@ -42,6 +42,7 @@ import { WhatsAppModule } from './modules/whatsapp/whatsapp.module';
 import { LeadSyncModule } from './modules/lead-sync/lead-sync.module';
 import { BillingModule } from './modules/billing/billing.module';
 import { AgentModule } from './modules/agent/agent.module';
+import { AdminModule } from './modules/admin/admin.module';
 
 @Module({
   imports: [
@@ -87,6 +88,7 @@ import { AgentModule } from './modules/agent/agent.module';
     LeadSyncModule,
     BillingModule,
     AgentModule,
+    AdminModule,
   ],
   controllers: [AppController],
   providers: [

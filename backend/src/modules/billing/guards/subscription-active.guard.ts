@@ -38,7 +38,8 @@ export class SubscriptionActiveGuard implements CanActivate {
       url.includes('/billing') ||
       url.includes('/auth') ||
       url.includes('/organizations') ||
-      url.includes('/users')
+      url.includes('/users') ||
+      url.includes('/admin')
     ) {
       return true;
     }

@@ -15,6 +15,7 @@ import {
   PhoneCall,
   Package,
   Bot,
+  ShieldCheck,
 } from "lucide-react"
 
 import { NavMain, type NavSection } from "@/components/side-panel/nav-main"
@@ -103,6 +104,12 @@ const navSections: NavSection[] = [
         title: "Users",
         url: ROUTES.USERS.url,
         icon: UserCog,
+      },
+      {
+        title: "Admin Console",
+        url: ROUTES.ADMIN.url,
+        icon: ShieldCheck,
+        badge: "Admin",
       },
     ],
   },

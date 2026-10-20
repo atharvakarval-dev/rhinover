@@ -209,4 +209,11 @@ export const ROUTES = {
             public: false,
         },
     },
+    ADMIN: {
+        url: '/admin',
+        breadcrumbLabel: 'Admin Console',
+        access: {
+            public: false,
+        },
+    },
 }
