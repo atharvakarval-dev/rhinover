@@ -24,7 +24,7 @@ export class AdminGuard implements CanActivate {
     private readonly orgUserRepo: Repository<OrganizationUser>,
     private readonly configService: ConfigService,
     private readonly cls: ClsService,
-  ) {}
+  ) { }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
