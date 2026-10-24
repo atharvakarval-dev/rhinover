@@ -2,6 +2,10 @@ import {
   BadRequestException,
   Injectable,
   NotFoundException,
+  Optional,
+  Inject,
+  forwardRef,
+  Logger,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Between, DataSource, ILike, In, IsNull, Repository } from 'typeorm';
@@ -31,6 +35,7 @@ import { CustomPropertyService } from '../custom-properties/custom-property.serv
 import { CustomPropertyObjectType } from '../custom-properties/custom-property.enums';
 import { SlaStatus } from '../sla/enums/sla-status.enum';
 import { ConversionService } from '../currency/conversion.service';
+import { SlackService } from '../slack/slack.service';
 
 interface DealChangeSet {
   old: Partial<Deal>;
@@ -39,6 +44,8 @@ interface DealChangeSet {
 
 @Injectable()
 export class DealService {
+  private readonly logger = new Logger(DealService.name);
+
   constructor(
     private readonly cls: ClsService,
     @InjectRepository(Deal)
@@ -57,6 +64,9 @@ export class DealService {
     private readonly dataSource: DataSource,
     private readonly customPropertyService: CustomPropertyService,
     private readonly conversionService: ConversionService,
+    @Optional()
+    @Inject(forwardRef(() => SlackService))
+    private readonly slackService?: SlackService,
   ) {}
 
   async create(createDealParams: CreateDealDto) {
@@ -417,6 +427,34 @@ export class DealService {
           } else {
             deal.stageDwellDueAt = null;
             deal.stageDwellStatus = SlaStatus.NOT_APPLICABLE;
+          }
+
+          // Trigger Slack notifications if enabled
+          if (this.slackService) {
+            const isWon = newStage.name?.toLowerCase().includes('won') || newStage.probability === 100;
+            const isLost = newStage.name?.toLowerCase().includes('lost');
+            if (isWon) {
+              this.slackService.sendNotification(currentUser.organizationId, {
+                text: `🏆 Deal Won: *${deal.name}* (${deal.amount || 0} ${deal.currency || 'USD'})!`,
+                blocks: [
+                  {
+                    type: 'header',
+                    text: { type: 'plain_text', text: '🏆 Deal Won Celebration!', emoji: true },
+                  },
+                  {
+                    type: 'section',
+                    text: {
+                      type: 'mrkdwn',
+                      text: `*Deal:* ${deal.name}\n*Amount:* ${deal.amount || 0} ${deal.currency || 'USD'}\n*Stage:* ${newStage.name}`,
+                    },
+                  },
+                ],
+              }).catch((err) => this.logger.warn(`Failed to dispatch Slack alert: ${err.message}`));
+            } else if (isLost) {
+              this.slackService.sendNotification(currentUser.organizationId, {
+                text: `❌ Deal Lost: *${deal.name}* (${deal.amount || 0} ${deal.currency || 'USD'})`,
+              }).catch(() => {});
+            }
           }
         }
       }

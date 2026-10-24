@@ -107,5 +107,15 @@ export const apiEndpoints = {
   enrichCompany: (id: number | string) => `/enrichment/companies/${id}`,
   enrichContact: (id: number | string) => `/enrichment/contacts/${id}`,
   runPendingEnrichment: '/enrichment/run-pending',
+  slackAuthUrl: '/slack/auth-url',
+  slackExchange: '/slack/oauth/exchange',
+  slackStatus: '/slack/status',
+  slackChannels: '/slack/channels',
+  slackSyncChannels: '/slack/channels/sync',
+  slackJoinChannel: (id: string) => `/slack/channels/${id}/join`,
+  slackUpdateConfig: '/slack/config',
+  slackTestMessage: '/slack/test-message',
+  slackDisconnect: '/slack/disconnect',
 };
+
 

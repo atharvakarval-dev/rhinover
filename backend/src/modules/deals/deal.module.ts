@@ -22,6 +22,7 @@ import { OrganizationUser } from '../organizations/entities/organization-user.en
 import { RecordAssociation } from '../associations/entities/record-association.entity';
 import { CustomPropertyModule } from '../custom-properties/custom-property.module';
 import { CurrencyModule } from '../currency/currency.module';
+import { SlackModule } from '../slack/slack.module';
 
 @Module({
   imports: [
@@ -41,6 +42,7 @@ import { CurrencyModule } from '../currency/currency.module';
     forwardRef(() => TaskModule),
     forwardRef(() => EmailModule),
     forwardRef(() => CurrencyModule),
+    forwardRef(() => SlackModule),
     ActivityModule,
     CustomPropertyModule,
   ],

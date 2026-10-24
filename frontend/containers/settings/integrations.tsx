@@ -13,6 +13,7 @@ import { useIntegrationsForm } from "@/hooks/components/forms/settings/useIntegr
 import { getSdkApiKeysService, generateSdkApiKeyService, SdkApiKeyRecord } from "@/services/sdk/sdk-service";
 import { AiSettingsCard } from "@/components/agent/ai-settings-card";
 import { ConnectedEmailAccountsCard } from "@/components/emails/connected-email-accounts-card";
+import { SlackIntegrationCard } from "@/components/slack/slack-integration-card";
 import { toast } from "sonner";
 
 const IntegrationsSettings = () => {
@@ -107,6 +108,9 @@ const IntegrationsSettings = () => {
 
       {/* Bring Your Own AI Key Card */}
       <AiSettingsCard />
+
+      {/* Slack Workspace Integration */}
+      <SlackIntegrationCard />
 
       {/* Rhinover SDK Card */}
       <div className="bg-pure-white p-6 rounded-[2px] border border-charcoal-100 shadow-2xs space-y-6">
