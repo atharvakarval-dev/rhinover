@@ -1,24 +1,28 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  fetchLeadBriefService,
-  generateLeadBriefService,
+  fetchRecordBriefService,
+  generateRecordBriefService,
+  CrmRecordType,
 } from "@/services/agent/agent-service";
 import { ContactBriefType } from "@/services/agent/iagent-service";
 
-export const useLeadBriefApi = (leadId: number | string) => {
+export const useLeadBriefApi = (
+  recordId: number | string,
+  recordType: CrmRecordType = 'lead',
+) => {
   const queryClient = useQueryClient();
 
   const query = useQuery<ContactBriefType, Error>({
-    queryKey: ["agent-brief", leadId],
-    queryFn: () => fetchLeadBriefService(leadId),
-    enabled: !!leadId,
+    queryKey: ["agent-brief", recordType, recordId],
+    queryFn: () => fetchRecordBriefService(recordType, recordId),
+    enabled: !!recordId,
     staleTime: 60 * 1000,
   });
 
   const regenerate = useMutation({
-    mutationFn: () => generateLeadBriefService(leadId),
+    mutationFn: () => generateRecordBriefService(recordType, recordId),
     onSuccess: (data) => {
-      queryClient.setQueryData(["agent-brief", leadId], data);
+      queryClient.setQueryData(["agent-brief", recordType, recordId], data);
     },
   });
 

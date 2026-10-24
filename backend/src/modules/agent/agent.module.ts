@@ -14,6 +14,9 @@ import { OutboundCampaign } from './entities/outbound-campaign.entity';
 import { OutboundProspect } from './entities/outbound-prospect.entity';
 import { OutboundEmailDraft } from './entities/outbound-email-draft.entity';
 import { Lead } from '../leads/entities/lead.entity';
+import { Company } from '../companies/entities/company.entity';
+import { Contact } from '../contacts/entities/contact.entity';
+import { Deal } from '../deals/entities/deal.entity';
 import { WebEvent } from '../sdk/entities/web-event.entity';
 import { Task } from '../tasks/entities/task.entity';
 import { TaskAssociation } from '../tasks/entities/task-association.entity';
@@ -36,6 +39,9 @@ import { EmailModule } from '../emails/email.module';
       OutboundProspect,
       OutboundEmailDraft,
       Lead,
+      Company,
+      Contact,
+      Deal,
       WebEvent,
       Task,
       TaskAssociation,

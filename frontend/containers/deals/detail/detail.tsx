@@ -65,6 +65,7 @@ import { ClosedLostModal } from '@/components/modals/closed-lost-modal';
 import { LogCallModal } from '@/components/modals/log-call-modal';
 import { ErpnextExportModal } from '@/components/modals/erpnext-export-modal';
 import { WhatsAppChatTab } from '@/components/whatsapp/whatsapp-chat-tab';
+import { AgentPanel } from '@/components/agent/agent-panel';
 import { Receipt } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -477,6 +478,11 @@ const DealsDetail = () => {
                   </span>
                 )}
               </div>
+              {(data as any)?.baseAmount && (data as any)?.baseCurrency && (data as any).baseCurrency !== data?.currency && (
+                <div className="text-[11px] text-emerald-800 font-medium mt-1">
+                  ≈ {formatAmount((data as any).baseAmount, (data as any).baseCurrency)} {(data as any).baseCurrency}
+                </div>
+              )}
               {effectiveExpectedValue !== null && (
                 <div className="flex items-center gap-1.5 mt-1.5 text-[11px] text-spruce-600">
                   <TrendingUp className="size-3 text-spruce-500" />
@@ -1023,6 +1029,7 @@ const DealsDetail = () => {
                   className="border-b-0 pb-0"
                   tabs={[
                     { id: DEAL_DETAIL_TABS.ACTIVITIES, label: 'Activities' },
+                    { id: DEAL_DETAIL_TABS.AGENT, label: 'Agent Intelligence' },
                     { id: DEAL_DETAIL_TABS.WHATSAPP, label: 'WhatsApp' },
                     { id: DEAL_DETAIL_TABS.NOTES, label: 'Notes' },
                     { id: DEAL_DETAIL_TABS.TASKS, label: 'Tasks' },
@@ -1151,6 +1158,9 @@ const DealsDetail = () => {
                   recordName={data?.name}
                   trackableType="Deal"
                 />
+              )}
+              {activeTabId === DEAL_DETAIL_TABS.AGENT && (
+                <AgentPanel recordType="deal" recordId={Number(params.id)} />
               )}
               {activeTabId === DEAL_DETAIL_TABS.NOTES && <NotesTab />}
               {activeTabId === DEAL_DETAIL_TABS.EMAILS && <EmailsTab />}

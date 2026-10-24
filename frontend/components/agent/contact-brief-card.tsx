@@ -16,13 +16,22 @@ import { useLeadBriefApi } from "@/hooks/http-api/agent/useLeadBriefApi";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
+import { CrmRecordType } from "@/services/agent/agent-service";
+
 interface ContactBriefCardProps {
-  leadId: number;
+  leadId?: number;
+  recordId?: number;
+  recordType?: CrmRecordType;
 }
 
-export const ContactBriefCard: React.FC<ContactBriefCardProps> = ({ leadId }) => {
+export const ContactBriefCard: React.FC<ContactBriefCardProps> = ({
+  leadId,
+  recordId,
+  recordType = 'lead',
+}) => {
+  const targetId = recordId ?? leadId ?? 0;
   const { data: brief, isLoading, regenerateBrief, isRegenerating } =
-    useLeadBriefApi(leadId);
+    useLeadBriefApi(targetId, recordType);
   const [copied, setCopied] = useState(false);
 
   if (isLoading) {

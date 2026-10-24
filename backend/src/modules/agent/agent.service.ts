@@ -5,7 +5,7 @@ import {
   BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { DataSource, Repository } from 'typeorm';
+import { DataSource, Repository, DeepPartial } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
 import { ConfigService } from '@nestjs/config';
 
@@ -17,6 +17,9 @@ import { AgentTask, TaskKind, TaskLane, TaskStatus } from './entities/agent-task
 import { AgentConversation, MessageRole } from './entities/agent-conversation.entity';
 import { AgentAiSettings } from './entities/agent-ai-settings.entity';
 import { Lead } from '../leads/entities/lead.entity';
+import { Company } from '../companies/entities/company.entity';
+import { Contact } from '../contacts/entities/contact.entity';
+import { Deal } from '../deals/entities/deal.entity';
 import { WebEvent } from '../sdk/entities/web-event.entity';
 import { Task as CrmTask } from '../tasks/entities/task.entity';
 import { TaskAssociation } from '../tasks/entities/task-association.entity';
@@ -24,6 +27,7 @@ import { TrackableType as TaskTrackableType } from '../tasks/enums/trackable-typ
 import { Status as TaskStatusEnum } from '../tasks/enums/status.enum';
 import { Note } from '../notes/entities/note.entity';
 import { NoteAssociation } from '../notes/entities/note-association.entity';
+import { TrackableType as NoteTrackableType } from '../notes/enums/trackable-type.enum';
 import { WhatsAppService } from '../whatsapp/whatsapp.service';
 import { ActivityService } from '../activites/activity.service';
 import { ActionType as ActivityActionType } from '../activites/enums/action-type.enum';
@@ -34,6 +38,8 @@ import { UpdateAiSettingsDto } from './dto/update-ai-settings.dto';
 import { TestAiKeyDto } from './dto/test-ai-key.dto';
 import { ExecuteActionDto } from './dto/execute-action.dto';
 import { LlmService } from './llm.service';
+
+export type RecordType = 'lead' | 'contact' | 'company' | 'deal';
 
 @Injectable()
 export class AgentService {
@@ -56,6 +62,12 @@ export class AgentService {
     private readonly aiSettingsRepository: Repository<AgentAiSettings>,
     @InjectRepository(Lead)
     private readonly leadRepository: Repository<Lead>,
+    @InjectRepository(Company)
+    private readonly companyRepository: Repository<Company>,
+    @InjectRepository(Contact)
+    private readonly contactRepository: Repository<Contact>,
+    @InjectRepository(Deal)
+    private readonly dealRepository: Repository<Deal>,
     @InjectRepository(WebEvent)
     private readonly webEventRepository: Repository<WebEvent>,
     @InjectRepository(CrmTask)
@@ -75,19 +87,49 @@ export class AgentService {
   }
 
   /**
-   * Retrieves or auto-synthesizes an Executive Brief for a Lead
+   * Retrieves or auto-synthesizes an Executive Brief for any CRM record
    */
-  async getLeadBrief(leadId: number): Promise<ContactBrief> {
+  async getRecordBrief(
+    recordType: RecordType,
+    recordId: number,
+  ): Promise<ContactBrief> {
     const { organizationId } = this.getCurrentUser();
+    const where: any = { organizationId };
+    if (recordType === 'lead') where.leadId = recordId;
+    else if (recordType === 'contact') where.contactId = recordId;
+    else if (recordType === 'company') where.companyId = recordId;
+    else if (recordType === 'deal') where.dealId = recordId;
+
     let brief = await this.briefRepository.findOne({
-      where: { leadId, organizationId },
+      where,
       order: { createdAt: 'DESC' },
     });
 
     if (!brief) {
-      brief = await this.generateLeadBrief(leadId);
+      brief = await this.generateRecordBrief(recordType, recordId);
     }
     return brief;
+  }
+
+  /**
+   * Retrieves or auto-synthesizes an Executive Brief for a Lead
+   */
+  async getLeadBrief(leadId: number): Promise<ContactBrief> {
+    return this.getRecordBrief('lead', leadId);
+  }
+
+  /**
+   * Polymorphic brief generation entrypoint
+   */
+  async generateRecordBrief(
+    recordType: RecordType,
+    recordId: number,
+  ): Promise<ContactBrief> {
+    if (recordType === 'lead') return this.generateLeadBrief(recordId);
+    if (recordType === 'contact') return this.generateContactBrief(recordId);
+    if (recordType === 'company') return this.generateCompanyBrief(recordId);
+    if (recordType === 'deal') return this.generateDealBrief(recordId);
+    throw new BadRequestException(`Unsupported record type: ${recordType}`);
   }
 
   /**
@@ -331,16 +373,377 @@ Return a JSON object with:
   }
 
   /**
-   * Gets all facts (both accepted and pending suggestions) for a Lead
+   * Synthesizes a structured intelligence brief for a Contact
    */
-  async getLeadFacts(leadId: number): Promise<{
+  async generateContactBrief(contactId: number): Promise<ContactBrief> {
+    const { organizationId } = this.getCurrentUser();
+    const contact = await this.contactRepository.findOne({
+      where: { id: contactId, organizationId },
+      relations: ['company', 'owner'],
+    });
+
+    if (!contact) {
+      throw new NotFoundException(`Contact #${contactId} not found`);
+    }
+
+    const contactName = `${contact.firstName || ''} ${contact.lastName || ''}`.trim() || 'Contact';
+    const company = contact.companyName || contact.company?.name || 'Independent Account';
+    const role = contact.jobTitle || 'Key Stakeholder';
+    const status = contact.contactStatus || 'Active';
+    const email = contact.email || 'N/A';
+    const phone = contact.contactNumber || 'N/A';
+
+    let summary = `${contactName} is an active stakeholder serving as ${role} at ${company}. Currently marked as ${status}.`;
+    let companyOverview = `${company} is an active account linked to ${contactName}. Location: ${contact.city || contact.country || 'Global'}.`;
+    let talkingPoints = [
+      `Engage ${contactName} on high-priority organizational initiatives at ${company}.`,
+      `Verify communication preferences between direct mobile (${phone}) and email (${email}).`,
+      `Explore mutual alignment on timeline milestones and procurement requirements.`,
+    ];
+    let painPoints = [
+      `Need for streamlined cross-departmental coordination at ${company}.`,
+      `Managing response velocity across distributed team members.`,
+    ];
+    let recommendedAction = `Schedule direct discovery check-in to confirm decision-making timeline.`;
+    let modelName = 'rhinover-heuristic-v1';
+
+    const aiSettings = await this.aiSettingsRepository.findOne({ where: { organizationId } });
+    const config = this.llmService.resolveConfig(aiSettings);
+
+    if (config.provider !== 'none') {
+      try {
+        const prompt = `Synthesize an executive intelligence brief for this B2B Contact:
+Name: ${contactName}
+Job Title: ${role}
+Company: ${company}
+Status: ${status}
+Department: ${contact.department || 'N/A'}
+Email: ${email}
+Phone: ${phone}
+Location: ${contact.city || ''} ${contact.country || ''}
+
+Return a JSON object with:
+- "summary": string (concise 2-sentence executive summary)
+- "companyOverview": string (brief context of their organization)
+- "talkingPoints": string[] (3 tailored talking points)
+- "painPoints": string[] (2-3 business pain points)
+- "recommendedAction": string (actionable recommendation for the account rep)`;
+
+        const aiData = await this.llmService.generateJson<{
+          summary?: string;
+          companyOverview?: string;
+          talkingPoints?: string[];
+          painPoints?: string[];
+          recommendedAction?: string;
+        }>(prompt, 'You are an elite B2B Sales Intelligence AI Agent for Rhinover CRM.', config);
+
+        if (aiData && aiData.summary) {
+          summary = aiData.summary;
+          if (aiData.companyOverview) companyOverview = aiData.companyOverview;
+          if (aiData.talkingPoints?.length) talkingPoints = aiData.talkingPoints;
+          if (aiData.painPoints?.length) painPoints = aiData.painPoints;
+          if (aiData.recommendedAction) recommendedAction = aiData.recommendedAction;
+          modelName = `${config.provider}/${config.model}`;
+        }
+      } catch (err: any) {
+        this.logger.warn(`AI contact brief failed, using fallback: ${err.message}`);
+      }
+    }
+
+    const brief = this.briefRepository.create({
+      organizationId,
+      contactId,
+      summary,
+      companyOverview,
+      talkingPoints,
+      painPoints,
+      recentInteractions: `Stakeholder profile created. Status: ${status}. Associated with ${company}.`,
+      recommendedAction,
+      generatedByModel: modelName,
+    });
+    const savedBrief = await this.briefRepository.save(brief);
+
+    // Seed initial grounded facts
+    const factsCount = await this.factRepository.count({ where: { contactId, organizationId } });
+    if (factsCount === 0) {
+      const initialFacts = [
+        { field: 'jobTitle', value: role, source: 'crm.contact_record', tier: EvidenceTier.STRONG },
+        { field: 'companyName', value: company, source: 'crm.contact_record', tier: EvidenceTier.STRONG },
+        contact.email ? { field: 'email', value: contact.email, source: 'crm.email_verified', tier: EvidenceTier.STRONG } : null,
+        contact.contactNumber ? { field: 'contactNumber', value: contact.contactNumber, source: 'crm.phone_record', tier: EvidenceTier.STRONG } : null,
+        contact.city ? { field: 'city', value: contact.city, source: 'crm.location', tier: EvidenceTier.MODERATE } : null,
+      ].filter(Boolean) as { field: string; value: string; source: string; tier: EvidenceTier }[];
+
+      for (const f of initialFacts) {
+        await this.factRepository.save(this.factRepository.create({
+          organizationId,
+          contactId,
+          field: f.field,
+          value: f.value,
+          source: f.source,
+          evidenceTier: f.tier,
+          status: FactStatus.ACCEPTED,
+        }));
+      }
+    }
+
+    return savedBrief;
+  }
+
+  /**
+   * Synthesizes a structured intelligence brief for a Company
+   */
+  async generateCompanyBrief(companyId: number): Promise<ContactBrief> {
+    const { organizationId } = this.getCurrentUser();
+    const company = await this.companyRepository.findOne({
+      where: { id: companyId, organizationId },
+      relations: ['owner'],
+    });
+
+    if (!company) {
+      throw new NotFoundException(`Company #${companyId} not found`);
+    }
+
+    const name = company.name || 'Company Account';
+    const domain = company.domain || 'N/A';
+    const industry = company.industry || 'Technology / Enterprise';
+    const employeeSize = company.employeeSize || '20-100 employees';
+    const tier = company.accountTier || 'Standard';
+    const segment = company.targetSegment || 'Mid-Market';
+
+    let summary = `${name} is an enterprise account in the ${industry} space (${segment}, ${tier}). Headquartered in ${company.city || company.country || 'Global'} with estimated team size of ${employeeSize}.`;
+    let companyOverview = `${name} operates domain ${domain}. Strategic status: ${company.strategicLogo ? 'Strategic Tier 1 Logo' : 'Commercial Account'}.`;
+    let talkingPoints = [
+      `Review account-level utilization and pipeline opportunities across ${name}.`,
+      `Align with key executive sponsors on digital transformation and CRM unification goals.`,
+      `Demonstrate ROI on speed-to-lead automation for their regional sales teams.`,
+    ];
+    let painPoints = [
+      `Siloed communication across regional sales reps.`,
+      `Scaling lead qualification and attribution tracking as team expands.`,
+    ];
+    let recommendedAction = `Audit associated contacts and open deals to prepare executive quarterly account plan.`;
+    let modelName = 'rhinover-heuristic-v1';
+
+    const aiSettings = await this.aiSettingsRepository.findOne({ where: { organizationId } });
+    const config = this.llmService.resolveConfig(aiSettings);
+
+    if (config.provider !== 'none') {
+      try {
+        const prompt = `Synthesize an account intelligence brief for this B2B Company:
+Company: ${name}
+Domain: ${domain}
+Industry: ${industry}
+Employee Size: ${employeeSize}
+Target Segment: ${segment}
+Tier: ${tier}
+Location: ${company.city || ''} ${company.state || ''} ${company.country || ''}
+Strategic Logo: ${company.strategicLogo ? 'Yes' : 'No'}
+
+Return a JSON object with:
+- "summary": string (concise 2-sentence executive summary)
+- "companyOverview": string (brief description of company market standing)
+- "talkingPoints": string[] (3 account expansion talking points)
+- "painPoints": string[] (2-3 operational/scale bottlenecks)
+- "recommendedAction": string (strategic next action for account executive)`;
+
+        const aiData = await this.llmService.generateJson<{
+          summary?: string;
+          companyOverview?: string;
+          talkingPoints?: string[];
+          painPoints?: string[];
+          recommendedAction?: string;
+        }>(prompt, 'You are an elite B2B Strategic Account Intelligence AI Agent for Rhinover CRM.', config);
+
+        if (aiData && aiData.summary) {
+          summary = aiData.summary;
+          if (aiData.companyOverview) companyOverview = aiData.companyOverview;
+          if (aiData.talkingPoints?.length) talkingPoints = aiData.talkingPoints;
+          if (aiData.painPoints?.length) painPoints = aiData.painPoints;
+          if (aiData.recommendedAction) recommendedAction = aiData.recommendedAction;
+          modelName = `${config.provider}/${config.model}`;
+        }
+      } catch (err: any) {
+        this.logger.warn(`AI company brief failed, using fallback: ${err.message}`);
+      }
+    }
+
+    const brief = this.briefRepository.create({
+      organizationId,
+      companyId,
+      summary,
+      companyOverview,
+      talkingPoints,
+      painPoints,
+      recentInteractions: `Account profile active for ${name}. Tier: ${tier}.`,
+      recommendedAction,
+      generatedByModel: modelName,
+    });
+    const savedBrief = await this.briefRepository.save(brief);
+
+    // Seed initial grounded facts
+    const factsCount = await this.factRepository.count({ where: { companyId, organizationId } });
+    if (factsCount === 0) {
+      const initialFacts = [
+        { field: 'domain', value: domain, source: 'crm.company_domain', tier: EvidenceTier.STRONG },
+        { field: 'industry', value: industry, source: 'crm.company_industry', tier: EvidenceTier.STRONG },
+        company.employeeSize ? { field: 'employeeSize', value: company.employeeSize, source: 'crm.firmographics', tier: EvidenceTier.MODERATE } : null,
+        company.targetSegment ? { field: 'targetSegment', value: company.targetSegment, source: 'crm.segmentation', tier: EvidenceTier.STRONG } : null,
+        company.city ? { field: 'city', value: company.city, source: 'crm.headquarters', tier: EvidenceTier.MODERATE } : null,
+      ].filter(Boolean) as { field: string; value: string; source: string; tier: EvidenceTier }[];
+
+      for (const f of initialFacts) {
+        await this.factRepository.save(this.factRepository.create({
+          organizationId,
+          companyId,
+          field: f.field,
+          value: f.value,
+          source: f.source,
+          evidenceTier: f.tier,
+          status: FactStatus.ACCEPTED,
+        }));
+      }
+    }
+
+    return savedBrief;
+  }
+
+  /**
+   * Synthesizes a structured intelligence brief for a Deal
+   */
+  async generateDealBrief(dealId: number): Promise<ContactBrief> {
+    const { organizationId } = this.getCurrentUser();
+    const deal = await this.dealRepository.findOne({
+      where: { id: dealId, organizationId },
+      relations: ['stage', 'pipeline', 'dealCompanies', 'dealContacts'],
+    });
+
+    if (!deal) {
+      throw new NotFoundException(`Deal #${dealId} not found`);
+    }
+
+    const dealName = deal.name || 'Sales Opportunity';
+    const amountStr = `${deal.currency || 'USD'} ${Number(deal.amount || 0).toLocaleString()}`;
+    const stageName = deal.stage?.name || 'In Progress';
+    const pipelineName = deal.pipeline?.name || 'Sales Pipeline';
+    const prob = deal.probability || 50;
+    const dwell = deal.stageDwellStatus || 'HEALTHY';
+
+    let summary = `Deal "${dealName}" is currently in ${stageName} (${pipelineName}) valued at ${amountStr} with ${prob}% win probability. Stage dwell health is ${dwell}.`;
+    let companyOverview = `Opportunity tracking in pipeline ${pipelineName}. SLA Status: ${deal.slaStatus || 'HEALTHY'}. Expected close timeline actively monitored.`;
+    let talkingPoints = [
+      `Confirm buyer criteria required to advance from ${stageName} to the next stage.`,
+      `Reiterate business case and ROI metrics justifying the ${amountStr} contract investment.`,
+      `Identify any outstanding legal, compliance, or security procurement hurdles.`,
+    ];
+    let painPoints = [
+      `Budget sign-off dependencies with economic decision makers.`,
+      `Evaluation delay risk if stage dwell exceeds standard threshold.`,
+    ];
+    let recommendedAction = `Verify champion buy-in and schedule closing review meeting with decision makers.`;
+    let modelName = 'rhinover-heuristic-v1';
+
+    const aiSettings = await this.aiSettingsRepository.findOne({ where: { organizationId } });
+    const config = this.llmService.resolveConfig(aiSettings);
+
+    if (config.provider !== 'none') {
+      try {
+        const prompt = `Synthesize an opportunity closing brief for this B2B Deal:
+Deal Name: ${dealName}
+Amount: ${amountStr}
+Pipeline: ${pipelineName}
+Stage: ${stageName}
+Win Probability: ${prob}%
+Stage Dwell Status: ${dwell}
+SLA Health: ${deal.slaStatus || 'HEALTHY'}
+
+Return a JSON object with:
+- "summary": string (concise 2-sentence executive summary of deal health)
+- "companyOverview": string (deal context & pipeline positioning)
+- "talkingPoints": string[] (3 objection-handling & stage-advancement talking points)
+- "painPoints": string[] (2 deal stalling risks)
+- "recommendedAction": string (high-impact closing action for sales executive)`;
+
+        const aiData = await this.llmService.generateJson<{
+          summary?: string;
+          companyOverview?: string;
+          talkingPoints?: string[];
+          painPoints?: string[];
+          recommendedAction?: string;
+        }>(prompt, 'You are an elite B2B Deal Closing AI Agent for Rhinover CRM.', config);
+
+        if (aiData && aiData.summary) {
+          summary = aiData.summary;
+          if (aiData.companyOverview) companyOverview = aiData.companyOverview;
+          if (aiData.talkingPoints?.length) talkingPoints = aiData.talkingPoints;
+          if (aiData.painPoints?.length) painPoints = aiData.painPoints;
+          if (aiData.recommendedAction) recommendedAction = aiData.recommendedAction;
+          modelName = `${config.provider}/${config.model}`;
+        }
+      } catch (err: any) {
+        this.logger.warn(`AI deal brief failed, using fallback: ${err.message}`);
+      }
+    }
+
+    const brief = this.briefRepository.create({
+      organizationId,
+      dealId,
+      summary,
+      companyOverview,
+      talkingPoints,
+      painPoints,
+      recentInteractions: `Deal in stage ${stageName}. Valuation: ${amountStr}.`,
+      recommendedAction,
+      generatedByModel: modelName,
+    });
+    const savedBrief = await this.briefRepository.save(brief);
+
+    // Seed initial grounded facts
+    const factsCount = await this.factRepository.count({ where: { dealId, organizationId } });
+    if (factsCount === 0) {
+      const initialFacts = [
+        { field: 'amount', value: String(deal.amount || 0), source: 'crm.deal_valuation', tier: EvidenceTier.STRONG },
+        { field: 'currency', value: deal.currency || 'USD', source: 'crm.deal_currency', tier: EvidenceTier.STRONG },
+        { field: 'probability', value: `${prob}%`, source: 'crm.stage_probability', tier: EvidenceTier.MODERATE },
+        { field: 'stage', value: stageName, source: 'crm.pipeline_stage', tier: EvidenceTier.STRONG },
+      ];
+
+      for (const f of initialFacts) {
+        await this.factRepository.save(this.factRepository.create({
+          organizationId,
+          dealId,
+          field: f.field,
+          value: f.value,
+          source: f.source,
+          evidenceTier: f.tier,
+          status: FactStatus.ACCEPTED,
+        }));
+      }
+    }
+
+    return savedBrief;
+  }
+
+  /**
+   * Gets all facts for any CRM record
+   */
+  async getRecordFacts(
+    recordType: RecordType,
+    recordId: number,
+  ): Promise<{
     accepted: ContactFact[];
     pending: ContactFact[];
     rejected: ContactFact[];
   }> {
     const { organizationId } = this.getCurrentUser();
+    const where: any = { organizationId };
+    if (recordType === 'lead') where.leadId = recordId;
+    else if (recordType === 'contact') where.contactId = recordId;
+    else if (recordType === 'company') where.companyId = recordId;
+    else if (recordType === 'deal') where.dealId = recordId;
+
     const facts = await this.factRepository.find({
-      where: { leadId, organizationId },
+      where,
       order: { createdAt: 'DESC' },
     });
 
@@ -349,6 +752,13 @@ Return a JSON object with:
       pending: facts.filter((f) => f.status === FactStatus.PENDING),
       rejected: facts.filter((f) => f.status === FactStatus.REJECTED),
     };
+  }
+
+  /**
+   * Gets all facts for a Lead (backwards compatibility)
+   */
+  async getLeadFacts(leadId: number) {
+    return this.getRecordFacts('lead', leadId);
   }
 
   /**
@@ -370,14 +780,28 @@ Return a JSON object with:
 
     const saved = await this.factRepository.save(fact);
 
-    // If accepted, update the corresponding field on the Lead
-    if (dto.status === FactStatus.ACCEPTED && fact.leadId) {
-      const allowedFields = ['jobTitle', 'phone', 'website', 'companyName', 'industry', 'city', 'country'];
-      if (allowedFields.includes(fact.field)) {
-        await this.leadRepository.update(
-          { id: fact.leadId, organizationId },
-          { [fact.field]: fact.value },
-        );
+    // If accepted, update the corresponding field on the specific record
+    if (dto.status === FactStatus.ACCEPTED) {
+      if (fact.leadId) {
+        const allowed = ['jobTitle', 'phone', 'website', 'companyName', 'industry', 'city', 'country'];
+        if (allowed.includes(fact.field)) {
+          await this.leadRepository.update({ id: fact.leadId, organizationId }, { [fact.field]: fact.value });
+        }
+      } else if (fact.contactId) {
+        const allowed = ['jobTitle', 'contactNumber', 'email', 'department', 'companyName', 'city', 'state', 'country', 'contactStatus'];
+        if (allowed.includes(fact.field)) {
+          await this.contactRepository.update({ id: fact.contactId, organizationId }, { [fact.field]: fact.value });
+        }
+      } else if (fact.companyId) {
+        const allowed = ['domain', 'industry', 'city', 'state', 'country', 'employeeSize', 'targetSegment', 'accountTier'];
+        if (allowed.includes(fact.field)) {
+          await this.companyRepository.update({ id: fact.companyId, organizationId }, { [fact.field]: fact.value });
+        }
+      } else if (fact.dealId) {
+        const allowed = ['amount', 'currency', 'probability'];
+        if (allowed.includes(fact.field)) {
+          await this.dealRepository.update({ id: fact.dealId, organizationId }, { [fact.field]: fact.value });
+        }
       }
     }
 
@@ -385,82 +809,76 @@ Return a JSON object with:
   }
 
   /**
-   * Get chat transcript for a lead
+   * Get chat transcript for any record
    */
-  async getLeadChat(leadId: number): Promise<AgentConversation[]> {
+  async getRecordChat(
+    recordType: RecordType,
+    recordId: number,
+  ): Promise<AgentConversation[]> {
     const { organizationId } = this.getCurrentUser();
+    const where: any = { organizationId };
+    if (recordType === 'lead') where.leadId = recordId;
+    else if (recordType === 'contact') where.contactId = recordId;
+    else if (recordType === 'company') where.companyId = recordId;
+    else if (recordType === 'deal') where.dealId = recordId;
+
     return this.conversationRepository.find({
-      where: { leadId, organizationId },
+      where,
       order: { createdAt: 'ASC' },
     });
   }
 
   /**
-   * Chat with the record agent
+   * Get chat transcript for a lead (legacy)
    */
-  async chatWithLeadAgent(leadId: number, message: string): Promise<AgentConversation> {
-    const { organizationId, id: userId } = this.getCurrentUser();
-    const lead = await this.leadRepository.findOne({
-      where: { id: leadId, organizationId },
-    });
+  async getLeadChat(leadId: number): Promise<AgentConversation[]> {
+    return this.getRecordChat('lead', leadId);
+  }
 
-    if (!lead) {
-      throw new NotFoundException(`Lead #${leadId} not found`);
-    }
+  /**
+   * Chat with the record agent polymorphically
+   */
+  async chatWithRecordAgent(
+    recordType: RecordType,
+    recordId: number,
+    message: string,
+  ): Promise<AgentConversation> {
+    const { organizationId, id: userId } = this.getCurrentUser();
 
     // 1. Save user turn
-    await this.conversationRepository.save({
+    const userTurn: any = {
       organizationId,
-      leadId,
       userId,
       role: MessageRole.USER,
       content: message,
-    });
+    };
+    if (recordType === 'lead') userTurn.leadId = recordId;
+    else if (recordType === 'contact') userTurn.contactId = recordId;
+    else if (recordType === 'company') userTurn.companyId = recordId;
+    else if (recordType === 'deal') userTurn.dealId = recordId;
+    await this.conversationRepository.save(this.conversationRepository.create(userTurn));
 
-    // 2. Synthesize agent turn via AI if configured, or fallback heuristics
-    const brief = await this.getLeadBrief(leadId);
+    // 2. Synthesize agent turn
+    const brief = await this.getRecordBrief(recordType, recordId);
     let agentReply = '';
 
-    const webEvents = await this.webEventRepository.find({
-      where: { leadId, organizationId },
-      order: { occurredAt: 'ASC' },
-      take: 15,
-    });
-    const journeyPages = webEvents
-      .filter((e) => e.eventType === 'page_view' && e.path)
-      .map((e) => `${e.title || e.path} (${Math.round((e.dwellTimeMs || 0) / 1000)}s)`)
-      .slice(0, 5)
-      .join(', ');
-    const campaign =
-      webEvents.find((e) => e.utmCampaign)?.utmCampaign ||
-      webEvents.find((e) => e.referrer)?.referrer;
-
-    const aiSettings = await this.aiSettingsRepository.findOne({
-      where: { organizationId },
-    });
+    const aiSettings = await this.aiSettingsRepository.findOne({ where: { organizationId } });
     const config = this.llmService.resolveConfig(aiSettings);
 
     if (config.provider !== 'none') {
       try {
-        const systemPrompt = `You are the AI Sales Copilot for this specific lead in Rhinover CRM.
-Lead Name: ${lead.leadName}
-Company: ${lead.companyName || 'Independent'}
-Job Title: ${lead.jobTitle || 'Executive'}
-Industry: ${lead.industry || 'Technology / Business'}
-Overview: ${brief.summary}
-Company Intelligence: ${brief.companyOverview || 'N/A'}
-Recommended Next Move: ${brief.recommendedAction || 'N/A'}
-
-Pre-Conversion Web Journey:
-- Visited Pages: ${journeyPages || 'Direct Form Submission'}
-- Campaign / Referrer: ${campaign || 'Direct / Organic'}
-- SLA Window: Respond within 5 minutes to maximize contact rate.
+        const systemPrompt = `You are the AI Sales Copilot in Rhinover CRM.
+Context:
+- Record Type: ${recordType.toUpperCase()} #${recordId}
+- Overview: ${brief.summary}
+- Strategic Background: ${brief.companyOverview || 'N/A'}
+- Recommended Action: ${brief.recommendedAction || 'N/A'}
 
 Guidelines:
-- Answer the sales rep's requests directly.
+- Answer the sales representative directly and concisely.
 - If asked to draft an email or message, write high-converting, professional, tailored copy.
-- If asked for pitch angles, provide 2-3 specific talking points referencing their browsing journey.
-- Keep responses concise, actionable, and ready to use.`;
+- If asked for pitch angles, objection handling, or next steps, provide 2-3 specific actionable bullets.
+- Ready to use without filler.`;
 
         const aiText = await this.llmService.complete(message, systemPrompt, config);
         if (aiText) {
@@ -474,35 +892,150 @@ Guidelines:
     if (!agentReply) {
       const lower = message.toLowerCase();
       if (lower.includes('email') || lower.includes('draft') || lower.includes('template')) {
-        agentReply = `**Draft Outreach Email:**\n\n**Subject:** Quick question regarding ${lead.companyName || 'your business'} & SLA response velocity\n\nHi ${lead.firstName || lead.leadName},\n\nI noticed your recent inquiry and saw you're leading ${lead.jobTitle || 'operations'} at ${lead.companyName || 'your company'}.\n\nTeams like yours typically use Rhinover to cut lead response times to under 5 minutes with automated Exotel calling and WhatsApp flows.\n\nDo you have 10 minutes this Tuesday at 2 PM to explore how we can replicate this for ${lead.companyName || 'your team'}?\n\nBest regards,\nSales Team`;
+        agentReply = `**Draft Outreach Email:**\n\n**Subject:** Strategic follow-up regarding our discussion\n\nHi,\n\nI wanted to follow up on our previous conversation and confirm our timeline milestones.\n\nTeams using Rhinover typically achieve a 40% reduction in deal cycle times with automated workflow orchestration.\n\nDo you have 10 minutes this Thursday for a quick progress sync?\n\nBest regards,\nSales Team`;
       } else if (lower.includes('pitch') || lower.includes('talking point') || lower.includes('say')) {
-        agentReply = `**Suggested Pitch Angles for ${lead.leadName}:**\n1. **Speed Advantage:** Mention that responding in under 5 minutes increases contact rate by 8x.\n2. **Browsing Intent:** Address interest shown in ${journeyPages ? journeyPages.split(',')[0] : 'platform capabilities'}.\n3. **Multi-Channel:** Mention instant Exotel cellular bridge + WhatsApp follow-ups.\n4. **Custom Properties & ERP Integration:** Highlight that Rhinover connects directly with ERPNext/backends with zero seat markups.`;
-      } else if (lower.includes('journey') || lower.includes('page') || lower.includes('view') || lower.includes('browse') || lower.includes('site')) {
-        agentReply = `**Prospect Pre-Conversion Web Journey:**\n- **Pages Browsed:** ${journeyPages || 'Direct Submission'}\n- **Source/Campaign:** ${campaign || 'Direct / Organic'}\n\n**Strategy Tip:** Focus your call on the exact topics they reviewed on their visit.`;
-      } else if (lower.includes('who') || lower.includes('company') || lower.includes('background')) {
-        agentReply = `${lead.leadName} is ${lead.jobTitle || 'a decision maker'} at ${lead.companyName || 'an organization'} (${lead.industry || 'Business'}). Lead temperature is **${lead.leadTemperature}**, captured via **${lead.source || 'Inbound'}**.\n\n${brief.companyOverview || ''}`;
+        agentReply = `**Strategic Pitch Angles:**\n1. **Value Focus:** Emphasize rapid time-to-value and reduced operating friction.\n2. **Strategic Fit:** Reference: "${brief.summary}".\n3. **Clear Next Step:** Propose: "${brief.recommendedAction}".`;
       } else {
-        agentReply = `I've analyzed the record for **${lead.leadName}** at **${lead.companyName || 'Company'}**.\n\nKey recommendation: ${brief.recommendedAction}\n\nYou can ask me to draft an email, generate customized talking points, or inspect observed verified facts.`;
+        agentReply = `I've analyzed the ${recordType} record.\n\nKey recommendation: ${brief.recommendedAction}\n\nYou can ask me to draft an email, generate pitch talking points, or review verified facts.`;
       }
     }
 
-    const agentTurn = await this.conversationRepository.save({
+    const agentTurn: any = {
       organizationId,
-      leadId,
       userId: null,
       role: MessageRole.AGENT,
       content: agentReply,
-    });
+    };
+    if (recordType === 'lead') agentTurn.leadId = recordId;
+    else if (recordType === 'contact') agentTurn.contactId = recordId;
+    else if (recordType === 'company') agentTurn.companyId = recordId;
+    else if (recordType === 'deal') agentTurn.dealId = recordId;
 
-    return agentTurn;
+    return (await this.conversationRepository.save(
+      agentTurn as DeepPartial<AgentConversation>,
+    )) as AgentConversation;
   }
 
   /**
-   * Executes a CRM action requested by the rep or agent:
-   * - 'create_task': schedules a follow-up / SLA task
-   * - 'send_whatsapp': dispatches an intro WhatsApp template or message
-   * - 'update_lead': updates lead temperature or status
-   * - 'add_timeline_note': records internal sales strategy note
+   * Chat with lead agent (legacy)
+   */
+  async chatWithLeadAgent(leadId: number, message: string): Promise<AgentConversation> {
+    return this.chatWithRecordAgent('lead', leadId, message);
+  }
+
+  /**
+   * Executes a CRM action requested by the rep or agent on any record
+   */
+  async executeRecordCrmAction(
+    recordType: RecordType,
+    recordId: number,
+    dto: ExecuteActionDto,
+  ) {
+    if (recordType === 'lead') {
+      return this.executeCrmAction(recordId, dto);
+    }
+
+    const { organizationId, id: userId } = this.getCurrentUser();
+
+    if (dto.action === 'create_task') {
+      const title = dto.params?.title || `Follow up on ${recordType} #${recordId}`;
+      const priority = dto.params?.priority || 'high';
+      const type = dto.params?.type || 'Call';
+      const dueOn = dto.params?.dueOn ? new Date(dto.params.dueOn) : new Date(Date.now() + 24 * 60 * 60 * 1000);
+      const note = dto.params?.note || `AI Copilot scheduled follow-up on ${recordType}.`;
+
+      const task = this.crmTaskRepository.create({
+        organizationId,
+        title,
+        type,
+        priority,
+        assignedTo: userId,
+        dueOn,
+        note,
+        status: TaskStatusEnum.PENDING,
+      });
+      const savedTask = await this.crmTaskRepository.save(task);
+
+      let trackableType: TaskTrackableType = TaskTrackableType.CONTACT;
+      if (recordType === 'company') trackableType = TaskTrackableType.COMPANY;
+      else if (recordType === 'deal') trackableType = TaskTrackableType.DEAL;
+
+      await this.taskAssociationRepository.save({
+        taskId: savedTask.id,
+        trackableId: recordId,
+        trackableType,
+      });
+
+      const confirmationMsg = `⚡ **Follow-Up Task Scheduled**\n- **Title:** ${title}\n- **Due:** ${dueOn.toLocaleDateString()}\n- **Priority:** ${priority.toUpperCase()}\n- **Associated:** ${recordType.toUpperCase()} #${recordId}`;
+      const convData: any = { organizationId, role: MessageRole.AGENT, content: confirmationMsg };
+      if (recordType === 'contact') convData.contactId = recordId;
+      else if (recordType === 'company') convData.companyId = recordId;
+      else if (recordType === 'deal') convData.dealId = recordId;
+      await this.conversationRepository.save(this.conversationRepository.create(convData));
+
+      return { success: true, action: 'create_task', taskId: savedTask.id, message: 'Follow-up task scheduled successfully.' };
+    }
+
+    if (dto.action === 'send_whatsapp') {
+      let phone = '';
+      if (recordType === 'contact') {
+        const contact = await this.contactRepository.findOne({ where: { id: recordId, organizationId } });
+        phone = contact?.contactNumber || '';
+      }
+
+      if (!phone) {
+        throw new BadRequestException(`${recordType} #${recordId} does not have a phone number recorded.`);
+      }
+
+      const body = dto.params?.body || dto.params?.message || `Hi, following up from Rhinover CRM. Let me know when you have 2 minutes to connect.`;
+      await this.whatsAppService.sendMessage({ toNumber: phone, body });
+
+      const confirmationMsg = `💬 **WhatsApp Message Dispatched to ${phone}**\n"${body}"`;
+      const convData: any = { organizationId, role: MessageRole.AGENT, content: confirmationMsg };
+      if (recordType === 'contact') convData.contactId = recordId;
+      else if (recordType === 'company') convData.companyId = recordId;
+      else if (recordType === 'deal') convData.dealId = recordId;
+      await this.conversationRepository.save(this.conversationRepository.create(convData));
+
+      return { success: true, action: 'send_whatsapp', message: `WhatsApp message sent to ${phone}.` };
+    }
+
+    if (dto.action === 'add_timeline_note') {
+      const noteContent = dto.params?.note || dto.params?.content;
+      if (!noteContent) throw new BadRequestException('Note content is required.');
+
+      const note = this.noteRepository.create({
+        organizationId,
+        note: noteContent,
+        createdByUser: { id: userId } as any,
+      });
+      const savedNote = await this.noteRepository.save(note);
+
+      let noteTrackableType: NoteTrackableType = NoteTrackableType.CONTACT;
+      if (recordType === 'company') noteTrackableType = NoteTrackableType.COMPANY;
+      else if (recordType === 'deal') noteTrackableType = NoteTrackableType.DEAL;
+
+      await this.noteAssociationRepository.save({
+        noteId: savedNote.id,
+        trackableId: recordId,
+        trackableType: noteTrackableType,
+      });
+
+      const confirmationMsg = `📝 **Strategy Note Added to Timeline**\n"${noteContent}"`;
+      const convData: any = { organizationId, role: MessageRole.AGENT, content: confirmationMsg };
+      if (recordType === 'contact') convData.contactId = recordId;
+      else if (recordType === 'company') convData.companyId = recordId;
+      else if (recordType === 'deal') convData.dealId = recordId;
+      await this.conversationRepository.save(this.conversationRepository.create(convData));
+
+      return { success: true, action: 'add_timeline_note', noteId: savedNote.id, message: 'Note logged to timeline.' };
+    }
+
+    throw new BadRequestException(`Unsupported action: ${dto.action}`);
+  }
+
+  /**
+   * Executes a CRM action requested by the rep or agent on a lead
    */
   async executeCrmAction(leadId: number, dto: ExecuteActionDto) {
     const { organizationId, id: userId } = this.getCurrentUser();
@@ -694,6 +1227,56 @@ Guidelines:
     }
 
     throw new BadRequestException(`Unsupported action: ${dto.action}`);
+  }
+
+  /**
+   * Handle rep clarification response on any record
+   */
+  async answerRecordClarification(
+    recordType: RecordType,
+    recordId: number,
+    dto: ClarifyDto,
+  ): Promise<void> {
+    if (recordType === 'lead') {
+      return this.answerClarification(recordId, dto);
+    }
+    const { organizationId, id: userId } = this.getCurrentUser();
+    if (dto.field && dto.value) {
+      if (recordType === 'contact') {
+        await this.contactRepository.update({ id: recordId, organizationId }, { [dto.field]: dto.value });
+      } else if (recordType === 'company') {
+        await this.companyRepository.update({ id: recordId, organizationId }, { [dto.field]: dto.value });
+      } else if (recordType === 'deal') {
+        await this.dealRepository.update({ id: recordId, organizationId }, { [dto.field]: dto.value });
+      }
+
+      const factData: any = {
+        organizationId,
+        field: dto.field,
+        value: dto.value,
+        source: 'agent.clarification',
+        evidenceTier: EvidenceTier.STRONG,
+        status: FactStatus.ACCEPTED,
+        decidedByUserId: userId,
+        decidedAt: new Date(),
+      };
+      if (recordType === 'contact') factData.contactId = recordId;
+      else if (recordType === 'company') factData.companyId = recordId;
+      else if (recordType === 'deal') factData.dealId = recordId;
+
+      await this.factRepository.save(this.factRepository.create(factData));
+    }
+
+    const convData: any = {
+      organizationId,
+      userId,
+      role: MessageRole.USER,
+      content: `Selected clarification: ${dto.optionId} (${dto.value || ''})`,
+    };
+    if (recordType === 'contact') convData.contactId = recordId;
+    else if (recordType === 'company') convData.companyId = recordId;
+    else if (recordType === 'deal') convData.dealId = recordId;
+    await this.conversationRepository.save(this.conversationRepository.create(convData));
   }
 
   /**

@@ -1,5 +1,6 @@
 export const DEAL_DETAIL_TABS = {
   ACTIVITIES: "activities",
+  AGENT: "agent",
   NOTES: "notes",
   EMAILS: "emails",
   TASKS: "tasks",

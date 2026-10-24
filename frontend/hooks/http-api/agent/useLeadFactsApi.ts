@@ -1,7 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  fetchLeadFactsService,
+  fetchRecordFactsService,
   decideFactService,
+  CrmRecordType,
 } from "@/services/agent/agent-service";
 import {
   LeadFactsResponseType,
@@ -9,13 +10,16 @@ import {
 } from "@/services/agent/iagent-service";
 import { toast } from "sonner";
 
-export const useLeadFactsApi = (leadId: number | string) => {
+export const useLeadFactsApi = (
+  recordId: number | string,
+  recordType: CrmRecordType = 'lead',
+) => {
   const queryClient = useQueryClient();
 
   const query = useQuery<LeadFactsResponseType, Error>({
-    queryKey: ["agent-facts", leadId],
-    queryFn: () => fetchLeadFactsService(leadId),
-    enabled: !!leadId,
+    queryKey: ["agent-facts", recordType, recordId],
+    queryFn: () => fetchRecordFactsService(recordType, recordId),
+    enabled: !!recordId,
   });
 
   const decide = useMutation({
@@ -30,8 +34,8 @@ export const useLeadFactsApi = (leadId: number | string) => {
       toast.success(
         variables.status === "accepted" ? "Fact accepted & record updated" : "Suggestion dismissed",
       );
-      queryClient.invalidateQueries({ queryKey: ["agent-facts", leadId] });
-      queryClient.invalidateQueries({ queryKey: ["lead-detail", leadId] });
+      queryClient.invalidateQueries({ queryKey: ["agent-facts", recordType, recordId] });
+      queryClient.invalidateQueries({ queryKey: [`${recordType}-detail`, recordId] });
     },
   });
 

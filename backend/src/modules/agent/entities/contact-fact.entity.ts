@@ -30,6 +30,9 @@ export class ContactFact extends BaseEntity {
   @Column({ name: 'company_id', type: 'int', nullable: true })
   companyId: number | null;
 
+  @Column({ name: 'deal_id', type: 'int', nullable: true })
+  dealId: number | null;
+
   @Column({ length: 64 })
   field: string;
 

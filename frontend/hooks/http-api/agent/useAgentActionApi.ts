@@ -1,12 +1,18 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { executeAgentActionService } from "@/services/agent/agent-service";
+import {
+  executeRecordAgentActionService,
+  CrmRecordType,
+} from "@/services/agent/agent-service";
 import {
   ExecuteAgentActionRequest,
   ExecuteAgentActionResponse,
 } from "@/services/agent/iagent-service";
 import { toast } from "sonner";
 
-export const useAgentActionApi = (leadId: number | string) => {
+export const useAgentActionApi = (
+  recordId: number | string,
+  recordType: CrmRecordType = 'lead',
+) => {
   const queryClient = useQueryClient();
 
   const mutation = useMutation<
@@ -14,15 +20,15 @@ export const useAgentActionApi = (leadId: number | string) => {
     Error,
     ExecuteAgentActionRequest
   >({
-    mutationFn: (payload) => executeAgentActionService(leadId, payload),
+    mutationFn: (payload) => executeRecordAgentActionService(recordType, recordId, payload),
     onSuccess: (data) => {
       toast.success(data.message || "Action executed successfully");
-      queryClient.invalidateQueries({ queryKey: ["agent-chat", leadId] });
-      queryClient.invalidateQueries({ queryKey: ["lead-detail", leadId] });
-      queryClient.invalidateQueries({ queryKey: ["agent-brief", leadId] });
+      queryClient.invalidateQueries({ queryKey: ["agent-chat", recordType, recordId] });
+      queryClient.invalidateQueries({ queryKey: [`${recordType}-detail`, recordId] });
+      queryClient.invalidateQueries({ queryKey: ["agent-brief", recordType, recordId] });
       queryClient.invalidateQueries({ queryKey: ["tasks"] });
       queryClient.invalidateQueries({ queryKey: ["activities"] });
-      queryClient.invalidateQueries({ queryKey: ["whatsapp-messages", leadId] });
+      queryClient.invalidateQueries({ queryKey: ["whatsapp-messages", recordId] });
     },
     onError: (err: any) => {
       toast.error(

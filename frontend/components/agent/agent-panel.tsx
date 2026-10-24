@@ -22,12 +22,21 @@ import { FactsLedger } from "./facts-ledger";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Spinner } from "@/components/ui/spinner";
+import { CrmRecordType } from "@/services/agent/agent-service";
 
 interface AgentPanelProps {
-  leadId: number;
+  leadId?: number;
+  recordId?: number;
+  recordType?: CrmRecordType;
 }
 
-export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
+export const AgentPanel: React.FC<AgentPanelProps> = ({
+  leadId,
+  recordId,
+  recordType = "lead",
+}) => {
+  const targetId = recordId ?? leadId ?? 0;
+  const targetType = recordType;
   const [activeSubTab, setActiveSubTab] = useState<"dossier" | "copilot">("dossier");
   const [inputMessage, setInputMessage] = useState("");
   const chatScrollRef = useRef<HTMLDivElement>(null);
@@ -39,9 +48,9 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
     isSending,
     clarify,
     isClarifying,
-  } = useLeadChatApi(leadId);
+  } = useLeadChatApi(targetId, targetType);
 
-  const { executeAction, isExecuting } = useAgentActionApi(leadId);
+  const { executeAction, isExecuting } = useAgentActionApi(targetId, targetType);
 
   useEffect(() => {
     if (chatScrollRef.current) {
@@ -56,12 +65,33 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
     setInputMessage("");
   };
 
-  const promptSuggestions = [
-    "What pages did this prospect browse?",
-    "Draft a personalized email for this lead",
-    "What are the best pitch angles for this company?",
-    "Summarize their business background",
-  ];
+  const promptSuggestions = targetType === "deal"
+    ? [
+        "What is the stage-advancement strategy?",
+        "Draft email to the economic buyer",
+        "What are the primary deal risks?",
+        "Propose closing concessions & pricing",
+      ]
+    : targetType === "company"
+    ? [
+        "Summarize account profile & expansion opportunities",
+        "Draft executive outreach email to CEO/CTO",
+        "What pain points should we focus on?",
+        "Propose account review meeting agenda",
+      ]
+    : targetType === "contact"
+    ? [
+        "Draft a personalized outreach email",
+        "What are this contact's primary talking points?",
+        "Schedule a discovery call with this stakeholder",
+        "Suggest objection handling angles",
+      ]
+    : [
+        "What pages did this prospect browse?",
+        "Draft a personalized email for this lead",
+        "What are the best pitch angles for this company?",
+        "Summarize their business background",
+      ];
 
   const { data: aiSettings } = useAiSettingsApi();
 
@@ -198,8 +228,8 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
 
       {activeSubTab === "dossier" ? (
         <div className="flex flex-col gap-4">
-          <ContactBriefCard leadId={leadId} />
-          <FactsLedger leadId={leadId} />
+          <ContactBriefCard recordId={targetId} recordType={targetType} />
+          <FactsLedger recordId={targetId} recordType={targetType} />
         </div>
       ) : (
         <div className="flex flex-col h-[520px] rounded-xl border border-charcoal-100 bg-white shadow-sm overflow-hidden">
@@ -210,8 +240,8 @@ export const AgentPanel: React.FC<AgentPanelProps> = ({ leadId }) => {
                 <Bot className="size-3.5" />
               </span>
               <div>
-                <h5 className="text-xs font-semibold text-spruce-900">
-                  Lead Intelligence Agent
+                <h5 className="text-xs font-semibold text-spruce-900 capitalize">
+                  {targetType} Intelligence Copilot
                 </h5>
                 <p className="text-[10px] text-spruce-mist">
                   Ask anything about this lead, generate custom drafts, or clarify ambiguous fields

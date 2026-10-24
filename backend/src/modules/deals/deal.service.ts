@@ -30,6 +30,7 @@ import { AssociationObjectType } from '../associations/association-object-type.e
 import { CustomPropertyService } from '../custom-properties/custom-property.service';
 import { CustomPropertyObjectType } from '../custom-properties/custom-property.enums';
 import { SlaStatus } from '../sla/enums/sla-status.enum';
+import { ConversionService } from '../currency/conversion.service';
 
 interface DealChangeSet {
   old: Partial<Deal>;
@@ -55,6 +56,7 @@ export class DealService {
     private readonly activityService: ActivityService,
     private readonly dataSource: DataSource,
     private readonly customPropertyService: CustomPropertyService,
+    private readonly conversionService: ConversionService,
   ) {}
 
   async create(createDealParams: CreateDealDto) {
@@ -122,10 +124,20 @@ export class DealService {
             ((Number(computedAmount) * Number(probability)) / 100) * 100,
           ) / 100;
 
+    const fx = await this.conversionService.dealFields(
+      computedAmount,
+      dealData.currency,
+      currentUser.organizationId,
+    );
+
     await this.dataSource.transaction(async (manager) => {
       const deal = manager.create(Deal, {
         ...dealData,
         amount: computedAmount,
+        baseAmount: fx.baseAmount,
+        baseCurrency: fx.baseCurrency,
+        fxRate: fx.fxRate,
+        fxRateAt: fx.fxRateAt,
         probability,
         expectedDealValue,
         stageEnteredAt,
@@ -419,6 +431,22 @@ export class DealService {
       if (dealParams.expectedDealValue === undefined) {
         deal.expectedDealValue =
           Math.round(((amt * prob) / 100) * 100) / 100;
+      }
+
+      if (
+        dealParams.amount !== undefined ||
+        dealParams.currency !== undefined ||
+        items !== undefined
+      ) {
+        const fx = await this.conversionService.dealFields(
+          deal.amount,
+          deal.currency,
+          currentUser.organizationId,
+        );
+        deal.baseAmount = fx.baseAmount;
+        deal.baseCurrency = fx.baseCurrency;
+        deal.fxRate = fx.fxRate;
+        deal.fxRateAt = fx.fxRateAt;
       }
 
       await manager.save(deal);

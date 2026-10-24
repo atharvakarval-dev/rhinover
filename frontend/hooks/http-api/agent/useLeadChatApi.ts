@@ -1,39 +1,43 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import {
-  fetchLeadChatService,
-  sendLeadChatMessageService,
-  answerClarificationService,
+  fetchRecordChatService,
+  sendRecordChatMessageService,
+  answerRecordClarificationService,
+  CrmRecordType,
 } from "@/services/agent/agent-service";
 import { AgentConversationType } from "@/services/agent/iagent-service";
 
-export const useLeadChatApi = (leadId: number | string) => {
+export const useLeadChatApi = (
+  recordId: number | string,
+  recordType: CrmRecordType = 'lead',
+) => {
   const queryClient = useQueryClient();
 
   const query = useQuery<AgentConversationType[], Error>({
-    queryKey: ["agent-chat", leadId],
-    queryFn: () => fetchLeadChatService(leadId),
-    enabled: !!leadId,
+    queryKey: ["agent-chat", recordType, recordId],
+    queryFn: () => fetchRecordChatService(recordType, recordId),
+    enabled: !!recordId,
     refetchInterval: 10000,
   });
 
   const sendMessage = useMutation({
-    mutationFn: (message: string) => sendLeadChatMessageService(leadId, message),
+    mutationFn: (message: string) => sendRecordChatMessageService(recordType, recordId, message),
     onSuccess: (newMsg) => {
       queryClient.setQueryData<AgentConversationType[]>(
-        ["agent-chat", leadId],
+        ["agent-chat", recordType, recordId],
         (old = []) => [...old, newMsg],
       );
-      queryClient.invalidateQueries({ queryKey: ["agent-chat", leadId] });
+      queryClient.invalidateQueries({ queryKey: ["agent-chat", recordType, recordId] });
     },
   });
 
   const clarify = useMutation({
     mutationFn: (payload: { optionId: string; field?: string; value?: string }) =>
-      answerClarificationService(leadId, payload),
+      answerRecordClarificationService(recordType, recordId, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["agent-chat", leadId] });
-      queryClient.invalidateQueries({ queryKey: ["agent-facts", leadId] });
-      queryClient.invalidateQueries({ queryKey: ["lead-detail", leadId] });
+      queryClient.invalidateQueries({ queryKey: ["agent-chat", recordType, recordId] });
+      queryClient.invalidateQueries({ queryKey: ["agent-facts", recordType, recordId] });
+      queryClient.invalidateQueries({ queryKey: [`${recordType}-detail`, recordId] });
     },
   });
 

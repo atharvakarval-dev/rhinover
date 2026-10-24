@@ -21,6 +21,7 @@ import { Pipeline } from '../pipelines/entities/pipeline.entity';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 import { RecordAssociation } from '../associations/entities/record-association.entity';
 import { CustomPropertyModule } from '../custom-properties/custom-property.module';
+import { CurrencyModule } from '../currency/currency.module';
 
 @Module({
   imports: [
@@ -39,6 +40,7 @@ import { CustomPropertyModule } from '../custom-properties/custom-property.modul
     forwardRef(() => NoteModule),
     forwardRef(() => TaskModule),
     forwardRef(() => EmailModule),
+    forwardRef(() => CurrencyModule),
     ActivityModule,
     CustomPropertyModule,
   ],

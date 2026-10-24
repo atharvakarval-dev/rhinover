@@ -29,6 +29,7 @@ import {
   KeyRound,
   FileText,
   ShieldAlert,
+  Coins,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
@@ -152,6 +153,15 @@ const settingsItems: SettingItem[] = [
     href: "/settings/integrations",
     icon: PlugZap,
     badge: "Third-party Sync",
+  },
+  {
+    title: "Currency & Exchange Rates",
+    category: "Billing & Ecosystem",
+    subcategoryTag: "Treasury & Multi-Currency",
+    description: "Configure your organization reporting currency, sync Open Exchange rate feeds, and set manual conversion overrides.",
+    href: "/settings/currencies",
+    icon: Coins,
+    badge: "FX Engine",
   },
 ];
 

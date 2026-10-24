@@ -43,6 +43,7 @@ import { LeadSyncModule } from './modules/lead-sync/lead-sync.module';
 import { BillingModule } from './modules/billing/billing.module';
 import { AgentModule } from './modules/agent/agent.module';
 import { AdminModule } from './modules/admin/admin.module';
+import { CurrencyModule } from './modules/currency/currency.module';
 
 @Module({
   imports: [
@@ -89,6 +90,7 @@ import { AdminModule } from './modules/admin/admin.module';
     BillingModule,
     AgentModule,
     AdminModule,
+    CurrencyModule,
   ],
   controllers: [AppController],
   providers: [

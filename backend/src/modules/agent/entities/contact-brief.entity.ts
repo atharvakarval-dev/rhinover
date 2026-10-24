@@ -14,6 +14,9 @@ export class ContactBrief extends BaseEntity {
   @Column({ name: 'contact_id', type: 'int', nullable: true })
   contactId: number | null;
 
+  @Column({ name: 'company_id', type: 'int', nullable: true })
+  companyId: number | null;
+
   @Column({ name: 'deal_id', type: 'int', nullable: true })
   dealId: number | null;
 

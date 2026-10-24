@@ -8,6 +8,8 @@ import {
   FactStatus,
 } from "./iagent-service";
 
+export type CrmRecordType = 'lead' | 'contact' | 'company' | 'deal';
+
 export const fetchLeadBriefService = async (
   leadId: number | string,
 ): Promise<ContactBriefType> =>
@@ -45,6 +47,53 @@ export const answerClarificationService = async (
   payload: { optionId: string; field?: string; value?: string },
 ): Promise<void> =>
   handleRequest("post", apiEndpoints.agentLeadClarify(leadId), payload);
+
+// --- Polymorphic CRM Record Services ---
+
+export const fetchRecordBriefService = async (
+  recordType: CrmRecordType,
+  recordId: number | string,
+): Promise<ContactBriefType> =>
+  handleRequest("get", apiEndpoints.agentRecordBrief(recordType, recordId));
+
+export const generateRecordBriefService = async (
+  recordType: CrmRecordType,
+  recordId: number | string,
+): Promise<ContactBriefType> =>
+  handleRequest("post", apiEndpoints.agentRecordGenerateBrief(recordType, recordId));
+
+export const fetchRecordFactsService = async (
+  recordType: CrmRecordType,
+  recordId: number | string,
+): Promise<LeadFactsResponseType> =>
+  handleRequest("get", apiEndpoints.agentRecordFacts(recordType, recordId));
+
+export const fetchRecordChatService = async (
+  recordType: CrmRecordType,
+  recordId: number | string,
+): Promise<AgentConversationType[]> =>
+  handleRequest("get", apiEndpoints.agentRecordChat(recordType, recordId));
+
+export const sendRecordChatMessageService = async (
+  recordType: CrmRecordType,
+  recordId: number | string,
+  message: string,
+): Promise<AgentConversationType> =>
+  handleRequest("post", apiEndpoints.agentRecordChat(recordType, recordId), { message });
+
+export const answerRecordClarificationService = async (
+  recordType: CrmRecordType,
+  recordId: number | string,
+  payload: { optionId: string; field?: string; value?: string },
+): Promise<void> =>
+  handleRequest("post", apiEndpoints.agentRecordClarify(recordType, recordId), payload);
+
+export const executeRecordAgentActionService = async (
+  recordType: CrmRecordType,
+  recordId: number | string,
+  payload: import("./iagent-service").ExecuteAgentActionRequest,
+): Promise<import("./iagent-service").ExecuteAgentActionResponse> =>
+  handleRequest("post", apiEndpoints.agentRecordExecuteAction(recordType, recordId), payload);
 
 export const fetchAiSettingsService = async (): Promise<import("./iagent-service").AgentAiSettingsType> =>
   handleRequest("get", apiEndpoints.agentSettings);

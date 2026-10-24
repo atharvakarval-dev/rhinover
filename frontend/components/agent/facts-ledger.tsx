@@ -6,12 +6,21 @@ import { useLeadFactsApi } from "@/hooks/http-api/agent/useLeadFactsApi";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/ui/spinner";
 
+import { CrmRecordType } from "@/services/agent/agent-service";
+
 interface FactsLedgerProps {
-  leadId: number;
+  leadId?: number;
+  recordId?: number;
+  recordType?: CrmRecordType;
 }
 
-export const FactsLedger: React.FC<FactsLedgerProps> = ({ leadId }) => {
-  const { data, isLoading, decideFact, isDeciding } = useLeadFactsApi(leadId);
+export const FactsLedger: React.FC<FactsLedgerProps> = ({
+  leadId,
+  recordId,
+  recordType = 'lead',
+}) => {
+  const targetId = recordId ?? leadId ?? 0;
+  const { data, isLoading, decideFact, isDeciding } = useLeadFactsApi(targetId, recordType);
 
   if (isLoading) {
     return (

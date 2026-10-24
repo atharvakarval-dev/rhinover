@@ -87,4 +87,65 @@ export class AgentController {
   ) {
     return this.agentService.answerClarification(id, dto);
   }
+
+  // --- Universal Polymorphic Record Routes (Leads, Contacts, Companies, Deals) ---
+
+  @Get('records/:recordType/:id/brief')
+  async getRecordBrief(
+    @Param('recordType') recordType: 'lead' | 'contact' | 'company' | 'deal',
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.agentService.getRecordBrief(recordType, id);
+  }
+
+  @Post('records/:recordType/:id/generate-brief')
+  async generateRecordBrief(
+    @Param('recordType') recordType: 'lead' | 'contact' | 'company' | 'deal',
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.agentService.generateRecordBrief(recordType, id);
+  }
+
+  @Get('records/:recordType/:id/facts')
+  async getRecordFacts(
+    @Param('recordType') recordType: 'lead' | 'contact' | 'company' | 'deal',
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.agentService.getRecordFacts(recordType, id);
+  }
+
+  @Get('records/:recordType/:id/chat')
+  async getRecordChat(
+    @Param('recordType') recordType: 'lead' | 'contact' | 'company' | 'deal',
+    @Param('id', ParseIntPipe) id: number,
+  ) {
+    return this.agentService.getRecordChat(recordType, id);
+  }
+
+  @Post('records/:recordType/:id/chat')
+  async chatWithRecord(
+    @Param('recordType') recordType: 'lead' | 'contact' | 'company' | 'deal',
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: AgentChatDto,
+  ) {
+    return this.agentService.chatWithRecordAgent(recordType, id, dto.message);
+  }
+
+  @Post('records/:recordType/:id/execute-action')
+  async executeRecordAction(
+    @Param('recordType') recordType: 'lead' | 'contact' | 'company' | 'deal',
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ExecuteActionDto,
+  ) {
+    return this.agentService.executeRecordCrmAction(recordType, id, dto);
+  }
+
+  @Post('records/:recordType/:id/clarify')
+  async clarifyRecord(
+    @Param('recordType') recordType: 'lead' | 'contact' | 'company' | 'deal',
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: ClarifyDto,
+  ) {
+    return this.agentService.answerRecordClarification(recordType, id, dto);
+  }
 }

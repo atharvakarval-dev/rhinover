@@ -22,13 +22,15 @@ import { useCompanyDetail } from "@/hooks/containers/companies/useCompanyDetail"
 import { useCompanyUpdateApi } from "@/hooks/http-api/companies/useCompanyUpdateApi";
 import { formatDateAndTime } from "@/utils/date";
 import { Button } from "@/components/ui/button";
-import { PhoneCall } from "lucide-react";
+import { PhoneCall, Sparkles } from "lucide-react";
 import { LogCallModal } from "@/components/modals/log-call-modal";
+import { AgentPanel } from "@/components/agent/agent-panel";
 
 const CompanyDetail = () => {
   const params = useParams<{ id: string }>();
   const { data, isLoading } = useCompanyDetail();
   const { mutate: updateCompany } = useCompanyUpdateApi();
+  const [activeTab, setActiveTab] = React.useState<"activities" | "agent">("activities");
   const [isLogCallModalOpen, setIsLogCallModalOpen] = React.useState(false);
 
   const handleOwnerChange = (values: SelectPanenlOption[]) => {
@@ -263,7 +265,41 @@ const CompanyDetail = () => {
         />
       </div>
       <CustomPropertyEditor objectType="company" recordId={Number(params.id)} />
-      <ActivitiesTab trackableType="Company" recordId={Number(params.id)} />
+      
+      <div className="bg-pure-white p-6 rounded-[2px] border border-charcoal-100">
+        <div className="flex items-center gap-6 border-b border-charcoal-100 pb-3 mb-6">
+          <button
+            type="button"
+            onClick={() => setActiveTab("activities")}
+            className={`text-sm font-semibold pb-1 border-b-2 transition-all cursor-pointer ${
+              activeTab === "activities"
+                ? "border-emerald-600 text-emerald-800"
+                : "border-transparent text-spruce-mist hover:text-spruce-900"
+            }`}
+          >
+            Activities & Timeline
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("agent")}
+            className={`text-sm font-semibold pb-1 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+              activeTab === "agent"
+                ? "border-emerald-600 text-emerald-800"
+                : "border-transparent text-spruce-mist hover:text-spruce-900"
+            }`}
+          >
+            <Sparkles className="size-4 text-emerald-600" />
+            Agent Intelligence
+          </button>
+        </div>
+
+        {activeTab === "activities" && (
+          <ActivitiesTab trackableType="Company" recordId={Number(params.id)} />
+        )}
+        {activeTab === "agent" && (
+          <AgentPanel recordType="company" recordId={Number(params.id)} />
+        )}
+      </div>
 
       <LogCallModal
         open={isLogCallModalOpen}

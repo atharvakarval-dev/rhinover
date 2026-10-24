@@ -21,6 +21,12 @@ export class Organization extends BaseEntity {
   @Column({ name: 'team_size', nullable: true })
   teamSize: string;
 
+  @Column({ name: 'reporting_currency', type: 'varchar', length: 3, default: 'USD' })
+  reportingCurrency: string;
+
+  @Column({ name: 'rates_refreshed_at', type: 'timestamp', nullable: true })
+  ratesRefreshedAt: Date | null;
+
   @OneToMany(() => OrganizationUser, (orgUser) => orgUser.organization, {
     cascade: true,
   })

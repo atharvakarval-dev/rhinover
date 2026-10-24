@@ -55,6 +55,30 @@ export class Deal extends BaseEntity {
   @Column({ type: 'decimal', precision: 19, scale: 2, nullable: true })
   amount: number;
 
+  @Column({
+    name: 'base_amount',
+    type: 'decimal',
+    precision: 24,
+    scale: 4,
+    nullable: true,
+  })
+  baseAmount: number | null;
+
+  @Column({ name: 'base_currency', type: 'varchar', length: 3, nullable: true })
+  baseCurrency: string | null;
+
+  @Column({
+    name: 'fx_rate',
+    type: 'decimal',
+    precision: 18,
+    scale: 8,
+    nullable: true,
+  })
+  fxRate: number | null;
+
+  @Column({ name: 'fx_rate_at', type: 'timestamp', nullable: true })
+  fxRateAt: Date | null;
+
   @Column({ type: 'int', nullable: true, default: 100 })
   probability: number;
 
