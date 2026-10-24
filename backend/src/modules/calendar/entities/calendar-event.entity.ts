@@ -7,7 +7,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
-import { CalendarAttendee } from './calendar-attendee.entity';
+import { CalendarAttendee } from 'src/modules/calendar/entities/calendar-attendee.entity';
 import { Company } from '../../companies/entities/company.entity';
 import { Contact } from '../../contacts/entities/contact.entity';
 import { Deal } from '../../deals/entities/deal.entity';
