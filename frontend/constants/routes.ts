@@ -195,6 +195,13 @@ export const ROUTES = {
             public: true,
         },
     },
+    AGENT_BUILDER: {
+        url: '/agent/builder',
+        breadcrumbLabel: 'Agent Studio',
+        access: {
+            public: true,
+        },
+    },
     SETTINGS_BILLING: {
         url: '/settings/billing',
         breadcrumbLabel: 'Billing & Subscriptions',

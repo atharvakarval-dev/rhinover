@@ -1,0 +1,110 @@
+import {
+  Entity,
+  Column,
+  ManyToOne,
+  OneToMany,
+  JoinColumn,
+  Index,
+} from 'typeorm';
+import { BaseEntity } from '../../../common/entities/base.entity';
+import { AgentDefinition } from './agent-definition.entity';
+import { AgentVersion } from './agent-version.entity';
+import { AgentTrigger, AgentTriggerType } from './agent-trigger.entity';
+import { User } from '../../users/entities/user.entity';
+import { AgentRunEvent } from './agent-run-event.entity';
+
+export enum AgentRunStatus {
+  QUEUED = 'QUEUED',
+  RUNNING = 'RUNNING',
+  WAITING_FOR_APPROVAL = 'WAITING_FOR_APPROVAL',
+  SUCCEEDED = 'SUCCEEDED',
+  FAILED = 'FAILED',
+  CANCELLED = 'CANCELLED',
+}
+
+@Entity('agent_runs')
+@Index('idx_agent_runs_agent_created', ['agentId', 'createdAt'])
+@Index('idx_agent_runs_status', ['status'])
+export class AgentRun extends BaseEntity {
+  @Column({ name: 'agent_id' })
+  agentId: number;
+
+  @Column({ name: 'organization_id' })
+  organizationId: number;
+
+  @Column({ name: 'version_id', type: 'integer', nullable: true })
+  versionId: number | null;
+
+  @Column({ name: 'trigger_id', type: 'integer', nullable: true })
+  triggerId: number | null;
+
+  @Column({ name: 'initiated_by_id', type: 'integer', nullable: true })
+  initiatedById: number | null;
+
+  @Column({
+    name: 'trigger_type',
+    type: 'enum',
+    enum: AgentTriggerType,
+    default: AgentTriggerType.MANUAL,
+  })
+  triggerType: AgentTriggerType;
+
+  @Column({
+    type: 'enum',
+    enum: AgentRunStatus,
+    default: AgentRunStatus.QUEUED,
+  })
+  status: AgentRunStatus;
+
+  @Column({ type: 'jsonb', nullable: true })
+  input: Record<string, any> | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  result: Record<string, any> | null;
+
+  @Column({ type: 'text', nullable: true })
+  summary: string | null;
+
+  @Column({ name: 'model_id', nullable: true })
+  modelId: string | null;
+
+  @Column({ name: 'input_tokens', type: 'int', nullable: true })
+  inputTokens: number | null;
+
+  @Column({ name: 'output_tokens', type: 'int', nullable: true })
+  outputTokens: number | null;
+
+  @Column({ name: 'cost_usd', type: 'decimal', precision: 12, scale: 6, nullable: true })
+  costUsd: number | null;
+
+  @Column({ name: 'error_code', nullable: true })
+  errorCode: string | null;
+
+  @Column({ name: 'error_message', type: 'text', nullable: true })
+  errorMessage: string | null;
+
+  @Column({ name: 'started_at', type: 'timestamptz', nullable: true })
+  startedAt: Date | null;
+
+  @Column({ name: 'finished_at', type: 'timestamptz', nullable: true })
+  finishedAt: Date | null;
+
+  @ManyToOne(() => AgentDefinition, (agent) => agent.runs, { onDelete: 'CASCADE' })
+  @JoinColumn({ name: 'agent_id' })
+  agent: AgentDefinition;
+
+  @ManyToOne(() => AgentVersion, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'version_id' })
+  version: AgentVersion | null;
+
+  @ManyToOne(() => AgentTrigger, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'trigger_id' })
+  trigger: AgentTrigger | null;
+
+  @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })
+  @JoinColumn({ name: 'initiated_by_id' })
+  initiatedBy: User | null;
+
+  @OneToMany(() => AgentRunEvent, (event) => event.run)
+  events: AgentRunEvent[];
+}

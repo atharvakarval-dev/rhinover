@@ -15,6 +15,7 @@ import {
   PhoneCall,
   Package,
   Bot,
+  Cpu,
   ShieldCheck,
 } from "lucide-react"
 
@@ -88,6 +89,12 @@ const navSections: NavSection[] = [
         title: "Barney",
         url: ROUTES.BARNEY.url,
         icon: Bot,
+      },
+      {
+        title: "Agent Studio",
+        url: ROUTES.AGENT_BUILDER.url,
+        icon: Cpu,
+        badge: "AI",
       },
       {
         title: "Tasks",

@@ -116,6 +116,20 @@ export const apiEndpoints = {
   slackUpdateConfig: '/slack/config',
   slackTestMessage: '/slack/test-message',
   slackDisconnect: '/slack/disconnect',
+  agentBuilderList: '/agent-builder/agents',
+  agentBuilderCreate: '/agent-builder/agents',
+  agentBuilderDetail: (id: number | string) => `/agent-builder/agents/${id}`,
+  agentBuilderUpdate: (id: number | string) => `/agent-builder/agents/${id}`,
+  agentBuilderDelete: (id: number | string) => `/agent-builder/agents/${id}`,
+  agentBuilderCreateVersion: (id: number | string) => `/agent-builder/agents/${id}/versions`,
+  agentBuilderDeployVersion: (id: number | string, vId: number | string) => `/agent-builder/agents/${id}/versions/${vId}/deploy`,
+  agentBuilderCreateTrigger: (id: number | string) => `/agent-builder/agents/${id}/triggers`,
+  agentBuilderUpdateTrigger: (tId: number | string) => `/agent-builder/triggers/${tId}`,
+  agentBuilderDeleteTrigger: (tId: number | string) => `/agent-builder/triggers/${tId}`,
+  agentBuilderRun: (id: number | string) => `/agent-builder/agents/${id}/run`,
+  agentBuilderRuns: (id: number | string, limit?: number) => `/agent-builder/agents/${id}/runs${limit ? `?limit=${limit}` : ''}`,
+  agentBuilderRunDetails: (runId: number | string) => `/agent-builder/runs/${runId}`,
 };
+
 
 
