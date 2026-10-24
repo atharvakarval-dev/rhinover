@@ -1,4 +1,4 @@
-﻿import { Response } from "@/config/http-api/http-api.d";
+import { Response } from "@/config/http-api/http-api.d";
 
 export enum CompanyStatus {
   ACTIVE = "Active",
@@ -47,6 +47,16 @@ export interface CompanyDetailType {
   primaryUseCase?: string;
   primaryPain?: string;
   strategicLogo?: boolean;
+  iconUrl?: string;
+  iconDarkUrl?: string;
+  iconTone?: string;
+  description?: string;
+  linkedinUrl?: string;
+  twitterUrl?: string;
+  githubUrl?: string;
+  enrichmentStatus?: string;
+  enrichedAt?: string;
+  enrichmentError?: string;
   owner: CompanyOwnerType;
   createdAt: string;
 }

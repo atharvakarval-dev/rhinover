@@ -20,17 +20,21 @@ import ActivitiesTab from "@/containers/deals/activities/activities-tab";
 import { useContactDetail } from "@/hooks/containers/contacts/useContactDetail";
 import { useContactUpdateApi } from "@/hooks/http-api/contacts/useContactUpdateApi";
 import { formatDateAndTime } from "@/utils/date";
+import { cn } from "@/lib/utils";
 import { NurtureEnrollmentModal } from "@/components/nurture/NurtureEnrollmentModal";
 import { LogCallModal } from "@/components/modals/log-call-modal";
 import { Button } from "@/components/ui/button";
-import { PhoneCall, Sparkles, CalendarDays } from "lucide-react";
+import { PhoneCall, Sparkles, CalendarDays, Loader2, User } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { AgentPanel } from "@/components/agent/agent-panel";
 import { MeetingsTab } from "@/components/calendar/meetings-tab";
+import { useEnrichContactMutation } from "@/hooks/http-api/enrichment/useEnrichmentApi";
 
 const ContactDetail = () => {
   const params = useParams<{ id: string }>();
   const { data, isLoading } = useContactDetail();
   const { mutate: updateContact } = useContactUpdateApi();
+  const enrichContactMutation = useEnrichContactMutation();
   const [activeTab, setActiveTab] = React.useState<"activities" | "agent" | "meetings">("activities");
   const [isNurtureModalOpen, setIsNurtureModalOpen] = React.useState(false);
   const [isLogCallModalOpen, setIsLogCallModalOpen] = React.useState(false);
@@ -64,20 +68,72 @@ const ContactDetail = () => {
     <div className="w-full flex flex-col space-y-6">
       <div className="bg-pure-white p-6 rounded-[2px] border border-charcoal-100">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-charcoal-100">
-          <div>
-            <div className="text-[11px] font-medium tracking-wide uppercase text-spruce-600 mb-1">
-              Individual Stakeholder Record
+          <div className="flex items-center gap-3.5">
+            <Avatar className="size-12 rounded-full border border-charcoal-200/80 bg-charcoal-50 shrink-0">
+              <AvatarImage
+                src={data.imageUrl || undefined}
+                alt={`${data.firstName} ${data.lastName || ""}`}
+              />
+              <AvatarFallback className="rounded-full bg-spruce-900/5 text-spruce-900 font-medium text-base">
+                {data.firstName.slice(0, 1).toUpperCase()}
+                {(data.lastName || "").slice(0, 1).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-medium tracking-wide uppercase text-spruce-600">
+                  Individual Stakeholder Record
+                </span>
+                {data.seniority && (
+                  <span className="inline-flex items-center px-1.5 py-0.2 text-[10px] rounded font-medium bg-spruce-50 text-spruce-800 border border-spruce-200 uppercase">
+                    {data.seniority}
+                  </span>
+                )}
+                {data.function && (
+                  <span className="inline-flex items-center px-1.5 py-0.2 text-[10px] rounded font-medium bg-charcoal-mist text-charcoal-800 border border-charcoal-200 capitalize">
+                    {data.function}
+                  </span>
+                )}
+                {data.enrichmentStatus && (
+                  <span
+                    className={cn(
+                      "inline-flex items-center px-1.5 py-0.2 text-[10px] rounded font-medium",
+                      data.enrichmentStatus === "COMPLETE"
+                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                        : data.enrichmentStatus === "RUNNING"
+                        ? "bg-blue-50 text-blue-700 border border-blue-200 animate-pulse"
+                        : "bg-charcoal-mist text-spruce-700 border border-charcoal-200",
+                    )}
+                  >
+                    {data.enrichmentStatus}
+                  </span>
+                )}
+              </div>
+              <h1 className="text-2xl lg:text-3xl font-normal tracking-tight text-spruce-950 font-display">
+                {data.firstName} {data.lastName || ""}
+              </h1>
             </div>
-            <h1 className="text-2xl lg:text-3xl font-normal tracking-tight text-spruce-950 font-display">
-              {data.firstName} {data.lastName || ""}
-            </h1>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <span
               className={`inline-flex items-center px-3 py-1 rounded-[2px] text-xs font-medium ${data.contactStatus ? CONTACT_STATUS_BADGE_CLASS[data.contactStatus] : "bg-charcoal-mist text-spruce-700 border border-charcoal-200"}`}
             >
               {data.contactStatus || "No status assigned"}
             </span>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={enrichContactMutation.isPending}
+              className="h-8 rounded-[6px] text-xs font-[475] border border-charcoal-200/90 hover:border-spruce-700/40 hover:bg-charcoal-mist/60 text-spruce-900 shadow-none flex items-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
+              onClick={() => enrichContactMutation.mutate(Number(params.id))}
+            >
+              {enrichContactMutation.isPending ? (
+                <Loader2 className="size-3.5 animate-spin text-spruce-700" />
+              ) : (
+                <Sparkles className="size-3.5 text-spruce-700" />
+              )}
+              {data.enrichmentStatus === "COMPLETE" ? "Re-enrich" : "Enrich"}
+            </Button>
             <Button
               variant="outline"
               size="sm"

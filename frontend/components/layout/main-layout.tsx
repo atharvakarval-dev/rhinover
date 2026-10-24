@@ -22,6 +22,7 @@ import { BreadcrumbUrl } from '../common/bread-crumb-url';
 import { CommandPalette } from '../common/command-palette';
 import { CurrentUserSetupForm } from '../forms/current-user-setup-form';
 import { OrganizationSwitcher } from '../common/organization-switcher';
+import { EnrichmentQueuePopover } from '@/components/enrichment/enrichment-queue-popover';
 import { TelephonyProvider } from '@/context/telephony-context';
 import { GlobalDialer } from '@/components/telephony/global-dialer';
 import { SubscriptionGraceBanner } from '@/components/billing/subscription-grace-banner';
@@ -134,6 +135,7 @@ export default function Page({ children }: IProps) {
               <BreadcrumbUrl />
             </div>
             <div className="flex items-center gap-2.5">
+              <EnrichmentQueuePopover />
               <OrganizationSwitcher />
               <CommandPalette />
             </div>

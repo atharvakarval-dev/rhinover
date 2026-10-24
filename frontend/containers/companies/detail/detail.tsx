@@ -21,16 +21,20 @@ import ActivitiesTab from "@/containers/deals/activities/activities-tab";
 import { useCompanyDetail } from "@/hooks/containers/companies/useCompanyDetail";
 import { useCompanyUpdateApi } from "@/hooks/http-api/companies/useCompanyUpdateApi";
 import { formatDateAndTime } from "@/utils/date";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
-import { PhoneCall, Sparkles, CalendarDays } from "lucide-react";
+import { PhoneCall, Sparkles, CalendarDays, Loader2, Globe, Linkedin, Twitter, Github } from "lucide-react";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { LogCallModal } from "@/components/modals/log-call-modal";
 import { AgentPanel } from "@/components/agent/agent-panel";
 import { MeetingsTab } from "@/components/calendar/meetings-tab";
+import { useEnrichCompanyMutation } from "@/hooks/http-api/enrichment/useEnrichmentApi";
 
 const CompanyDetail = () => {
   const params = useParams<{ id: string }>();
   const { data, isLoading } = useCompanyDetail();
   const { mutate: updateCompany } = useCompanyUpdateApi();
+  const enrichCompanyMutation = useEnrichCompanyMutation();
   const [activeTab, setActiveTab] = React.useState<"activities" | "agent" | "meetings">("activities");
   const [isLogCallModalOpen, setIsLogCallModalOpen] = React.useState(false);
 
@@ -97,15 +101,43 @@ const CompanyDetail = () => {
     <div className="w-full flex flex-col space-y-6">
       <div className="bg-pure-white p-6 rounded-[2px] border border-charcoal-100">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-charcoal-100">
-          <div>
-            <div className="text-[11px] font-medium tracking-wide uppercase text-spruce-600 mb-1">
-              Organization Account
+          <div className="flex items-center gap-3.5">
+            <Avatar className="size-12 rounded-lg border border-charcoal-200/80 bg-charcoal-50 shrink-0">
+              <AvatarImage
+                src={data.iconUrl || data.iconDarkUrl || undefined}
+                alt={data.name}
+                className="object-contain p-1"
+              />
+              <AvatarFallback className="rounded-lg bg-spruce-900/5 text-spruce-900 font-medium text-base">
+                {data.name.slice(0, 2).toUpperCase()}
+              </AvatarFallback>
+            </Avatar>
+            <div>
+              <div className="flex items-center gap-2">
+                <span className="text-[11px] font-medium tracking-wide uppercase text-spruce-600">
+                  Organization Account
+                </span>
+                {data.enrichmentStatus && (
+                  <span
+                    className={cn(
+                      "inline-flex items-center px-1.5 py-0.2 text-[10px] rounded font-medium",
+                      data.enrichmentStatus === "COMPLETE"
+                        ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
+                        : data.enrichmentStatus === "RUNNING"
+                        ? "bg-blue-50 text-blue-700 border border-blue-200 animate-pulse"
+                        : "bg-charcoal-mist text-spruce-700 border border-charcoal-200",
+                    )}
+                  >
+                    {data.enrichmentStatus}
+                  </span>
+                )}
+              </div>
+              <h1 className="text-2xl lg:text-3xl font-normal tracking-tight text-spruce-950 font-display">
+                {data.name}
+              </h1>
             </div>
-            <h1 className="text-2xl lg:text-3xl font-normal tracking-tight text-spruce-950 font-display">
-              {data.name}
-            </h1>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             <span
               className={`inline-flex items-center px-3 py-1 rounded-[2px] text-xs font-medium ${
                 data.accountStatus === "Customer"
@@ -117,6 +149,20 @@ const CompanyDetail = () => {
             >
               {data.accountStatus || "No status assigned"}
             </span>
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={enrichCompanyMutation.isPending}
+              className="h-8 rounded-[6px] text-xs font-[475] border border-charcoal-200/90 hover:border-spruce-700/40 hover:bg-charcoal-mist/60 text-spruce-900 shadow-none flex items-center gap-1.5 cursor-pointer active:scale-[0.98] transition-all"
+              onClick={() => enrichCompanyMutation.mutate(Number(params.id))}
+            >
+              {enrichCompanyMutation.isPending ? (
+                <Loader2 className="size-3.5 animate-spin text-spruce-700" />
+              ) : (
+                <Sparkles className="size-3.5 text-spruce-700" />
+              )}
+              {data.enrichmentStatus === "COMPLETE" ? "Re-enrich" : "Enrich"}
+            </Button>
             <Button
               variant="outline"
               size="sm"

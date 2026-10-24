@@ -1,4 +1,4 @@
-﻿import { Response } from "@/config/http-api/http-api.d";
+import { Response } from "@/config/http-api/http-api.d";
 
 export enum ContactStatus {
   ACTIVE = "Active",
@@ -68,6 +68,15 @@ export interface ContactDetailType {
   lastMarketingActivityType?: string;
   lastSalesActivityDate?: string;
   nextActivityDate?: string;
+  imageUrl?: string;
+  linkedinUrl?: string;
+  twitterUrl?: string;
+  githubUrl?: string;
+  seniority?: string;
+  function?: string;
+  enrichmentStatus?: string;
+  enrichedAt?: string;
+  enrichmentError?: string;
   createdAt: string;
   owner?: {
     id: number;

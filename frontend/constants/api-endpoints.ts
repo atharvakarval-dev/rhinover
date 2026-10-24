@@ -103,5 +103,9 @@ export const apiEndpoints = {
   calendarRecordEvents: (type: string, id: number | string) => `/calendar/events/${type}/${id}`,
   calendarCreateEvent: '/calendar/events',
   calendarDeleteEvent: (id: number | string) => `/calendar/events/${id}`,
+  enrichmentQueue: (limit?: number) => `/enrichment/queue${limit ? `?limit=${limit}` : ''}`,
+  enrichCompany: (id: number | string) => `/enrichment/companies/${id}`,
+  enrichContact: (id: number | string) => `/enrichment/contacts/${id}`,
+  runPendingEnrichment: '/enrichment/run-pending',
 };
 
