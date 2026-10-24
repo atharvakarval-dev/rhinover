@@ -45,6 +45,7 @@ import { AgentModule } from './modules/agent/agent.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { CurrencyModule } from './modules/currency/currency.module';
 import { CalendarModule } from './modules/calendar/calendar.module';
+import { EnrichmentModule } from './modules/enrichment/enrichment.module';
 
 @Module({
   imports: [
@@ -93,6 +94,7 @@ import { CalendarModule } from './modules/calendar/calendar.module';
     AdminModule,
     CurrencyModule,
     CalendarModule,
+    EnrichmentModule,
   ],
   controllers: [AppController],
   providers: [

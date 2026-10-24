@@ -12,6 +12,7 @@ import { User } from 'src/modules/users/entities/user.entity';
 import { Organization } from 'src/modules/organizations/entities/organization.entity';
 import { DealContact } from 'src/modules/deals/entities/deal-contact.entity';
 import { Company } from 'src/modules/companies/entities/company.entity';
+import { EnrichmentStatus } from '../../enrichment/enums/enrichment-status.enum';
 
 @Entity('contacts')
 @Index('idx_contacts_organization_id', ['organizationId'])
@@ -43,6 +44,39 @@ export class Contact extends BaseEntity {
 
   @Column({ name: 'company_name', nullable: true })
   companyName: string;
+
+  // Avatar & Social & Enrichment
+  @Column({ name: 'image_url', nullable: true })
+  imageUrl: string;
+
+  @Column({ name: 'linkedin_url', nullable: true })
+  linkedinUrl: string;
+
+  @Column({ name: 'twitter_url', nullable: true })
+  twitterUrl: string;
+
+  @Column({ name: 'github_url', nullable: true })
+  githubUrl: string;
+
+  @Column({ nullable: true })
+  seniority: string;
+
+  @Column({ name: 'job_function', nullable: true })
+  function: string;
+
+  @Column({
+    name: 'enrichment_status',
+    type: 'enum',
+    enum: EnrichmentStatus,
+    default: EnrichmentStatus.PENDING,
+  })
+  enrichmentStatus: EnrichmentStatus;
+
+  @Column({ name: 'enriched_at', type: 'timestamptz', nullable: true })
+  enrichedAt: Date | null;
+
+  @Column({ name: 'enrichment_error', type: 'text', nullable: true })
+  enrichmentError: string | null;
 
   // Lead Management
   @Column({ name: 'contact_status', nullable: true })

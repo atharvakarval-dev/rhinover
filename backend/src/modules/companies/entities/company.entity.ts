@@ -12,6 +12,7 @@ import { BaseEntity } from '../../../common/entities/base.entity';
 import { Organization } from 'src/modules/organizations/entities/organization.entity';
 import { DealCompany } from 'src/modules/deals/entities/deal-company.entity';
 import { Contact } from 'src/modules/contacts/entities/contact.entity';
+import { EnrichmentStatus } from '../../enrichment/enums/enrichment-status.enum';
 
 @Entity('companies')
 @Index('idx_companies_organization_id', ['organizationId'])
@@ -55,6 +56,42 @@ export class Company extends BaseEntity {
 
   @Column({ name: 'strategic_logo', default: false })
   strategicLogo: boolean;
+
+  // Branding & Enrichment
+  @Column({ name: 'icon_url', nullable: true })
+  iconUrl: string;
+
+  @Column({ name: 'icon_dark_url', nullable: true })
+  iconDarkUrl: string;
+
+  @Column({ name: 'icon_tone', nullable: true })
+  iconTone: string;
+
+  @Column({ type: 'text', nullable: true })
+  description: string;
+
+  @Column({ name: 'linkedin_url', nullable: true })
+  linkedinUrl: string;
+
+  @Column({ name: 'twitter_url', nullable: true })
+  twitterUrl: string;
+
+  @Column({ name: 'github_url', nullable: true })
+  githubUrl: string;
+
+  @Column({
+    name: 'enrichment_status',
+    type: 'enum',
+    enum: EnrichmentStatus,
+    default: EnrichmentStatus.PENDING,
+  })
+  enrichmentStatus: EnrichmentStatus;
+
+  @Column({ name: 'enriched_at', type: 'timestamptz', nullable: true })
+  enrichedAt: Date | null;
+
+  @Column({ name: 'enrichment_error', type: 'text', nullable: true })
+  enrichmentError: string | null;
 
   @Column({ name: 'organization_id' })
   organizationId: number;
