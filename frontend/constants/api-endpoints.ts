@@ -98,5 +98,10 @@ export const apiEndpoints = {
   currencyRemoveManualRate: (code: string) => `/currency/manual/${code}`,
   currencyRefresh: '/currency/refresh',
   currencyConvert: '/currency/convert',
+  calendarSync: '/calendar/sync',
+  calendarEvents: '/calendar/events',
+  calendarRecordEvents: (type: string, id: number | string) => `/calendar/events/${type}/${id}`,
+  calendarCreateEvent: '/calendar/events',
+  calendarDeleteEvent: (id: number | string) => `/calendar/events/${id}`,
 };
 

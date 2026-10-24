@@ -66,6 +66,7 @@ import { LogCallModal } from '@/components/modals/log-call-modal';
 import { ErpnextExportModal } from '@/components/modals/erpnext-export-modal';
 import { WhatsAppChatTab } from '@/components/whatsapp/whatsapp-chat-tab';
 import { AgentPanel } from '@/components/agent/agent-panel';
+import { MeetingsTab } from '@/components/calendar/meetings-tab';
 import { Receipt } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -1030,6 +1031,7 @@ const DealsDetail = () => {
                   tabs={[
                     { id: DEAL_DETAIL_TABS.ACTIVITIES, label: 'Activities' },
                     { id: DEAL_DETAIL_TABS.AGENT, label: 'Agent Intelligence' },
+                    { id: DEAL_DETAIL_TABS.MEETINGS, label: 'Meetings' },
                     { id: DEAL_DETAIL_TABS.WHATSAPP, label: 'WhatsApp' },
                     { id: DEAL_DETAIL_TABS.NOTES, label: 'Notes' },
                     { id: DEAL_DETAIL_TABS.TASKS, label: 'Tasks' },
@@ -1161,6 +1163,18 @@ const DealsDetail = () => {
               )}
               {activeTabId === DEAL_DETAIL_TABS.AGENT && (
                 <AgentPanel recordType="deal" recordId={Number(params.id)} />
+              )}
+              {activeTabId === DEAL_DETAIL_TABS.MEETINGS && (
+                <MeetingsTab
+                  recordType="deal"
+                  recordId={Number(params.id)}
+                  recipientEmail={data?.contacts?.[0]?.email}
+                  recipientName={
+                    data?.contacts?.[0]
+                      ? `${data.contacts[0].firstName} ${data.contacts[0].lastName || ''}`.trim()
+                      : data?.name
+                  }
+                />
               )}
               {activeTabId === DEAL_DETAIL_TABS.NOTES && <NotesTab />}
               {activeTabId === DEAL_DETAIL_TABS.EMAILS && <EmailsTab />}

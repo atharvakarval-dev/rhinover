@@ -23,14 +23,15 @@ import { formatDateAndTime } from "@/utils/date";
 import { NurtureEnrollmentModal } from "@/components/nurture/NurtureEnrollmentModal";
 import { LogCallModal } from "@/components/modals/log-call-modal";
 import { Button } from "@/components/ui/button";
-import { PhoneCall, Sparkles } from "lucide-react";
+import { PhoneCall, Sparkles, CalendarDays } from "lucide-react";
 import { AgentPanel } from "@/components/agent/agent-panel";
+import { MeetingsTab } from "@/components/calendar/meetings-tab";
 
 const ContactDetail = () => {
   const params = useParams<{ id: string }>();
   const { data, isLoading } = useContactDetail();
   const { mutate: updateContact } = useContactUpdateApi();
-  const [activeTab, setActiveTab] = React.useState<"activities" | "agent">("activities");
+  const [activeTab, setActiveTab] = React.useState<"activities" | "agent" | "meetings">("activities");
   const [isNurtureModalOpen, setIsNurtureModalOpen] = React.useState(false);
   const [isLogCallModalOpen, setIsLogCallModalOpen] = React.useState(false);
 
@@ -312,6 +313,18 @@ const ContactDetail = () => {
             <Sparkles className="size-4 text-emerald-600" />
             Agent Intelligence
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("meetings")}
+            className={`text-sm font-semibold pb-1 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+              activeTab === "meetings"
+                ? "border-emerald-600 text-emerald-800"
+                : "border-transparent text-spruce-mist hover:text-spruce-900"
+            }`}
+          >
+            <CalendarDays className="size-4 text-emerald-600" />
+            Meetings
+          </button>
         </div>
 
         {activeTab === "activities" && (
@@ -319,6 +332,14 @@ const ContactDetail = () => {
         )}
         {activeTab === "agent" && (
           <AgentPanel recordType="contact" recordId={Number(params.id)} />
+        )}
+        {activeTab === "meetings" && (
+          <MeetingsTab
+            recordType="contact"
+            recordId={Number(params.id)}
+            recipientEmail={data.email}
+            recipientName={`${data.firstName} ${data.lastName || ""}`.trim()}
+          />
         )}
       </div>
       

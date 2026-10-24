@@ -22,15 +22,16 @@ import { useCompanyDetail } from "@/hooks/containers/companies/useCompanyDetail"
 import { useCompanyUpdateApi } from "@/hooks/http-api/companies/useCompanyUpdateApi";
 import { formatDateAndTime } from "@/utils/date";
 import { Button } from "@/components/ui/button";
-import { PhoneCall, Sparkles } from "lucide-react";
+import { PhoneCall, Sparkles, CalendarDays } from "lucide-react";
 import { LogCallModal } from "@/components/modals/log-call-modal";
 import { AgentPanel } from "@/components/agent/agent-panel";
+import { MeetingsTab } from "@/components/calendar/meetings-tab";
 
 const CompanyDetail = () => {
   const params = useParams<{ id: string }>();
   const { data, isLoading } = useCompanyDetail();
   const { mutate: updateCompany } = useCompanyUpdateApi();
-  const [activeTab, setActiveTab] = React.useState<"activities" | "agent">("activities");
+  const [activeTab, setActiveTab] = React.useState<"activities" | "agent" | "meetings">("activities");
   const [isLogCallModalOpen, setIsLogCallModalOpen] = React.useState(false);
 
   const handleOwnerChange = (values: SelectPanenlOption[]) => {
@@ -291,6 +292,18 @@ const CompanyDetail = () => {
             <Sparkles className="size-4 text-emerald-600" />
             Agent Intelligence
           </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab("meetings")}
+            className={`text-sm font-semibold pb-1 border-b-2 transition-all cursor-pointer flex items-center gap-1.5 ${
+              activeTab === "meetings"
+                ? "border-emerald-600 text-emerald-800"
+                : "border-transparent text-spruce-mist hover:text-spruce-900"
+            }`}
+          >
+            <CalendarDays className="size-4 text-emerald-600" />
+            Meetings
+          </button>
         </div>
 
         {activeTab === "activities" && (
@@ -298,6 +311,13 @@ const CompanyDetail = () => {
         )}
         {activeTab === "agent" && (
           <AgentPanel recordType="company" recordId={Number(params.id)} />
+        )}
+        {activeTab === "meetings" && (
+          <MeetingsTab
+            recordType="company"
+            recordId={Number(params.id)}
+            recipientName={data.name}
+          />
         )}
       </div>
 
