@@ -6,7 +6,7 @@ import {
   Index,
 } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
-import { AgentDefinition } from './agent-definition.entity';
+import { AgentDefinition } from 'src/modules/agent/entities/agent-definition.entity';
 import { User } from '../../users/entities/user.entity';
 
 export enum AgentVersionStatus {

@@ -336,7 +336,7 @@ function AgentCard({
           size="sm"
           className="h-8 rounded-[6px] text-xs border border-charcoal-200 text-spruce-900 gap-1.5"
           disabled={runAgentMutation.isPending}
-          onClick={() => runAgentMutation.mutate()}
+          onClick={() => runAgentMutation.mutate({})}
         >
           {runAgentMutation.isPending ? (
             <Loader2 className="size-3 animate-spin" />

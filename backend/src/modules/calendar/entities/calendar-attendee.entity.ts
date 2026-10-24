@@ -6,7 +6,7 @@ import {
   JoinColumn,
 } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
-import { CalendarEvent } from './calendar-event.entity';
+import { CalendarEvent } from 'src/modules/calendar/entities/calendar-event.entity';
 import { Contact } from '../../contacts/entities/contact.entity';
 
 @Entity('calendar_attendees')

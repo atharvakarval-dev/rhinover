@@ -6,7 +6,7 @@ import {
   Index,
 } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
-import { AgentRun } from './agent-run.entity';
+import { AgentRun } from 'src/modules/agent/entities/agent-run.entity';
 
 @Entity('agent_run_events')
 @Index('idx_agent_run_events_run_sequence', ['runId', 'sequence'], { unique: true })

@@ -7,11 +7,11 @@ import {
   Index,
 } from 'typeorm';
 import { BaseEntity } from '../../../common/entities/base.entity';
-import { AgentDefinition } from './agent-definition.entity';
-import { AgentVersion } from './agent-version.entity';
-import { AgentTrigger, AgentTriggerType } from './agent-trigger.entity';
+import { AgentDefinition } from 'src/modules/agent/entities/agent-definition.entity';
+import { AgentVersion } from 'src/modules/agent/entities/agent-version.entity';
+import { AgentTrigger, AgentTriggerType } from 'src/modules/agent/entities/agent-trigger.entity';
 import { User } from '../../users/entities/user.entity';
-import { AgentRunEvent } from './agent-run-event.entity';
+import { AgentRunEvent } from 'src/modules/agent/entities/agent-run-event.entity';
 
 export enum AgentRunStatus {
   QUEUED = 'QUEUED',

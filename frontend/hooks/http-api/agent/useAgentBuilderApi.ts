@@ -164,8 +164,8 @@ export const useDeleteTriggerMutation = (agentId: number | string) => {
 export const useRunAgentMutation = (agentId: number | string) => {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (payload?: { input?: Record<string, any> }) =>
-      agentBuilderService.runAgent(agentId, payload),
+    mutationFn: (payload?: { input?: Record<string, any> } | void) =>
+      agentBuilderService.runAgent(agentId, payload || undefined),
     onSuccess: (run) => {
       queryClient.invalidateQueries({ queryKey: [...AGENT_DETAIL_KEY, String(agentId)] });
       queryClient.invalidateQueries({ queryKey: [...AGENT_RUNS_KEY, String(agentId)] });
