@@ -44,6 +44,7 @@ import { BillingModule } from './modules/billing/billing.module';
 import { AgentModule } from './modules/agent/agent.module';
 import { AdminModule } from './modules/admin/admin.module';
 import { CurrencyModule } from './modules/currency/currency.module';
+import { CalendarModule } from './modules/calendar/calendar.module';
 
 @Module({
   imports: [
@@ -91,6 +92,7 @@ import { CurrencyModule } from './modules/currency/currency.module';
     AgentModule,
     AdminModule,
     CurrencyModule,
+    CalendarModule,
   ],
   controllers: [AppController],
   providers: [
