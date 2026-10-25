@@ -73,16 +73,16 @@ export class WhatsAppMessage extends BaseEntity {
   @Column({ name: 'template_name', type: 'varchar', length: 128, nullable: true })
   templateName: string | null;
 
-  @Column({ name: 'lead_id', nullable: true })
+  @Column({ name: 'lead_id', type: 'int', nullable: true })
   leadId: number | null;
 
-  @Column({ name: 'deal_id', nullable: true })
+  @Column({ name: 'deal_id', type: 'int', nullable: true })
   dealId: number | null;
 
-  @Column({ name: 'contact_id', nullable: true })
+  @Column({ name: 'contact_id', type: 'int', nullable: true })
   contactId: number | null;
 
-  @Column({ name: 'sender_id', nullable: true })
+  @Column({ name: 'sender_id', type: 'int', nullable: true })
   senderId: number | null;
 
   @Column({ name: 'sent_at', type: 'timestamp with time zone', default: () => 'CURRENT_TIMESTAMP' })

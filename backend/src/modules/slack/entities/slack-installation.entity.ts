@@ -21,25 +21,25 @@ export class SlackInstallation extends BaseEntity {
   @Column({ name: 'team_name' })
   teamName: string;
 
-  @Column({ name: 'bot_user_id', nullable: true })
-  botUserId: string;
+  @Column({ name: 'bot_user_id', type: 'varchar', length: 255, nullable: true })
+  botUserId: string | null;
 
-  @Column({ name: 'bot_access_token' })
+  @Column({ name: 'bot_access_token', type: 'text' })
   botAccessToken: string;
 
-  @Column({ name: 'user_access_token', nullable: true })
+  @Column({ name: 'user_access_token', type: 'text', nullable: true })
   userAccessToken: string | null;
 
-  @Column({ default: '' })
+  @Column({ type: 'varchar', length: 500, default: '' })
   scope: string;
 
-  @Column({ name: 'incoming_webhook_url', nullable: true })
+  @Column({ name: 'incoming_webhook_url', type: 'text', nullable: true })
   incomingWebhookUrl: string | null;
 
-  @Column({ name: 'default_channel_id', nullable: true })
+  @Column({ name: 'default_channel_id', type: 'varchar', length: 255, nullable: true })
   defaultChannelId: string | null;
 
-  @Column({ name: 'default_channel_name', nullable: true })
+  @Column({ name: 'default_channel_name', type: 'varchar', length: 255, nullable: true })
   defaultChannelName: string | null;
 
   @Column({ name: 'notifications_enabled', default: true })

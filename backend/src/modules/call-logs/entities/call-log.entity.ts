@@ -39,7 +39,7 @@ export class CallLog extends BaseEntity {
   @Column({ name: 'organization_id' })
   organizationId: number;
 
-  @Column({ name: 'owner_id', nullable: true })
+  @Column({ name: 'owner_id', type: 'int', nullable: true })
   ownerId: number | null;
 
   @Column({
@@ -91,16 +91,16 @@ export class CallLog extends BaseEntity {
   @Column({ type: 'text', nullable: true })
   notes: string | null;
 
-  @Column({ name: 'lead_id', nullable: true })
+  @Column({ name: 'lead_id', type: 'int', nullable: true })
   leadId: number | null;
 
-  @Column({ name: 'deal_id', nullable: true })
+  @Column({ name: 'deal_id', type: 'int', nullable: true })
   dealId: number | null;
 
-  @Column({ name: 'contact_id', nullable: true })
+  @Column({ name: 'contact_id', type: 'int', nullable: true })
   contactId: number | null;
 
-  @Column({ name: 'company_id', nullable: true })
+  @Column({ name: 'company_id', type: 'int', nullable: true })
   companyId: number | null;
 
   @ManyToOne(() => Organization, { onDelete: 'CASCADE' })

@@ -1,5 +1,4 @@
 import { AxiosError, AxiosRequestConfig } from 'axios';
-import { toast } from 'sonner';
 
 import { api } from '@/config/http-api/http-api';
 import { ROUTES } from '@/constants/routes';
@@ -16,7 +15,6 @@ const handleRequest = async <TResponse, TRequest = object>(
   config: AxiosRequestConfig = {},
 ): Promise<TResponse> => {
   try {
-
     const apiConfig = {
       method,
       url,
@@ -37,11 +35,29 @@ const handleRequest = async <TResponse, TRequest = object>(
     return response.data;
   } catch (exception) {
     if (exception instanceof AxiosError) {
+      const status = exception.response?.status || exception.status;
       const dataObject = exception.response?.data;
-      if(dataObject?.message) {
-        toastMessage.error(dataObject?.message);
+
+      let userMsg = '';
+      if (status === 502 || status === 503 || status === 504) {
+        userMsg = "Service temporarily unavailable. Reconnecting to server...";
+        exception.message = userMsg;
+      } else if (status === 500) {
+        userMsg = typeof dataObject?.message === 'string'
+          ? dataObject.message
+          : "Server encountered an error. Please try again shortly.";
+        exception.message = userMsg;
+      } else if (dataObject?.message) {
+        userMsg = dataObject.message;
       }
-      if (exception?.status === 401) {
+
+      if (userMsg) {
+        toastMessage.error(userMsg, {
+          id: `http-${status}-${userMsg.slice(0, 24)}`,
+        });
+      }
+
+      if (status === 401) {
         clearLocalStorage();
         if (window.location.pathname !== ROUTES.LOGIN.url) {
           window.location.href = ROUTES.LOGIN.url;
@@ -49,7 +65,8 @@ const handleRequest = async <TResponse, TRequest = object>(
       }
       throw exception;
     } else {
-      toast.error(exception instanceof Error ? exception.message : 'Unknown error occurred');
+      const msg = exception instanceof Error ? exception.message : 'An unexpected error occurred';
+      toastMessage.error(msg);
       throw exception;
     }
   }

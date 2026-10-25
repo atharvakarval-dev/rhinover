@@ -65,7 +65,7 @@ export class AgentRun extends BaseEntity {
   @Column({ type: 'text', nullable: true })
   summary: string | null;
 
-  @Column({ name: 'model_id', nullable: true })
+  @Column({ name: 'model_id', type: 'varchar', length: 255, nullable: true })
   modelId: string | null;
 
   @Column({ name: 'input_tokens', type: 'int', nullable: true })
@@ -77,7 +77,7 @@ export class AgentRun extends BaseEntity {
   @Column({ name: 'cost_usd', type: 'decimal', precision: 12, scale: 6, nullable: true })
   costUsd: number | null;
 
-  @Column({ name: 'error_code', nullable: true })
+  @Column({ name: 'error_code', type: 'varchar', length: 255, nullable: true })
   errorCode: string | null;
 
   @Column({ name: 'error_message', type: 'text', nullable: true })

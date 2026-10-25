@@ -9,7 +9,7 @@ type ToasterProps = React.ComponentProps<typeof SonnerToaster>;
 export function Toaster({ ...props }: ToasterProps) {
   return (
     <SonnerToaster
-      position="bottom-left"
+      position="bottom-right"
       visibleToasts={1}
       duration={3500}
       closeButton
@@ -17,34 +17,53 @@ export function Toaster({ ...props }: ToasterProps) {
       toastOptions={{
         classNames: {
           toast:
-            "group toast group-[.toaster]:bg-[#00191c] group-[.toaster]:text-white group-[.toaster]:border-white/10 group-[.toaster]:shadow-2xl group-[.toaster]:rounded-lg group-[.toaster]:py-3 group-[.toaster]:px-4 group-[.toaster]:font-sans group-[.toaster]:tracking-[0.01em]",
-          description: "group-[.toast]:text-spruce-200 group-[.toast]:text-xs",
+            "group toast group-[.toaster]:bg-[#00191c]/95 group-[.toaster]:backdrop-blur-xl group-[.toaster]:text-white group-[.toaster]:border group-[.toaster]:border-white/10 group-[.toaster]:shadow-[0_12px_36px_-6px_rgba(0,0,0,0.65),0_0_0_1px_rgba(255,255,255,0.05)_inset] group-[.toaster]:rounded-xl group-[.toaster]:py-2.5 group-[.toaster]:pl-3 group-[.toaster]:pr-8 group-[.toaster]:font-sans group-[.toaster]:min-h-[44px] group-[.toaster]:gap-2.5 group-[.toaster]:items-center group-[.toaster]:transition-all",
+          title:
+            "group-[.toast]:text-xs group-[.toast]:font-medium group-[.toast]:tracking-tight group-[.toast]:text-white/95 group-[.toast]:leading-snug",
+          description:
+            "group-[.toast]:text-[11px] group-[.toast]:text-spruce-200/80 group-[.toast]:leading-relaxed group-[.toast]:mt-0.5",
           actionButton:
-            "group-[.toast]:bg-[#abffae] group-[.toast]:text-[#032125] group-[.toast]:font-semibold group-[.toast]:rounded-full",
+            "group-[.toast]:!bg-[#abffae] group-[.toast]:!text-[#032125] group-[.toast]:!font-semibold group-[.toast]:!text-xs group-[.toast]:!rounded-lg group-[.toast]:!px-2.5 group-[.toast]:!py-1 group-[.toast]:hover:!bg-[#8ef892] group-[.toast]:!transition-colors",
           cancelButton:
-            "group-[.toast]:bg-white/10 group-[.toast]:text-white group-[.toast]:rounded-full",
+            "group-[.toast]:!bg-white/10 group-[.toast]:!text-white/90 group-[.toast]:!font-medium group-[.toast]:!text-xs group-[.toast]:!rounded-lg group-[.toast]:!px-2.5 group-[.toast]:!py-1 group-[.toast]:hover:!bg-white/20 group-[.toast]:!transition-colors",
           closeButton:
-            "group-[.toast]:bg-white/10 group-[.toast]:hover:bg-white/20 group-[.toast]:text-white/70 group-[.toast]:hover:text-white group-[.toast]:border-white/10 group-[.toast]:rounded-full",
+            "group-[.toast]:!left-auto group-[.toast]:!right-2 group-[.toast]:!top-1/2 group-[.toast]:!-translate-y-1/2 group-[.toast]:!size-5.5 group-[.toast]:!rounded-full group-[.toast]:!border-0 group-[.toast]:!bg-transparent group-[.toast]:hover:!bg-white/10 group-[.toast]:!text-white/40 group-[.toast]:hover:!text-white group-[.toast]:!flex group-[.toast]:!items-center group-[.toast]:!justify-center group-[.toast]:!cursor-pointer group-[.toast]:!transition-colors",
           success:
-            "group-[.toaster]:!border-emerald-500/40 group-[.toaster]:!shadow-[0_12px_32px_-4px_rgba(0,25,28,0.7),0_0_16px_-2px_rgba(171,255,174,0.2)]",
+            "group-[.toaster]:!border-emerald-500/25 group-[.toaster]:!bg-gradient-to-r group-[.toaster]:!from-emerald-950/20 group-[.toaster]:!to-[#00191c]/95 group-[.toaster]:!shadow-[0_12px_36px_-6px_rgba(0,0,0,0.65),0_0_16px_-4px_rgba(16,185,129,0.15)]",
           error:
-            "group-[.toaster]:!border-red-500/40 group-[.toaster]:!shadow-[0_12px_32px_-4px_rgba(0,25,28,0.7),0_0_16px_-2px_rgba(255,107,107,0.2)]",
+            "group-[.toaster]:!border-rose-500/25 group-[.toaster]:!bg-gradient-to-r group-[.toaster]:!from-rose-950/20 group-[.toaster]:!to-[#00191c]/95 group-[.toaster]:!shadow-[0_12px_36px_-6px_rgba(0,0,0,0.65),0_0_16px_-4px_rgba(244,63,94,0.15)]",
           warning:
-            "group-[.toaster]:!border-amber-500/40 group-[.toaster]:!shadow-[0_12px_32px_-4px_rgba(0,25,28,0.7),0_0_16px_-2px_rgba(255,209,102,0.2)]",
+            "group-[.toaster]:!border-amber-500/25 group-[.toaster]:!bg-gradient-to-r group-[.toaster]:!from-amber-950/20 group-[.toaster]:!to-[#00191c]/95 group-[.toaster]:!shadow-[0_12px_36px_-6px_rgba(0,0,0,0.65),0_0_16px_-4px_rgba(245,158,11,0.15)]",
           info:
-            "group-[.toaster]:!border-blue-500/40 group-[.toaster]:!shadow-[0_12px_32px_-4px_rgba(0,25,28,0.7),0_0_16px_-2px_rgba(112,181,255,0.2)]",
+            "group-[.toaster]:!border-sky-500/25 group-[.toaster]:!bg-gradient-to-r group-[.toaster]:!from-sky-950/20 group-[.toaster]:!to-[#00191c]/95 group-[.toaster]:!shadow-[0_12px_36px_-6px_rgba(0,0,0,0.65),0_0_16px_-4px_rgba(14,165,233,0.15)]",
         },
       }}
       icons={{
         success: (
-          <CheckCircle2 className="size-4.5 text-[#abffae] shrink-0 drop-shadow-[0_0_6px_rgba(171,255,174,0.5)]" />
+          <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-[#abffae]">
+            <CheckCircle2 className="size-3.5" strokeWidth={2.2} />
+          </div>
         ),
         error: (
-          <AlertCircle className="size-4.5 text-[#ff6b6b] shrink-0 drop-shadow-[0_0_6px_rgba(255,107,107,0.5)]" />
+          <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-rose-500/10 text-rose-400">
+            <AlertCircle className="size-3.5" strokeWidth={2.2} />
+          </div>
         ),
-        warning: <AlertTriangle className="size-4.5 text-[#ffd166] shrink-0" />,
-        info: <Info className="size-4.5 text-[#70b5ff] shrink-0" />,
-        loading: <Loader2 className="size-4.5 animate-spin text-[#abffae] shrink-0" />,
+        warning: (
+          <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-amber-500/10 text-amber-300">
+            <AlertTriangle className="size-3.5" strokeWidth={2.2} />
+          </div>
+        ),
+        info: (
+          <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-sky-500/10 text-sky-400">
+            <Info className="size-3.5" strokeWidth={2.2} />
+          </div>
+        ),
+        loading: (
+          <div className="flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-500/10 text-[#abffae]">
+            <Loader2 className="size-3.5 animate-spin" strokeWidth={2.2} />
+          </div>
+        ),
       }}
       {...props}
     />
