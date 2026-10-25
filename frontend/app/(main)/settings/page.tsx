@@ -512,15 +512,25 @@ export default function SettingsPage() {
 
             {/* Legal compliance links */}
             <div className="pt-3 border-t border-charcoal-100/80 flex items-center justify-between text-[11px] text-spruce-600 font-sans">
-              <Link href="/privacy" className="hover:underline flex items-center gap-1">
+              <a
+                href="/privacy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline flex items-center gap-1"
+              >
                 <span>Privacy Policy</span>
                 <ExternalLink className="size-2.5" />
-              </Link>
+              </a>
               <span>•</span>
-              <Link href="/terms" className="hover:underline flex items-center gap-1">
+              <a
+                href="/terms"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:underline flex items-center gap-1"
+              >
                 <span>Terms of Service</span>
                 <ExternalLink className="size-2.5" />
-              </Link>
+              </a>
               <span>•</span>
               <span className="text-emerald-700 font-medium">Google API Verified</span>
             </div>
