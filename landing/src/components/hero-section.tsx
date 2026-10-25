@@ -193,14 +193,41 @@ export const Hero = () => {
   }, []);
 
   useEffect(() => {
-    const el = playerRef.current;
+    let isMounted = true;
+    const el = playerRef.current as any;
     if (!el) return;
+
+    const LOTTIE_SRC =
+      "https://cdn.prod.website-files.com/59ace8427353c50001765cbd/68003ced8ed6cb4d5f2a9e50_hero-fade-in.lottie";
+
+    const loadAndPlay = async () => {
+      try {
+        if (!isMounted || !el) return;
+        if (typeof el.load === "function") {
+          await el.load(LOTTIE_SRC);
+          if (isMounted && typeof el.play === "function") {
+            el.play();
+          }
+        }
+      } catch (err) {
+        console.warn("DotLottie load/play failed:", err);
+      }
+    };
+
+    if (typeof window !== "undefined" && window.customElements) {
+      if (window.customElements.get("dotlottie-player")) {
+        loadAndPlay();
+      } else {
+        window.customElements.whenDefined("dotlottie-player").then(() => {
+          if (isMounted) loadAndPlay();
+        });
+      }
+    }
 
     const handleComplete = () => {
       try {
-        const player = el as any;
-        if (typeof player.pause === "function") {
-          player.pause();
+        if (typeof el.pause === "function") {
+          el.pause();
         }
       } catch {
         // no-op
@@ -209,6 +236,7 @@ export const Hero = () => {
 
     el.addEventListener("complete", handleComplete);
     return () => {
+      isMounted = false;
       el.removeEventListener("complete", handleComplete);
     };
   }, []);
