@@ -94,7 +94,6 @@ const navSections: NavSection[] = [
         title: "Agent Studio",
         url: ROUTES.AGENT_BUILDER.url,
         icon: Cpu,
-        badge: "AI",
       },
       {
         title: "Tasks",
@@ -105,7 +104,6 @@ const navSections: NavSection[] = [
         title: "Nurture Queue",
         url: ROUTES.NURTURE_QUEUE.url,
         icon: Sparkles,
-        badge: "Auto",
       },
       {
         title: "Users",
@@ -116,7 +114,6 @@ const navSections: NavSection[] = [
         title: "Admin Console",
         url: ROUTES.ADMIN.url,
         icon: ShieldCheck,
-        badge: "Admin",
       },
     ],
   },
@@ -125,13 +122,13 @@ const navSections: NavSection[] = [
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   return (
     <Sidebar collapsible="icon" variant="sidebar" {...props}>
-      <SidebarHeader className="h-13 shrink-0 flex flex-col justify-center border-b border-spruce-700/40 px-2 py-0 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-spruce-700/30">
+      <SidebarHeader className="h-14 shrink-0 flex flex-col justify-center border-b border-white/[0.08] px-2 py-0 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-white/[0.06]">
         <ProductName />
       </SidebarHeader>
       <SidebarContent className="py-2">
         <NavMain sections={navSections} />
       </SidebarContent>
-      <SidebarFooter className="border-t border-spruce-700/40 pt-2 group-data-[collapsible=icon]:border-spruce-700/30">
+      <SidebarFooter className="border-t border-white/[0.08] p-2 group-data-[collapsible=icon]:border-white/[0.06]">
         <NavUser />
       </SidebarFooter>
       <SidebarRail />

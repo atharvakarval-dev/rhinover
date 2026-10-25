@@ -52,35 +52,35 @@ export function NavUser() {
                   tooltip={{
                     children: (
                       <div className="flex flex-col gap-0.5 py-0.5">
-                        <span className="font-semibold text-pure-white text-xs">
+                        <span className="font-semibold text-white text-xs">
                           {`${currentUserDetail?.firstName || ''} ${currentUserDetail?.lastName || ''}`.trim() || 'User Account'}
                         </span>
-                        <span className="text-[10px] text-spruce-200">
+                        <span className="text-[10px] text-white/50">
                           {currentUserDetail?.email || ''}
                         </span>
                       </div>
                     ),
                   }}
-                  className="rounded-[2px] bg-spruce-800/40 hover:bg-spruce-700/60 border border-spruce-700/50 text-spruce-200 hover:text-white transition-colors p-2 group group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:mx-auto"
+                  className="rounded-lg bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] text-white transition-colors p-2 group group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:!size-8 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:mx-auto"
                 >
-                  <Avatar className="h-8 w-8 rounded-[2px] border border-verdant-400/30 shrink-0">
+                  <Avatar className="size-7 rounded-full border border-white/10 shrink-0">
                     <AvatarImage
                       src={currentUserDetail?.avatar}
                       alt={`${currentUserDetail?.firstName} ${currentUserDetail?.lastName}`}
                     />
-                    <AvatarFallback className="rounded-[2px] bg-gradient-to-br from-spruce-700 to-spruce-800 text-verdant-300 font-semibold text-xs">
+                    <AvatarFallback className="rounded-full bg-white/[0.1] text-emerald-400 font-semibold text-[11px]">
                       {initials}
                     </AvatarFallback>
                   </Avatar>
                   <div className="grid flex-1 text-left text-sm leading-tight min-w-0 group-data-[collapsible=icon]:hidden">
-                    <span className="truncate font-medium text-pure-white text-[12.5px]">
+                    <span className="truncate font-medium text-white text-[12.5px]">
                       {`${currentUserDetail?.firstName || ''} ${currentUserDetail?.lastName || ''}`.trim() || 'User Account'}
                     </span>
-                    <span className="truncate text-[10.5px] text-spruce-200/80">
+                    <span className="truncate text-[10.5px] text-white/40">
                       {currentUserDetail?.email || ''}
                     </span>
                   </div>
-                  <ChevronsUpDown className="ml-auto size-3.5 text-spruce-200 group-hover:text-pure-white transition-colors shrink-0 group-data-[collapsible=icon]:hidden" />
+                  <ChevronsUpDown className="ml-auto size-3.5 text-white/40 group-hover:text-white transition-colors shrink-0 group-data-[collapsible=icon]:hidden" />
                 </SidebarMenuButton>
               </DropdownMenuTrigger>
             )}

@@ -25,34 +25,29 @@ export function ProductName() {
             children: (
               <div className="flex flex-col gap-0.5 py-0.5">
                 <span className="font-semibold text-pure-white text-xs">Rhinover</span>
-                <span className="text-[10px] text-verdant-300 font-medium">Enterprise CRM</span>
+                <span className="text-[10px] text-emerald-400 font-medium">Enterprise CRM</span>
               </div>
             ),
           }}
-          className="hover:bg-spruce-700/40 text-white rounded-[2px] transition-colors p-2 group group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:!size-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:mx-auto group-data-[collapsible=icon]:overflow-visible cursor-pointer"
+          className="hover:bg-white/[0.05] text-white rounded-lg transition-colors px-2 py-1.5 group group-data-[collapsible=icon]:!p-0 group-data-[collapsible=icon]:!size-9 group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:mx-auto cursor-pointer"
         >
-          <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-[3px] bg-gradient-to-br from-spruce-700 via-spruce-800 to-spruce-900 border border-verdant-400/50 text-white p-1 shadow-xs group-hover:border-verdant-300 transition-all">
+          <div className="flex aspect-square size-8 shrink-0 items-center justify-center rounded-lg bg-white/[0.07] border border-white/[0.1] text-white p-1.5 shadow-2xs group-hover:border-emerald-400/40 transition-all">
             <Image
               src={appIcon}
               alt="Rhinover Logo"
               width={20}
               height={20}
-              className="size-5 object-contain shrink-0 rounded-[1px]"
+              className="size-5 object-contain shrink-0"
               priority
             />
           </div>
           <div className="grid flex-1 text-left leading-tight group-data-[collapsible=icon]:hidden">
-            <div className="flex items-center justify-between">
-              <span className="truncate font-semibold text-sm text-pure-white tracking-[0.01em]">
-                Rhinover
-              </span>
-              <span className="text-[9px] font-semibold text-verdant-300 uppercase tracking-widest px-1.5 py-0.2 rounded-[2px] bg-verdant-400/10 border border-verdant-400/20">
-                Live
-              </span>
-            </div>
+            <span className="truncate font-semibold text-[13.5px] text-white tracking-tight">
+              Rhinover
+            </span>
             <div className="flex items-center gap-1.5 mt-0.5">
-              <span className="size-1.5 rounded-full bg-verdant-300 shadow-[0_0_6px_#abffae] animate-pulse" />
-              <span className="truncate text-[10.5px] text-spruce-200/80 tracking-wide font-[475]">
+              <span className="size-1.5 rounded-full bg-emerald-400" />
+              <span className="truncate text-[11px] text-white/50 tracking-normal font-normal">
                 Enterprise CRM
               </span>
             </div>
