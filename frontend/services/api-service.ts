@@ -43,25 +43,26 @@ const handleRequest = async <TResponse, TRequest = object>(
         userMsg = "Service temporarily unavailable. Reconnecting to server...";
         exception.message = userMsg;
       } else if (status === 500) {
-        userMsg = typeof dataObject?.message === 'string'
+        userMsg = typeof dataObject?.message === 'string' && dataObject.message !== 'Internal server error'
           ? dataObject.message
           : "Server encountered an error. Please try again shortly.";
         exception.message = userMsg;
-      } else if (dataObject?.message) {
+      } else if (dataObject?.message && status !== 401) {
         userMsg = dataObject.message;
+      }
+
+      if (status === 401) {
+        clearLocalStorage();
+        if (typeof window !== 'undefined' && window.location.pathname !== ROUTES.LOGIN.url) {
+          window.location.href = ROUTES.LOGIN.url;
+        }
+        throw exception;
       }
 
       if (userMsg) {
         toastMessage.error(userMsg, {
           id: `http-${status}-${userMsg.slice(0, 24)}`,
         });
-      }
-
-      if (status === 401) {
-        clearLocalStorage();
-        if (window.location.pathname !== ROUTES.LOGIN.url) {
-          window.location.href = ROUTES.LOGIN.url;
-        }
       }
       throw exception;
     } else {
