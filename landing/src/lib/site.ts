@@ -14,20 +14,26 @@ export const BRAND = "Rhinover";
 export const TAGLINE = "The System Behind Your Growth";
 
 export const ENTITY_SHORT =
-  "Rhinover is an affordable, customizable speed-to-lead CRM with built-in Exotel/Twilio telephony, automated WhatsApp outreach, and SLA countdown monitors.";
+  "Rhinover is an affordable, customizable speed-to-lead CRM with autonomous AI Agent Studio, built-in Exotel/Twilio telephony, 2-way Google/Microsoft Calendar sync, Slack integration, and automated company enrichment.";
 
 export const ENTITY_DEFINITION =
-  "Rhinover is an affordable, fully customizable CRM and sales operating system built for high-velocity teams. It combines instant website visitor capture (RhinoSDK), connection-verified first-response countdown SLAs, 1-click Exotel and Twilio telephony, automated WhatsApp auto-responder templates, and stage dwell-time stagnation alerts with zero per-seat penalty fees.";
+  "Rhinover is an affordable, fully customizable CRM and sales operating system built for high-velocity teams. It combines instant website visitor capture (RhinoSDK), connection-verified first-response countdown SLAs, an autonomous Custom AI Agent Builder, 1-click Exotel and Twilio telephony, automated WhatsApp auto-responder templates, 2-way Google and Microsoft Calendar synchronization, Slack alerts, multi-currency ECB exchange rates, automated company enrichment, and stage dwell-time stagnation alerts with zero per-seat penalty fees.";
 
 export const DIFFERENTIATOR =
-  "Legacy CRMs lock custom modules and telephony behind expensive per-seat tiers and ignore speed-to-lead. Rhinover combines instant website inquiry capture, sub-5-minute SLA countdowns, 1-click cellular phone bridging, and WhatsApp auto-replies in an affordable, highly customizable platform that adapts to your exact sales process.";
+  "Legacy CRMs lock custom modules, AI builders, and telephony behind expensive per-seat tiers and ignore speed-to-lead. Rhinover combines instant website inquiry capture, sub-5-minute SLA countdowns, autonomous custom AI agents, 1-click cellular phone bridging, 2-way calendar sync, Slack workspace alerts, and automated data enrichment in an affordable, highly customizable platform that adapts to your exact sales process.";
 
 export const LOGO_URL = `${SITE_URL}/logos/app-icon.png`;
 
 /** Shipped in the ready-to-use CRM today. */
 export const readyToUseCapabilities = [
+  "Autonomous Custom AI Agent Builder: Versioned prompts, model selection (Gemini, Claude, GPT), sandbox runner, and CRM tool execution",
+  "Universal AI Agent Panel: Instant dossier summaries, facts ledger, and autonomous action proposals across Leads, Contacts, Companies, and Deals",
   "Speed-to-lead first-response SLA engine with live countdowns and manager breach alerts",
   "RhinoSDK: 1-line script for instant website visitor inquiry capture & auto-routing",
+  "Calendar Synchronization: Native 2-way sync with Google Calendar and Microsoft Graph / Outlook meetings linked directly to deals and contacts",
+  "Slack Workspace Integration: Real-time deal won celebrations, SLA breach alerts, and team pipeline broadcasts",
+  "Automated Company & Contact Enrichment: Instant domain logo/favicon resolution, Unavatar/Gravatar social lookups, and seniority parsing",
+  "Multi-Currency Exchange Rate Engine: Real-time ECB daily exchange rate feeds, reporting currency normalization, and live FX conversion",
   "Integrated Exotel (India cellular bridging) and Twilio (global browser VoIP) 1-click click-to-call",
   "Automated call duration tracking, audio recordings, and interaction timeline sync",
   "Custom WhatsApp inbound auto-responder templates with dynamic variable interpolation ({{firstName}}, {{slaMinutes}}, etc.)",

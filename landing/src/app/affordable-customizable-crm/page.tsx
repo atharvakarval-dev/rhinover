@@ -67,6 +67,41 @@ const comparisonTable = [
     zoho: "Basic web forms without instant SLA countdown",
   },
   {
+    feature: "Custom AI Agent Studio & Copilot",
+    rhino: "Native prompt builder, CRM action tools & polymorphic record copilot (Included)",
+    hubspot: "Breeze AI (Expensive enterprise add-on / seat-tier gated)",
+    salesforce: "Agentforce ($2 per conversation or $75+/user add-on)",
+    zoho: "Basic Zia insights only",
+  },
+  {
+    feature: "Slack Workspace Integration",
+    rhino: "Native channel alerts, deal won celebrations & SLA breach notifications",
+    hubspot: "Requires third-party connectors or Marketplace app",
+    salesforce: "Requires Salesforce Enterprise + Slack add-on licensing",
+    zoho: "Basic webhook notifications",
+  },
+  {
+    feature: "Two-Way Calendar Sync (Google & 365)",
+    rhino: "Native 2-way meeting sync with automatic attendee deal matching",
+    hubspot: "Basic calendar sync with tier restrictions",
+    salesforce: "Einstein Activity Capture (locks data in proprietary cloud)",
+    zoho: "Requires extra Zoho Calendar configuration",
+  },
+  {
+    feature: "Automated Account & Contact Enrichment",
+    rhino: "Built-in logo, favicon, Gravatar/Unavatar & seniority parser (Included)",
+    hubspot: "Breeze Intelligence ($180+/month credit packs)",
+    salesforce: "Data Cloud / ZoomInfo ($15,000+/year contracts)",
+    zoho: "Zia enrichment credits (paid add-on)",
+  },
+  {
+    feature: "Multi-Currency FX Engine with ECB Feeds",
+    rhino: "Real-time daily ECB feeds, base currency normalization & deal close FX lock",
+    hubspot: "Multi-currency locked to Enterprise tier ($500+/mo)",
+    salesforce: "Requires Advanced Currency Management setup",
+    zoho: "Multi-currency restricted to higher tiers",
+  },
+  {
     feature: "Custom Modules & Bespoke Development",
     rhino: "Direct engineering build available from core team",
     hubspot: "Enterprise plans only; external agency fees",
@@ -81,6 +116,12 @@ const pillars = [
     description:
       "Legacy CRMs penalize you for growing. Hiring 5 new sales development reps shouldn't multiply your software bill by $500/month. Rhinover offers transparent, affordable flat-rate plans.",
     icon: DollarSign,
+  },
+  {
+    title: "Autonomous Custom AI Agents",
+    description:
+      "Build versioned AI copilots with tailored instructions, assigned CRM action tools (search_crm, draft_email, post_slack), and event triggers on deal.won or lead.score_high.",
+    icon: Sparkles,
   },
   {
     title: "Connection-Verified Speed-to-Lead",
@@ -101,9 +142,9 @@ const pillars = [
     icon: MessageSquare,
   },
   {
-    title: "Stage Dwell-Time Bottleneck Watch",
+    title: "Connected Slack, Calendar & Enrichment",
     description:
-      "Prevent deals from rotting in your pipeline. Set maximum hours for stages like 'Demo Scheduled' or 'Proposal Sent' and get immediate alerts when opportunities stagnate.",
+      "Two-way Google & Outlook calendar sync, real-time Slack broadcasts, automated company logo/social lookups, and ECB multi-currency exchange rates built directly into your workspace.",
     icon: Layers,
   },
   {

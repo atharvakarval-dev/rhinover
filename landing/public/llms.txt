@@ -36,7 +36,30 @@ Rhinover is modern CRM software designed for businesses that need fast response 
    - Configurable `maxDwellHours` per pipeline stage (e.g. 24h in Demo Scheduled, 48h in Proposal Sent).
    - Monitors deal stagnation, flags breached bottlenecks, and alerts leadership.
 
-6. **Customizable Architecture Without Legacy Tax:**
+6. **Autonomous Custom AI Agent Studio:**
+   - Visual agent builder to define custom system instructions, assign CRM action tools (`search_crm`, `draft_email`, `log_activity`, `post_slack`, `enrich_company`), and configure model selection (Gemini 2.0 Flash, Claude 3.5 Sonnet, GPT-4o).
+   - Event-driven triggers (`deal.won`, `deal.created`, `lead.score_high`, `meeting.scheduled`) and cron schedules for automated playbook execution.
+   - Isolated sandbox runner with streamed thought process, tool call telemetry, and token usage tracking.
+
+7. **Universal Record Copilot (`AgentPanel`):**
+   - Embedded contextual copilot across Companies, Contacts, Deals, and Leads.
+   - Provides instant contextual dossier summaries, structured facts ledgers, and one-click proposed actions based on interaction history.
+
+8. **Native Calendar Synchronization:**
+   - Direct two-way sync with Google Calendar and Microsoft Graph / Outlook.
+   - Automatically correlates attendees with existing CRM contacts and deals, tracking meeting status and notes.
+
+9. **Slack Workspace Integration:**
+   - Real-time deal won celebration broadcasts, first-response SLA breach escalations, and automated pipeline notifications straight into team Slack channels.
+
+10. **Automated Account & Contact Enrichment:**
+    - Live domain logo and favicon resolution, Unavatar/Gravatar social lookups, and executive seniority/function parsing with a real-time background queue.
+
+11. **Multi-Currency FX Engine:**
+    - Automated daily European Central Bank (ECB) exchange rate feeds.
+    - Enables deal quoting in customer's local currency while normalizing total pipeline metrics into the organization's reporting currency with historical rate locking upon close.
+
+12. **Customizable Architecture Without Legacy Tax:**
    - Visual Kanban board with conversion probabilities and stage dwell alerts.
    - Custom properties, custom field groups, linked contacts & companies, and saved filter views.
    - Unlike HubSpot ($90+/seat/mo) or Salesforce ($150+/seat/mo), Rhinover provides affordable flat pricing without penalizing sales team expansion.

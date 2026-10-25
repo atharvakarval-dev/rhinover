@@ -8,12 +8,12 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Menu, X } from "lucide-react";
 
 const navItems = [
-  { label: "Product", href: "/#product" },
-  { label: "How It Works", href: "/#how-it-works" },
+  { label: "AI Agents", href: "/#ai-agents" },
+  { label: "Pipeline", href: "/#pipeline" },
+  { label: "Integrations", href: "/#integrations" },
   { label: "Speed-to-Lead", href: "/solutions/speed-to-lead" },
   { label: "Custom CRM", href: "/custom-crm" },
   { label: "Pricing", href: "/affordable-customizable-crm" },
-  { label: "FAQs", href: "/#faqs" },
 ];
 
 export function TacticalNavbar() {

@@ -40,6 +40,39 @@ Rhinover is an affordable, customizable customer relationship management (CRM) s
 - **Bottleneck Detection:** Deals exceeding stage dwell limits automatically transition to `BREACHED` dwell status and generate manager alerts.
 - **Stagnation Dashboard:** Accessible via `/settings/sla` (Stage Dwell Watch tab), highlighting stagnant deals with direct links to deal records.
 
+### 2.6 Autonomous Custom AI Agent Studio
+- **Architecture:** `AgentDefinition`, version-controlled `AgentVersion`, `AgentTrigger`, `AgentRun`, and streaming `AgentRunEvent` telemetry entities.
+- **Capabilities:** System instructions prompt builder, BYOK model selection (Google Gemini 2.0 Flash, Anthropic Claude 3.5 Sonnet, OpenAI GPT-4o), and autonomous CRM tool executions:
+  - `search_crm`: Cross-entity semantic search across contacts, deals, notes, and companies.
+  - `draft_email`: Automated outbound and follow-up draft generation tailored to visitor journey.
+  - `log_activity`: Structured call and meeting note generation.
+  - `post_slack`: Real-time deal announcements and alert dispatches.
+  - `enrich_company`: Background domain branding and social profile resolution.
+- **Automation Triggers:** Event-driven lifecycle triggers (`deal.won`, `deal.created`, `lead.score_high`, `meeting.scheduled`) and recurring cron schedules.
+- **Sandbox Runner:** Isolated execution environment streaming real-time thoughts, tool calls, results, token usage, and cost tracking.
+
+### 2.7 Universal Record Copilot (`AgentPanel`)
+- **Polymorphic Copilot:** Embedded seamlessly across Leads, Contacts, Companies, and Deals.
+- **Dossier & Facts Ledger:** Automatically summarizes past conversation threads and extracts verified business facts (budget, tech stack dependencies, timelines).
+- **Proposed Actions:** Generates contextual 1-click action pills directly inside the rep's active record view.
+
+### 2.8 Native Two-Way Calendar Synchronization
+- **Supported Providers:** Google Calendar (Google Workspace API) and Microsoft Graph (Office 365 / Outlook).
+- **Attendee Matching:** Automatically correlates meeting attendee email addresses with CRM contacts and active deals, synchronizing meeting titles, start times, join links, and RSVP statuses.
+
+### 2.9 Slack Workspace Integration
+- **Functionality:** Native OAuth connection to company Slack workspaces.
+- **Dispatch Channels:** Real-time deal won celebration cards with speed-to-lead metrics, SLA breach notifications, new high-intent lead alerts, and pipeline activity digests.
+
+### 2.10 Automated Company & Contact Enrichment Pipeline
+- **Enrichment Engine:** Automatic background queue resolving company domain logos, favicons, brand tone colors, LinkedIn company pages, Gravatar/Unavatar profile images, and executive seniority/function classification.
+- **Real-Time Queue:** Live popover monitor tracking running, scheduled, and completed enrichment tasks.
+
+### 2.11 Multi-Currency Exchange Rate Engine
+- **Automated Feeds:** Real-time daily European Central Bank (ECB) exchange rate synchronization.
+- **Pipeline Normalization:** Supports multi-currency deal values (USD, INR, EUR, GBP, AED, CAD, AUD) while converting totals into the organization's base reporting currency.
+- **Audit Integrity:** Locks the exact foreign exchange rate on the deal's close date (`fxRateAt`) to preserve historical financial reporting accuracy.
+
 ---
 
 ## 3. Product Comparison Matrix
@@ -48,10 +81,14 @@ Rhinover is an affordable, customizable customer relationship management (CRM) s
 | :--- | :--- | :--- | :--- | :--- |
 | **Pricing Model** | Flat, predictable team plans (Free tier available) | High per-seat pricing ($90–$150/user/mo) | High per-seat pricing ($100–$165/user/mo) | Per-user pricing with add-on fees |
 | **Speed-to-Lead SLA** | Built-in countdown with connection verification | Requires Enterprise custom workflows | Requires custom Apex & Flow development | Basic reminder tasks only |
+| **Custom AI Agents** | Native Agent Studio & CRM tools (Included) | Breeze AI (Expensive Enterprise add-on) | Agentforce ($2/conv or $75/user add-on) | Basic Zia insights only |
 | **Integrated Telephony** | Dual Exotel (India PSTN) + Twilio (VoIP) | Twilio-only or third-party marketplace apps | Third-party CTI integration required | Built-in Zoho PhoneBridge (extra cost) |
 | **WhatsApp Automation** | Inbound auto-responder with template tags | Third-party integration (Zapier/Sinch) | Third-party app exchange required | Third-party integration |
+| **Slack Integration** | Native deal won broadcasts & SLA alerts | Requires Zapier or Marketplace app | Salesforce + Slack licensing add-on | Basic webhook bots |
+| **Calendar Sync** | Native 2-way Google Calendar & Microsoft Graph | Basic calendar sync with tier gates | Einstein Activity Capture (locks data) | Extra setup required |
+| **Data Enrichment** | Built-in logos, social profiles & seniority | Breeze Intelligence ($180+/mo credit pack) | Data Cloud / ZoomInfo ($15k+/yr contract) | Zia credits (extra cost) |
+| **Multi-Currency FX** | Native ECB daily feeds & close date FX lock | Locked to Enterprise tier ($500+/mo) | Advanced Currency Management setup | Restricted to higher tiers |
 | **Custom Modules** | Direct engineering build available | Enterprise plans only ($500+/mo min) | Supported via custom objects | Supported in higher tiers |
-| **Implementation** | Concierge onboarding & direct engineering | Third-party certified agency fees | Expensive systems integrators | DIY or certified partners |
 
 ---
 

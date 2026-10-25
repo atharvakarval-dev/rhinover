@@ -23,11 +23,11 @@ const stages = ["Intro / Qualification", "Demo Call", "Proposal", "Closed Won"];
 
 const sampleDeals: Omit<SampleDeal, "stageIndex">[] = [
   { id: "meridian", name: "Meridian Fleet", amount: "₹8,40,000", close: "22 Oct", priority: "High", initials: "MF", tint: "bg-[#e4e9df] text-[#385242]", sla: "⚡ 02:45 SLA", source: "RhinoSDK" },
-  { id: "northstar", name: "Northstar Health", amount: "$12,400", close: "28 Oct", priority: "Medium", initials: "NH", tint: "bg-[#dce9e9] text-[#315c59]", sla: "⚡ 04:12 SLA", source: "Website Inbound" },
-  { id: "ivory", name: "Ivory Campus", amount: "₹6,20,000", close: "13 Nov", priority: "High", initials: "IC", tint: "bg-[#eee4d4] text-[#78623c]" },
-  { id: "cedar", name: "Cedar & Stone", amount: "₹3,20,000", close: "04 Nov", priority: "Medium", initials: "CS", tint: "bg-[#f0e4d9] text-[#79533f]" },
-  { id: "orbit", name: "Orbit Mobility", amount: "₹5,60,000", close: "19 Nov", priority: "High", initials: "OM", tint: "bg-[#e8e0ed] text-[#655073]" },
-  { id: "harbor", name: "Harbor & Pine", amount: "$9,800", close: "26 Nov", priority: "Medium", initials: "HP", tint: "bg-[#e5e8d8] text-[#596341]" },
+  { id: "northstar", name: "Northstar Health", amount: "$12,400", close: "28 Oct", priority: "Medium", initials: "NH", tint: "bg-[#dce9e9] text-[#315c59]", sla: "🤖 AI Qualified", source: "Website Inbound" },
+  { id: "ivory", name: "Ivory Campus", amount: "€9,200", close: "13 Nov", priority: "High", initials: "IC", tint: "bg-[#eee4d4] text-[#78623c]", sla: "📅 Google Meet" },
+  { id: "cedar", name: "Cedar & Stone", amount: "£6,800", close: "04 Nov", priority: "Medium", initials: "CS", tint: "bg-[#f0e4d9] text-[#79533f]", sla: "💬 Slack Alert" },
+  { id: "orbit", name: "Orbit Mobility", amount: "₹5,60,000", close: "19 Nov", priority: "High", initials: "OM", tint: "bg-[#e8e0ed] text-[#655073]", sla: "🔍 Enriched" },
+  { id: "harbor", name: "Harbor & Pine", amount: "$9,800", close: "26 Nov", priority: "Medium", initials: "HP", tint: "bg-[#e5e8d8] text-[#596341]", sla: "⚡ 03:15 SLA" },
 ];
 
 const startingDeals: SampleDeal[] = sampleDeals.slice(0, 3).map((deal, index) => ({
@@ -392,15 +392,15 @@ export const PipelineSection = () => {
                 <ul className="space-y-2.5 sm:space-y-3 text-[13.5px] sm:text-[15px] text-[#374151] mb-6 sm:mb-8">
                   <li className="flex items-start gap-2.5">
                     <span className="mt-0.5 font-bold text-[#15803d] text-base leading-none">✓</span>
-                    <span>Target SaaS, professional services, agencies &amp; commerce</span>
+                    <span>Autonomous AI Agent Studio with custom instructions &amp; CRM action tools</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="mt-0.5 font-bold text-[#15803d] text-base leading-none">✓</span>
-                    <span>Tailored deal stages, qualification criteria &amp; custom properties</span>
+                    <span>Multi-Currency FX engine, automated company enrichment &amp; Slack alerts</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="mt-0.5 font-bold text-[#15803d] text-base leading-none">✓</span>
-                    <span>Automated handoffs, stage dwell alerts &amp; zero per-seat fees</span>
+                    <span>2-Way Google &amp; Microsoft Calendar sync with zero per-seat taxes</span>
                   </li>
                 </ul>
               </div>
@@ -460,7 +460,7 @@ export const PipelineSection = () => {
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="mt-0.5 font-bold text-[#1d4ed8] text-base leading-none">✓</span>
-                    <span>Automated WhatsApp outreach sequences &amp; daily nurture queues</span>
+                    <span>Universal AI record copilot, facts ledger &amp; automated WhatsApp outreach</span>
                   </li>
                 </ul>
               </div>

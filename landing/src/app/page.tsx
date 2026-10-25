@@ -1,6 +1,8 @@
 import { TacticalNavbar } from "@/components/tactical-navbar";
 import { Hero, PipelineSection } from "@/components/hero-section";
 import { HowItWorksStepsSection, TwoWaysSection } from "@/components/info-sections";
+import { AgentStudioSection } from "@/components/agent-studio-section";
+import { IntegrationsSection } from "@/components/integrations-section";
 import { CapabilitiesSection } from "@/components/capabilities-section";
 import { DealContextSection, WorkflowExamplesSection } from "@/components/deal-story-sections";
 import { TacticalFaqs } from "@/components/tactical-faqs";
@@ -12,7 +14,7 @@ import { faqJsonLd, pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Rhinover | The System Behind Your Growth",
   description:
-    "Rhinover is the speed-to-lead CRM that calls your website leads in under 2 minutes. RhinoSDK visitor capture, automated WhatsApp outreach, countdown SLAs, and 1-click cellular phone dialing with zero per-seat fees.",
+    "Rhinover is the speed-to-lead CRM with autonomous AI Agent Studio, 2-way Google/Microsoft Calendar sync, Slack integration, automated WhatsApp, and 1-click cellular phone dialing with zero per-seat fees.",
   path: "/",
   absoluteTitle: true,
 });
@@ -35,22 +37,30 @@ export default function Home() {
       {/* 3. How It Works: UserInterviews 3-Step Section */}
       <HowItWorksStepsSection />
 
-      {/* 5. Core Platform Capabilities: Speed-to-Lead, RhinoSDK, Telephony, WhatsApp */}
+      {/* 4. Autonomous Custom AI Agent Studio & Polymorphic Record Copilot */}
+      <AgentStudioSection />
+
+      {/* 5. Deal Dossier with Universal Context & Facts Ledger */}
+      <DealContextSection />
+
+      {/* 6. Native Integrations Ecosystem: Slack, Calendar Sync, Multi-Currency FX, and Enrichment */}
+      <IntegrationsSection />
+
+      {/* 7. Core Platform Capabilities: Speed-to-Lead, RhinoSDK, Telephony, WhatsApp */}
       <section id="capabilities">
         <CapabilitiesSection />
       </section>
 
-      {/* 6. Deal Dossier & Sector Workflow Pipelines */}
-      <DealContextSection />
+      {/* 8. Sector Workflow Pipelines */}
       <WorkflowExamplesSection />
 
-      {/* 7. Dual Onboarding Pathways ("Your Business. Your Choice.") */}
+      {/* 9. Dual Onboarding Pathways ("Your Business. Your Choice.") */}
       <TwoWaysSection />
 
-      {/* 8. Focused 4-Question FAQ Section + Knowledge Hub Link */}
+      {/* 10. Focused 4-Question FAQ Section + Knowledge Hub Link */}
       <TacticalFaqs />
 
-      {/* 9. Closing Ticket Stub Footer on Deep Spruce Abyss with 3D Globe & Orange Ticket */}
+      {/* 11. Closing Ticket Stub Footer on Deep Spruce Abyss with 3D Globe & Orange Ticket */}
       <RhinoverTicketFooter />
     </main>
   );
