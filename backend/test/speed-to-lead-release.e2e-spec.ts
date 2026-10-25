@@ -171,7 +171,7 @@ describe('Speed-to-Lead & Exotel Integration (Release Verification)', () => {
       await dataSource.query(`DELETE FROM "organizations_users" WHERE "organization_id" IN ($1, $2);`, [orgA.id, orgB.id]);
       await dataSource.query(`DELETE FROM "users" WHERE "id" IN ($1, $2);`, [userA.id, userB.id]);
       await dataSource.query(`DELETE FROM "organizations" WHERE "id" IN ($1, $2);`, [orgA.id, orgB.id]);
-    } catch (_) {}
+    } catch (_) { }
 
     await app.close();
   });
@@ -182,7 +182,7 @@ describe('Speed-to-Lead & Exotel Integration (Release Verification)', () => {
   let createdDealId: number;
   let createdLeadId: number;
 
-  it('1. Inbound Capture: Creates Lead and Deal via SDK with MAGNET_SDK source', async () => {
+  it('1. Inbound Capture: Creates Lead and Deal via SDK with RHINO_SDK source', async () => {
     // Run in CLS context representing SDK public tenant
     await cls.run(async () => {
       cls.set(Auth.SDK_TENANT, {
@@ -208,14 +208,14 @@ describe('Speed-to-Lead & Exotel Integration (Release Verification)', () => {
 
     const deal = await dealRepo.findOne({ where: { id: createdDealId } });
     expect(deal).not.toBeNull();
-    expect(deal!.source).toBe('MAGNET_SDK');
+    expect(deal!.source).toBe('RHINO_SDK');
     expect(deal!.organizationId).toBe(orgA.id);
 
     const lead = await leadRepo.findOne({
       where: { email: 'rahul.sharma@enterprise.in', organizationId: orgA.id },
     });
     expect(lead).not.toBeNull();
-    expect(lead!.source).toBe('MAGNET_SDK');
+    expect(lead!.source).toBe('RHINO_SDK');
     expect(lead!.leadTemperature).toBe('HOT');
   });
 

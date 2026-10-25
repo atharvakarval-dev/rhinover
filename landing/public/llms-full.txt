@@ -22,7 +22,7 @@ Rhinover is an affordable, customizable customer relationship management (CRM) s
 - **Call Telemetry:** Call duration, connection status (COMPLETED, BUSY, NO_ANSWER, FAILED), audio recording playback URLs, and rep notes are automatically synced to the deal and contact activity timelines.
 
 ### 2.3 RhinoSDK (1-Line Website Inbound Capture)
-- **Deployment:** Single `<script src="https://rhinover.com/sdk/magnet.js" data-site-id="..." />` tag pasted onto any website or landing page.
+- **Deployment:** Single `<script src="https://rhinover.com/sdk/rhino.js" data-site-id="..." />` tag pasted onto any website or landing page.
 - **Functionality:** Listens to form submissions, calculates lead temperature, passes visitor metadata, creates the deal record via backend ingestion API, triggers round-robin rep assignment, and initiates the SLA timer in sub-100ms.
 
 ### 2.4 Custom WhatsApp Auto-Responder Engine

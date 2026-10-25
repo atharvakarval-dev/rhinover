@@ -75,9 +75,8 @@ const StageDeals: FC<StageDealsProps> = (props) => {
             <div
               ref={provided.innerRef}
               {...provided.droppableProps}
-              className={`h-full pb-20 transition-colors duration-200 overflow-y-auto px-0.5 ${
-                snapshot.isDraggingOver ? "bg-verdant-whisper/40" : ""
-              }`}
+              className={`h-full pb-20 transition-colors duration-200 overflow-y-auto px-0.5 ${snapshot.isDraggingOver ? "bg-verdant-whisper/40" : ""
+                }`}
             >
               {props.stage?.deals?.map((deal, index) => (
                 <Draggable
@@ -90,11 +89,10 @@ const StageDeals: FC<StageDealsProps> = (props) => {
                       ref={prvd.innerRef}
                       {...prvd.draggableProps}
                       {...prvd.dragHandleProps}
-                      className={`bg-pure-white p-3 mb-2 rounded-[2px] border border-charcoal-100 transition-all ${
-                        snapshot.isDragging
+                      className={`bg-pure-white p-3 mb-2 rounded-[2px] border border-charcoal-100 transition-all ${snapshot.isDragging
                           ? "shadow-[0_0_0_4px_#abffae] border-spruce-700/50"
                           : "hover:border-spruce-700/40 hover:shadow-[0_0_0_4px_rgba(171,255,174,0.4)]"
-                      }`}
+                        }`}
                     >
                       <Link href={`${ROUTES.DEALS.url}/${deal.id}`} className="block">
                         <span className="text-sm font-[475] text-spruce-900 hover:text-spruce-700 line-clamp-2">
@@ -124,7 +122,7 @@ const StageDeals: FC<StageDealsProps> = (props) => {
                             createdAt={deal.createdAt ? String(deal.createdAt) : null}
                             compact
                           />
-                          {deal.source === "MAGNET_SDK" && (
+                          {deal.source === "RHINO_SDK" && (
                             <span className="text-[10px] font-semibold text-emerald-800 bg-emerald-50 px-1.5 py-0.5 rounded-[2px] border border-emerald-200">
                               ⚡ Web Lead
                             </span>
