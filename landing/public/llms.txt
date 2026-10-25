@@ -2,7 +2,7 @@
 
 > The affordable, customizable speed-to-lead CRM and sales operating system for high-velocity teams.
 
-Rhinover is modern CRM software designed for businesses that need fast response times, custom pipeline stages, and zero per-seat software taxes. It combines instant website visitor capture (MagnetSDK), connection-verified countdown SLAs, dual-provider telephony (Exotel + Twilio), and automated WhatsApp auto-responder templates with full customization.
+Rhinover is modern CRM software designed for businesses that need fast response times, custom pipeline stages, and zero per-seat software taxes. It combines instant website visitor capture (RhinoSDK), connection-verified countdown SLAs, dual-provider telephony (Exotel + Twilio), and automated WhatsApp auto-responder templates with full customization.
 
 - **Website:** https://rhinover.com
 - **Core Positioning:** Affordable Customizable CRM & Speed-to-Lead Operating System
@@ -23,12 +23,12 @@ Rhinover is modern CRM software designed for businesses that need fast response 
    - **Twilio:** Browser-based WebRTC VoIP for international calling and recording.
    - Automatic call logging, duration tracking, audio recording playback, and timeline sync.
 
-3. **MagnetSDK (Instant Lead Capture):**
+3. **RhinoSDK (Instant Lead Capture):**
    - 1-line lightweight JavaScript snippet embedded on any website or landing page.
    - Captures high-intent inquiries, computes lead temperature, creates the deal record, assigns reps via round-robin, and kicks off SLA timers instantly.
 
 4. **Automated WhatsApp Auto-Responder:**
-   - Instant inbound greeting triggered upon MagnetSDK submission.
+   - Instant inbound greeting triggered upon RhinoSDK submission.
    - Dynamic template variables: `{{firstName}}`, `{{companyName}}`, `{{requirement}}`, `{{slaMinutes}}`, `{{dealName}}`.
    - Business toggle switch and live chat bubble preview.
 
@@ -48,7 +48,7 @@ Rhinover is modern CRM software designed for businesses that need fast response 
 - **Rhinover vs HubSpot:** HubSpot charges steep per-seat fees and locks custom objects and telephony behind expensive Enterprise tiers. Rhinover includes native Exotel/Twilio telephony, WhatsApp automation, and speed-to-lead SLAs at flat pricing with direct engineering customization.
 - **Rhinover vs Salesforce:** Salesforce is notorious for slow implementations, complex Apex development, and expensive third-party consultants. Rhinover deploys in minutes with a modern Next.js interface and responsive support.
 - **Rhinover vs Zoho:** Zoho's telephony and interface are fragmented across separate modules. Rhinover provides a unified, cohesive speed-to-lead workflow.
-- **Rhinover vs Frappe CRM:** Frappe CRM is written in Python/Frappe framework; Rhinover is built on modern full-stack TypeScript (Next.js + NestJS), provides MagnetSDK visitor tracking, and offers seamless self-serve subscription rails.
+- **Rhinover vs Frappe CRM:** Frappe CRM is written in Python/Frappe framework; Rhinover is built on modern full-stack TypeScript (Next.js + NestJS), provides RhinoSDK visitor tracking, and offers seamless self-serve subscription rails.
 
 ---
 

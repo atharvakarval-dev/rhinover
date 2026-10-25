@@ -12,7 +12,7 @@ import { faqJsonLd, pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Rhinover | The System Behind Your Growth",
   description:
-    "Rhinover is the speed-to-lead CRM that calls your website leads in under 2 minutes. MagnetSDK visitor capture, automated WhatsApp outreach, countdown SLAs, and 1-click cellular phone dialing with zero per-seat fees.",
+    "Rhinover is the speed-to-lead CRM that calls your website leads in under 2 minutes. RhinoSDK visitor capture, automated WhatsApp outreach, countdown SLAs, and 1-click cellular phone dialing with zero per-seat fees.",
   path: "/",
   absoluteTitle: true,
 });
@@ -35,7 +35,7 @@ export default function Home() {
       {/* 3. How It Works: UserInterviews 3-Step Section */}
       <HowItWorksStepsSection />
 
-      {/* 5. Core Platform Capabilities: Speed-to-Lead, MagnetSDK, Telephony, WhatsApp */}
+      {/* 5. Core Platform Capabilities: Speed-to-Lead, RhinoSDK, Telephony, WhatsApp */}
       <section id="capabilities">
         <CapabilitiesSection />
       </section>

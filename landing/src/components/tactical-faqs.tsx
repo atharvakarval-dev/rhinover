@@ -15,8 +15,8 @@ const landingFaqs = [
     a: "When your sales rep clicks '1-Click Call' in Rhinover, Exotel rings the rep's mobile phone first. As soon as the rep picks up, Exotel instantly bridges the call to the prospect with your verified business caller ID. Neither party needs an app or headset, guaranteeing crystal-clear cellular audio quality even on low-bandwidth connections.",
   },
   {
-    q: "What is MagnetSDK and how does it capture website leads in under 100ms?",
-    a: "MagnetSDK is a lightweight, 1-line JavaScript snippet you paste onto your website or landing page. It tracks visitor intent, captures form inquiries, computes lead temperature, creates the deal record in Rhinover instantly, assigns it via round-robin, and kicks off the first-response SLA clock in milliseconds.",
+    q: "What is RhinoSDK and how does it capture website leads in under 100ms?",
+    a: "RhinoSDK is a lightweight, 1-line JavaScript snippet you paste onto your website or landing page. It tracks visitor intent, captures form inquiries, computes lead temperature, creates the deal record in Rhinover instantly, assigns it via round-robin, and kicks off the first-response SLA clock in milliseconds.",
   },
   {
     q: "Why does Rhinover have zero per-seat tax compared to HubSpot and Salesforce?",
@@ -100,9 +100,8 @@ export function TacticalFaqs() {
               return (
                 <div
                   key={faq.q}
-                  className={`rounded-[16px] border transition-all duration-200 overflow-hidden ${
-                    isOpen ? "border-[#111827] bg-white shadow-xs" : "border-[#e5e7eb] bg-white hover:border-[#9ca3af]"
-                  }`}
+                  className={`rounded-[16px] border transition-all duration-200 overflow-hidden ${isOpen ? "border-[#111827] bg-white shadow-xs" : "border-[#e5e7eb] bg-white hover:border-[#9ca3af]"
+                    }`}
                 >
                   <button
                     type="button"
@@ -120,9 +119,8 @@ export function TacticalFaqs() {
                     </div>
 
                     <span
-                      className={`grid size-7 place-items-center shrink-0 rounded-full border border-[#e5e7eb] transition-all duration-300 ${
-                        isOpen ? "rotate-90 bg-[#1b4d47] text-white border-[#1b4d47]" : "rotate-0 text-[#6b7280] bg-[#f9fafb]"
-                      }`}
+                      className={`grid size-7 place-items-center shrink-0 rounded-full border border-[#e5e7eb] transition-all duration-300 ${isOpen ? "rotate-90 bg-[#1b4d47] text-white border-[#1b4d47]" : "rotate-0 text-[#6b7280] bg-[#f9fafb]"
+                        }`}
                     >
                       <ArrowRight size={14} />
                     </span>

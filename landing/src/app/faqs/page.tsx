@@ -9,7 +9,7 @@ import { ArrowLeft, ArrowRight, Sparkles, MessageCircleQuestion } from "lucide-r
 export const metadata = pageMetadata({
   title: "Knowledge Ledger & FAQs | Rhinover Speed-to-Lead CRM",
   description:
-    "Comprehensive technical and architectural FAQs about Rhinover's speed-to-lead SLA engine, Exotel cellular phone bridging, MagnetSDK visitor capture, and zero per-seat flat pricing.",
+    "Comprehensive technical and architectural FAQs about Rhinover's speed-to-lead SLA engine, Exotel cellular phone bridging, RhinoSDK visitor capture, and zero per-seat flat pricing.",
   path: "/faqs",
 });
 
@@ -49,7 +49,7 @@ export default function FaqsPage() {
             Architecture, Telephony &amp; Pricing FAQs
           </h1>
           <p className="mt-4 text-base sm:text-lg text-[#4b5563] max-w-3xl leading-relaxed">
-            Detailed, factual answers regarding Rhinover&apos;s speed-to-lead countdown engine, Indian Exotel cellular bridging, MagnetSDK visitor capture, and our anti-per-seat flat-rate subscription models.
+            Detailed, factual answers regarding Rhinover&apos;s speed-to-lead countdown engine, Indian Exotel cellular bridging, RhinoSDK visitor capture, and our anti-per-seat flat-rate subscription models.
           </p>
         </div>
 

@@ -103,7 +103,7 @@ export const HowItWorksStepsSection = () => {
       {/* 2. Main 2-Column Steps Layout (Matching User Interviews Mobile & Desktop Reference) */}
       <div className="max-w-[1240px] mx-auto px-5 sm:px-8 lg:px-12 mt-10 sm:mt-14">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 xl:gap-16 items-start">
-          
+
           {/* LEFT COLUMN: Title + Eyebrow + Mascot */}
           <div className="lg:col-span-5 flex flex-col">
             {/* Mobile & Desktop Header Layout */}
@@ -185,7 +185,7 @@ export const HowItWorksStepsSection = () => {
                   Capture and qualify website visitors
                 </h3>
                 <p className="mt-1.5 font-mono text-[13px] sm:text-[13.5px] xl:text-[14px] text-[#4b5563] leading-relaxed">
-                  MagnetSDK detects high-intent visitors and routes them to reps in seconds
+                  RhinoSDK detects high-intent visitors and routes them to reps in seconds
                 </p>
               </div>
             </div>

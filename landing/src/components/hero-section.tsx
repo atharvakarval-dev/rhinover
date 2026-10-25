@@ -22,7 +22,7 @@ type SampleDeal = {
 const stages = ["Intro / Qualification", "Demo Call", "Proposal", "Closed Won"];
 
 const sampleDeals: Omit<SampleDeal, "stageIndex">[] = [
-  { id: "meridian", name: "Meridian Fleet", amount: "₹8,40,000", close: "22 Oct", priority: "High", initials: "MF", tint: "bg-[#e4e9df] text-[#385242]", sla: "⚡ 02:45 SLA", source: "MagnetSDK" },
+  { id: "meridian", name: "Meridian Fleet", amount: "₹8,40,000", close: "22 Oct", priority: "High", initials: "MF", tint: "bg-[#e4e9df] text-[#385242]", sla: "⚡ 02:45 SLA", source: "RhinoSDK" },
   { id: "northstar", name: "Northstar Health", amount: "$12,400", close: "28 Oct", priority: "Medium", initials: "NH", tint: "bg-[#dce9e9] text-[#315c59]", sla: "⚡ 04:12 SLA", source: "Website Inbound" },
   { id: "ivory", name: "Ivory Campus", amount: "₹6,20,000", close: "13 Nov", priority: "High", initials: "IC", tint: "bg-[#eee4d4] text-[#78623c]" },
   { id: "cedar", name: "Cedar & Stone", amount: "₹3,20,000", close: "04 Nov", priority: "Medium", initials: "CS", tint: "bg-[#f0e4d9] text-[#79533f]" },
@@ -424,7 +424,7 @@ export const PipelineSection = () => {
                 <ul className="space-y-2.5 sm:space-y-3 text-[13.5px] sm:text-[15px] text-[#374151] mb-6 sm:mb-8">
                   <li className="flex items-start gap-2.5">
                     <span className="mt-0.5 font-bold text-[#1d4ed8] text-base leading-none">✓</span>
-                    <span>Instant MagnetSDK visitor capture &amp; sub-2-minute SLA countdowns</span>
+                    <span>Instant RhinoSDK visitor capture &amp; sub-2-minute SLA countdowns</span>
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="mt-0.5 font-bold text-[#1d4ed8] text-base leading-none">✓</span>

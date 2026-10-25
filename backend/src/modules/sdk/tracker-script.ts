@@ -2,7 +2,7 @@
  * Rhinover Pre-Conversion Web Journey Tracker
  * Ultra-lightweight, zero-dependency, fail-safe tracking script (<3KB minified).
  * Uses first-party cookies/localStorage, respects consent, tracks UTMs, dwell times,
- * and passes visitorId to MagnetSDK forms without browser fingerprinting.
+ * and passes visitorId to RhinoSDK forms without browser fingerprinting.
  */
 export function getTrackerScriptSource(defaultEndpoint = '/sdk/events'): string {
   return `(function(window, document) {
@@ -289,7 +289,7 @@ export function getTrackerScriptSource(defaultEndpoint = '/sdk/events'): string 
     } catch(e) {}
   }, true);
 
-  // Auto-bind visitor ID to MagnetSDK and forms
+  // Auto-bind visitor ID to RhinoSDK and forms
   function enrichForms() {
     try {
       var forms = document.getElementsByTagName('form');

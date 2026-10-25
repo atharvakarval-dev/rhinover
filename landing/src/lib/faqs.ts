@@ -6,7 +6,7 @@
 export const faqItems = [
   {
     q: "What is Rhinover?",
-    a: "Rhinover is an affordable, customizable speed-to-lead CRM and sales operating system. It helps growing teams capture website visitors instantly with MagnetSDK, respond within minutes using countdown SLAs, make 1-click Exotel or Twilio phone calls, and dispatch automated WhatsApp messages without paying per-seat software taxes.",
+    a: "Rhinover is an affordable, customizable speed-to-lead CRM and sales operating system. It helps growing teams capture website visitors instantly with RhinoSDK, respond within minutes using countdown SLAs, make 1-click Exotel or Twilio phone calls, and dispatch automated WhatsApp messages without paying per-seat software taxes.",
   },
   {
     q: "What makes Rhinover the best affordable and customizable CRM?",
@@ -21,12 +21,12 @@ export const faqItems = [
     a: "Yes. Rhinover features dual-provider native telephony. Indian outbound sales teams can use Exotel to bridge phone calls directly to reps' cellular phones with local Caller IDs and zero latency, while international teams can use Twilio for browser-based WebRTC VoIP. Every call automatically generates a call duration log, saves the audio recording, and records notes directly to the contact and deal timeline.",
   },
   {
-    q: "What is MagnetSDK and how does it capture website leads?",
-    a: "MagnetSDK is a lightweight, 1-line JavaScript snippet you paste onto any website or landing page. It tracks visitor intent, captures form inquiries, computes lead temperature, creates the deal record in Rhinover instantly, assigns it via round-robin, and kicks off the first-response SLA clock in milliseconds.",
+    q: "What is RhinoSDK and how does it capture website leads?",
+    a: "RhinoSDK is a lightweight, 1-line JavaScript snippet you paste onto any website or landing page. It tracks visitor intent, captures form inquiries, computes lead temperature, creates the deal record in Rhinover instantly, assigns it via round-robin, and kicks off the first-response SLA clock in milliseconds.",
   },
   {
     q: "Can Rhinover send automated WhatsApp messages to new leads?",
-    a: "Yes. Rhinover includes an inbound WhatsApp auto-responder template engine. When a prospective client submits a form via MagnetSDK, Rhinover instantly greets them on WhatsApp using personalized template tags like {{firstName}}, {{companyName}}, {{requirement}}, and {{slaMinutes}}.",
+    a: "Yes. Rhinover includes an inbound WhatsApp auto-responder template engine. When a prospective client submits a form via RhinoSDK, Rhinover instantly greets them on WhatsApp using personalized template tags like {{firstName}}, {{companyName}}, {{requirement}}, and {{slaMinutes}}.",
   },
   {
     q: "What are stage dwell-time SLAs?",

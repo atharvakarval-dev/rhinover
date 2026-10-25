@@ -11,7 +11,7 @@ Rhinover is an affordable, customizable customer relationship management (CRM) s
 ## 2. Distinctive Capabilities & Technical Architecture
 
 ### 2.1 Speed-to-Lead First-Response SLA Engine
-- **Trigger:** Immediate upon inbound inquiry capture via MagnetSDK or public REST API.
+- **Trigger:** Immediate upon inbound inquiry capture via RhinoSDK or public REST API.
 - **SLA Countdown:** Configurable minute goals based on lead temperature (e.g. HOT = 5 minutes, WARM = 15 minutes, COLD = 60 minutes) and business operating hours.
 - **Verification Integrity:** The first-response SLA is connection-verified. Clicking a dial button or opening a record does NOT mark the SLA as Met. Only an actual customer touchpoint (answered phone call with duration > 0s, dispatched email, or logged meeting note) satisfies the SLA.
 - **Breach Escalation:** Automated background cron workers continuously evaluate pending SLAs. Overdue leads trigger instant manager notifications and appear on the At-Risk & Overdue Funnel dashboard.
@@ -21,12 +21,12 @@ Rhinover is an affordable, customizable customer relationship management (CRM) s
 - **Twilio Telephony:** Uses WebRTC browser-based VoIP for international outbound calling, supporting agent browser audio, global prefixes, and automated token refresh.
 - **Call Telemetry:** Call duration, connection status (COMPLETED, BUSY, NO_ANSWER, FAILED), audio recording playback URLs, and rep notes are automatically synced to the deal and contact activity timelines.
 
-### 2.3 MagnetSDK (1-Line Website Inbound Capture)
+### 2.3 RhinoSDK (1-Line Website Inbound Capture)
 - **Deployment:** Single `<script src="https://rhinover.com/sdk/magnet.js" data-site-id="..." />` tag pasted onto any website or landing page.
 - **Functionality:** Listens to form submissions, calculates lead temperature, passes visitor metadata, creates the deal record via backend ingestion API, triggers round-robin rep assignment, and initiates the SLA timer in sub-100ms.
 
 ### 2.4 Custom WhatsApp Auto-Responder Engine
-- **Automated Dispatch:** Inbound MagnetSDK inquiries trigger an instant WhatsApp message to the prospect.
+- **Automated Dispatch:** Inbound RhinoSDK inquiries trigger an instant WhatsApp message to the prospect.
 - **Dynamic Variables:** Custom templates support interpolation tags:
   - `{{firstName}}`: Prospect's first name.
   - `{{companyName}}`: Prospect's company or account.

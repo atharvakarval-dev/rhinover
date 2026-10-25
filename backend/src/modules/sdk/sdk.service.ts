@@ -93,7 +93,7 @@ export class SdkService {
     private readonly notificationService: NotificationService,
     private readonly dataSource: DataSource,
     private readonly cls: ClsService,
-  ) {}
+  ) { }
 
   async generateApiKey(pipelineId?: number) {
     const { id: userId, organizationId } = this.cls.get<CurrentUserContext>(
@@ -314,7 +314,7 @@ export class SdkService {
           leadId: createdLeadId,
           eventType: 'form_submit',
           path: '/sdk/deals',
-          title: 'MagnetSDK Deal Submission',
+          title: 'RhinoSDK Deal Submission',
           metadata: {
             leadId: createdLeadId,
             dealId: createdDealId,
@@ -342,7 +342,7 @@ export class SdkService {
           organizationId,
           userId: assignedOwnerId,
           title: `⚡ Speed-to-Lead: ${submitDealParams.firstName}`,
-          message: `New inquiry from MagnetSDK! Need: "${requirementSnippet}". Response SLA due by ${dueLabel}.`,
+          message: `New inquiry from RhinoSDK! Need: "${requirementSnippet}". Response SLA due by ${dueLabel}.`,
           type: 'DEAL_ASSIGNED',
           meta: { dealId: createdDealId, link: `/deals/${createdDealId}` },
         });

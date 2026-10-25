@@ -23,7 +23,7 @@ export function DealContextSection() {
   return (
     <section className="scroll-mt-24 bg-[#fffcf6] py-16 sm:py-24 lg:py-28 border-t border-[#ebebeb] px-5 sm:px-8 lg:px-12">
       <div className="mx-auto grid max-w-[1240px] items-center gap-12 lg:grid-cols-[1.05fr_.95fr] lg:gap-16 xl:gap-20">
-        
+
         {/* Deal Dossier Visual (Left Column) */}
         <div className="hidden lg:block order-2 lg:order-1">
           <div className="overflow-hidden rounded-[20px] border border-[#e5e7eb] bg-white shadow-sm transition-all hover:shadow-md">
@@ -58,7 +58,7 @@ export function DealContextSection() {
                     Fleet Telematics Rollout
                   </h3>
                   <p className="mt-1 flex items-center text-xs text-[#6b7280]">
-                    <span>Inbound MagnetSDK</span>
+                    <span>Inbound RhinoSDK</span>
                     <ChevronRight size={13} className="mx-1 text-[#9ca3af]" />
                     <span className="font-medium text-[#111827]">Demo Stage</span>
                   </p>
@@ -80,13 +80,12 @@ export function DealContextSection() {
                     <div key={stage} className="flex min-w-0 flex-1 items-center gap-1.5">
                       <div
                         title={stage}
-                        className={`h-2 flex-1 rounded-full transition-colors ${
-                          index < 2
+                        className={`h-2 flex-1 rounded-full transition-colors ${index < 2
                             ? "bg-[#1b4d47]"
                             : index === 2
-                            ? "bg-[#2dd4bf]"
-                            : "bg-[#e5e7eb]"
-                        }`}
+                              ? "bg-[#2dd4bf]"
+                              : "bg-[#e5e7eb]"
+                          }`}
                       />
                     </div>
                   ))}
@@ -364,11 +363,10 @@ export function WorkflowExamplesSection() {
                   {workflow.steps.map((step, idx) => (
                     <div key={step} className="flex items-center gap-3">
                       <span
-                        className={`grid size-6 shrink-0 place-items-center rounded-full font-mono text-[10px] font-bold ${
-                          idx === 0
+                        className={`grid size-6 shrink-0 place-items-center rounded-full font-mono text-[10px] font-bold ${idx === 0
                             ? "bg-[#abffae] text-[#032125]"
                             : "bg-white/10 text-white/70"
-                        }`}
+                          }`}
                       >
                         {idx === 0 ? <Check size={12} /> : idx + 1}
                       </span>
@@ -477,11 +475,10 @@ export function CustomBuildSection() {
           ].map(([number, title, description], index) => (
             <article
               key={number}
-              className={`relative overflow-hidden rounded-[16px] border p-5 sm:p-6 transition-all ${
-                index === 1
+              className={`relative overflow-hidden rounded-[16px] border p-5 sm:p-6 transition-all ${index === 1
                   ? "border-[#1b4d47] bg-[#edf7f4] shadow-xs"
                   : "border-[#e5e7eb] bg-white hover:border-[#d1d5db]"
-              }`}
+                }`}
             >
               <span className="absolute right-5 top-3 font-mono text-[32px] sm:text-[40px] font-bold tracking-tight text-[#111827]/10 select-none">
                 {number}

@@ -269,7 +269,7 @@ describe('Pre-Conversion Web Journey Tracker (E2E Verification)', () => {
         },
       });
 
-      // Step B: Submit form via MagnetSDK with visitorId
+      // Step B: Submit form via RhinoSDK with visitorId
       submitResult = await sdkService.submitDeal({
         firstName: 'Samantha Stone',
         email: `samantha.${Date.now()}@acmecorp.test`,

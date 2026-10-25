@@ -143,7 +143,7 @@ export const BILLING_PLANS: Record<'FREE' | 'PRO' | 'GROWTH', PlanConfig> = {
     featureHighlights: [
       'Up to 15 Team Members included',
       'Unlimited Sales Pipelines',
-      'Rhinover MagnetSDK website lead capture widget',
+      'Rhinover RhinoSDK website lead capture widget',
       'ERPNext bi-directional sync (Deal ➔ Quotation ➔ Tax Invoice)',
       'Custom verified sender domains (DKIM/SPF inbox delivery)',
       'Meta WhatsApp Cloud API integration',

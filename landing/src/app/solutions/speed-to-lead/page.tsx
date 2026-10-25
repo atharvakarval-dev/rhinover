@@ -16,7 +16,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 export const metadata = pageMetadata({
   title: "Speed-to-Lead CRM & Fast Inbound Sales Response System",
   description:
-    "Respond to website leads in under 5 minutes with Rhinover. Inbound MagnetSDK visitor capture, connection-verified countdown SLAs, Exotel/Twilio click-to-call, and automated WhatsApp greetings.",
+    "Respond to website leads in under 5 minutes with Rhinover. Inbound RhinoSDK visitor capture, connection-verified countdown SLAs, Exotel/Twilio click-to-call, and automated WhatsApp greetings.",
   path: "/solutions/speed-to-lead",
 });
 
@@ -35,7 +35,7 @@ const faqs = [
   },
   {
     q: "How quickly does the automated WhatsApp message send?",
-    a: "Within 2 to 3 seconds of the visitor submitting the MagnetSDK form, Rhinover's backend renders the personalized template with prospect details and dispatches it over WhatsApp.",
+    a: "Within 2 to 3 seconds of the visitor submitting the RhinoSDK form, Rhinover's backend renders the personalized template with prospect details and dispatches it over WhatsApp.",
   },
 ];
 
@@ -67,7 +67,7 @@ export default function SpeedToLeadSolutionPage() {
             Call Inbound Website Leads in Under 5 Minutes.
           </h1>
           <p className="text-[17px] sm:text-[20px] leading-[1.6] text-[#4b5563] max-w-[800px] mx-auto mb-10 [text-wrap:balance]">
-            The moment a visitor submits an inquiry, the clock starts ticking. Rhinover equips your team with MagnetSDK visitor capture, connection-verified countdown SLAs, automated WhatsApp welcomes, and 1-click Exotel cellular dialing.
+            The moment a visitor submits an inquiry, the clock starts ticking. Rhinover equips your team with RhinoSDK visitor capture, connection-verified countdown SLAs, automated WhatsApp welcomes, and 1-click Exotel cellular dialing.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
@@ -109,7 +109,7 @@ export default function SpeedToLeadSolutionPage() {
               <div className="size-11 rounded-lg bg-[#edf7ed] text-[#103d34] flex items-center justify-center my-4 border border-[#c4e3c4]">
                 <Zap size={20} />
               </div>
-              <h3 className="text-base font-semibold text-[#0b363b] mb-2">MagnetSDK Capture</h3>
+              <h3 className="text-base font-semibold text-[#0b363b] mb-2">RhinoSDK Capture</h3>
               <p className="text-[13px] leading-relaxed text-[#4b5563]">
                 1-line embed instantly intercepts form submissions, scores lead temperature, and assigns the rep via round-robin.
               </p>

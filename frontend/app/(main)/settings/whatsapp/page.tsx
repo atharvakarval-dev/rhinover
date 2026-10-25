@@ -238,7 +238,7 @@ export default function WhatsAppSettingsPage() {
                 </span>
               </h3>
               <p className="text-xs text-charcoal-500">
-                Instantly reply to inbound web inquiries captured via MagnetSDK before your competitor rep even dials.
+                Instantly reply to inbound web inquiries captured via RhinoSDK before your competitor rep even dials.
               </p>
             </div>
           </div>

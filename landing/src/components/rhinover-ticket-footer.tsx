@@ -23,7 +23,7 @@ export function RhinoverTicketFooter() {
       title: "Platform",
       links: [
         { label: "Speed-to-Lead SLAs", href: "/solutions/speed-to-lead" },
-        { label: "MagnetSDK Lead Capture", href: "/#capabilities" },
+        { label: "RhinoSDK Lead Capture", href: "/#capabilities" },
         { label: "1-Click Cellular Bridge", href: "/solutions/speed-to-lead" },
         { label: "Automated WhatsApp", href: "/#capabilities" },
         { label: "Zero Per-Seat CRM", href: "/affordable-customizable-crm" },

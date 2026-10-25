@@ -17,7 +17,7 @@ export const ENTITY_SHORT =
   "Rhinover is an affordable, customizable speed-to-lead CRM with built-in Exotel/Twilio telephony, automated WhatsApp outreach, and SLA countdown monitors.";
 
 export const ENTITY_DEFINITION =
-  "Rhinover is an affordable, fully customizable CRM and sales operating system built for high-velocity teams. It combines instant website visitor capture (MagnetSDK), connection-verified first-response countdown SLAs, 1-click Exotel and Twilio telephony, automated WhatsApp auto-responder templates, and stage dwell-time stagnation alerts with zero per-seat penalty fees.";
+  "Rhinover is an affordable, fully customizable CRM and sales operating system built for high-velocity teams. It combines instant website visitor capture (RhinoSDK), connection-verified first-response countdown SLAs, 1-click Exotel and Twilio telephony, automated WhatsApp auto-responder templates, and stage dwell-time stagnation alerts with zero per-seat penalty fees.";
 
 export const DIFFERENTIATOR =
   "Legacy CRMs lock custom modules and telephony behind expensive per-seat tiers and ignore speed-to-lead. Rhinover combines instant website inquiry capture, sub-5-minute SLA countdowns, 1-click cellular phone bridging, and WhatsApp auto-replies in an affordable, highly customizable platform that adapts to your exact sales process.";
@@ -27,7 +27,7 @@ export const LOGO_URL = `${SITE_URL}/logos/app-icon.png`;
 /** Shipped in the ready-to-use CRM today. */
 export const readyToUseCapabilities = [
   "Speed-to-lead first-response SLA engine with live countdowns and manager breach alerts",
-  "MagnetSDK: 1-line script for instant website visitor inquiry capture & auto-routing",
+  "RhinoSDK: 1-line script for instant website visitor inquiry capture & auto-routing",
   "Integrated Exotel (India cellular bridging) and Twilio (global browser VoIP) 1-click click-to-call",
   "Automated call duration tracking, audio recordings, and interaction timeline sync",
   "Custom WhatsApp inbound auto-responder templates with dynamic variable interpolation ({{firstName}}, {{slaMinutes}}, etc.)",

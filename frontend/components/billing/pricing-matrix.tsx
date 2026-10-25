@@ -62,22 +62,20 @@ export function PricingMatrix({ currentSub, onRefresh }: PricingMatrixProps) {
           <button
             type="button"
             onClick={() => setBillingCycle('MONTHLY')}
-            className={`px-5 py-1.5 text-xs font-[475] rounded-full transition-all cursor-pointer ${
-              billingCycle === 'MONTHLY'
+            className={`px-5 py-1.5 text-xs font-[475] rounded-full transition-all cursor-pointer ${billingCycle === 'MONTHLY'
                 ? 'bg-pure-white text-spruce-900 shadow-xs'
                 : 'text-spruce-mist hover:text-spruce-900'
-            }`}
+              }`}
           >
             Monthly Billing
           </button>
           <button
             type="button"
             onClick={() => setBillingCycle('YEARLY')}
-            className={`flex items-center gap-1.5 px-5 py-1.5 text-xs font-[475] rounded-full transition-all cursor-pointer ${
-              billingCycle === 'YEARLY'
+            className={`flex items-center gap-1.5 px-5 py-1.5 text-xs font-[475] rounded-full transition-all cursor-pointer ${billingCycle === 'YEARLY'
                 ? 'bg-pure-white text-spruce-900 shadow-xs'
                 : 'text-spruce-mist hover:text-spruce-900'
-            }`}
+              }`}
           >
             <span>Annual Billing</span>
             <span className="bg-emerald-100 text-emerald-800 text-[10px] font-semibold px-2 py-0.5 rounded-full border border-emerald-300">
@@ -303,7 +301,7 @@ export function PricingMatrix({ currentSub, onRefresh }: PricingMatrixProps) {
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="size-3.5 text-[#0b363b] shrink-0" />
-                  <span><strong>Rhinover MagnetSDK</strong> real-time website capture</span>
+                  <span><strong>Rhinover RhinoSDK</strong> real-time website capture</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <Check className="size-3.5 text-[#0b363b] shrink-0" />
@@ -396,10 +394,10 @@ export function PricingMatrix({ currentSub, onRefresh }: PricingMatrixProps) {
             <span className="text-center font-semibold text-emerald-700">Included</span>
           </div>
 
-          {/* Row: MagnetSDK */}
+          {/* Row: RhinoSDK */}
           <div className="grid grid-cols-4 p-3.5 hover:bg-[#fffcf6] transition-colors items-center">
             <span className="font-[475] text-spruce-900 flex items-center gap-1.5">
-              <Globe className="size-3.5 text-spruce-500" /> Website Capture (MagnetSDK)
+              <Globe className="size-3.5 text-spruce-500" /> Website Capture (RhinoSDK)
             </span>
             <span className="text-center text-spruce-400">—</span>
             <span className="text-center text-spruce-400">—</span>

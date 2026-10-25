@@ -54,13 +54,13 @@ const comparisonTable = [
   },
   {
     feature: "Automated WhatsApp Inbound Greeting",
-    rhino: "Native MagnetSDK 3-second auto-responder",
+    rhino: "Native RhinoSDK 3-second auto-responder",
     hubspot: "Third-party integrations via Zapier/Sinch",
     salesforce: "Digital Engagement add-on ($75/user)",
     zoho: "Requires Zia / Marketplace extension",
   },
   {
-    feature: "MagnetSDK Instant Web Capture (<100ms)",
+    feature: "RhinoSDK Instant Web Capture (<100ms)",
     rhino: "1-line JS tag creates deal & starts SLA clock",
     hubspot: "Standard forms with delayed sync",
     salesforce: "Web-to-Lead forms without real-time routing",
@@ -97,7 +97,7 @@ const pillars = [
   {
     title: "Personalized WhatsApp Auto-Responders",
     description:
-      "Engage high-intent prospects on their preferred channel. MagnetSDK triggers an automated WhatsApp message with dynamic variables (name, requirements, target SLA) in under 3 seconds.",
+      "Engage high-intent prospects on their preferred channel. RhinoSDK triggers an automated WhatsApp message with dynamic variables (name, requirements, target SLA) in under 3 seconds.",
     icon: MessageSquare,
   },
   {
@@ -128,8 +128,8 @@ const faqs = [
     a: "Yes. Rhinover provides dual-provider telephony configuration in Settings. Indian outbound calls route seamlessly over Exotel's low-latency PSTN network, while international destinations use Twilio WebRTC browser audio.",
   },
   {
-    q: "What is MagnetSDK and how do I install it?",
-    a: "MagnetSDK is a single `<script>` tag you add to your website header. It captures form submissions, computes intent scores, creates the deal record, assigns reps via round-robin, and kicks off the response SLA in milliseconds.",
+    q: "What is RhinoSDK and how do I install it?",
+    a: "RhinoSDK is a single `<script>` tag you add to your website header. It captures form submissions, computes intent scores, creates the deal record, assigns reps via round-robin, and kicks off the response SLA in milliseconds.",
   },
   {
     q: "Can we migrate our existing data from HubSpot, Salesforce, or Excel?",
@@ -164,7 +164,7 @@ export default function AffordableCustomizableCRMPage() {
             The Affordable, Fully Customizable CRM for Growing Teams.
           </h1>
           <p className="text-[17px] sm:text-[20px] leading-[1.6] text-[#4b5563] max-w-[820px] mx-auto mb-10 [text-wrap:balance]">
-            Stop paying $150/user/month for bloated software that ignores response times. Rhinover gives you instant MagnetSDK visitor capture, connection-verified countdown SLAs, native Exotel &amp; Twilio click-to-call, and automated WhatsApp outreach—at a fraction of the cost.
+            Stop paying $150/user/month for bloated software that ignores response times. Rhinover gives you instant RhinoSDK visitor capture, connection-verified countdown SLAs, native Exotel &amp; Twilio click-to-call, and automated WhatsApp outreach—at a fraction of the cost.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">

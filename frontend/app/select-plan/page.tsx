@@ -184,22 +184,20 @@ export default function SelectPlanPage() {
               <button
                 type="button"
                 onClick={() => setBillingCycle('MONTHLY')}
-                className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer ${
-                  billingCycle === 'MONTHLY'
+                className={`px-4 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer ${billingCycle === 'MONTHLY'
                     ? 'bg-white text-spruce-900 shadow-xs'
                     : 'text-spruce-600 hover:text-spruce-900'
-                }`}
+                  }`}
               >
                 Monthly Billing
               </button>
               <button
                 type="button"
                 onClick={() => setBillingCycle('YEARLY')}
-                className={`flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer ${
-                  billingCycle === 'YEARLY'
+                className={`flex items-center gap-1.5 px-4 py-1.5 text-xs font-semibold rounded-full transition-all cursor-pointer ${billingCycle === 'YEARLY'
                     ? 'bg-white text-spruce-900 shadow-xs'
                     : 'text-spruce-600 hover:text-spruce-900'
-                }`}
+                  }`}
               >
                 <span>Annual Billing</span>
                 <span className="bg-emerald-100 text-emerald-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-emerald-300">
@@ -265,7 +263,7 @@ export default function SelectPlanPage() {
               'Up to 25 User Seats included',
               'Unlimited Sales Pipelines',
               'ERPNext Invoicing & Quotations Sync',
-              'Rhinover MagnetSDK Lead Capture',
+              'Rhinover RhinoSDK Lead Capture',
               'Dedicated 24/7 Priority SLA',
             ]}
             cta={isCreatingOrder === 'GROWTH' ? 'Creating Order...' : 'Upgrade to Growth — Instant UPI'}
