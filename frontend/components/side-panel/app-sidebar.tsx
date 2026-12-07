@@ -120,13 +120,42 @@ const navSections: NavSection[] = [
 ]
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const [canAccessAdmin, setCanAccessAdmin] = React.useState(false)
+
+  React.useEffect(() => {
+    let isCurrent = true
+
+    import("@/services/admin/admin-service").then(({ checkAdminAccessService }) =>
+      checkAdminAccessService()
+        .then(({ canAccessAdmin: allowed }) => {
+          if (isCurrent) setCanAccessAdmin(allowed)
+        })
+        .catch(() => {
+          if (isCurrent) setCanAccessAdmin(false)
+        }),
+    )
+
+    return () => {
+      isCurrent = false
+    }
+  }, [])
+
+  const visibleSections = canAccessAdmin
+    ? navSections
+    : navSections
+        .map((section) => ({
+          ...section,
+          items: section.items.filter((item) => item.url !== ROUTES.ADMIN.url),
+        }))
+        .filter((section) => section.items.length > 0)
+
   return (
     <Sidebar collapsible="icon" variant="sidebar" {...props}>
       <SidebarHeader className="h-14 shrink-0 flex flex-col justify-center border-b border-white/[0.08] px-2 py-0 group-data-[collapsible=icon]:p-0 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:border-white/[0.06]">
         <ProductName />
       </SidebarHeader>
       <SidebarContent className="py-2">
-        <NavMain sections={navSections} />
+        <NavMain sections={visibleSections} />
       </SidebarContent>
       <SidebarFooter className="border-t border-white/[0.08] p-2 group-data-[collapsible=icon]:border-white/[0.06]">
         <NavUser />

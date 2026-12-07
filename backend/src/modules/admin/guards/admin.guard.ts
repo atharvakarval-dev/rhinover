@@ -10,8 +10,6 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
 import { User } from '../../users/entities/user.entity';
-import { OrganizationUser } from '../../organizations/entities/organization-user.entity';
-import { OrganizationRole } from '../../organizations/enums/organization-role.enum';
 import { Auth } from '../../../common/enums/auth.enum';
 import { CurrentUserContext } from '../../../common/interfaces/current-user-context.interface';
 
@@ -20,8 +18,6 @@ export class AdminGuard implements CanActivate {
   constructor(
     @InjectRepository(User)
     private readonly userRepo: Repository<User>,
-    @InjectRepository(OrganizationUser)
-    private readonly orgUserRepo: Repository<OrganizationUser>,
     private readonly configService: ConfigService,
     private readonly cls: ClsService,
   ) { }
@@ -34,22 +30,18 @@ export class AdminGuard implements CanActivate {
 
     const user = await this.userRepo.findOne({
       where: { id: currentUser.id },
-      relations: ['organizationUsers'],
     });
 
     if (!user) {
       throw new ForbiddenException('User record not found.');
     }
 
-    // 1. Explicit ADMIN_EMAILS environment variable & designated platform administrators
+    // Platform administration is separate from workspace-level administration.
     const adminEmailsConfig = this.configService.get<string>('ADMIN_EMAILS', '');
     const allowedEmails = adminEmailsConfig
       .split(',')
       .map((e) => e.trim().toLowerCase())
       .filter(Boolean);
-
-    // Built-in designated superadmin emails
-    allowedEmails.push('atharva.shashikant.karval@gmail.com');
 
     const userEmail = (user.email || '').trim().toLowerCase();
 
@@ -57,27 +49,8 @@ export class AdminGuard implements CanActivate {
       return true;
     }
 
-    // 2. Company domain matching (@rhinover.com, @rhinover.ai, etc.)
-    if (
-      userEmail.endsWith('@rhinover.com') ||
-      userEmail.endsWith('@rhinover.ai') ||
-      userEmail.endsWith('@rhinover.dev')
-    ) {
-      return true;
-    }
-
-    // 3. Organization Admin role check (for workspace owners/admins)
-    const isOrgAdmin = user.organizationUsers?.some(
-      (ou) => String(ou.role).toLowerCase() === String(OrganizationRole.ADMIN).toLowerCase(),
-    );
-
-    // If no explicit whitelist is provided or user is org admin, allow access
-    if (allowedEmails.length === 0 || isOrgAdmin) {
-      return true;
-    }
-
     throw new ForbiddenException(
-      'Access denied. Administrator privileges are required to view this console.',
+      'Access denied. Platform administrator privileges are required to view this console.',
     );
   }
 }

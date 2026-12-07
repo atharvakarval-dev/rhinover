@@ -3,7 +3,6 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ConfigModule } from '@nestjs/config';
 import { User } from '../users/entities/user.entity';
 import { Organization } from '../organizations/entities/organization.entity';
-import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 import { Subscription } from '../billing/entities/subscription.entity';
 import { PaymentOrder } from '../billing/entities/payment-order.entity';
 import { AdminController } from './admin.controller';
@@ -16,7 +15,6 @@ import { AdminGuard } from './guards/admin.guard';
     TypeOrmModule.forFeature([
       User,
       Organization,
-      OrganizationUser,
       Subscription,
       PaymentOrder,
     ]),

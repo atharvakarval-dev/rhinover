@@ -1,5 +1,6 @@
 import { Metadata } from "next";
 import { AdminPanel } from "@/containers/admin/admin-panel";
+import { AdminAccessGate } from "@/containers/admin/admin-access-gate";
 
 export const metadata: Metadata = {
   title: "Admin Console | Rhinover CRM",
@@ -7,5 +8,9 @@ export const metadata: Metadata = {
 };
 
 export default function AdminPage() {
-  return <AdminPanel />;
+  return (
+    <AdminAccessGate>
+      <AdminPanel />
+    </AdminAccessGate>
+  );
 }

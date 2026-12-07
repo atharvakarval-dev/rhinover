@@ -1,4 +1,5 @@
 import { apiEndpoints } from '@/constants/api-endpoints';
+import { api } from '@/config/http-api/http-api';
 import handleRequest from '@/services/api-service';
 
 export interface AdminOverviewResponse {
@@ -241,5 +242,6 @@ export const verifyPaymentOrderService = async (
 };
 
 export const checkAdminAccessService = async (): Promise<{ canAccessAdmin: boolean }> => {
-  return await handleRequest<{ canAccessAdmin: boolean }>('get', apiEndpoints.adminCheckAccess);
+  const response = await api.get<{ canAccessAdmin: boolean }>(apiEndpoints.adminCheckAccess);
+  return response.data;
 };
