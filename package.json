@@ -1,5 +1,27 @@
 {
   "name": "rhinover",
+  "version": "1.0.0",
+  "description": "Rhinover — Open-source AI lead CRM and speed-to-lead sales operating system built with Next.js, NestJS, TypeORM, and PostgreSQL.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/atharvakarval-dev/rhinover.git"
+  },
+  "homepage": "https://rhinover.com",
+  "keywords": [
+    "ai-lead-crm",
+    "open-source-crm",
+    "ai-crm",
+    "crm",
+    "speed-to-lead",
+    "lead-management",
+    "sales-pipeline",
+    "ai-agents",
+    "nextjs",
+    "nestjs",
+    "postgresql",
+    "typescript"
+  ],
   "private": true,
   "packageManager": "npm@10.8.2",
   "workspaces": [
