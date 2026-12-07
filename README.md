@@ -1,16 +1,10 @@
-<div align="center">
+<p align="center">
+  <a href="https://rhinover.com">
+    <img src=".github/assets/rhinover-hero-banner.png" alt="Rhinover — Open-Source AI Lead CRM & Speed-to-Lead Sales Operating System" width="100%" />
+  </a>
+</p>
 
-<a href="https://rhinover.com">
-  <img src=".github/assets/rhinover-hero-banner.png" alt="Rhinover — Open-Source AI Lead CRM & Speed-to-Lead Sales Operating System" width="100%" />
-</a>
-
-<br /><br />
-
-<a href="https://rhinover.com">
-  <img src=".github/assets/rhinover-icon.png" alt="Rhinover Logo" width="76" />
-</a>
-
-<h1>Rhinover</h1>
+<h1><a href="https://rhinover.com"><img src=".github/assets/rhinover-icon.png" alt="Rhinover Logo" width="38" height="38" align="absmiddle" /></a>&nbsp;&nbsp;Rhinover</h1>
 
 <p>
   <strong>The Open-Source AI Lead CRM &amp; Speed-to-Lead Sales Operating System</strong>
@@ -46,9 +40,8 @@
   <img src="https://img.shields.io/badge/Turborepo-Monorepo-EF4444?style=flat-square&logo=turborepo&logoColor=white" alt="Turborepo" />
 </p>
 
-<br />
-
 <p>
+  <strong>Jump to:</strong> &nbsp;
   <a href="#overview">Overview</a> &nbsp;•&nbsp;
   <a href="#preview">UI Preview</a> &nbsp;•&nbsp;
   <a href="#speed-to-lead">Speed-to-Lead</a> &nbsp;•&nbsp;
@@ -59,8 +52,6 @@
   <a href="#comparison">Comparison</a> &nbsp;•&nbsp;
   <a href="#faq">FAQ</a>
 </p>
-
-</div>
 
 <p align="center">
   <img src=".github/assets/rhinover-divider.png" alt="" width="100%" />
