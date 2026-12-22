@@ -47,6 +47,7 @@ import { CurrencyModule } from './modules/currency/currency.module';
 import { CalendarModule } from './modules/calendar/calendar.module';
 import { EnrichmentModule } from './modules/enrichment/enrichment.module';
 import { SlackModule } from './modules/slack/slack.module';
+import { CronModule } from './modules/cron/cron.module';
 
 @Module({
   imports: [
@@ -97,6 +98,7 @@ import { SlackModule } from './modules/slack/slack.module';
     CalendarModule,
     EnrichmentModule,
     SlackModule,
+    CronModule,
   ],
   controllers: [AppController],
   providers: [

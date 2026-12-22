@@ -16,6 +16,6 @@ import { SlaCronService } from './sla-cron.service';
   ],
   controllers: [SlaController],
   providers: [SlaService, SlaCronService],
-  exports: [SlaService],
+  exports: [SlaService, SlaCronService],
 })
 export class SlaModule {}

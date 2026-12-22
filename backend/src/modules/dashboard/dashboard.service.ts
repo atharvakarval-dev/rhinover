@@ -114,6 +114,17 @@ export class DashboardService {
     });
   }
 
+  async countStaleDealsGlobal(): Promise<number> {
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+
+    return this.dealRepository
+      .createQueryBuilder('deal')
+      .where('deal.deleted_at IS NULL')
+      .andWhere('deal.updatedAt < :date', { date: thirtyDaysAgo })
+      .getCount();
+  }
+
   private async getOpenDealsCount(orgId: number): Promise<number> {
     const closedStageIds = await this.getClosedStageIds(orgId);
     if (closedStageIds.length === 0) {

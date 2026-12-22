@@ -17,5 +17,6 @@ import { CallLog } from '../call-logs/entities/call-log.entity';
   controllers: [DashboardController],
   providers: [DashboardService, DashboardAnalyticsService, CronService],
   imports: [TypeOrmModule.forFeature([Deal, Contact, Company, Stage, Task, User, Lead, CallLog])],
+  exports: [DashboardService, CronService],
 })
 export class DashboardModule {}

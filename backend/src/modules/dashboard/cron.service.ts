@@ -13,7 +13,13 @@ export class CronService implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(CronService.name);
   private readonly task = cron.schedule(
     '0 0 2 * * *',
-    () => this.handleStaleDealsCron(),
+    async () => {
+      try {
+        await this.handleStaleDealsCron();
+      } catch {
+        // Already logged in handleStaleDealsCron
+      }
+    },
     {
       timezone: 'UTC',
     },
@@ -28,6 +34,12 @@ export class CronService implements OnModuleInit, OnModuleDestroy {
   ) {}
 
   onModuleInit() {
+    if (process.env.DISABLE_IN_PROCESS_CRONS === 'true') {
+      this.logger.log(
+        'In-process dashboard crons disabled (DISABLE_IN_PROCESS_CRONS=true)',
+      );
+      return;
+    }
     this.task.start();
     this.dbPingTask.start();
     this.logger.log('Stale deals and DB keepalive cron jobs started');
@@ -48,13 +60,16 @@ export class CronService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
-  async handleStaleDealsCron() {
+  async handleStaleDealsCron(): Promise<{ staleDealsCount: number }> {
     this.logger.log('Running stale deals detection...');
     try {
-      const deals = await this.dashboardService.getStaleDeals();
-      this.logger.log(`Found ${deals.length} stale deals`);
+      const staleDealsCount =
+        await this.dashboardService.countStaleDealsGlobal();
+      this.logger.log(`Found ${staleDealsCount} stale deals`);
+      return { staleDealsCount };
     } catch (error) {
       this.logger.error('Stale deals detection failed', error);
+      throw error;
     }
   }
 }

@@ -83,7 +83,7 @@ export const getTypeOrmConfig = async (
           },
     extra: {
       max: parseInt(configService.get<string>('DB_POOL_MAX', '10'), 10),
-      min: 1,
+      min: parseInt(configService.get<string>('DB_POOL_MIN', '0'), 10),
       idleTimeoutMillis: 30000,
       connectionTimeoutMillis: 10000,
       keepAlive: true,

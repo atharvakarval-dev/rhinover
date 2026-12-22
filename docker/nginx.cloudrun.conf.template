@@ -1,0 +1,128 @@
+server {
+    listen ${PORT};
+    listen [::]:${PORT};
+    server_name _;
+
+    access_log /dev/stdout;
+    error_log /dev/stderr warn;
+
+    client_max_body_size 25m;
+
+    # Lightweight container health check
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Shortcut redirect /builder -> /agent/builder
+    location = /builder {
+        return 301 https://$http_host/agent/builder;
+    }
+
+    # Map frontend routes explicitly
+    location ~ ^/(login|register|forgot-password|reset-password|verify-email|companies|contacts|dashboard|deals|leads|call-logs|products|notes|nurture-queue|pipelines|settings|tasks|users|onboarding|playground|select-plan|ascii-art-demo|squishy-pricing-demo|agent|barney|email-authenticated|admin)(/|$) {
+        proxy_pass http://127.0.0.1:4000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        proxy_cache_bypass $http_upgrade;
+        proxy_connect_timeout 15s;
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+    }
+
+    # Frontend dedicated static assets (eliminates referer collisions completely)
+    location ^~ /_frontend/_next/ {
+        rewrite ^/_frontend/(.*)$ /$1 break;
+        proxy_pass http://127.0.0.1:4000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    # Route fallback _next requests based on Referer to support multiple Next.js apps
+    location /_next/ {
+        set $upstream_port 3000;
+        if ($http_referer ~* "/(login|register|forgot-password|reset-password|verify-email|companies|contacts|dashboard|deals|leads|call-logs|products|notes|nurture-queue|pipelines|settings|tasks|users|onboarding|playground|select-plan|ascii-art-demo|squishy-pricing-demo|agent|barney|email-authenticated|admin)") {
+            set $upstream_port 4000;
+        }
+        proxy_pass http://127.0.0.1:$upstream_port;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    # Direct email accounts OAuth callbacks proxying to backend
+    location /email-accounts/ {
+        proxy_pass http://127.0.0.1:3001/api/email-accounts/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    # Direct lead-sync webhooks proxying to backend
+    location /lead-sync/ {
+        proxy_pass http://127.0.0.1:3001/api/lead-sync/;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        proxy_cache_bypass $http_upgrade;
+    }
+
+    # Backend API (matches Cloud Run 300s timeout and disables buffering for SSE/streams)
+    location /api/ {
+        proxy_pass http://127.0.0.1:3001;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        proxy_cache_bypass $http_upgrade;
+        proxy_buffering off;
+        proxy_connect_timeout 15s;
+        proxy_read_timeout 300s;
+        proxy_send_timeout 300s;
+    }
+
+    # Everything else falls through to the Landing Page
+    location / {
+        proxy_pass http://127.0.0.1:3000;
+        proxy_http_version 1.1;
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+        proxy_set_header Host $http_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $http_x_forwarded_proto;
+        proxy_cache_bypass $http_upgrade;
+        proxy_connect_timeout 15s;
+        proxy_read_timeout 60s;
+        proxy_send_timeout 60s;
+    }
+}

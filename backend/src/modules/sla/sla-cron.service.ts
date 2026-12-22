@@ -16,6 +16,12 @@ export class SlaCronService implements OnModuleInit, OnModuleDestroy {
   constructor(private readonly slaService: SlaService) {}
 
   onModuleInit() {
+    if (process.env.DISABLE_IN_PROCESS_CRONS === 'true') {
+      this.logger.log(
+        'In-process SLA cron disabled (DISABLE_IN_PROCESS_CRONS=true)',
+      );
+      return;
+    }
     this.task.start();
     this.logger.log('SLA breach detection cron started (every minute)');
   }
@@ -24,16 +30,32 @@ export class SlaCronService implements OnModuleInit, OnModuleDestroy {
     this.task.stop();
   }
 
-  private async run() {
-    if (this.running) return; // prevent overlapping runs
+  async runOnce(): Promise<{
+    leadBreaches: number;
+    stageDwellBreaches: number;
+    skipped?: boolean;
+  }> {
+    if (this.running) {
+      return { leadBreaches: 0, stageDwellBreaches: 0, skipped: true }; // prevent overlapping runs
+    }
     this.running = true;
     try {
-      await this.slaService.checkBreaches();
-      await this.slaService.checkStageDwellBreaches();
+      const leadBreaches = await this.slaService.checkBreaches();
+      const stageDwellBreaches = await this.slaService.checkStageDwellBreaches();
+      return { leadBreaches, stageDwellBreaches };
     } catch (error) {
       this.logger.error(`SLA breach check failed: ${error.message}`);
+      throw error;
     } finally {
       this.running = false;
+    }
+  }
+
+  private async run() {
+    try {
+      await this.runOnce();
+    } catch {
+      // Already logged in runOnce
     }
   }
 }

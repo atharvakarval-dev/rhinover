@@ -11,6 +11,12 @@ export class AppController {
     return this.appService.getHello();
   }
 
+  @Get('health')
+  @Public()
+  getHealth() {
+    return { status: 'ok', timestamp: new Date().toISOString() };
+  }
+
   @Get('auth/:provider/callback')
   @Public()
   @Redirect()

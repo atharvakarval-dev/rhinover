@@ -10,6 +10,7 @@ async function bootstrap() {
   });
   const httpAdapter = app.getHttpAdapter();
   const instance = httpAdapter.getInstance() as Express;
+  instance.set('trust proxy', 1);
 
   //* enable cors //
   app.enableCors({
