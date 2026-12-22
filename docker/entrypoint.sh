@@ -27,24 +27,6 @@ cleanup() {
 
 trap cleanup TERM INT
 
-start_next() {
-  dir="$1"
-  port="$2"
-  max_mem="$3"
-  next_bin="$dir/node_modules/.bin/next"
-  if [ ! -x "$next_bin" ]; then
-    next_bin="/app/node_modules/.bin/next"
-  fi
-  (
-    cd "$dir"
-    PORT="$port" \
-    HOSTNAME="127.0.0.1" \
-    NODE_ENV=production \
-    NODE_OPTIONS="--max-old-space-size=${max_mem}" \
-    exec "$next_bin" start -H 127.0.0.1 -p "$port"
-  ) &
-}
-
 echo "[entrypoint] Starting backend on 127.0.0.1:3001..."
 (
   cd /app/backend
@@ -56,12 +38,36 @@ echo "[entrypoint] Starting backend on 127.0.0.1:3001..."
 BACKEND_PID=$!
 
 echo "[entrypoint] Starting frontend on 127.0.0.1:4000..."
-start_next /app/frontend 4000 "${FRONTEND_MAX_OLD_SPACE_MB:-512}"
+FRONTEND_NEXT_BIN="/app/frontend/node_modules/.bin/next"
+if [ ! -x "$FRONTEND_NEXT_BIN" ]; then
+  FRONTEND_NEXT_BIN="/app/node_modules/.bin/next"
+fi
+(
+  cd /app/frontend
+  PORT=4000 \
+  HOSTNAME="127.0.0.1" \
+  NODE_ENV=production \
+  NODE_OPTIONS="--max-old-space-size=${FRONTEND_MAX_OLD_SPACE_MB:-512}" \
+  exec "$FRONTEND_NEXT_BIN" start -H 127.0.0.1 -p 4000
+) &
 FRONTEND_PID=$!
 
 echo "[entrypoint] Starting landing on 127.0.0.1:3000..."
-start_next /app/landing 3000 "${LANDING_MAX_OLD_SPACE_MB:-384}"
+LANDING_NEXT_BIN="/app/landing/node_modules/.bin/next"
+if [ ! -x "$LANDING_NEXT_BIN" ]; then
+  LANDING_NEXT_BIN="/app/node_modules/.bin/next"
+fi
+(
+  cd /app/landing
+  PORT=3000 \
+  HOSTNAME="127.0.0.1" \
+  NODE_ENV=production \
+  NODE_OPTIONS="--max-old-space-size=${LANDING_MAX_OLD_SPACE_MB:-384}" \
+  exec "$LANDING_NEXT_BIN" start -H 127.0.0.1 -p 3000
+) &
 LANDING_PID=$!
+
+echo "[entrypoint] PIDs: backend=${BACKEND_PID} frontend=${FRONTEND_PID} landing=${LANDING_PID}"
 
 check_alive() {
   if ! kill -0 "$BACKEND_PID" 2>/dev/null; then
@@ -100,6 +106,9 @@ done
 
 if [ "$i" -ge 90 ]; then
   echo "[entrypoint] ERROR: Timed out waiting for internal services to start" >&2
+  echo "[entrypoint] backend(:3001/api/health)=$(curl -fsS -o /dev/null -w '%{http_code}' http://127.0.0.1:3001/api/health 2>&1 || true)" >&2
+  echo "[entrypoint] frontend(:4000/login)=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:4000/login 2>&1 || true)" >&2
+  echo "[entrypoint] landing(:3000/)=$(curl -sS -o /dev/null -w '%{http_code}' http://127.0.0.1:3000/ 2>&1 || true)" >&2
   cleanup
   exit 1
 fi
