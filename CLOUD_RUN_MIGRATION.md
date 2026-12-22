@@ -156,3 +156,45 @@ Once traffic and Cloud Scheduler jobs are verified healthy for 24–48 hours:
 
 1. Disable or remove `.github/workflows/deploy.yml` (so pushes to `main` only deploy to Cloud Run).
 2. Stop the AWS EC2 instance (and release its Elastic IP after you're confident you won't roll back).
+
+---
+
+## 7. 100% Off AWS (Neon + GCS/R2 + Resend/SMTP)
+
+To shut down **all** AWS services (RDS, S3, SES, EC2):
+
+### 1. Restore your backup into Neon (\$0/mo free tier)
+
+1. Create a free project on [neon.tech](https://neon.tech) in **Europe (`aws-eu-central-1` or `aws-eu-west-2`)** close to Cloud Run `europe-west1`.
+2. Copy the **Connection string** (`postgresql://...`).
+3. Restore the downloaded backup (with `psql` or Docker Postgres client):
+
+```bash
+gzip -dc rhinover_rds_backup.sql.gz | psql "<YOUR_NEON_DATABASE_URL>"
+```
+
+4. In Cloud Run env vars:
+   - Add `DATABASE_URL` = `<YOUR_NEON_DATABASE_URL>`
+   - Set `DB_SSL` = `true`
+   - Set `DB_USE_IAM_AUTH` = `false`
+   - Remove `DB_HOST`, `DB_PORT`, `DB_USERNAME`, `DB_PASSWORD`, `DB_NAME` (not needed when `DATABASE_URL` is set)
+
+### 2. Replace AWS S3 with S3-Compatible Storage (GCS HMAC, Cloudflare R2, or Supabase)
+
+Set these env vars in Cloud Run (backend automatically sets `forcePathStyle` and `WHEN_REQUIRED` checksums for non-AWS endpoints):
+
+- `S3_ENDPOINT`:
+  - **Cloudflare R2 (10 GB free):** `https://<ACCOUNT_ID>.r2.cloudflarestorage.com`
+  - **Google Cloud Storage (HMAC):** `https://storage.googleapis.com`
+  - **Supabase Storage:** `https://<PROJECT_REF>.supabase.co/storage/v1/s3`
+- `S3_REGION`: `auto` (R2 / GCS) or your Supabase region
+- `S3_ACCESS_KEY_ID` & `S3_SECRET_ACCESS_KEY`
+- `S3_BUCKET_NAME`
+- `S3_FORCE_PATH_STYLE`: `true`
+
+### 3. Replace AWS SES with Resend (3,000 free emails/mo) or SMTP
+
+- **Resend:** set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY=...`, `EMAIL_FROM_NAME="Rhinover"`, `EMAIL_FROM_EMAIL=noreply@rhinover.com`
+- **SMTP (Brevo / Gmail / Zoho):** set `EMAIL_PROVIDER=smtp`, `SMTP_HOST=...`, `SMTP_PORT=587`, `SMTP_SECURE=false`, `SMTP_USER=...`, `SMTP_PASS=...`, `EMAIL_FROM_NAME="Rhinover"`, `EMAIL_FROM_EMAIL=...`
+
+After pushing these backend changes so Cloud Build rebuilds your container, you can safely stop/delete your AWS EC2, RDS, S3, and SES resources.

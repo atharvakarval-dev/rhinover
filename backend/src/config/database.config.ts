@@ -68,13 +68,9 @@ async function getIamAuthToken(
 export const getTypeOrmConfig = async (
   configService: ConfigService,
 ): Promise<TypeOrmModuleOptions> => {
-  return {
+  const databaseUrl = configService.get<string>('DATABASE_URL')?.trim();
+  const baseConfig = {
     type: configService.get<any>('DB_TYPE', 'postgres'),
-    host: configService.get<string>('DB_HOST', 'localhost'),
-    port: parseInt(configService.get<string>('DB_PORT', '5432'), 10),
-    username: configService.get<string>('DB_USERNAME'),
-    password: () => getIamAuthToken(configService) as Promise<string>,
-    database: configService.get<string>('DB_NAME'),
     ssl:
       configService.get<string>('DB_SSL') === 'false'
         ? false
@@ -95,5 +91,21 @@ export const getTypeOrmConfig = async (
     migrations: [__dirname + '/../migrations/*{.ts,.js}'],
     migrationsTableName: 'typeorm_migrations',
     synchronize: false,
+  };
+
+  if (databaseUrl) {
+    return {
+      ...baseConfig,
+      url: databaseUrl,
+    } as TypeOrmModuleOptions;
+  }
+
+  return {
+    ...baseConfig,
+    host: configService.get<string>('DB_HOST', 'localhost'),
+    port: parseInt(configService.get<string>('DB_PORT', '5432'), 10),
+    username: configService.get<string>('DB_USERNAME'),
+    password: () => getIamAuthToken(configService) as Promise<string>,
+    database: configService.get<string>('DB_NAME'),
   } as TypeOrmModuleOptions;
 };
