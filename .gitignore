@@ -49,3 +49,4 @@ live_site*.html
 /sdk/
 /crm-release/
 /harvey-main/
+.neon

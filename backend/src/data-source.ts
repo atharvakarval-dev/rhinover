@@ -7,7 +7,9 @@ import { Signer } from '@aws-sdk/rds-signer';
 // Load the same named DB settings used by Nest without exposing their values.
 void ConfigModule.forRoot({ isGlobal: true });
 
-const databaseUrl = process.env.DATABASE_URL?.trim();
+const databaseUrl =
+  process.env.DATABASE_URL_UNPOOLED?.trim() ||
+  process.env.DATABASE_URL?.trim();
 
 const connectionConfig = databaseUrl
   ? {
