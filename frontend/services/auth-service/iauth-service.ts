@@ -1,4 +1,4 @@
-﻿import { Response } from '@/config/http-api/http-api.d';
+import { Response } from '@/config/http-api/http-api.d';
 
 export interface RegisterRequestType {
   firstName: string;
@@ -8,7 +8,10 @@ export interface RegisterRequestType {
   password: string;
 }
 
-export type RegisterResponseType = Response<Record<string, unknown>>;
+export type RegisterResponseType = Response<{
+  message?: string;
+  token?: string;
+}>;
 
 export interface LoginRequestType {
   email: string;

@@ -1,4 +1,4 @@
-﻿import {
+import {
   Injectable,
   BadRequestException,
   UnauthorizedException,
@@ -55,8 +55,8 @@ export class AuthService {
     const userParams = {
       ...register,
       password: hashedPassword,
-      isVerified: false,
-      isActive: false,
+      isVerified: true,
+      isActive: true,
     };
     if (existingUser) {
       Object.assign(existingUser, userParams);
@@ -66,29 +66,19 @@ export class AuthService {
       await this.userRepository.save(newUser);
     }
 
-    // Create and send OTP for email verification
     const user = existingUser || newUser;
-    const otp = await this.createOtp(user, OtpType.ACCOUNT_VERIFICATION);
-    const body = `
-            Hi ${user.firstName},
-            <br/><br/>
-            Thank you for registering with us. 
-            <br/><br/>
-            ${otp.otpCode} is the OTP to verify your account.
-            <br/><br/>
-            Thanks & Regards,
-            <br/>
-            Rhinover Team
-        `;
-    void this.emailService.sendEmail(
-      user.email,
-      'Rhinover - Verify your account',
-      body,
-    );
+    const orgUsers = await this.organizationUserRepository.find({
+      where: { userId: user.id },
+    });
+    const defaultOrg = orgUsers.find((ou) => ou.isDefault) || orgUsers[0];
+    const token = this.jwtService.sign({
+      id: user.id,
+      organizationId: defaultOrg?.organizationId,
+    });
 
     return {
-      message:
-        'Registration successful! We have sent an OTP to your email. Please verify your account.',
+      message: 'Registration successful! Signing you in...',
+      token,
     };
   }
 
@@ -129,17 +119,19 @@ export class AuthService {
     });
 
     if (!user) throw new UnauthorizedException('Invalid credentials.');
-    if (!user.isVerified)
-      throw new UnauthorizedException(
-        'Please verify your email before logging in.',
-      );
-    if (!user.isActive)
+    if (!user.isActive && user.isVerified)
       throw new UnauthorizedException(
         "Your account is deactivated. Please contact your organization's admin to reactivate it.",
       );
 
     const isMatch = await bcrypt.compare(login.password, user.password);
     if (!isMatch) throw new UnauthorizedException('Invalid credentials.');
+
+    if (!user.isVerified || !user.isActive) {
+      user.isVerified = true;
+      user.isActive = true;
+      await this.userRepository.save(user);
+    }
 
     // Find default organization or set first one as default
     let orgUser = user.organizationUsers.find((orgUser) => orgUser.isDefault);

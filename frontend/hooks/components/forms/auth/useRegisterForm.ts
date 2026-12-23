@@ -1,27 +1,33 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { ROUTES } from '@/constants/routes';
 import { useRegisterApi } from '@/hooks/http-api/auth/useRegisterApi';
+import { setAuthToken } from '@/store/local-storage';
+import { toastMessage } from '@/utils/toast-message';
 
 const registerSchema = z.object({
-    firstName: z.string().min(1, 'First Name is required'),
-    lastName: z.string().min(1, 'Last Name is required'),
-    email: z.string().email('Invalid email'),
-    mobileNumber: z.string().min(1, 'Phone number is required'),
-    password: z.string().min(8, 'Password must be at least 8 characters'),
+  firstName: z.string().min(1, 'First Name is required'),
+  lastName: z.string().min(1, 'Last Name is required'),
+  email: z.string().email('Invalid email'),
+  mobileNumber: z.string().min(1, 'Phone number is required'),
+  password: z.string().min(8, 'Password must be at least 8 characters'),
 });
-
-import { useRouter } from 'next/navigation';
-
-import { ROUTES } from '@/constants/routes';
 
 export const useRegisterForm = () => {
   const router = useRouter();
 
-  const { mutate: handleRegister, isPending } = useRegisterApi(() => {
-    const email = form.getValues('email');
-    router.push(`${ROUTES.VERIFY_EMAIL.url}?email=${encodeURIComponent(email)}`);
+  const { mutate: handleRegister, isPending } = useRegisterApi((response) => {
+    if (response.token) {
+      setAuthToken(response.token);
+      toastMessage.success('Account created! Welcome to Rhinover.');
+      router.replace(ROUTES.DEALS.url);
+      return;
+    }
+    toastMessage.success('Account created! You can sign in now.');
+    router.replace(ROUTES.LOGIN.url);
   });
 
   const form = useForm<z.infer<typeof registerSchema>>({
@@ -37,7 +43,7 @@ export const useRegisterForm = () => {
 
   const onSubmit = async (values: z.infer<typeof registerSchema>) => {
     handleRegister(values);
-  }
+  };
 
   return { form, onSubmit, isPending };
-}
+};

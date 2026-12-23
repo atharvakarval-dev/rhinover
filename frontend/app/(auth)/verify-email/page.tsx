@@ -1,5 +1,7 @@
-import VerifyEmail from '@/containers/auth/verify-email/verify-email';
+import { redirect } from 'next/navigation';
+
+import { ROUTES } from '@/constants/routes';
 
 export default function Page() {
-  return <VerifyEmail />;
+  redirect(ROUTES.LOGIN.url);
 }
