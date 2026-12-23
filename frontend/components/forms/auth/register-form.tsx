@@ -33,6 +33,7 @@ export const RegisterForm = () => {
             name="firstName"
             label="First Name"
             placeholder="Jane"
+            autoComplete="given-name"
             required
           />
           <FormTextInput
@@ -40,6 +41,7 @@ export const RegisterForm = () => {
             name="lastName"
             label="Last Name"
             placeholder="Doe"
+            autoComplete="family-name"
             required
           />
         </div>
@@ -48,6 +50,8 @@ export const RegisterForm = () => {
           name="email"
           label="Work Email"
           placeholder="name@company.com"
+          type="email"
+          autoComplete="email"
           required
         />
         <FormTextInput
@@ -55,7 +59,9 @@ export const RegisterForm = () => {
           name="mobileNumber"
           label="Phone Number"
           placeholder="+1 (555) 000-0000"
-          type="number"
+          type="tel"
+          inputMode="tel"
+          autoComplete="tel"
           required
         />
         <FormPasswordInputField
@@ -63,6 +69,7 @@ export const RegisterForm = () => {
           name="password"
           label="Set Password"
           placeholder="Create a secure password"
+          autoComplete="new-password"
           required
         />
       </div>
