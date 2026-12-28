@@ -11,6 +11,26 @@ interface SlaBadgeProps {
   compact?: boolean;
 }
 
+const clockListeners = new Set<(time: number) => void>();
+let clockInterval: ReturnType<typeof setInterval> | undefined;
+
+function subscribeToSlaClock(listener: (time: number) => void) {
+  clockListeners.add(listener);
+  if (!clockInterval) {
+    clockInterval = setInterval(() => {
+      const time = Date.now();
+      clockListeners.forEach((notify) => notify(time));
+    }, 30000);
+  }
+  return () => {
+    clockListeners.delete(listener);
+    if (!clockListeners.size && clockInterval) {
+      clearInterval(clockInterval);
+      clockInterval = undefined;
+    }
+  };
+}
+
 function formatDuration(ms: number) {
   const totalMin = Math.max(0, Math.round(ms / 60000));
   const d = Math.floor(totalMin / 1440);
@@ -31,10 +51,11 @@ export const SlaBadge: React.FC<SlaBadgeProps> = ({
   const [now, setNow] = useState(() => Date.now());
 
   useEffect(() => {
-    if (status !== "PENDING") return;
-    const id = setInterval(() => setNow(Date.now()), 30000);
-    return () => clearInterval(id);
-  }, [status]);
+    if (!dueAt || (status !== "PENDING" &&
+      !(status === "BREACHED" && !firstResponseAt && !compact))) return;
+    setNow(Date.now());
+    return subscribeToSlaClock(setNow);
+  }, [status, dueAt, firstResponseAt, compact]);
 
   if (!status || status === "NOT_APPLICABLE") return null;
 

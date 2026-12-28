@@ -20,7 +20,7 @@ export const useLeadConvertApi = (
       queryClient.invalidateQueries({ queryKey: ['leads-kanban'] });
       queryClient.invalidateQueries({ queryKey: ['lead-detail', data.lead.id] });
       queryClient.invalidateQueries({ queryKey: ['deals-list'] });
-      queryClient.invalidateQueries({ queryKey: ['deals-kanban'] });
+      queryClient.invalidateQueries({ queryKey: ['kanban-stage-deals'] });
       onSuccess?.(data);
     },
   });

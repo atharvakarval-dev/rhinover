@@ -7,16 +7,10 @@ import { Plus } from "lucide-react";
 import Link from "next/link";
 
 import { StrictModeDroppable } from "@/components/common/strict-mode-droppable";
-import { Icon } from "@/components/common/icon";
 import { SelectOption } from "@/components/common/searchable-select";
-import { Text } from "@/components/common/text";
 import { DealCreateForm } from "@/components/forms/deal-create-form";
 import { ROUTES } from "@/constants/routes";
 import { useStageDeals } from "@/hooks/containers/deals/useStageDeals";
-import {
-  DealType,
-  StageDealsResponseType,
-} from "@/services/deals/ideals-service";
 import { formatAmount } from "@/utils/currency";
 import { formatDateAndTime } from "@/utils/date";
 
@@ -27,15 +21,17 @@ export interface StageDealsProps {
   stage: {
     id: number;
     name: string;
-    deals: DealType[];
   };
   pipeline: SelectOption;
-  setKanbanStageDeals: (stageId: number, data: StageDealsResponseType) => void;
+  search?: string;
+  isUpdating: boolean;
 }
 
 const StageDeals: FC<StageDealsProps> = (props) => {
-  const { handleLoadMore, filters } = useStageDeals(props);
-  const dealCount = props.stage?.deals?.length || 0;
+  const { data, isLoading, isFetching, isPlaceholderData, isError, refetch, loadMore } =
+    useStageDeals(props.stage.id, props.search, props.isUpdating);
+  const deals = data?.deals ?? [];
+  const dealCount = data?.total ?? 0;
 
   return (
     <div className="h-full min-w-75 bg-charcoal-mist border border-charcoal-100 px-2.5 py-1.5 overflow-hidden rounded-[2px] flex flex-col">
@@ -78,11 +74,19 @@ const StageDeals: FC<StageDealsProps> = (props) => {
               className={`h-full pb-20 transition-colors duration-200 overflow-y-auto px-0.5 ${snapshot.isDraggingOver ? "bg-verdant-whisper/40" : ""
                 }`}
             >
-              {props.stage?.deals?.map((deal, index) => (
+              {isLoading && <div className="p-3 text-xs text-spruce-mist">Loading deals…</div>}
+              {isError && !data && (
+                <div className="p-3 text-xs text-spruce-mist">
+                  Could not load deals.{" "}
+                  <button type="button" className="underline" onClick={() => void refetch()}>Retry</button>
+                </div>
+              )}
+              {deals.map((deal, index) => (
                 <Draggable
                   key={deal.id}
                   draggableId={String(deal.id)}
                   index={index}
+                  isDragDisabled={props.isUpdating || isPlaceholderData}
                 >
                   {(prvd, snapshot) => (
                     <div
@@ -140,6 +144,16 @@ const StageDeals: FC<StageDealsProps> = (props) => {
                 </Draggable>
               ))}
               {provided.placeholder}
+              {deals.length < dealCount && deals.length < 10000 && (
+                <button
+                  type="button"
+                  onClick={loadMore}
+                  disabled={isFetching}
+                  className="w-full py-2 text-xs text-spruce-700 hover:underline disabled:opacity-50"
+                >
+                  {isFetching ? "Loading…" : "Load more deals"}
+                </button>
+              )}
               {snapshot.isDraggingOver && (
                 <div className="flex h-16 items-center justify-center border border-dashed border-verdant-300 rounded-[2px] bg-verdant-whisper/50 my-2">
                   <span className="text-xs font-[475] text-spruce-900">Drop deal here</span>

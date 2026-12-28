@@ -20,5 +20,7 @@ export const useDealsListApi = (params?: ListDealsRequestType) => {
       params?.take,
     ],
     queryFn: () => fetchDealsListService(params),
+    refetchInterval: 45_000,
+    refetchOnWindowFocus: true,
   });
 };

@@ -10,6 +10,7 @@ export const useDealsCreateApi = (onSuccess: (response: DealsCreateResponseType)
         mutationFn: dealCreateService,
         onSuccess: (response, params) => {
             queryClient.invalidateQueries({ queryKey: ['kanban-stage-deals', params.stageId] });
+            queryClient.invalidateQueries({ queryKey: ['deals-list'] });
             onSuccess(response);
         },
     });

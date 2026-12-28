@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { LayoutGrid, List, Briefcase } from 'lucide-react';
+import { useQueryClient } from '@tanstack/react-query';
 
 import { Container } from '@/components/common/container';
 import { PageHeader } from '@/components/common/page-header';
@@ -31,6 +32,7 @@ const filterConfig: any = [
 ];
 
 const Deals: React.FC = () => {
+  const queryClient = useQueryClient();
   const [viewMode, setViewMode] = useState<'kanban' | 'list'>('kanban');
   const [activeView, setActiveView] = useState<SavedView | null>(null);
   const [currentFilters, setCurrentFilters] = useState<FilterGroup>({
@@ -71,7 +73,7 @@ const Deals: React.FC = () => {
   } = useDealsListApi({
     pipelineId: filters.pipeline[0]?.value,
     search: filters.search || undefined,
-    take: 50,
+    take: viewMode === 'list' ? 50 : 1,
   });
 
   return (
@@ -122,7 +124,10 @@ const Deals: React.FC = () => {
         onChangeFilters={setCurrentFilters}
         visibleColumns={visibleColumns}
         onChangeColumns={setVisibleColumns}
-        onRefresh={() => refetchDeals()}
+        onRefresh={() => {
+          void refetchDeals();
+          void queryClient.invalidateQueries({ queryKey: ['kanban-stage-deals'] });
+        }}
         isRefreshing={isFetchingDeals}
       />
 
@@ -156,7 +161,7 @@ const Deals: React.FC = () => {
       </div>
 
       {/* Content Area */}
-      <div className={viewMode === 'kanban' ? 'block' : 'hidden'}>
+      {viewMode === 'kanban' && <div>
         {pipelineLoading ? (
           <div className="w-full h-96 flex justify-center items-center bg-pure-white border border-charcoal-100 rounded-[2px]">
             <Spinner />
@@ -164,19 +169,19 @@ const Deals: React.FC = () => {
         ) : (
           <div className="h-[calc(100vh-250px)] min-h-[500px] overflow-hidden flex flex-1 flex-grow">
             {filters.pipeline[0]?.stages && (
-              <KanbanBoard pipeline={filters.pipeline[0]} />
+              <KanbanBoard key={filters.pipeline[0].value} pipeline={filters.pipeline[0]} search={filters.search} />
             )}
           </div>
         )}
-      </div>
+      </div>}
 
-      <div className={viewMode === 'list' ? 'block' : 'hidden'}>
+      {viewMode === 'list' && <div>
         <DealListTable
           deals={dealsListData?.data || []}
           isLoading={isDealsListLoading}
           visibleColumns={visibleColumns}
         />
-      </div>
+      </div>}
     </Container>
   );
 };

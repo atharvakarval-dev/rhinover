@@ -24,35 +24,29 @@ export const useSearchablePipelineSelect = (props: SearchablePipelineProps) => {
   });
 
   useEffect(() => {
-    if (onLoadingRef.current) {
-      onLoadingRef.current(isSearching);
-    }
-  }, [isSearching]);
+    onLoadingRef.current?.(isSearching && !props.selected.length && !searchQuery);
+  }, [isSearching, props.selected.length, searchQuery]);
 
   const hasSelectedDefaultRef = useRef(false);
 
   useEffect(() => {
     if (
-      enableDefaultSelect &&
+      enabled && enableDefaultSelect && !props.selected.length && !searchQuery &&
       !hasSelectedDefaultRef.current &&
       data?.pipelines &&
       data.pipelines.length > 0
     ) {
       hasSelectedDefaultRef.current = true;
       const locallyStoredPipeline = getStoredPipeline();
-      if (locallyStoredPipeline) {
-        onSelectionChangeRef.current([locallyStoredPipeline]);
-      } else {
-        onSelectionChangeRef.current([
-          {
-            value: data.pipelines[0].id,
-            label: data.pipelines[0].name,
-            stages: data.pipelines[0].stages,
-          },
-        ]);
-      }
+      const selected = data.pipelines.find((pipeline) => pipeline.id === locallyStoredPipeline?.value)
+        ?? data.pipelines[0];
+      onSelectionChangeRef.current([{
+        value: selected.id,
+        label: selected.name,
+        stages: selected.stages,
+      }]);
     }
-  }, [data, enableDefaultSelect]);
+  }, [data, enabled, enableDefaultSelect, props.selected.length, searchQuery]);
 
   const pipelinesSearchResult = useMemo(() => {
     if (data?.pipelines && data.pipelines.length > 0) {

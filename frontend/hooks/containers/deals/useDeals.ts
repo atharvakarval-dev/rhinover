@@ -1,14 +1,11 @@
-import { useCallback, useMemo, useState } from "react";
-import { debounce } from "lodash";
+import { useCallback, useState } from "react";
 import { SelectOption } from "@/components/common/searchable-select";
-import { StagesType } from "@/services/deals/ideals-service";
 import { storePipeline } from "@/store/local-storage";
-import React from "react";
 
 interface PipelineOption extends SelectOption {
   value: number;
   label: string;
-  stages: StagesType[];
+  stages: { id?: number; name?: string }[];
 }
 
 interface DealFilters {
@@ -29,19 +26,16 @@ export const useDeals = () => {
     setFilters((current) => ({ ...current, ...values }));
   };
 
-  const handleDealSearch = useMemo(
-    () =>
-      debounce((value: string) => {
-        setFilters((current) => ({ ...current, search: value }));
-      }, 500),
-    [],
-  );
+  const handleDealSearch = useCallback((value: string) => {
+    setFilters((current) => ({ ...current, search: value }));
+  }, []);
 
   const handlePipelineChange = useCallback((pipeline: SelectOption[]) => {
-    storePipeline(pipeline[0]);
+    if (pipeline[0]) storePipeline({ label: pipeline[0].label, value: pipeline[0].value });
     setFilters((current) => ({
       ...current,
-      pipeline: pipeline as PipelineOption[],
+      pipeline: pipeline.filter((item) => typeof item.value === "number")
+        .map((item) => ({ ...item, stages: item.stages ?? [] })) as PipelineOption[],
     }));
   }, []);
 

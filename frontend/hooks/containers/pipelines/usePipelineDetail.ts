@@ -15,12 +15,10 @@ export const usePipelineDetail = () => {
   const {
     data: pipelineDetail,
     isLoading,
-    refetch: refetchPipelineDetail,
   } = usePipelineDetailApi({ id: params.id });
 
   const { mutate: handlePipelineUpdate, isPending } = usePipelineUpdateApi(
-    async (data) => {
-      refetchPipelineDetail();
+    () => {
       setPipelineEdit(false);
     },
   );
@@ -137,6 +135,7 @@ export const usePipelineDetail = () => {
   const handleCancelChanges = useCallback(() => {
     if (pipelineDetail?.stages) {
       setStages([...pipelineDetail.stages]);
+      setPipelineName(pipelineDetail.name);
     }
   }, [pipelineDetail, setStages]);
 
@@ -162,9 +161,9 @@ export const usePipelineDetail = () => {
     handlePipelineUpdate(payload);
   }, [stages, params.id, pipelineName, handlePipelineUpdate]);
 
-  // Sync stages with pipeline detail data (only on initial load)
+  // Background refreshes must preserve edits in progress.
   useEffect(() => {
-    if (!pipelineDetail?.stages) {
+    if (!pipelineDetail?.stages || pipelineEdit) {
       return;
     }
     const timer = window.setTimeout(() => {

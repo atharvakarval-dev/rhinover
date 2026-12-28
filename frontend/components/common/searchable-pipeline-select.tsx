@@ -11,12 +11,13 @@ export interface SearchablePipelineProps extends SearchableSelectProps {
 
 // This component can be directly used wherever pipeline search and select is need
 export const SearchablePipelineSelect = (props: SearchablePipelineProps) => {
-    const { setSearchQuery, pipelinesSearchResult  } = useSearchablePipelineSelect(props);
+    const { setSearchQuery, pipelinesSearchResult, isSearching } = useSearchablePipelineSelect(props);
 
     return (
         <SearchableSelect
             {...props}
             options={pipelinesSearchResult}
+            isLoadingOptions={isSearching}
             onSearch={(query: string) => {
                 setSearchQuery(query)
             }}

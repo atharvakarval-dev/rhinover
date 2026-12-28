@@ -9,5 +9,7 @@ export const useLeadsListApi = (parameters?: LeadsListRequestType) => {
   return useQuery<LeadsListResponseType, Error>({
     queryKey: ['leads-list', parameters],
     queryFn: () => fetchLeadsListService(parameters),
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
   });
 };

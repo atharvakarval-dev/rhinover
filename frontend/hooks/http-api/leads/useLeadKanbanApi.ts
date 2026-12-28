@@ -6,5 +6,7 @@ export const useLeadKanbanApi = () => {
   return useQuery<LeadKanbanColumnType[], Error>({
     queryKey: ['leads-kanban'],
     queryFn: () => fetchLeadKanbanService(),
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
   });
 };

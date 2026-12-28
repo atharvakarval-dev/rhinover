@@ -1,53 +1,60 @@
-import { useMutation, useQueryClient } from "@tanstack/react-query";
-
+import { useMutation, useQueryClient, QueryKey } from "@tanstack/react-query";
 import { updateDealService } from "@/services/deals/deals-service";
 import {
-  DealsUpdateRequestType,
-  DealsUpdateResponseType,
+  DealsUpdateRequestType, DealsUpdateResponseType, StageDealsResponseType,
 } from "@/services/deals/ideals-service";
+import { moveDealInStagePage } from "@/utils/kanban-deals";
 
 interface DealUpdateApiType {
-  onSuccess?: (
-    response: DealsUpdateResponseType,
-    requestParams: DealsUpdateRequestType,
-  ) => void;
-  onError?: (error: Error, requestParams: DealsUpdateRequestType) => void;
+  onSuccess?: (response: DealsUpdateResponseType, request: DealsUpdateRequestType) => void;
+  onError?: (error: Error, request: DealsUpdateRequestType) => void;
   enableStageDealsReload?: boolean;
 }
 
-export const useDealUpdateApi = ({
-  enableStageDealsReload = false,
-  ...params
-}: DealUpdateApiType = {}) => {
-  const queryClient = useQueryClient();
+type Snapshot = [QueryKey, StageDealsResponseType | undefined];
 
-  return useMutation<DealsUpdateResponseType, Error, DealsUpdateRequestType>({
+export const useDealUpdateApi = (options: DealUpdateApiType = {}) => {
+  const client = useQueryClient();
+  return useMutation<DealsUpdateResponseType, Error, DealsUpdateRequestType, Snapshot[]>({
     mutationFn: updateDealService,
-    onSuccess: (response, requestParams) => {
-      if (params.onSuccess) {
-        params.onSuccess(response, requestParams);
-      }
+    onMutate: async (request) => {
+      if (!options.enableStageDealsReload || !request.fromStageId || !request.stageId) return [];
+      const stageIds = [request.fromStageId, request.stageId];
+      const matches = (query: { queryKey: QueryKey }) =>
+        query.queryKey[0] === "kanban-stage-deals" && stageIds.includes(Number(query.queryKey[1]));
+      await client.cancelQueries({ predicate: matches });
+      const snapshots = client.getQueriesData<StageDealsResponseType>({ predicate: matches });
+      const deal = snapshots
+        .filter(([key]) => key[1] === request.fromStageId)
+        .flatMap(([, page]) => page?.deals ?? [])
+        .find((item) => item.id === request.id);
+      if (!deal) return snapshots;
 
-      if (!enableStageDealsReload) {
-        // queryClient.invalidateQueries({ queryKey: ['deals-kanban-list'] });
-        queryClient.invalidateQueries({
-          queryKey: ["deal-detail", requestParams.id],
-        });
+      for (const [key, page] of snapshots) {
+        if (!page) continue;
+        const limit = typeof key[2] === "number" ? key[2] : page.deals.length + 1;
+        const search = typeof key[3] === "string" ? key[3] : undefined;
+        client.setQueryData(key, moveDealInStagePage(
+          page, deal, Number(key[1]), request.fromStageId, request.stageId, limit, search,
+        ));
       }
+      return snapshots;
     },
-    onError: (error, requestParams) => {
-      if (params.onError) {
-        params.onError(error, requestParams);
-      }
-
-      if (enableStageDealsReload) {
-        queryClient.invalidateQueries({
-          queryKey: ["kanban-stage-deals", requestParams.stageId],
-        });
-        queryClient.invalidateQueries({
-          queryKey: ["kanban-stage-deals", requestParams.fromStageId],
-        });
-      }
+    onSuccess: (response, request) => {
+      void client.invalidateQueries({ queryKey: ["deal-detail", request.id] });
+      void client.invalidateQueries({ queryKey: ["deals-list"] });
+      void client.invalidateQueries({
+        predicate: (query) => query.queryKey[0] === "kanban-stage-deals" &&
+          (query.queryKey[1] === request.stageId || query.queryKey[1] === request.fromStageId ||
+            (query.state.data as StageDealsResponseType | undefined)?.deals?.some((deal) => deal.id === request.id) === true),
+      });
+      options.onSuccess?.(response, request);
+    },
+    onError: (error, request, snapshots) => {
+      snapshots?.forEach(([key, page]) => {
+        if (page) client.setQueryData(key, page);
+      });
+      options.onError?.(error, request);
     },
   });
 };

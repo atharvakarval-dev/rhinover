@@ -7,7 +7,8 @@ export const useDealArchiveApi = () => {
   return useMutation({
     mutationFn: archiveDealService,
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['stage-deals'] });
+      queryClient.invalidateQueries({ queryKey: ['kanban-stage-deals'] });
+      queryClient.invalidateQueries({ queryKey: ['deals-list'] });
       queryClient.invalidateQueries({ queryKey: ['deal-detail'] });
     },
   });

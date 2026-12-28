@@ -19,7 +19,7 @@ export const defaultQueryConfig: QueryClientConfig = {
 type Props = PropsWithChildren;
 
 const CustomQueryClientProvider: FC<Props> = ({ children }) => {
-  const [queryClient] = useState(new QueryClient(defaultQueryConfig));
+  const [queryClient] = useState(() => new QueryClient(defaultQueryConfig));
 
   return (
     <QueryClientProvider client={queryClient}>

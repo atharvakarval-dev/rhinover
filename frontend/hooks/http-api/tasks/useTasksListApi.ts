@@ -7,5 +7,7 @@ export const useTasksListApi = (parameter: TasksListRequestType) => {
   return useQuery<TasksListResponseType, Error>({
     queryKey: ['tasks-list', parameter],
     queryFn: () => tasksListService(parameter),
+    refetchInterval: 60_000,
+    refetchOnWindowFocus: true,
   });
 };

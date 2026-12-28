@@ -8,8 +8,12 @@ export const usePipelineUpdateApi = (onSuccess?: (data: UpdatePipelineResponseTy
 
     return useMutation<UpdatePipelineResponseType, Error, UpdatePipelineRequestType>({
         mutationFn: updatePipelineService,
-        onSuccess: (data) => {
-            // queryClient.invalidateQueries({ queryKey: ['pipeline-detail'] });
+        onSuccess: async (data) => {
+            await Promise.all([
+                queryClient.invalidateQueries({ queryKey: ["pipeline-detail"] }),
+                queryClient.invalidateQueries({ queryKey: ["pipelines-list"] }),
+                queryClient.invalidateQueries({ queryKey: ["pipelines-search-list"] }),
+            ]);
             onSuccess?.(data);
         },
     });

@@ -10,6 +10,8 @@ export const useTaskCreateApi = (onSuccess: (response: TaskCreateResponseType) =
     mutationFn: taskCreateService,
     onSuccess: (response) => {
       queryClient.invalidateQueries({ queryKey: ['tasks-list'] });
+      void queryClient.invalidateQueries({ queryKey: ["task-queues"] });
+      void queryClient.invalidateQueries({ queryKey: ["task-queue-tasks"] });
       onSuccess(response);
     },
   });

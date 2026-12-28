@@ -53,6 +53,11 @@ export const storePipeline = (pipeline: { label: string, value: number }) => {
 }
 
 export const getStoredPipeline = () => {
-  const pipeline = localStorage.getItem(SELECTED_PIPELINE);
-  return pipeline ? JSON.parse(pipeline) : null;
+  try {
+    const pipeline = localStorage.getItem(SELECTED_PIPELINE);
+    const parsed = pipeline ? JSON.parse(pipeline) : null;
+    return typeof parsed?.value === "number" ? parsed : null;
+  } catch {
+    return null;
+  }
 }
