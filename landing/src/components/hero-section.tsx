@@ -361,12 +361,12 @@ export const PipelineSection = () => {
             {/* Top Dashboard Visual - Natural transparent floating image */}
             <div className="relative mb-5 sm:mb-8 flex items-center justify-center pt-1 sm:pt-2">
               <Image
-                src="/CRM_Setup_Criteria_Dashboard-removebg-preview.png"
+                src="/crm-setup-criteria-visual.png"
                 alt="Rhinover CRM setup criteria and custom pipeline architecture"
-                width={637}
-                height={391}
+                width={2000}
+                height={1184}
                 priority
-                className="w-full h-auto max-w-full sm:max-w-[490px] object-contain transition-transform duration-300 group-hover:scale-[1.01]"
+                className="w-full h-auto max-w-full sm:max-w-[540px] object-contain transition-transform duration-300 group-hover:scale-[1.01]"
               />
             </div>
 
