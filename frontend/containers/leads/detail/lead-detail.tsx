@@ -68,7 +68,6 @@ export const LeadDetail: React.FC = () => {
   });
 
   const { mutate: archiveLead } = useLeadArchiveApi(() => {
-    toast.success("Lead archived");
     router.push("/leads");
   });
 
@@ -110,7 +109,7 @@ export const LeadDetail: React.FC = () => {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-[475] text-spruce-900 tracking-tight">
-                {lead.leadName}
+                {lead.leadName?.trim() || lead.email || lead.phone || "Unnamed lead #" + lead.id}
               </h1>
               {lead.leadTemperature === "HOT" && (
                 <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-0.5 rounded-[2px] bg-red-50 text-red-700 border border-red-200">
@@ -210,7 +209,7 @@ export const LeadDetail: React.FC = () => {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => archiveLead(lead.id)}
+            onClick={() => { if (window.confirm("Archive this lead?")) archiveLead(lead.id); }}
             className="rounded-[2px] h-9 text-xs text-red-600 hover:bg-red-50 hover:text-red-700 gap-1.5 cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -256,7 +255,7 @@ export const LeadDetail: React.FC = () => {
                   Lead Score
                 </span>
                 <span className="text-sm font-mono font-bold text-spruce-900 px-2 py-0.5 rounded-[2px] bg-pure-white border border-charcoal-100">
-                  {lead.leadScore} / 100
+                  {lead.leadScore ?? "—"} / 100
                 </span>
               </div>
             </div>

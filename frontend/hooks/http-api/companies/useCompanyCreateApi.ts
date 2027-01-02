@@ -1,3 +1,4 @@
+import { refreshCrm } from "../refresh-crm";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { createCompanyService } from "@/services/companies/companies-service";
@@ -7,8 +8,8 @@ export const useCompanyCreateApi = (onSuccess: (data: CreateCompanyResponseType)
     const queryClient = useQueryClient();
     return useMutation<CreateCompanyResponseType, Error, CreateCompanyRequestType>({
         mutationFn: createCompanyService,
-        onSuccess: (data) => {
-            queryClient.invalidateQueries({ queryKey: ['companies-list'] });
+        onSuccess: async (data) => {
+            await refreshCrm(queryClient, "companies-list");
             onSuccess(data);
         },
     });

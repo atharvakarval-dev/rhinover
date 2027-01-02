@@ -138,20 +138,20 @@ Follow data boundaries, act objectively, and provide actionable next steps.`;
       agentId: savedAgent.id,
       organizationId,
       versionNumber: 1,
-      status: AgentVersionStatus.DEPLOYED,
+      status: AgentVersionStatus.READY,
       instructions: defaultInstructions,
       manifest: {
         capabilities: [
-          { id: 'search_crm', name: 'Search Deals & Contacts', enabled: true },
-          { id: 'draft_email', name: 'Draft Sales Email', enabled: true },
-          { id: 'log_activity', name: 'Log Timeline Action', enabled: true },
-          { id: 'post_slack', name: 'Post to Slack Alert Channel', enabled: true },
+          { id: 'search_crm', name: 'Search Deals & Contacts', enabled: false },
+          { id: 'draft_email', name: 'Draft Sales Email', enabled: false },
+          { id: 'log_activity', name: 'Log Timeline Action', enabled: false },
+          { id: 'post_slack', name: 'Post to Slack Alert Channel', enabled: false },
         ],
       },
       modelId: 'gemini-2.0-flash',
       sandboxPolicy: { maxIterations: 10, timeoutSeconds: 60 },
       createdById: userId,
-      deployedAt: new Date(),
+      deployedAt: null,
     });
     const savedVersion = await this.versionRepo.save(v1);
 
@@ -163,13 +163,13 @@ Follow data boundaries, act objectively, and provide actionable next steps.`;
       type: AgentTriggerType.MANUAL,
       name: 'Manual / On-Demand Run',
       config: {},
-      enabled: true,
+      enabled: false,
       createdById: userId,
     });
     await this.triggerRepo.save(trigger);
 
     savedAgent.currentVersionId = savedVersion.id;
-    savedAgent.status = AgentDefinitionStatus.LIVE;
+    savedAgent.status = AgentDefinitionStatus.DRAFT;
     return this.agentRepo.save(savedAgent);
   }
 

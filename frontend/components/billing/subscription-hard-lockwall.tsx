@@ -236,7 +236,7 @@ export function SubscriptionHardLockwall({
                 <ul className="space-y-2 pt-2 text-xs text-spruce-700 border-t border-charcoal-100/70">
                   <li className="flex items-center gap-2">
                     <Users className="size-3.5 text-spruce-700 shrink-0" />
-                    <span><strong>Up to 25 Seats</strong> included</span>
+                    <span><strong>Up to 15 Seats</strong> included</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <Workflow className="size-3.5 text-spruce-700 shrink-0" />

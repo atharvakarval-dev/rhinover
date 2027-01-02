@@ -1,5 +1,6 @@
 "use client";
 
+import { TEAM_SIZE } from "@/lib/input-patterns";
 import React, { useMemo, useState } from "react";
 import {
   Building2,
@@ -158,12 +159,14 @@ export function OrganizationSwitcher() {
       return;
     }
 
+    if (newOrgTeamSize.trim() && !TEAM_SIZE.test(newOrgTeamSize.trim())) {
+      toast.error("Enter a team size such as 5 or 1-10.");
+      return;
+    }
     createOrgApi({
       name: newOrgName.trim(),
       industry: newOrgIndustry.trim() || undefined,
       teamSize: newOrgTeamSize.trim() || undefined,
-      phoneNumber: "0000000000",
-      website: "https://example.com",
     });
   };
 

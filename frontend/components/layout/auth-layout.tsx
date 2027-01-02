@@ -30,14 +30,14 @@ const valueProps = [
   {
     icon: ShieldCheck,
     title: "Enterprise Grade",
-    description: "SOC2-ready security, granular permissioning, and durable data architecture.",
+    description: "Control team access with workspace permissions.",
   },
 ];
 
 const trustIndicators = [
-  "14-day free trial",
+  "Free Starter plan",
   "No credit card needed",
-  "SOC2 compliant",
+  "Upgrade anytime",
 ];
 
 export const AuthLayout = ({

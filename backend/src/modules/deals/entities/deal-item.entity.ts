@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import {
   Entity,
   Column,
@@ -12,18 +13,23 @@ import { Product } from '../../products/entities/product.entity';
 @Entity('deal_items')
 @Index('idx_deal_items_deal_id', ['dealId'])
 export class DealItem extends BaseEntity {
+  @Expose()
   @Column({ name: 'deal_id' })
   dealId: number;
 
+  @Expose()
   @Column()
   name: string;
 
+  @Expose()
   @Column({ type: 'text', nullable: true })
   description: string;
 
+  @Expose()
   @Column({ type: 'decimal', precision: 10, scale: 2, default: 1 })
   quantity: number;
 
+  @Expose()
   @Column({
     name: 'unit_price',
     type: 'decimal',
@@ -33,6 +39,7 @@ export class DealItem extends BaseEntity {
   })
   unitPrice: number;
 
+  @Expose()
   @Column({
     name: 'discount_percentage',
     type: 'decimal',
@@ -42,6 +49,7 @@ export class DealItem extends BaseEntity {
   })
   discountPercentage: number;
 
+  @Expose()
   @Column({
     name: 'tax_percentage',
     type: 'decimal',
@@ -51,6 +59,7 @@ export class DealItem extends BaseEntity {
   })
   taxPercentage: number;
 
+  @Expose()
   @Column({
     type: 'decimal',
     precision: 19,
@@ -59,6 +68,7 @@ export class DealItem extends BaseEntity {
   })
   amount: number;
 
+  @Expose()
   @Column({ name: 'product_id', nullable: true })
   productId: number;
 

@@ -14,7 +14,7 @@ import { ListCallLogsDto } from './dto/list-call-logs.dto';
 import { Activity } from '../activites/entities/activity.entity';
 import { ActionType } from '../activites/enums/action-type.enum';
 import { TrackableType } from '../activites/enums/trackable-type.enum';
-import { CallType } from './enums/call-log.enum';
+import { CallStatus, CallType } from './enums/call-log.enum';
 import { SlaService } from '../sla/sla.service';
 
 @Injectable()
@@ -45,8 +45,8 @@ export class CallLogService {
     // Automatically publish to activities timeline if attached to Deal, Lead, Contact, or Company
     await this.syncToActivityTimeline(saved, user);
 
-    // An outbound call to a lead is a first response for SLA tracking.
-    if (saved.leadId && saved.type === CallType.OUTGOING) {
+    // Only a connected outbound call can satisfy first response SLA.
+    if (saved.leadId && saved.type === CallType.OUTGOING && saved.status === CallStatus.COMPLETED && saved.duration > 0) {
       await this.slaService.markFirstResponse(
         saved.leadId,
         user.organizationId,
@@ -168,7 +168,7 @@ export class CallLogService {
         trackableId = callLog.dealId;
       } else if (callLog.leadId) {
         // TrackableType doesn't have LEAD enum in some versions, fallback to check
-        trackableType = 'Lead' as any;
+        trackableType = TrackableType.LEAD;
         trackableId = callLog.leadId;
       } else if (callLog.contactId) {
         trackableType = TrackableType.CONTACT;

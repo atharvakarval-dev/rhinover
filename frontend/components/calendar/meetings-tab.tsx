@@ -51,12 +51,12 @@ export const MeetingsTab: React.FC<MeetingsTabProps> = ({
   const [startsAt, setStartsAt] = useState(() => {
     const d = new Date(Date.now() + 86400 * 1000);
     d.setMinutes(0, 0, 0);
-    return d.toISOString().slice(0, 16);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   });
   const [endsAt, setEndsAt] = useState(() => {
     const d = new Date(Date.now() + 86400 * 1000 + 3600 * 1000);
     d.setMinutes(0, 0, 0);
-    return d.toISOString().slice(0, 16);
+    return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   });
   const [attendeesInput, setAttendeesInput] = useState(recipientEmail || "");
 
@@ -79,6 +79,7 @@ export const MeetingsTab: React.FC<MeetingsTabProps> = ({
         endsAt: new Date(endsAt).toISOString(),
         contactId: recordType === "contact" ? recordId : undefined,
         companyId: recordType === "company" ? recordId : undefined,
+        leadId: recordType === "lead" ? recordId : undefined,
         dealId: recordType === "deal" ? recordId : undefined,
         attendeeEmails: emails,
       },

@@ -1,5 +1,6 @@
 "use client";
 
+import { CrmCsv } from "@/components/common/crm-csv";
 import React, { useState } from "react";
 import { LayoutGrid, List, Search, Filter, UserPlus } from "lucide-react";
 
@@ -83,6 +84,15 @@ export const LeadsContainer: React.FC = () => {
     isFetching: isFetchingKanban,
   } = useLeadKanbanApi();
 
+  const needle = search.trim().toLowerCase();
+  const visibleColumnsData = (kanbanData ?? []).map(column => {
+    const items = column.items.filter(lead => lead &&
+      (!filterStatus || lead.status === filterStatus) &&
+      (!filterTemp || lead.leadTemperature === filterTemp) &&
+      (!needle || [lead.leadName, lead.firstName, lead.lastName, lead.email, lead.companyName, lead.phone]
+        .some(value => typeof value === "string" && value.toLowerCase().includes(needle))));
+    return { ...column, items, count: items.length };
+  });
   const isLoading = viewMode === "kanban" ? isLoadingKanban : isLoadingList;
   const isRefreshing = isFetchingList || isFetchingKanban;
 
@@ -99,10 +109,11 @@ export const LeadsContainer: React.FC = () => {
       <PageHeader
         icon={UserPlus}
         title="Prospect & Lead Funnel"
-        badge={listData?.total}
+        badge={viewMode === "kanban" ? (kanbanData ? visibleColumnsData.reduce((sum, col) => sum + col.count, 0) : undefined) : listData?.total}
         description="Capture, qualify, and graduate sales prospects into high-velocity revenue deals."
         actions={
           <div className="flex items-center gap-2">
+            <CrmCsv resource="leads" />
             {/* View Toggle */}
             <div className="flex items-center bg-pure-white border border-charcoal-200 p-0.5 rounded-[4px] shadow-xs h-8.5">
               <Button
@@ -162,7 +173,7 @@ export const LeadsContainer: React.FC = () => {
           />
         </div>
         <div className="text-xs text-spruce-mist hidden sm:block">
-          {listData?.total ? `${listData.total} leads found` : ""}
+          {viewMode === "kanban" ? (kanbanData ? visibleColumnsData.reduce((sum, col) => sum + col.count, 0) + " active leads" : "") : listData?.total ? `${listData.total} leads found` : ""}
         </div>
       </div>
 
@@ -173,7 +184,7 @@ export const LeadsContainer: React.FC = () => {
         </div>
       ) : viewMode === "kanban" ? (
         <div className="h-[calc(100vh-270px)] min-h-[500px] overflow-hidden flex flex-1 flex-grow">
-          <LeadKanbanBoard columns={kanbanData || []} />
+          <LeadKanbanBoard columns={visibleColumnsData} />
         </div>
       ) : (
         <LeadListTable

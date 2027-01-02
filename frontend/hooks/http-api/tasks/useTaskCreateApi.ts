@@ -1,3 +1,4 @@
+import { refreshCrm } from "../refresh-crm";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { TaskCreateRequestType, TaskCreateResponseType } from "@/services/tasks/itasks-service";
@@ -8,10 +9,8 @@ export const useTaskCreateApi = (onSuccess: (response: TaskCreateResponseType) =
 
   return useMutation<TaskCreateResponseType, Error, TaskCreateRequestType>({
     mutationFn: taskCreateService,
-    onSuccess: (response) => {
-      queryClient.invalidateQueries({ queryKey: ['tasks-list'] });
-      void queryClient.invalidateQueries({ queryKey: ["task-queues"] });
-      void queryClient.invalidateQueries({ queryKey: ["task-queue-tasks"] });
+    onSuccess: async (response) => {
+      await refreshCrm(queryClient, "tasks-list", "task-queues", "task-queue-tasks");
       onSuccess(response);
     },
   });

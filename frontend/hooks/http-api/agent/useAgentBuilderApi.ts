@@ -1,3 +1,4 @@
+import { refreshCrm } from "../refresh-crm";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -32,9 +33,9 @@ export const useCreateAgentMutation = () => {
   return useMutation({
     mutationFn: (payload: { name: string; description?: string }) =>
       agentBuilderService.createAgent(payload),
-    onSuccess: (agent) => {
-      queryClient.invalidateQueries({ queryKey: AGENT_BUILDER_KEY });
-      toast.success(`Agent "${agent.name}" created!`);
+    onSuccess: async (agent) => {
+      await refreshCrm(queryClient, "agent-builder");
+      toast.success(agent.name ? "Created " + agent.name : "Agent created");
     },
     onError: (err: any) => {
       toast.error(err?.message || "Failed to create agent");
@@ -47,9 +48,8 @@ export const useUpdateAgentMutation = (agentId: number | string) => {
   return useMutation({
     mutationFn: (payload: { name?: string; description?: string; status?: string }) =>
       agentBuilderService.updateAgent(agentId, payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: AGENT_BUILDER_KEY });
-      queryClient.invalidateQueries({ queryKey: [...AGENT_DETAIL_KEY, String(agentId)] });
+    onSuccess: async () => {
+      await refreshCrm(queryClient, "agent-builder");
       toast.success("Agent settings updated");
     },
     onError: (err: any) => {
@@ -62,8 +62,8 @@ export const useDeleteAgentMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number | string) => agentBuilderService.deleteAgent(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: AGENT_BUILDER_KEY });
+    onSuccess: async () => {
+      await refreshCrm(queryClient, "agent-builder");
       toast.success("Agent deleted");
     },
     onError: (err: any) => {
@@ -82,7 +82,7 @@ export const useCreateVersionMutation = (agentId: number | string) => {
       sandboxPolicy?: Record<string, any>;
     }) => agentBuilderService.createVersion(agentId, payload),
     onSuccess: (version) => {
-      queryClient.invalidateQueries({ queryKey: [...AGENT_DETAIL_KEY, String(agentId)] });
+      void refreshCrm(queryClient, "agent-builder");
       toast.success(`Created draft Version ${version.versionNumber}`);
     },
     onError: (err: any) => {
@@ -96,9 +96,8 @@ export const useDeployVersionMutation = (agentId: number | string) => {
   return useMutation({
     mutationFn: (versionId: number | string) =>
       agentBuilderService.deployVersion(agentId, versionId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: AGENT_BUILDER_KEY });
-      queryClient.invalidateQueries({ queryKey: [...AGENT_DETAIL_KEY, String(agentId)] });
+    onSuccess: async () => {
+      await refreshCrm(queryClient, "agent-builder");
       toast.success("Version deployed and set to LIVE!");
     },
     onError: (err: any) => {
@@ -117,7 +116,7 @@ export const useCreateTriggerMutation = (agentId: number | string) => {
       enabled?: boolean;
     }) => agentBuilderService.createTrigger(agentId, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [...AGENT_DETAIL_KEY, String(agentId)] });
+      void refreshCrm(queryClient, "agent-builder");
       toast.success("Trigger created");
     },
     onError: (err: any) => {
@@ -137,7 +136,7 @@ export const useUpdateTriggerMutation = (agentId: number | string) => {
       payload: { name?: string; config?: Record<string, any>; enabled?: boolean };
     }) => agentBuilderService.updateTrigger(triggerId, payload),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [...AGENT_DETAIL_KEY, String(agentId)] });
+      void refreshCrm(queryClient, "agent-builder");
       toast.success("Trigger updated");
     },
     onError: (err: any) => {
@@ -152,7 +151,7 @@ export const useDeleteTriggerMutation = (agentId: number | string) => {
     mutationFn: (triggerId: number | string) =>
       agentBuilderService.deleteTrigger(triggerId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: [...AGENT_DETAIL_KEY, String(agentId)] });
+      void refreshCrm(queryClient, "agent-builder");
       toast.success("Trigger removed");
     },
     onError: (err: any) => {
@@ -167,8 +166,8 @@ export const useRunAgentMutation = (agentId: number | string) => {
     mutationFn: (payload?: { input?: Record<string, any> } | void) =>
       agentBuilderService.runAgent(agentId, payload || undefined),
     onSuccess: (run) => {
-      queryClient.invalidateQueries({ queryKey: [...AGENT_DETAIL_KEY, String(agentId)] });
-      queryClient.invalidateQueries({ queryKey: [...AGENT_RUNS_KEY, String(agentId)] });
+      void refreshCrm(queryClient, "agent-builder");
+
       if (run.status === "SUCCEEDED") {
         toast.success("Agent run completed successfully!");
       } else {

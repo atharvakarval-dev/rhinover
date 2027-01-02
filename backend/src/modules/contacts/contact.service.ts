@@ -118,6 +118,7 @@ export class ContactService {
       })
       .andWhere('contacts.deletedAt IS NULL')
       .leftJoinAndSelect('contacts.owner', 'owner')
+      .leftJoinAndSelect('contacts.company', 'company')
       .orderBy('contacts.createdAt', 'DESC')
       .take(params.take)
       .skip(params.skip);
@@ -141,7 +142,7 @@ export class ContactService {
     }
 
     const [contacts, total] = await queryBuilder.getManyAndCount();
-    return { contacts, total };
+    return { contacts: contacts.map(contact => ({ ...contact, company: contact.company?.name || contact.companyName })), total };
   }
 
   async findOne(id: number) {

@@ -127,7 +127,7 @@ export class DashboardAnalyticsService {
         'pipeline.organizationId = :organizationId',
         { organizationId: orgId },
       )
-      .where('stage.name = :name', { name })
+      .where('LOWER(stage.name) ~ :pattern', { pattern: name === 'Closed Won' ? '(^|[^a-z])won([^a-z]|$)' : '(^|[^a-z])lost([^a-z]|$)' })
       .select('stage.id', 'id')
       .getRawMany<{ id: number }>();
     return stages.map((stage) => Number(stage.id));
@@ -161,19 +161,21 @@ export class DashboardAnalyticsService {
       const openDealsQb = this.dealRepository.createQueryBuilder('deal')
         .where('deal.organizationId = :orgId', { orgId })
         .andWhere('deal.deleted_at IS NULL');
+      openDealsQb.andWhere("NULLIF(deal.closedLostReason, '') IS NULL");
       if (closedStageIds.length > 0) openDealsQb.andWhere('deal.stageId NOT IN (:...closedStageIds)', { closedStageIds });
       if (query.pipelineId) openDealsQb.andWhere('deal.pipelineId = :pipelineId', { pipelineId: query.pipelineId });
       if (query.ownerId) openDealsQb.andWhere('deal.ownerId = :ownerId', { ownerId: query.ownerId });
       openDealsQb.andWhere('deal.createdAt BETWEEN :start AND :end', { start, end });
 
       const openDealsCount = await openDealsQb.getCount();
-      const pipelineValueResult = await openDealsQb.select('SUM(deal.amount)', 'total').getRawOne();
+      const pipelineValueResult = await openDealsQb.select('SUM(deal.baseAmount)', 'total').getRawOne();
       const pipelineValue = Number(pipelineValueResult?.total || 0);
 
       // 3. Won Deals and Won Revenue
       const wonDealsQb = this.dealRepository.createQueryBuilder('deal')
         .where('deal.organizationId = :orgId', { orgId })
         .andWhere('deal.deleted_at IS NULL');
+      wonDealsQb.andWhere("NULLIF(deal.closedLostReason, '') IS NULL");
       if (wonStageIds.length > 0) wonDealsQb.andWhere('deal.stageId IN (:...wonStageIds)', { wonStageIds });
       else wonDealsQb.andWhere('1 = 0');
       if (query.pipelineId) wonDealsQb.andWhere('deal.pipelineId = :pipelineId', { pipelineId: query.pipelineId });
@@ -181,15 +183,14 @@ export class DashboardAnalyticsService {
       wonDealsQb.andWhere('deal.closeDate BETWEEN :start AND :end', { start, end });
 
       const wonDealsCount = await wonDealsQb.getCount();
-      const wonRevenueResult = await wonDealsQb.select('SUM(deal.amount)', 'total').getRawOne();
+      const wonRevenueResult = await wonDealsQb.select('SUM(deal.baseAmount)', 'total').getRawOne();
       const wonRevenue = Number(wonRevenueResult?.total || 0);
 
       // 4. Lost Deals for Win Rate
       const lostDealsQb = this.dealRepository.createQueryBuilder('deal')
         .where('deal.organizationId = :orgId', { orgId })
         .andWhere('deal.deleted_at IS NULL');
-      if (lostStageIds.length > 0) lostDealsQb.andWhere('deal.stageId IN (:...lostStageIds)', { lostStageIds });
-      else lostDealsQb.andWhere('1 = 0');
+      lostDealsQb.andWhere(lostStageIds.length ? "(deal.stageId IN (:...lostStageIds) OR NULLIF(deal.closedLostReason, '') IS NOT NULL)" : "NULLIF(deal.closedLostReason, '') IS NOT NULL", { lostStageIds });
       if (query.pipelineId) lostDealsQb.andWhere('deal.pipelineId = :pipelineId', { pipelineId: query.pipelineId });
       if (query.ownerId) lostDealsQb.andWhere('deal.ownerId = :ownerId', { ownerId: query.ownerId });
       lostDealsQb.andWhere('deal.closeDate BETWEEN :start AND :end', { start, end });
@@ -370,7 +371,7 @@ export class DashboardAnalyticsService {
       if (query.ownerId) dealsQb.andWhere('deal.ownerId = :ownerId', { ownerId: query.ownerId });
 
       const count = await dealsQb.getCount();
-      const valRes = await dealsQb.select('SUM(deal.amount)', 'total').getRawOne();
+      const valRes = await dealsQb.select('SUM(deal.baseAmount)', 'total').getRawOne();
       const totalVal = Number(valRes?.total || 0);
 
       const prevCount = stageMetrics[stageMetrics.length - 1].dealCount;
@@ -392,6 +393,7 @@ export class DashboardAnalyticsService {
     const wonDealsQb = this.dealRepository.createQueryBuilder('deal')
       .where('deal.organizationId = :orgId', { orgId })
       .andWhere('deal.deleted_at IS NULL');
+    wonDealsQb.andWhere("NULLIF(deal.closedLostReason, '') IS NULL");
     if (wonStageIds.length > 0) wonDealsQb.andWhere('deal.stageId IN (:...wonStageIds)', { wonStageIds });
     else wonDealsQb.andWhere('1 = 0');
     if (query.pipelineId) wonDealsQb.andWhere('deal.pipelineId = :pipelineId', { pipelineId: query.pipelineId });
@@ -399,7 +401,7 @@ export class DashboardAnalyticsService {
     wonDealsQb.andWhere('deal.closeDate BETWEEN :start AND :end', { start, end });
 
     const wonCount = await wonDealsQb.getCount();
-    const wonValRes = await wonDealsQb.select('SUM(deal.amount)', 'total').getRawOne();
+    const wonValRes = await wonDealsQb.select('SUM(deal.baseAmount)', 'total').getRawOne();
     const wonTotalVal = Number(wonValRes?.total || 0);
 
     const prevCount = stageMetrics[stageMetrics.length - 1].dealCount;
@@ -455,9 +457,10 @@ export class DashboardAnalyticsService {
     const rawDeals = await dealsQb.select([
       'TO_CHAR(deal.closeDate, \'YYYY-MM\') as month',
       'deal.stageId as stage_id',
-      'deal.amount as amount',
+      'deal.closedLostReason as loss_reason',
+      'deal.baseAmount as amount',
       'deal.probability as probability',
-      'deal.expectedDealValue as expected_value',
+      'deal.baseAmount * deal.probability / 100 as expected_value',
     ]).getRawMany();
 
     const forecastMap = new Map<string, { forecasted: number; actual: number; pipeline: number }>();
@@ -470,8 +473,8 @@ export class DashboardAnalyticsService {
       const amt = Number(d.amount || 0);
       const prob = Number(d.probability ?? 100);
       const expected = d.expected_value ? Number(d.expected_value) : (amt * prob) / 100;
-      const isWon = wonStageIds.includes(Number(d.stage_id));
-      const isLost = lostStageIds.includes(Number(d.stage_id));
+      const isWon = !d.loss_reason && wonStageIds.includes(Number(d.stage_id));
+      const isLost = !!d.loss_reason || lostStageIds.includes(Number(d.stage_id));
 
       if (isWon) {
         stats.actual += amt;
@@ -556,7 +559,8 @@ export class DashboardAnalyticsService {
     const outcomesRaw = await outcomesQb.select([
       `TO_CHAR(deal.closeDate, '${formatString}') AS date_label`,
       'deal.stageId as stage_id',
-      'deal.amount as amount',
+      'deal.closedLostReason as loss_reason',
+      'deal.baseAmount as amount',
     ]).getRawMany();
 
     const trendsMap = new Map<string, {
@@ -586,10 +590,10 @@ export class DashboardAnalyticsService {
       const item = getOrInit(o.date_label);
       const stageId = Number(o.stage_id);
       const amt = Number(o.amount || 0);
-      if (wonStageIds.includes(stageId)) {
+      if (!o.loss_reason && wonStageIds.includes(stageId)) {
         item.wonDeals++;
         item.wonRevenue += amt;
-      } else if (lostStageIds.includes(stageId)) {
+      } else if (o.loss_reason || lostStageIds.includes(stageId)) {
         item.lostDeals++;
       }
     });
@@ -642,7 +646,7 @@ export class DashboardAnalyticsService {
       if (query.ownerId) dealsQb.andWhere('deal.ownerId = :ownerId', { ownerId: query.ownerId });
 
       const count = await dealsQb.getCount();
-      const valRes = await dealsQb.select('SUM(deal.amount)', 'total').getRawOne();
+      const valRes = await dealsQb.select('SUM(deal.baseAmount)', 'total').getRawOne();
       const totalVal = Number(valRes?.total || 0);
 
       // Estimate average dwell days in stage based on last update date
@@ -689,14 +693,11 @@ export class DashboardAnalyticsService {
     const { start, end } = this.getDateRangeBounds(query);
 
     const lostStageIds = await this.getClosedStageIds(orgId, 'Closed Lost');
-    if (lostStageIds.length === 0) {
-      return { reasons: [], totalLostDeals: 0, totalLostValue: 0 };
-    }
 
     const qb = this.dealRepository.createQueryBuilder('deal')
       .where('deal.organizationId = :orgId', { orgId })
       .andWhere('deal.deleted_at IS NULL')
-      .andWhere('deal.stageId IN (:...lostStageIds)', { lostStageIds })
+      .andWhere(lostStageIds.length ? "(deal.stageId IN (:...lostStageIds) OR NULLIF(deal.closedLostReason, '') IS NOT NULL)" : "NULLIF(deal.closedLostReason, '') IS NOT NULL", { lostStageIds })
       .andWhere('deal.closeDate BETWEEN :start AND :end', { start, end });
     if (query.pipelineId) qb.andWhere('deal.pipelineId = :pipelineId', { pipelineId: query.pipelineId });
     if (query.ownerId) qb.andWhere('deal.ownerId = :ownerId', { ownerId: query.ownerId });
@@ -704,7 +705,7 @@ export class DashboardAnalyticsService {
     const raw = await qb.select([
       'COALESCE(NULLIF(TRIM(deal.closedLostReason), \'\'), \'Unspecified / Other\') as reason',
       'COUNT(deal.id) as count',
-      'SUM(deal.amount) as total',
+      'SUM(deal.baseAmount) as total',
     ])
       .groupBy('COALESCE(NULLIF(TRIM(deal.closedLostReason), \'\'), \'Unspecified / Other\')')
       .orderBy('count', 'DESC')
@@ -770,7 +771,7 @@ export class DashboardAnalyticsService {
     const dealsRaw = await dealsQb.select([
       'COALESCE(NULLIF(TRIM(deal.type), \'\'), \'Inbound Opportunity\') as source',
       'COUNT(deal.id) as count',
-      'SUM(deal.amount) as total',
+      'SUM(deal.baseAmount) as total',
     ])
       .groupBy('COALESCE(NULLIF(TRIM(deal.type), \'\'), \'Inbound Opportunity\')')
       .orderBy('count', 'DESC')
@@ -817,7 +818,7 @@ export class DashboardAnalyticsService {
 
     const rawDeals = await dealsQb.select([
       'COUNT(deal.id) as count',
-      'SUM(deal.amount) as total',
+      'SUM(deal.baseAmount) as total',
     ]).getRawOne();
 
     const totalDeals = Number(rawDeals?.count || 0);
@@ -888,10 +889,11 @@ export class DashboardAnalyticsService {
         .andWhere('deal.ownerId = :userId', { userId: user.id })
         .andWhere('deal.deleted_at IS NULL')
         .andWhere('deal.closeDate BETWEEN :start AND :end', { start, end });
+      dealsWonQb.andWhere("NULLIF(deal.closedLostReason, '') IS NULL");
       if (wonStageIds.length > 0) dealsWonQb.andWhere('deal.stageId IN (:...wonStageIds)', { wonStageIds });
       else dealsWonQb.andWhere('1 = 0');
       
-      const wonDealsRes = await dealsWonQb.select(['COUNT(deal.id) as count', 'SUM(deal.amount) as revenue']).getRawOne();
+      const wonDealsRes = await dealsWonQb.select(['COUNT(deal.id) as count', 'SUM(deal.baseAmount) as revenue']).getRawOne();
       const wonDealsCount = Number(wonDealsRes?.count || 0);
       const wonRevenue = Number(wonDealsRes?.revenue || 0);
 
@@ -901,8 +903,7 @@ export class DashboardAnalyticsService {
         .andWhere('deal.ownerId = :userId', { userId: user.id })
         .andWhere('deal.deleted_at IS NULL')
         .andWhere('deal.closeDate BETWEEN :start AND :end', { start, end });
-      if (lostStageIds.length > 0) dealsLostQb.andWhere('deal.stageId IN (:...lostStageIds)', { lostStageIds });
-      else dealsLostQb.andWhere('1 = 0');
+      dealsLostQb.andWhere(lostStageIds.length ? "(deal.stageId IN (:...lostStageIds) OR NULLIF(deal.closedLostReason, '') IS NOT NULL)" : "NULLIF(deal.closedLostReason, '') IS NOT NULL", { lostStageIds });
       const lostDealsCount = await dealsLostQb.getCount();
 
       const totalClosed = wonDealsCount + lostDealsCount;
@@ -913,8 +914,9 @@ export class DashboardAnalyticsService {
         .where('deal.organizationId = :orgId', { orgId })
         .andWhere('deal.ownerId = :userId', { userId: user.id })
         .andWhere('deal.deleted_at IS NULL');
+      openDealsQb.andWhere("NULLIF(deal.closedLostReason, '') IS NULL");
       if (closedStageIds.length > 0) openDealsQb.andWhere('deal.stageId NOT IN (:...closedStageIds)', { closedStageIds });
-      const openValRes = await openDealsQb.select('SUM(deal.amount)', 'total').getRawOne();
+      const openValRes = await openDealsQb.select('SUM(deal.baseAmount)', 'total').getRawOne();
       const openPipelineValue = Number(openValRes?.total || 0);
 
       // Tasks completed
@@ -955,10 +957,11 @@ export class DashboardAnalyticsService {
       .where('deal.organizationId = :orgId', { orgId })
       .andWhere('deal.deleted_at IS NULL')
       .andWhere('deal.createdAt BETWEEN :start AND :end', { start, end });
+    compQb.andWhere("NULLIF(deal.closedLostReason, '') IS NULL");
     if (closedStageIds.length > 0) compQb.andWhere('deal.stageId NOT IN (:...closedStageIds)', { closedStageIds });
 
     const topCompaniesRaw = await compQb
-      .select(['company.id', 'company.name', 'SUM(deal.amount) as total_amount'])
+      .select(['company.id', 'company.name', 'SUM(deal.baseAmount) as total_amount'])
       .groupBy('company.id')
       .addGroupBy('company.name')
       .orderBy('total_amount', 'DESC')

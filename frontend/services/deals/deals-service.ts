@@ -61,6 +61,9 @@ export const updateDealService = ({
 }: DealsUpdateRequestType): Promise<DealsUpdateResponseType> =>
   handleRequest("patch", `${apiEndpoints.deals}/${id}`, parameter);
 
+export const restoreDealService = (id: number): Promise<{ message: string }> =>
+  handleRequest("post", apiEndpoints.deals + '/' + id + '/restore');
+
 export const archiveDealService = (id: number): Promise<{ message: string }> =>
   handleRequest("delete", `${apiEndpoints.deals}/${id}`);
 

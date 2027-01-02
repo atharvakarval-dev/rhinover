@@ -74,6 +74,7 @@ export const usePipelineDetail = () => {
 
   // Check if there are any changes
   const hasChanges = useMemo(() => {
+    if (!pipelineEdit || !pipelineDetail) return false;
     if (pipelineDetail?.stages.length !== stages.length) {
       return true;
     }
@@ -105,7 +106,7 @@ export const usePipelineDetail = () => {
     });
 
     return dataChanged;
-  }, [stages, pipelineName, pipelineDetail?.stages]);
+  }, [pipelineEdit, stages, pipelineName, pipelineDetail?.stages]);
 
   // Add new stage
   const handleAddStage = useCallback(() => {

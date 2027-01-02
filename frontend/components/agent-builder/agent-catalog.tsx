@@ -168,7 +168,7 @@ export function AgentCatalog() {
             Total Agents
           </span>
           <span className="text-2xl font-semibold text-spruce-950 font-display mt-1 block">
-            {agents.length}
+            {isLoading ? "…" : agents.length}
           </span>
         </div>
         <div className="p-4 rounded-lg bg-pure-white border border-charcoal-100 shadow-2xs">
@@ -176,7 +176,7 @@ export function AgentCatalog() {
             Live Deployments
           </span>
           <span className="text-2xl font-semibold text-emerald-600 font-display mt-1 block">
-            {liveCount}
+            {isLoading ? "…" : liveCount}
           </span>
         </div>
         <div className="p-4 rounded-lg bg-pure-white border border-charcoal-100 shadow-2xs">
@@ -184,7 +184,7 @@ export function AgentCatalog() {
             Active Triggers
           </span>
           <span className="text-2xl font-semibold text-spruce-950 font-display mt-1 block">
-            {totalTriggers}
+            {isLoading ? "…" : totalTriggers}
           </span>
         </div>
         <div className="p-4 rounded-lg bg-pure-white border border-charcoal-100 shadow-2xs">
@@ -192,7 +192,7 @@ export function AgentCatalog() {
             Total Executions
           </span>
           <span className="text-2xl font-semibold text-blue-600 font-display mt-1 block">
-            {totalRuns}
+            {isLoading ? "…" : totalRuns}
           </span>
         </div>
       </div>

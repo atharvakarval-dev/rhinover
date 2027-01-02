@@ -20,9 +20,11 @@ interface PropertiesResponse {
 export function CustomPropertyEditor({
   objectType,
   recordId,
+  onDraft,
 }: {
   objectType: "contact" | "company" | "deal" | "lead";
-  recordId: number;
+  recordId?: number;
+  onDraft?: (values: Record<string, unknown>) => void;
 }) {
   const [properties, setProperties] = useState<Property[]>([]);
   const [values, setValues] = useState<Record<string, unknown>>({});
@@ -31,21 +33,29 @@ export function CustomPropertyEditor({
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
 
+  useEffect(() => { onDraft?.(values); }, [values, onDraft]);
+
   useEffect(() => {
+    const controller = new AbortController();
+    setLoading(true);
+    setError("");
     void api
       .get<PropertiesResponse>(
-        `custom-properties/records/${objectType}/${recordId}`,
+        recordId ? "custom-properties/records/" + objectType + "/" + recordId : "custom-properties?objectType=" + objectType,
+        { signal: controller.signal },
       )
       .then(({ data }) => {
-        setProperties(data.properties);
-        setValues(data.values);
+        setProperties(data.properties.filter(property => property?.key && property.fieldType));
+        setValues(data.values ?? {});
       })
-      .catch(() => setError("Custom properties could not be loaded."))
-      .finally(() => setLoading(false));
+      .catch(() => { if (!controller.signal.aborted) setError("Custom properties could not be loaded."); })
+      .finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
   }, [objectType, recordId]);
 
-  async function save(event: FormEvent<HTMLFormElement>) {
+  async function save(event: FormEvent<HTMLElement>) {
     event.preventDefault();
+    if (!recordId) return;
     setSaving(true);
     setError("");
     setMessage("");
@@ -76,8 +86,9 @@ export function CustomPropertyEditor({
     return null;
   }
 
+  const Wrapper = onDraft ? "section" : "form";
   return (
-    <form onSubmit={save} className="bg-pure-white border border-charcoal-100 rounded-[3px] p-4 shadow-xs">
+    <Wrapper onSubmit={onDraft ? undefined : save} className="bg-pure-white border border-charcoal-100 rounded-[3px] p-4 shadow-xs">
       <h2 className="text-xs font-semibold text-spruce-900 uppercase tracking-wider mb-3">
         Custom Properties
       </h2>
@@ -152,7 +163,7 @@ export function CustomPropertyEditor({
                   {property.fieldType === "select" && (
                     <option value="">Choose…</option>
                   )}
-                  {property.options.map((option) => (
+                  {(property.options ?? []).map((option) => (
                     <option key={option} value={option}>
                       {option}
                     </option>
@@ -198,7 +209,7 @@ export function CustomPropertyEditor({
           );
         })}
       </div>
-      {properties.length > 0 && (
+      {!onDraft && properties.length > 0 && (
         <button
           type="submit"
           disabled={saving}
@@ -207,6 +218,6 @@ export function CustomPropertyEditor({
           {saving ? "Saving…" : "Save Custom Properties"}
         </button>
       )}
-    </form>
+    </Wrapper>
   );
 }

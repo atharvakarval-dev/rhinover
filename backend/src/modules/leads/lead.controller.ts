@@ -60,6 +60,11 @@ export class LeadController {
     return this.leadService.update(id, updateLeadDto);
   }
 
+  @Post(':id/restore')
+  restore(@Param('id', ParseIntPipe) id: number) {
+    return this.leadService.restore(id);
+  }
+
   @Delete(':id')
   async archive(@Param('id', ParseIntPipe) id: number) {
     return this.leadService.archive(id);

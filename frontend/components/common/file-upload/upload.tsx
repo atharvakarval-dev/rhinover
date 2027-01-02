@@ -24,7 +24,7 @@ export const Upload = (
   const [progress, setProgress] = useState(0);
   const uploadStartedRef = React.useRef(false);
 
-  const { mutate: handleFileUpload } =
+  const { mutate: handleFileUpload, isError, isSuccess, isPending } =
   useFileUploadApi((response: FileUploadRequestType) => {
     onChange([
       ...value,
@@ -49,15 +49,21 @@ export const Upload = (
 
   return (
     <div className="flex items-center p-1 border-1 rounded mr-2 mt-2">
-      {progress === 100 && <Icon color="primary" icon={CircleCheck} className='mr-2' />}
-      {progress < 100 && <Spinner className='mr-2' />}
+      {isSuccess && <Icon color="primary" icon={CircleCheck} className='mr-2' />}
+      {isPending && <Spinner className='mr-2' />}
       <Text variant="caption">
         {uploadFile.file.name} ({(uploadFile.file.size / 1024 / 1024).toFixed(2)} MB)
       </Text>
-      {progress < 100 && (
+      {isPending && (
         <Text variant="caption" className='ml-2'>
           {progress}%
         </Text>
+      )}
+      {isError && (
+        <button type="button" className="ml-2 text-red-700 underline" onClick={() => {
+          setProgress(0);
+          handleFileUpload(uploadFile);
+        }}>Upload failed - retry</button>
       )}
       <Icon icon={X} className='ml-2 cursor-pointer' size="xs" onClick={onClick} />
     </div>

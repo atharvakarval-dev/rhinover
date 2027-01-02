@@ -1,3 +1,4 @@
+import { PHONE, WEBSITE, TEAM_SIZE } from "@/lib/input-patterns";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import z from "zod";
@@ -7,11 +8,11 @@ import { useCurrentUserDetailsApi } from "@/hooks/http-api/users/useCurrentUserD
 import { setAuthToken } from "@/store/local-storage";
 
 const organisationFormSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  phoneNumber: z.string().min(1, "Phone number is required"),
-  website: z.string().min(1, "Website is required"),
+  name: z.string().trim().min(3, "Enter at least 3 characters"),
+  phoneNumber: z.string().trim().regex(PHONE, "Enter 7–15 phone digits"),
+  website: z.string().trim().regex(WEBSITE, "Enter a website such as https://example.com"),
   industry: z.string().min(1, "Industry is required"),
-  teamSize: z.string().min(1, "Team size is required"),
+  teamSize: z.string().trim().regex(TEAM_SIZE, "Enter a team size such as 5 or 1-10"),
 });
 
 export const useCurrentUserSetupForm = () => {

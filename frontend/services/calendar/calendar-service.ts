@@ -61,6 +61,7 @@ export interface CreateCalendarEventPayload {
   contactId?: number;
   companyId?: number;
   dealId?: number;
+  leadId?: number;
   attendeeEmails?: string[];
 }
 

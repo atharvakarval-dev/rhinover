@@ -53,12 +53,7 @@ export const DealListTable: React.FC<DealListTableProps> = ({
   });
 
   const handleArchive = (id: number) => {
-    archiveDeal(id, {
-      onSuccess: () => {
-        toast.success("Deal archived");
-        queryClient.invalidateQueries({ queryKey: ["deals-list"] });
-      },
-    });
+    if (window.confirm("Archive this deal? You can restore it from its detail page.")) archiveDeal(id);
   };
 
   const handleConfirmLost = ({
@@ -181,7 +176,7 @@ export const DealListTable: React.FC<DealListTableProps> = ({
                             : "bg-spruce-mist/10 text-spruce-900 border-charcoal-200"
                         }`}
                       >
-                        {deal.stage?.name || "Pipeline Stage"}
+                        {deal.closedLostReason ? "Closed lost" : deal.stage?.name || "Unknown stage"}
                       </span>
                     </td>
                   )}

@@ -72,6 +72,18 @@ class StageDto {
 
 export class DealResponseDto {
   @Expose()
+  items: import('../entities/deal-item.entity').DealItem[];
+
+  @Expose()
+  closedLostNotes: string;
+
+  @Expose()
+  expectedDealValue: number;
+
+  @Expose()
+  deletedAt: Date | null;
+
+  @Expose()
   id: number;
 
   @Expose()
@@ -84,6 +96,15 @@ export class DealResponseDto {
   @Expose()
   @Type(() => StageDto)
   stage: StageDto;
+
+  @Expose()
+  stageId: number;
+
+  @Expose()
+  pipelineId: number;
+
+  @Expose()
+  probability: number;
 
   @Expose()
   @Type(() => OwnerDto)

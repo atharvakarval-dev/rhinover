@@ -43,7 +43,7 @@ export function RhinoverTicketFooter() {
       title: "Resources",
       links: [
         { label: "Platform Overview", href: "/#product" },
-        { label: "Qualification Matrix", href: "/#qualification-matrix" },
+        { label: "Qualification Matrix", href: "/#capabilities" },
         { label: "How It Works (3 Steps)", href: "/#how-it-works" },
         { label: "FAQs & Tech Specs", href: "/faqs" },
         { label: "AI Documentation", href: "/llms.txt" },
@@ -241,7 +241,7 @@ export function RhinoverTicketFooter() {
                 </div>
                 <div>
                   <p className="text-xs font-bold text-[#111827]">Zero Per-Seat Fee Trap</p>
-                  <p className="text-[11px] text-[#6b7280]">Unlimited team members</p>
+                  <p className="text-[11px] text-[#6b7280]">Up to 15 seats on Growth</p>
                 </div>
               </div>
             </div>

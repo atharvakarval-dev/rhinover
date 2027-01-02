@@ -326,7 +326,7 @@ export default function SlaSettingsPage() {
         toast.success("SLA policy created");
       }
       setIsEditing(false);
-      fetchPolicies();
+      await Promise.all([fetchPolicies(), fetchStats()]);
     } catch (err: any) {
       toast.error(err?.response?.data?.message || "Failed to save SLA policy");
     }
@@ -337,7 +337,7 @@ export default function SlaSettingsPage() {
     try {
       await api.delete(`/sla/policies/${id}`);
       toast.success("SLA policy deleted");
-      fetchPolicies();
+      await Promise.all([fetchPolicies(), fetchStats()]);
     } catch (err: any) {
       toast.error(err?.response?.data?.message || "Failed to delete policy");
     }

@@ -1,3 +1,5 @@
+import { Matches } from 'class-validator';
+import { DOMAIN } from '../../../common/input-patterns';
 import {
   IsString,
   IsNotEmpty,
@@ -23,6 +25,7 @@ export class CreateCompanyDto {
 
   @IsString()
   @IsNotEmpty()
+  @Matches(DOMAIN, { message: 'Invalid domain' })
   domain: string;
 
   @IsString()

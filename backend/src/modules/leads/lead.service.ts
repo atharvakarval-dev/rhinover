@@ -75,8 +75,9 @@ export class LeadService {
     lastName?: string,
     companyName?: string,
     email?: string,
+    phone?: string,
   ): string {
-    const parts = [firstName, lastName].filter(Boolean).map((s) => s?.trim());
+    const parts = [firstName, lastName].map((s) => s?.trim()).filter(Boolean);
     if (parts.length > 0) {
       return parts.join(' ');
     }
@@ -86,20 +87,25 @@ export class LeadService {
     if (email?.trim()) {
       return email.trim().split('@')[0];
     }
-    return 'Unnamed Lead';
+    return phone?.trim() || 'Unnamed Lead';
   }
 
   async create(createLeadDto: CreateLeadDto): Promise<Lead> {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { customValues, ...leadData } = createLeadDto;
 
+    if (![leadData.leadName, leadData.firstName, leadData.lastName,
+      leadData.companyName, leadData.email, leadData.phone].some(value => value?.trim())) {
+      throw new BadRequestException('Enter a name, company, email or phone number.');
+    }
     const leadName =
-      leadData.leadName ||
+      leadData.leadName?.trim() ||
       this.resolveLeadName(
         leadData.firstName,
         leadData.lastName,
         leadData.companyName,
         leadData.email,
+        leadData.phone,
       );
 
     await this.assertOwnerInOrganization(
@@ -158,8 +164,8 @@ export class LeadService {
         manager,
       );
 
-      if (customValues && Object.keys(customValues).length > 0) {
-        await this.customPropertyService.saveRecordValuesInTransaction(
+      if (customValues) {
+        await this.customPropertyService.setValuesInTransaction(
           manager,
           CustomPropertyObjectType.LEAD,
           saved.id,
@@ -379,6 +385,13 @@ export class LeadService {
     }
 
     return result;
+  }
+
+  async restore(id: number) {
+    const { organizationId } = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const result = await this.leadRepository.restore({ id, organizationId });
+    if (!result.affected) throw new NotFoundException('Lead not found.');
+    return { success: true };
   }
 
   async archive(id: number): Promise<{ success: boolean }> {

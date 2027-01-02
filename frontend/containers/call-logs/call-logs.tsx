@@ -53,7 +53,7 @@ export const CallLogsContainer: React.FC = () => {
 
   const { data: callLogsResponse, isLoading } = useCallLogsListApi(queryParams);
   const callLogs = callLogsResponse?.data || [];
-  const totalCount = callLogsResponse?.totalCount || 0;
+
 
   const handleRowClick = (callLog: ICallLog) => {
     setSelectedCallLog(callLog);
@@ -66,7 +66,7 @@ export const CallLogsContainer: React.FC = () => {
       <PageHeader
         icon={PhoneCall}
         title="Call Logs"
-        badge={totalCount}
+        badge={callLogsResponse?.totalCount}
         description="Track telephony history, inbound/outbound calls & recordings"
         actions={
           <Button

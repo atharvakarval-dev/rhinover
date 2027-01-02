@@ -210,7 +210,7 @@ export class CurrencyService {
       await this.exchangeRateRepo.save(created);
     }
 
-    await this.conversionService.fillMissing(organizationId);
+    await this.conversionService.rerateAll(organizationId);
     return this.getSettings(organizationId);
   }
 

@@ -210,7 +210,7 @@ export default function TerritoriesPage() {
         toast.success("Territory created successfully");
       }
       setTerritoryModalOpen(false);
-      fetchData();
+      await fetchData();
     } catch {
       toast.error("Failed to save territory");
     }
@@ -221,7 +221,7 @@ export default function TerritoriesPage() {
     try {
       await api.delete(`territories/${id}`);
       toast.success("Territory deleted");
-      fetchData();
+      await fetchData();
     } catch {
       toast.error("Failed to delete territory");
     }
@@ -275,7 +275,7 @@ export default function TerritoriesPage() {
         toast.success("Sales team created");
       }
       setTeamModalOpen(false);
-      fetchData();
+      await fetchData();
     } catch {
       toast.error("Failed to save sales team");
     }
@@ -286,7 +286,7 @@ export default function TerritoriesPage() {
     try {
       await api.delete(`territories/sales-teams/${id}`);
       toast.success("Sales team deleted");
-      fetchData();
+      await fetchData();
     } catch {
       toast.error("Failed to delete sales team");
     }
@@ -659,7 +659,7 @@ export default function TerritoriesPage() {
                     Routing Decision Computed
                   </span>
                   <span className="text-[11px] font-mono px-2 py-0.5 rounded-[2px] bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    MATCH CONFIRMED
+                    {simResult.territoryName ? "MATCH CONFIRMED" : "NO TERRITORY MATCH"}
                   </span>
                 </div>
 

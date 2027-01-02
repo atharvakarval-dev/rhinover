@@ -104,7 +104,7 @@ export function ViewControls({
     try {
       await deleteSavedView(viewId);
       toast.success("View deleted");
-      await queryClient.invalidateQueries({ queryKey: ["saved-views", objectType] });
+      await queryClient.invalidateQueries({ queryKey: ["saved-views"] });
       if (activeView?.id === viewId && views.length > 1) {
         const fallback = views.find((v) => v.id !== viewId) || views[0];
         handleSelectView(fallback);
@@ -346,7 +346,7 @@ export function ViewControls({
         currentColumns={visibleColumns}
         activeView={activeView}
         onSuccess={(saved) => {
-          queryClient.invalidateQueries({ queryKey: ["saved-views", objectType] });
+          queryClient.invalidateQueries({ queryKey: ["saved-views"] });
           handleSelectView(saved);
         }}
       />

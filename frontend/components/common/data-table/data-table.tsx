@@ -150,7 +150,7 @@ export function DataTable<TData, TValue>({
           <>
             <div className="flex items-center gap-2">
               <span>
-                Page <span className="font-medium text-spruce-900">{(Math.floor(pagination.skip / pagination.take) + 1) || 0}</span> of <span className="font-medium text-spruce-900">{(Math.ceil(pagination.total / pagination.take)) || 0}</span>
+                Page <span className="font-medium text-spruce-900">{pagination.total ? Math.floor(pagination.skip / pagination.take) + 1 : 0}</span> of <span className="font-medium text-spruce-900">{(Math.ceil(pagination.total / pagination.take)) || 0}</span>
               </span>
               <span>
                 • ({pagination.total || 0} total records)

@@ -52,7 +52,7 @@ export default function Home() {
       </section>
 
       {/* 8. Sector Workflow Pipelines */}
-      <WorkflowExamplesSection />
+      <section id="pipeline"><WorkflowExamplesSection /></section>
 
       {/* 9. Dual Onboarding Pathways ("Your Business. Your Choice.") */}
       <TwoWaysSection />

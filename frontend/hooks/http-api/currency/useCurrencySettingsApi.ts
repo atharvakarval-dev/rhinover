@@ -1,3 +1,4 @@
+import { refreshCrm } from "../refresh-crm";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -25,7 +26,7 @@ export const useSetReportingCurrencyMutation = () => {
     onSuccess: (data) => {
       queryClient.setQueryData(CURRENCY_SETTINGS_QUERY_KEY, data);
       queryClient.invalidateQueries({ queryKey: ["deals"] });
-      queryClient.invalidateQueries({ queryKey: ["dashboard"] });
+      void refreshCrm(queryClient);
       toast.success(`Reporting currency updated to ${data.reportingCurrency}. All deals recalculated.`);
     },
     onError: (error: any) => {

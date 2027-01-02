@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import {
   Entity,
   Column,
@@ -36,9 +37,11 @@ export enum NurturePriority {
 @Index('idx_nurture_status', ['status'])
 @Index('idx_nurture_next_at', ['nextNurtureAt'])
 export class NurtureEnrollment extends BaseEntity {
+  @Expose()
   @DeleteDateColumn({ name: 'deleted_at', nullable: true })
   deletedAt: Date | null;
 
+  @Expose()
   @Column({ name: 'organization_id' })
   organizationId: number;
 
@@ -46,34 +49,43 @@ export class NurtureEnrollment extends BaseEntity {
   @JoinColumn({ name: 'organization_id' })
   organization: Organization;
 
+  @Expose()
   @Column({ name: 'contact_id', nullable: true })
   contactId: number;
 
   @ManyToOne(() => Contact, { onDelete: 'CASCADE', nullable: true })
   @JoinColumn({ name: 'contact_id' })
+  @Expose()
   contact: Contact;
 
+  @Expose()
   @Column({ name: 'company_id', nullable: true })
   companyId: number;
 
   @ManyToOne(() => Company, { onDelete: 'CASCADE', nullable: true })
   @JoinColumn({ name: 'company_id' })
+  @Expose()
   company: Company;
 
+  @Expose()
   @Column({ name: 'deal_id', nullable: true })
   dealId: number;
 
   @ManyToOne(() => Deal, { onDelete: 'CASCADE', nullable: true })
   @JoinColumn({ name: 'deal_id' })
+  @Expose()
   deal: Deal;
 
+  @Expose()
   @Column({ name: 'owner_id', nullable: true })
   ownerId: number;
 
   @ManyToOne(() => User, { onDelete: 'SET NULL', nullable: true })
   @JoinColumn({ name: 'owner_id' })
+  @Expose()
   owner: User;
 
+  @Expose()
   @Column({ name: 'enrolled_by_user_id', nullable: true })
   enrolledByUserId: number;
 
@@ -81,15 +93,19 @@ export class NurtureEnrollment extends BaseEntity {
   @JoinColumn({ name: 'enrolled_by_user_id' })
   enrolledByUser: User;
 
+  @Expose()
   @Column({ type: 'enum', enum: NurtureStatus, default: NurtureStatus.ACTIVE })
   status: NurtureStatus;
 
+  @Expose()
   @Column({ nullable: true })
   reason: string;
 
+  @Expose()
   @Column({ nullable: true })
   source: string;
 
+  @Expose()
   @Column({
     type: 'enum',
     enum: NurturePriority,
@@ -97,21 +113,27 @@ export class NurtureEnrollment extends BaseEntity {
   })
   priority: NurturePriority;
 
+  @Expose()
   @Column({ type: 'int', default: 0 })
   score: number;
 
+  @Expose()
   @Column({ name: 'next_nurture_at', type: 'timestamp', nullable: true })
   nextNurtureAt: Date;
 
+  @Expose()
   @Column({ name: 'last_nurture_at', type: 'timestamp', nullable: true })
   lastNurtureAt: Date;
 
+  @Expose()
   @Column({ name: 'last_activity_at', type: 'timestamp', nullable: true })
   lastActivityAt: Date;
 
+  @Expose()
   @Column({ name: 'last_engagement_at', type: 'timestamp', nullable: true })
   lastEngagementAt: Date;
 
+  @Expose()
   @Column({
     name: 'enrollment_date',
     type: 'timestamp',
@@ -119,24 +141,31 @@ export class NurtureEnrollment extends BaseEntity {
   })
   enrollmentDate: Date;
 
+  @Expose()
   @Column({ name: 'snoozed_until', type: 'timestamp', nullable: true })
   snoozedUntil: Date;
 
+  @Expose()
   @Column({ name: 'completed_at', type: 'timestamp', nullable: true })
   completedAt: Date;
 
+  @Expose()
   @Column({ name: 'exited_at', type: 'timestamp', nullable: true })
   exitedAt: Date;
 
+  @Expose()
   @Column({ name: 'exit_reason', nullable: true })
   exitReason: string;
 
+  @Expose()
   @Column({ name: 'sequence_id', nullable: true })
   sequenceId: number;
 
+  @Expose()
   @Column({ name: 'automation_enrollment_id', nullable: true })
   automationEnrollmentId: number;
 
+  @Expose()
   @Column({ type: 'text', nullable: true })
   notes: string;
 }

@@ -81,6 +81,7 @@ export const GlobalDialer: React.FC = () => {
 
   const isCallActive =
     callStatus === "calling" || callStatus === "ringing" || callStatus === "connected";
+  const canDial = /^\+?[\d ()-]{7,20}$/.test(inputNumber.trim()) && inputNumber.replace(/\D/g, "").length >= 7 && (activeProvider === "exotel" ? isExotelConfigured : isTwilioConfigured);
   const displayNum = isCallActive ? currentNumber : inputNumber;
 
   const handleKeyPress = (digit: string) => {
@@ -428,8 +429,8 @@ export const GlobalDialer: React.FC = () => {
         ) : (
           /* Idle: Initiate Outbound Call Button */
           <button
-            onClick={() => makeCall(inputNumber)}
-            disabled={!inputNumber.trim()}
+            onClick={() => { if (canDial) makeCall(inputNumber); }}
+            disabled={!canDial}
             className="w-full flex items-center justify-center gap-2 py-2.5 rounded-[3px] bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 disabled:cursor-not-allowed text-pure-white text-xs font-semibold shadow-xs transition-colors cursor-pointer"
           >
             <PhoneCall className="w-4 h-4" />

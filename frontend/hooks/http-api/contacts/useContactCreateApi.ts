@@ -1,3 +1,4 @@
+import { refreshCrm } from "../refresh-crm";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { createContactService } from "@/services/contacts/contacts-service";
@@ -7,8 +8,8 @@ export const useContactCreateApi = (onSuccess: (data: CreateContactResponseType)
     const queryClient = useQueryClient();
     return useMutation<CreateContactResponseType, Error, CreateContactRequestType>({
         mutationFn: createContactService,
-        onSuccess: (data) => {
-            queryClient.invalidateQueries({ queryKey: ['contacts-list'] });
+        onSuccess: async (data) => {
+            await refreshCrm(queryClient, "contacts-list");
             onSuccess(data);
         },
     });

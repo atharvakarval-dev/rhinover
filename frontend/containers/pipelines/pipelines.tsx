@@ -35,7 +35,7 @@ const Pipelines = () => {
   });
 
   const pipelinesCount = data?.pipelines?.length || 0;
-  const totalPipelines = data?.total || 0;
+  const totalPipelines = data?.total ?? "…";
 
   return (
     <div className="w-full flex flex-col space-y-6">

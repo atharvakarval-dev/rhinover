@@ -1,5 +1,6 @@
 'use client';
 
+import { CrmCsv } from "@/components/common/crm-csv";
 import React, { useState } from 'react';
 import { LayoutGrid, List, Briefcase } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -85,6 +86,7 @@ const Deals: React.FC = () => {
         description="Drag cards across stages to advance deals through your revenue lifecycle."
         actions={
           <div className="flex items-center bg-pure-white border border-charcoal-200 p-0.5 rounded-[4px] shadow-xs h-8.5">
+            <CrmCsv resource="deals" />
             <Button
               variant="ghost"
               size="sm"

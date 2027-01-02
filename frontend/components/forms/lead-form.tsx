@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { Plus, X, UserCheck, Flame, Sun, Snowflake } from "lucide-react";
 
+import { CustomPropertyEditor } from "@/components/common/custom-property-editor";
 import { Button } from "@/components/ui/button";
 import {
   Drawer,
@@ -37,6 +38,7 @@ export const LeadForm: React.FC<LeadFormProps> = ({
   triggerButton = true,
   defaultStatus = "NEW",
 }) => {
+  const [customValues, setCustomValues] = React.useState<Record<string, unknown>>({});
   const [internalOpen, setInternalOpen] = React.useState(false);
   const isOpen = controlledOpen !== undefined ? controlledOpen : internalOpen;
 
@@ -44,6 +46,7 @@ export const LeadForm: React.FC<LeadFormProps> = ({
     if (controlledOpen === undefined) {
       setInternalOpen(val);
     }
+    if (!val) setCustomValues({});
     if (!val && onClose) {
       onClose();
     }
@@ -59,6 +62,7 @@ export const LeadForm: React.FC<LeadFormProps> = ({
   const {
     register,
     handleSubmit,
+    setError,
     reset,
     setValue,
     watch,
@@ -148,10 +152,15 @@ export const LeadForm: React.FC<LeadFormProps> = ({
   });
 
   const onSubmit = (formData: CreateLeadRequestType) => {
+    if (![formData.firstName, formData.lastName, formData.companyName, formData.email, formData.phone]
+      .some(value => value?.trim())) {
+      setError("firstName", { message: "Enter a name, company, email or phone number." }, { shouldFocus: true });
+      return;
+    }
     if (id) {
       updateLead({ id, ...formData });
     } else {
-      createLead(formData);
+      createLead({ ...formData, customValues });
     }
   };
 
@@ -284,6 +293,7 @@ export const LeadForm: React.FC<LeadFormProps> = ({
                 <h3 className="text-xs font-semibold text-spruce-900 uppercase tracking-wider mb-3">
                   Individual Contact
                 </h3>
+                <p className="mb-2 text-xs">* Enter at least one name, company, email or phone number.</p>
                 <div className="grid grid-cols-2 gap-3 mb-3">
                   <div>
                     <label className="block text-xs text-spruce-mist mb-1">
@@ -291,10 +301,12 @@ export const LeadForm: React.FC<LeadFormProps> = ({
                     </label>
                     <input
                       type="text"
+                      aria-invalid={!!errors.firstName}
                       {...register("firstName")}
                       placeholder="Jane"
                       className="w-full text-xs h-9 px-3 border border-charcoal-100 rounded-[2px] bg-pure-white text-spruce-900 focus:outline-none focus:border-spruce-600"
                     />
+                    {errors.firstName && <p role="alert" className="text-xs text-red-600">{errors.firstName.message}</p>}
                   </div>
                   <div>
                     <label className="block text-xs text-spruce-mist mb-1">
@@ -464,6 +476,7 @@ export const LeadForm: React.FC<LeadFormProps> = ({
                   />
                 </div>
               </div>
+              {isOpen && !id && <CustomPropertyEditor objectType="lead" onDraft={setCustomValues} />}
             </div>
 
             {/* Footer */}

@@ -1,3 +1,4 @@
+import { buildUtcDate } from "@/utils/date";
 import { useState, useMemo, useEffect } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -153,7 +154,7 @@ export const useDealCreateForm = (
             ...(amount && { amount: parseInt(amount) }),
             ...(contactIds?.length && { contactIds }),
             ...(companyIds?.length && { companyIds }),
-            ...(closeDate && { closeDate }),
+            ...(closeDate && { closeDate: buildUtcDate(closeDate).toISOString() }),
         }
         handleDealCreate(payload);
     }

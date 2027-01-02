@@ -1,3 +1,4 @@
+import { PHONE } from "@/lib/input-patterns";
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useRouter } from 'next/navigation';
 import { useForm } from 'react-hook-form';
@@ -12,7 +13,7 @@ const registerSchema = z.object({
   firstName: z.string().min(1, 'First Name is required'),
   lastName: z.string().min(1, 'Last Name is required'),
   email: z.string().email('Invalid email'),
-  mobileNumber: z.string().min(1, 'Phone number is required'),
+  mobileNumber: z.string().trim().regex(PHONE, "Enter 7–15 phone digits"),
   password: z.string().min(8, 'Password must be at least 8 characters'),
 });
 

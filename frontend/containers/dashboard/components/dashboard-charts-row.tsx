@@ -1,3 +1,4 @@
+import { useCurrencySettingsQuery } from "@/hooks/http-api/currency/useCurrencySettingsApi";
 import React, { useState } from 'react';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/common/text';
@@ -25,6 +26,7 @@ interface DashboardChartsRowProps {
 }
 
 const CustomTrendsTooltip = ({ active, payload, label }: any) => {
+  const reportingCurrency = useCurrencySettingsQuery().data?.reportingCurrency ?? "USD";
   if (active && payload && payload.length) {
     return (
       <div className="bg-pure-white border border-charcoal-100 p-3 rounded-[2px] shadow-sm text-xs">
@@ -36,7 +38,7 @@ const CustomTrendsTooltip = ({ active, payload, label }: any) => {
               {entry.name}:
             </span>
             <span className="font-[500] text-spruce-900">
-              {entry.name === 'Won Revenue' ? formatAmount(entry.value, 'USD') : entry.value}
+              {entry.name === 'Won Revenue' ? formatAmount(entry.value, reportingCurrency) : entry.value}
             </span>
           </div>
         ))}
@@ -51,6 +53,7 @@ export const DashboardChartsRow: React.FC<DashboardChartsRowProps> = ({
   trendsLoading,
   trendsError,
 }) => {
+  const reportingCurrency = useCurrencySettingsQuery().data?.reportingCurrency ?? "USD";
   const [metricView, setMetricView] = useState<'volume' | 'revenue'>('volume');
 
   return (
@@ -146,7 +149,7 @@ export const DashboardChartsRow: React.FC<DashboardChartsRowProps> = ({
                 axisLine={false}
                 tickLine={false}
                 tick={{ fontSize: 11, fill: '#354d51' }}
-                tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
+                tickFormatter={(v) => `${reportingCurrency} ${(v / 1000).toFixed(0)}k`}
                 dx={-10}
               />
               <Tooltip content={<CustomTrendsTooltip />} />

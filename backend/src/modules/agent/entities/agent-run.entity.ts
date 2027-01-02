@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import {
   Entity,
   Column,
@@ -26,21 +27,27 @@ export enum AgentRunStatus {
 @Index('idx_agent_runs_agent_created', ['agentId', 'createdAt'])
 @Index('idx_agent_runs_status', ['status'])
 export class AgentRun extends BaseEntity {
+  @Expose()
   @Column({ name: 'agent_id' })
   agentId: number;
 
+  @Expose()
   @Column({ name: 'organization_id' })
   organizationId: number;
 
+  @Expose()
   @Column({ name: 'version_id', type: 'integer', nullable: true })
   versionId: number | null;
 
+  @Expose()
   @Column({ name: 'trigger_id', type: 'integer', nullable: true })
   triggerId: number | null;
 
+  @Expose()
   @Column({ name: 'initiated_by_id', type: 'integer', nullable: true })
   initiatedById: number | null;
 
+  @Expose()
   @Column({
     name: 'trigger_type',
     type: 'enum',
@@ -49,6 +56,7 @@ export class AgentRun extends BaseEntity {
   })
   triggerType: AgentTriggerType;
 
+  @Expose()
   @Column({
     type: 'enum',
     enum: AgentRunStatus,
@@ -56,36 +64,47 @@ export class AgentRun extends BaseEntity {
   })
   status: AgentRunStatus;
 
+  @Expose()
   @Column({ type: 'jsonb', nullable: true })
   input: Record<string, any> | null;
 
+  @Expose()
   @Column({ type: 'jsonb', nullable: true })
   result: Record<string, any> | null;
 
+  @Expose()
   @Column({ type: 'text', nullable: true })
   summary: string | null;
 
+  @Expose()
   @Column({ name: 'model_id', type: 'varchar', length: 255, nullable: true })
   modelId: string | null;
 
+  @Expose()
   @Column({ name: 'input_tokens', type: 'int', nullable: true })
   inputTokens: number | null;
 
+  @Expose()
   @Column({ name: 'output_tokens', type: 'int', nullable: true })
   outputTokens: number | null;
 
+  @Expose()
   @Column({ name: 'cost_usd', type: 'decimal', precision: 12, scale: 6, nullable: true })
   costUsd: number | null;
 
+  @Expose()
   @Column({ name: 'error_code', type: 'varchar', length: 255, nullable: true })
   errorCode: string | null;
 
+  @Expose()
   @Column({ name: 'error_message', type: 'text', nullable: true })
   errorMessage: string | null;
 
+  @Expose()
   @Column({ name: 'started_at', type: 'timestamptz', nullable: true })
   startedAt: Date | null;
 
+  @Expose()
   @Column({ name: 'finished_at', type: 'timestamptz', nullable: true })
   finishedAt: Date | null;
 
@@ -105,6 +124,7 @@ export class AgentRun extends BaseEntity {
   @JoinColumn({ name: 'initiated_by_id' })
   initiatedBy: User | null;
 
+  @Expose()
   @OneToMany(() => AgentRunEvent, (event) => event.run)
   events: AgentRunEvent[];
 }

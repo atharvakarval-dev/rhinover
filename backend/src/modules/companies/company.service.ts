@@ -36,8 +36,21 @@ export class CompanyService {
   async create(createCompanyParams: CreateCompanyDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { customValues = {}, ...companyParams } = createCompanyParams;
+    companyParams.domain = companyParams.domain.toLowerCase();
+    companyParams.name = companyParams.name.trim();
+    if (!companyParams.name) throw new BadRequestException('Enter a company name.');
     await this.validateOwner(companyParams.ownerId, currentUser.organizationId);
     const company = await this.dataSource.transaction(async (manager) => {
+      // Serialize simultaneous creates for the same workspace and domain.
+      await manager.query('SELECT pg_advisory_xact_lock($1, hashtext($2))',
+        [currentUser.organizationId, companyParams.domain]);
+      if (await manager.getRepository(Company).existsBy({
+        organizationId: currentUser.organizationId,
+        domain: ILike(companyParams.domain),
+        deletedAt: IsNull(),
+      })) {
+        throw new BadRequestException('A company with this domain already exists.');
+      }
       const savedCompany = await manager.getRepository(Company).save({
         ...companyParams,
         organizationId: currentUser.organizationId,
@@ -77,11 +90,14 @@ export class CompanyService {
     const filter = {
       organizationId: currentUser.organizationId,
       deletedAt: IsNull(),
-      ...(query && { name: ILike(`%${query}%`) }),
       ...(ownerId && { ownerId }),
     };
+    const term = query?.trim();
     const [companies, total] = await this.companyRepository.findAndCount({
-      where: filter,
+      where: term ? [
+        { ...filter, name: ILike('%' + term + '%') },
+        { ...filter, domain: ILike('%' + term + '%') },
+      ] : filter,
       take: params.take,
       skip: params.skip,
       order: { createdAt: 'DESC' },

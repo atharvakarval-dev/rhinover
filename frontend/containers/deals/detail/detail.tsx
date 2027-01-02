@@ -55,7 +55,7 @@ import { Spinner } from '@/components/ui/spinner';
 import { DEAL_DETAIL_TABS, DEAL_FORM_FIELDS } from '@/constants/deals';
 import { ROUTES } from '@/constants/routes';
 import { useDealDetail } from '@/hooks/containers/deals/useDealDetail';
-import { useDealArchiveApi } from '@/hooks/http-api/deals/useDealArchiveApi';
+import { useDealArchiveApi, useRestoreDealApi } from '@/hooks/http-api/deals/useDealArchiveApi';
 import { useDealUpdateApi } from '@/hooks/http-api/deals/useDealUpdateApi';
 import { usePipelineDetailApi } from '@/hooks/http-api/pipelines/usePipelineDetailApi';
 import { formatAmount } from '@/utils/currency';
@@ -123,6 +123,7 @@ const DealsDetail = () => {
   const params: any = useParams();
   const router = useRouter();
   const queryClient = useQueryClient();
+  const restore = useRestoreDealApi();
   const { mutate: archiveDeal, isPending: isArchiving } = useDealArchiveApi();
   const { mutate: updateDeal, isPending: isUpdatingDeal } = useDealUpdateApi();
   const dealId = Number(params?.id);
@@ -247,6 +248,14 @@ const DealsDetail = () => {
     setTimeout(() => setCopiedEmailId(null), 2000);
   };
 
+  if (data?.deletedAt) {
+    return <div className="space-y-4 p-8">
+      <Link href={ROUTES.DEALS.url}>Back to deals</Link>
+      <h1 className="text-xl font-semibold">{data.name} is archived</h1>
+      <Button disabled={restore.isPending} onClick={() => restore.mutate(Number(params.id))}>Restore deal</Button>
+    </div>;
+  }
+
   if (isLoading) {
     return <Spinner variant="center" />;
   }
@@ -327,7 +336,7 @@ const DealsDetail = () => {
             className="rounded-[6px] h-8 text-xs font-[475] text-zest-800 border-charcoal-200 hover:border-zest-700 hover:bg-zest-blush/40"
             disabled={isArchiving}
             onClick={() =>
-              archiveDeal(Number(params.id), {
+              window.confirm("Archive this deal?") && archiveDeal(Number(params.id), {
                 onSuccess: () => router.push(ROUTES.DEALS.url),
               })
             }

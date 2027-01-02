@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import {
   Entity,
   Column,
@@ -15,24 +16,31 @@ import { Contact } from '../../contacts/entities/contact.entity';
 })
 @Index('idx_calendar_attendees_contact_id', ['contactId'])
 export class CalendarAttendee extends BaseEntity {
+  @Expose()
   @Column({ name: 'organization_id' })
   organizationId: number;
 
+  @Expose()
   @Column({ name: 'event_id' })
   eventId: number;
 
+  @Expose()
   @Column({ type: 'varchar', length: 255 })
   email: string;
 
+  @Expose()
   @Column({ type: 'varchar', length: 255, nullable: true })
   name: string | null;
 
+  @Expose()
   @Column({ name: 'response_status', type: 'varchar', length: 50, nullable: true })
   responseStatus: string | null;
 
+  @Expose()
   @Column({ name: 'is_organizer', type: 'boolean', default: false })
   isOrganizer: boolean;
 
+  @Expose()
   @Column({ name: 'contact_id', type: 'int', nullable: true })
   contactId: number | null;
 

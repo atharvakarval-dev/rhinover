@@ -1,3 +1,4 @@
+import { useCurrencySettingsQuery } from "@/hooks/http-api/currency/useCurrencySettingsApi";
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/common/text';
@@ -24,6 +25,7 @@ interface DashboardForecastCardProps {
 }
 
 const CustomForecastTooltip = ({ active, payload, label }: any) => {
+  const reportingCurrency = useCurrencySettingsQuery().data?.reportingCurrency ?? "USD";
   if (active && payload && payload.length) {
     return (
       <div className="bg-pure-white border border-charcoal-100 p-3 rounded-[2px] shadow-sm text-xs">
@@ -35,7 +37,7 @@ const CustomForecastTooltip = ({ active, payload, label }: any) => {
               {entry.name}:
             </span>
             <span className="font-[500] text-spruce-900">
-              {formatAmount(entry.value, 'USD')}
+              {formatAmount(entry.value, reportingCurrency)}
             </span>
           </div>
         ))}
@@ -50,6 +52,7 @@ export const DashboardForecastCard: React.FC<DashboardForecastCardProps> = ({
   isLoading,
   isError,
 }) => {
+  const reportingCurrency = useCurrencySettingsQuery().data?.reportingCurrency ?? "USD";
   return (
     <Card className="p-0 flex flex-col rounded-[2px] border border-charcoal-100 bg-pure-white shadow-none overflow-hidden mb-8">
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center px-5 py-4 border-b border-charcoal-100 bg-charcoal-mist/40 gap-3">
@@ -81,19 +84,19 @@ export const DashboardForecastCard: React.FC<DashboardForecastCardProps> = ({
         <div className="grid grid-cols-2 md:grid-cols-4 border-b border-charcoal-100 bg-pure-white">
           <div className="p-4 border-r border-charcoal-100 last:border-r-0">
             <span className="text-[11px] font-[475] uppercase tracking-wider text-spruce-mist block mb-1">Total Forecasted</span>
-            <span className="text-xl font-[475] text-[#123a88]">{formatAmount(data.totalForecasted, 'USD')}</span>
+            <span className="text-xl font-[475] text-[#123a88]">{formatAmount(data.totalForecasted, reportingCurrency)}</span>
           </div>
           <div className="p-4 border-r border-charcoal-100 last:border-r-0">
             <span className="text-[11px] font-[475] uppercase tracking-wider text-spruce-mist block mb-1">Actual Booked</span>
-            <span className="text-xl font-[475] text-[#0b363b]">{formatAmount(data.totalActual, 'USD')}</span>
+            <span className="text-xl font-[475] text-[#0b363b]">{formatAmount(data.totalActual, reportingCurrency)}</span>
           </div>
           <div className="p-4 border-r border-charcoal-100 last:border-r-0">
             <span className="text-[11px] font-[475] uppercase tracking-wider text-spruce-mist block mb-1">Open Pipeline</span>
-            <span className="text-xl font-[475] text-[#863d1c]">{formatAmount(data.totalPipeline, 'USD')}</span>
+            <span className="text-xl font-[475] text-[#863d1c]">{formatAmount(data.totalPipeline, reportingCurrency)}</span>
           </div>
           <div className="p-4">
             <span className="text-[11px] font-[475] uppercase tracking-wider text-spruce-mist block mb-1">Monthly Run Rate</span>
-            <span className="text-xl font-[475] text-spruce-900">{formatAmount(data.monthlyRunRate, 'USD')}</span>
+            <span className="text-xl font-[475] text-spruce-900">{formatAmount(data.monthlyRunRate, reportingCurrency)}</span>
           </div>
         </div>
       )}
@@ -119,7 +122,7 @@ export const DashboardForecastCard: React.FC<DashboardForecastCardProps> = ({
                 axisLine={false}
                 tickLine={false}
                 tick={{ fontSize: 11, fill: '#354d51' }}
-                tickFormatter={(val) => `$${(val / 1000).toFixed(0)}k`}
+                tickFormatter={(val) => `${reportingCurrency} ${(val / 1000).toFixed(0)}k`}
                 dx={-10}
               />
               <Tooltip content={<CustomForecastTooltip />} />

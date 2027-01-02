@@ -1,3 +1,4 @@
+import { useCurrencySettingsQuery } from "@/hooks/http-api/currency/useCurrencySettingsApi";
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/common/text';
@@ -33,6 +34,7 @@ export const DashboardFunnelVelocityCard: React.FC<DashboardFunnelVelocityCardPr
   velocityLoading,
   velocityError,
 }) => {
+  const reportingCurrency = useCurrencySettingsQuery().data?.reportingCurrency ?? "USD";
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
       {/* 1. Full Lead-to-Deal Conversion Funnel */}
@@ -84,7 +86,7 @@ export const DashboardFunnelVelocityCard: React.FC<DashboardFunnelVelocityCardPr
                       <div className="flex items-center gap-3">
                         {stage.totalValue > 0 && (
                           <span className="text-xs font-[475] text-spruce-mist">
-                            {formatAmount(stage.totalValue, 'USD')}
+                            {formatAmount(stage.totalValue, reportingCurrency)}
                           </span>
                         )}
                         <span className="text-xs font-[500] text-spruce-900">
@@ -179,7 +181,7 @@ export const DashboardFunnelVelocityCard: React.FC<DashboardFunnelVelocityCardPr
 
                       <div className="flex justify-between items-center text-xs text-spruce-mist font-[475]">
                         <span>{stage.dealCount} active deals</span>
-                        <span>{formatAmount(stage.totalValue, 'USD')} in stage</span>
+                        <span>{formatAmount(stage.totalValue, reportingCurrency)} in stage</span>
                       </div>
                     </div>
                   );

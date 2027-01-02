@@ -138,7 +138,14 @@ export class SearchService {
         .take(8)
         .getMany(),
     ]);
-    return { contacts, companies, deals, leads, callLogs, products };
+    // Return just the selected search fields. Entity serialization otherwise
+    // drops fields that are normally projected through the detail DTOs.
+    return {
+      contacts: contacts.map(({ id, firstName, lastName, email }) => ({ id, firstName, lastName, email })),
+      companies: companies.map(({ id, name, domain }) => ({ id, name, domain })),
+      deals: deals.map(({ id, name, amount, currency }) => ({ id, name, amount, currency })),
+      leads, callLogs, products,
+    };
   }
 
   async recordView(objectType: string, recordId: number) {

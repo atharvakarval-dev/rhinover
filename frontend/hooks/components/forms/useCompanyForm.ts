@@ -1,3 +1,4 @@
+import { DOMAIN } from "@/lib/input-patterns";
 import { useState, useEffect } from "react";
 
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -10,8 +11,8 @@ import { useCompanyDetailApi } from "@/hooks/http-api/companies/useCompanyDetail
 import { useCompanyUpdateApi } from "@/hooks/http-api/companies/useCompanyUpdateApi";
 
 const companyCreateSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  domain: z.string().min(1, "Domain is required"),
+  name: z.string().trim().min(1, "Name is required"),
+  domain: z.string().trim().regex(DOMAIN, "Enter a domain such as example.com"),
   industry: z.string().optional(),
   city: z.string().optional(),
   state: z.string().optional(),

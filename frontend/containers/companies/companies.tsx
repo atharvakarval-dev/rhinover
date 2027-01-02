@@ -1,5 +1,6 @@
 "use client";
 
+import { CrmCsv } from "@/components/common/crm-csv";
 import React from "react";
 
 import { useRouter } from "next/navigation";
@@ -41,7 +42,7 @@ const Companies = () => {
         return true;
       }
       if (action === ROW_ACTIONS.DELETE) {
-        archiveCompany(data.id);
+        if (window.confirm("Archive this company?")) archiveCompany(data.id);
         return true;
       }
     },
@@ -52,9 +53,9 @@ const Companies = () => {
       <PageHeader
         icon={Building2}
         title="Accounts & Organizations"
-        badge={data?.total ?? 0}
+        badge={data?.total}
         description="Directory of managed company records, account owners, and pipeline involvement."
-        actions={<CompanyForm id={editItemId} onClose={handleUpdateSuccess} />}
+        actions={<><CrmCsv resource="companies" /><CompanyForm id={editItemId} onClose={handleUpdateSuccess} /></>}
       />
 
       <DataTable
@@ -71,7 +72,7 @@ const Companies = () => {
         search={{
           enabled: true,
           onSearch: handleSearch,
-          placeholder: "Search companies by name…",
+          placeholder: "Search by company name or domain…",
         }}
       />
     </Container>

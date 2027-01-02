@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import {
   Entity,
   Column,
@@ -19,15 +20,19 @@ export enum AgentTriggerType {
 @Entity('agent_triggers')
 @Index('idx_agent_triggers_agent_enabled', ['agentId', 'enabled'])
 export class AgentTrigger extends BaseEntity {
+  @Expose()
   @Column({ name: 'agent_id' })
   agentId: number;
 
+  @Expose()
   @Column({ name: 'organization_id' })
   organizationId: number;
 
+  @Expose()
   @Column({ name: 'version_id', type: 'integer', nullable: true })
   versionId: number | null;
 
+  @Expose()
   @Column({
     type: 'enum',
     enum: AgentTriggerType,
@@ -35,21 +40,27 @@ export class AgentTrigger extends BaseEntity {
   })
   type: AgentTriggerType;
 
+  @Expose()
   @Column()
   name: string;
 
+  @Expose()
   @Column({ type: 'jsonb', default: {} })
   config: Record<string, any>;
 
+  @Expose()
   @Column({ default: false })
   enabled: boolean;
 
+  @Expose()
   @Column({ name: 'next_run_at', type: 'timestamptz', nullable: true })
   nextRunAt: Date | null;
 
+  @Expose()
   @Column({ name: 'last_run_at', type: 'timestamptz', nullable: true })
   lastRunAt: Date | null;
 
+  @Expose()
   @Column({ name: 'created_by_id' })
   createdById: number;
 

@@ -1,3 +1,4 @@
+import { refreshCrm } from "../refresh-crm";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { dealCreateService } from "@/services/deals/deals-service";
@@ -8,9 +9,8 @@ export const useDealsCreateApi = (onSuccess: (response: DealsCreateResponseType)
 
     return useMutation<DealsCreateResponseType, Error, DealsCreateRequestType>({
         mutationFn: dealCreateService,
-        onSuccess: (response, params) => {
-            queryClient.invalidateQueries({ queryKey: ['kanban-stage-deals', params.stageId] });
-            queryClient.invalidateQueries({ queryKey: ['deals-list'] });
+        onSuccess: async (response) => {
+            await refreshCrm(queryClient, "kanban-stage-deals", "deals-list");
             onSuccess(response);
         },
     });

@@ -195,6 +195,7 @@ const settingsActions: PaletteItem[] = [
 export function CommandPalette() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isLogCallOpen, setIsLogCallOpen] = useState(false);
@@ -226,6 +227,7 @@ export function CommandPalette() {
   }, []);
 
   useEffect(() => {
+    setSearchFailed(false);
     if (!open || query.trim().length < 2) {
       setResults({ contacts: [], companies: [], deals: [], leads: [], callLogs: [] });
       return;
@@ -238,7 +240,12 @@ export function CommandPalette() {
           signal: controller.signal,
         })
         .then(({ data }) => setResults(data))
-        .catch(() => undefined);
+        .catch(() => {
+          if (!controller.signal.aborted) {
+            setResults({ contacts: [], companies: [], deals: [], leads: [], callLogs: [] });
+            setSearchFailed(true);
+          }
+        });
     }, 180);
     return () => {
       window.clearTimeout(timer);
@@ -527,7 +534,7 @@ export function CommandPalette() {
                 </div>
                 <p className="text-sm font-semibold text-spruce-900">No matching records or actions</p>
                 <p className="text-xs text-spruce-mist mt-0.5">
-                  Try searching for a contact name, company domain, lead, or deal
+                  {searchFailed ? "Search failed. Please try again." : "Try a contact name, company domain, lead, or deal."}
                 </p>
               </div>
             ) : query.trim().length > 0 ? (

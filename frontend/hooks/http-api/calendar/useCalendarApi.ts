@@ -1,3 +1,4 @@
+import { refreshCrm } from "../refresh-crm";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import {
@@ -35,10 +36,8 @@ export const useSyncCalendarMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: syncCalendarService,
-    onSuccess: (data: CalendarSyncSummary) => {
-      queryClient.invalidateQueries({ queryKey: CALENDAR_EVENTS_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: ["timeline"] });
-      queryClient.invalidateQueries({ queryKey: ["activities"] });
+    onSuccess: async (data: CalendarSyncSummary) => {
+      await refreshCrm(queryClient, "timeline", "activities", "calendar");
       toast.success(
         `Calendar synced: ${data.eventsCreated} new meetings imported, ${data.attendeesMatched} matched to CRM contacts.`,
       );
@@ -54,10 +53,8 @@ export const useCreateMeetingMutation = () => {
   return useMutation({
     mutationFn: (payload: CreateCalendarEventPayload) =>
       createCalendarMeetingService(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CALENDAR_EVENTS_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: ["timeline"] });
-      queryClient.invalidateQueries({ queryKey: ["activities"] });
+    onSuccess: async () => {
+      await refreshCrm(queryClient, "timeline", "activities", "calendar");
       toast.success("Meeting scheduled successfully.");
     },
     onError: (error: any) => {
@@ -70,10 +67,8 @@ export const useDeleteMeetingMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: (id: number | string) => deleteCalendarMeetingService(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: CALENDAR_EVENTS_QUERY_KEY });
-      queryClient.invalidateQueries({ queryKey: ["timeline"] });
-      queryClient.invalidateQueries({ queryKey: ["activities"] });
+    onSuccess: async () => {
+      await refreshCrm(queryClient, "timeline", "activities", "calendar");
       toast.success("Meeting removed from calendar.");
     },
     onError: (error: any) => {

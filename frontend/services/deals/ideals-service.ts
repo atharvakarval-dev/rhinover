@@ -172,6 +172,7 @@ export interface DealsUpdateRequestType {
 export type DealsUpdateResponseType = Response<Record<string, unknown>>;
 
 export type DealDetailResponseType = Response<{
+  deletedAt?: string | null;
   id: number;
   name: string;
   pipeline: {

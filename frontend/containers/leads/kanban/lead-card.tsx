@@ -62,7 +62,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({ lead, onEdit }) => {
               href={`/leads/${lead.id}`}
               className="text-xs font-semibold text-spruce-900 hover:text-emerald-700 hover:underline transition-colors block truncate"
             >
-              {lead.leadName}
+              {lead.leadName?.trim() || lead.email || lead.phone || "Unnamed lead #" + lead.id}
             </Link>
             {lead.jobTitle && (
               <p className="text-[11px] text-spruce-mist truncate">
@@ -117,7 +117,7 @@ export const LeadCard: React.FC<LeadCardProps> = ({ lead, onEdit }) => {
           <div className="flex items-center gap-1.5">
             <span className="text-[10px] text-spruce-mist font-medium">Score</span>
             <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded-[2px] bg-charcoal-mist border border-charcoal-100 text-spruce-900">
-              {lead.leadScore}
+              {lead.leadScore ?? "—"}
             </span>
           </div>
 

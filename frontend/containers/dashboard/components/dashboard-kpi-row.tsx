@@ -1,3 +1,4 @@
+import { useCurrencySettingsQuery } from "@/hooks/http-api/currency/useCurrencySettingsApi";
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/common/text';
@@ -28,8 +29,9 @@ const KpiCard = ({
   format?: 'number' | 'currency' | 'percent' | 'days';
   negativeIsBetter?: boolean;
 }) => {
+  const reportingCurrency = useCurrencySettingsQuery().data?.reportingCurrency ?? "USD";
   let displayValue = (value || 0).toString();
-  if (format === 'currency') displayValue = formatAmount(value, 'USD') || '$0';
+  if (format === 'currency') displayValue = formatAmount(value, reportingCurrency) || '0';
   if (format === 'percent') displayValue = `${(value || 0).toFixed(1)}%`;
   if (format === 'days') displayValue = `${(value || 0).toFixed(1)}d`;
 

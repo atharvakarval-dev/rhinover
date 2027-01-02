@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import {
   Entity,
   Column,
@@ -25,15 +26,19 @@ export class Contact extends BaseEntity {
   deletedAt: Date | null;
 
   @Column({ name: 'first_name' })
+  @Expose()
   firstName: string;
 
   @Column({ name: 'last_name', nullable: true })
+  @Expose()
   lastName: string;
 
   @Column()
+  @Expose()
   email: string;
 
   @Column({ name: 'contact_number', nullable: true })
+  @Expose()
   contactNumber: string;
 
   @Column({ name: 'job_title', nullable: true })

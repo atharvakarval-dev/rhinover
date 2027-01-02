@@ -1,5 +1,6 @@
 "use client"
 
+import { NotificationCentre } from "@/components/common/notification-centre";
 import * as React from "react"
 
 import {
@@ -158,6 +159,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain sections={visibleSections} />
       </SidebarContent>
       <SidebarFooter className="border-t border-white/[0.08] p-2 group-data-[collapsible=icon]:border-white/[0.06]">
+        <NotificationCentre />
         <NavUser />
       </SidebarFooter>
       <SidebarRail />

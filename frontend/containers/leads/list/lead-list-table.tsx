@@ -30,7 +30,27 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useLeadArchiveApi } from "@/hooks/http-api/leads/useLeadArchiveApi";
-import { toast } from "sonner";
+
+
+class LeadRowBoundary extends React.Component<
+  React.PropsWithChildren<{ lead: LeadType; archive: (id: number) => void }>
+> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidUpdate(previous: Readonly<typeof this.props>) {
+    if (this.state.failed && previous.lead !== this.props.lead) this.setState({ failed: false });
+  }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    const id = this.props.lead?.id;
+    return <tr><td colSpan={11} className="p-3">
+      Incomplete lead {id != null && <>
+        <Link href={"/leads/" + id}>Open #{id}</Link>
+        <button className="ml-4" onClick={() => this.props.archive(id)}>Archive</button>
+      </>}
+    </td></tr>;
+  }
+}
 
 export interface LeadListTableProps {
   leads: LeadType[];
@@ -59,9 +79,10 @@ export const LeadListTable: React.FC<LeadListTableProps> = ({
 
   const shouldShow = (col: string) => !visibleColumns || visibleColumns.includes(col);
 
-  const { mutate: archiveLead } = useLeadArchiveApi(() => {
-    toast.success("Lead archived");
-  });
+  const { mutate } = useLeadArchiveApi();
+  const archiveLead = (id: number) => {
+    if (window.confirm("Archive this lead?")) mutate(id);
+  };
 
   if (leads.length === 0 && !isLoading) {
     return (
@@ -97,23 +118,23 @@ export const LeadListTable: React.FC<LeadListTableProps> = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-charcoal-100">
-            {leads.map((lead) => (
+            {leads.map((lead, index) => (
+              <LeadRowBoundary key={lead?.id ?? "missing-" + index} lead={lead} archive={archiveLead}>
               <tr
-                key={lead.id}
                 className="hover:bg-charcoal-mist/40 transition-colors group"
               >
                 {/* Lead Name */}
                 <td className="py-3 px-3">
                   <div className="flex items-center gap-2">
                     <div className="size-7 rounded-full bg-spruce-100 text-spruce-900 font-semibold flex items-center justify-center text-[11px] shrink-0 border border-spruce-200">
-                      {lead.leadName.charAt(0).toUpperCase()}
+                      {lead.leadName?.charAt(0).toUpperCase() || "?"}
                     </div>
                     <div>
                       <Link
                         href={`/leads/${lead.id}`}
                         className="font-semibold text-spruce-900 hover:text-emerald-700 hover:underline block"
                       >
-                        {lead.leadName}
+                        {lead.leadName?.trim() || lead.email || lead.phone || "Unnamed lead #" + lead.id}
                       </Link>
                       {lead.jobTitle && (
                         <span className="text-[10.5px] text-spruce-mist">
@@ -148,7 +169,7 @@ export const LeadListTable: React.FC<LeadListTableProps> = ({
                         statusColors[lead.status] || statusColors.NEW
                       }`}
                     >
-                      {lead.status.replace("_", " ")}
+                      {lead.status?.replace("_", " ") || "Unknown"}
                     </span>
                   </td>
                 )}
@@ -193,7 +214,7 @@ export const LeadListTable: React.FC<LeadListTableProps> = ({
                 {/* Score */}
                 {shouldShow("score") && (
                   <td className="py-3 px-3 font-mono font-bold text-spruce-900">
-                    {lead.leadScore}
+                    {lead.leadScore ?? "—"}
                   </td>
                 )}
 
@@ -280,6 +301,7 @@ export const LeadListTable: React.FC<LeadListTableProps> = ({
                   </div>
                 </td>
               </tr>
+              </LeadRowBoundary>
             ))}
           </tbody>
         </table>

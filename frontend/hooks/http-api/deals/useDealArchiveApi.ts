@@ -1,15 +1,27 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
+import { archiveDealService, restoreDealService } from '@/services/deals/deals-service';
+import { refreshCrm } from '../refresh-crm';
 
-import { archiveDealService } from '@/services/deals/deals-service';
+export const useRestoreDealApi = () => {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: restoreDealService,
+    onSuccess: () => refreshCrm(client, 'kanban-stage-deals', 'deals-list', 'deal-detail'),
+  });
+};
 
 export const useDealArchiveApi = () => {
-  const queryClient = useQueryClient();
+  const client = useQueryClient();
+  const restore = useRestoreDealApi();
   return useMutation({
     mutationFn: archiveDealService,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['kanban-stage-deals'] });
-      queryClient.invalidateQueries({ queryKey: ['deals-list'] });
-      queryClient.invalidateQueries({ queryKey: ['deal-detail'] });
+    onSuccess: async (_, id) => {
+      toast('Deal archived', {
+        duration: 10000,
+        action: { label: 'Undo', onClick: () => restore.mutate(id) },
+      });
+      await refreshCrm(client, 'kanban-stage-deals', 'deals-list', 'deal-detail');
     },
   });
 };

@@ -279,7 +279,7 @@ export function DealContextSection() {
           {/* Action Link Button */}
           <div className="mt-9">
             <Link
-              href="/#pricing"
+              href="/affordable-customizable-crm#pricing"
               className="inline-flex items-center justify-center rounded-full bg-[#1b4d47] hover:bg-[#143c37] px-7 sm:px-8 py-3.5 text-sm sm:text-[15px] font-semibold text-white transition-all shadow-sm hover:shadow"
             >
               <span>Explore Rhinover plans</span>

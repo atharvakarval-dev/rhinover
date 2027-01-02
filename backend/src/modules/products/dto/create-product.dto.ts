@@ -24,11 +24,11 @@ export class CreateProductDto {
 
   @IsString()
   @IsOptional()
-  currency?: string = 'USD';
+  currency?: string;
 
   @IsBoolean()
   @IsOptional()
-  isActive?: boolean = true;
+  isActive?: boolean;
 
   @IsString()
   @IsOptional()
@@ -38,5 +38,5 @@ export class CreateProductDto {
   @Min(0)
   @Max(100)
   @IsOptional()
-  taxRate?: number = 0;
+  taxRate?: number;
 }

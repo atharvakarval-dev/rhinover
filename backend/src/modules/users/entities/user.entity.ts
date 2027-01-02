@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import { Column, Entity, OneToMany, Index } from 'typeorm';
 import { Exclude } from 'class-transformer';
 import { BaseEntity } from '../../../common/entities/base.entity';
@@ -11,9 +12,11 @@ export class User extends BaseEntity {
   email: string;
 
   @Column({ name: 'first_name' })
+  @Expose()
   firstName: string;
 
   @Column({ name: 'last_name', nullable: true })
+  @Expose()
   lastName: string;
 
   @Column({ name: 'country_code', default: '+91' })

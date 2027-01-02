@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import {
   Entity,
   Column,
@@ -35,6 +36,7 @@ export class Deal extends BaseEntity {
   deletedAt: Date | null;
 
   @Column()
+  @Expose()
   name: string;
 
   @Column({ name: 'organization_id' })
@@ -44,15 +46,18 @@ export class Deal extends BaseEntity {
   pipelineId: number;
 
   @Column({ name: 'stage_id' })
+  @Expose()
   stageId: number;
 
   @Column({ name: 'owner_id', nullable: true })
   ownerId: number;
 
   @Column({ nullable: true })
+  @Expose()
   currency: string;
 
   @Column({ type: 'decimal', precision: 19, scale: 2, nullable: true })
+  @Expose()
   amount: number;
 
   @Column({
@@ -80,6 +85,7 @@ export class Deal extends BaseEntity {
   fxRateAt: Date | null;
 
   @Column({ type: 'int', nullable: true, default: 100 })
+  @Expose()
   probability: number;
 
   @Column({
@@ -112,6 +118,7 @@ export class Deal extends BaseEntity {
   // Technical / Contract
 
   @Column({ name: 'closed_lost_reason', nullable: true })
+  @Expose()
   closedLostReason: string;
 
   @Column({ name: 'closed_lost_notes', type: 'text', nullable: true })

@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import {
   Entity,
   Column,
@@ -23,9 +24,11 @@ export class Company extends BaseEntity {
   deletedAt: Date | null;
 
   @Column()
+  @Expose()
   name: string;
 
   @Column()
+  @Expose()
   domain: string;
 
   @Column({ nullable: true })

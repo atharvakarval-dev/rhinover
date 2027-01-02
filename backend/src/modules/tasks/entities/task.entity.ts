@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import { BaseEntity } from 'src/common/entities/base.entity';
 import { Organization } from 'src/modules/organizations/entities/organization.entity';
 import { User } from 'src/modules/users/entities/user.entity';
@@ -22,27 +23,35 @@ import { RecurrenceRule } from '../enums/recurrence-rule.enum';
   'recurrenceRule',
 ])
 export class Task extends BaseEntity {
+  @Expose()
   @Column({ name: 'organization_id' })
   organizationId: number;
 
+  @Expose()
   @Column()
   title: string;
 
+  @Expose()
   @Column()
   type: string;
 
+  @Expose()
   @Column()
   priority: string;
 
+  @Expose()
   @Column({ name: 'assigned_to', nullable: true })
   assignedTo: number;
 
+  @Expose()
   @Column({ name: 'due_on' })
   dueOn: Date;
 
+  @Expose()
   @Column({ name: 'remind_at', nullable: true })
   remindAt: Date;
 
+  @Expose()
   @Column({
     name: 'recurrence_rule',
     type: 'varchar',
@@ -51,18 +60,23 @@ export class Task extends BaseEntity {
   })
   recurrenceRule: RecurrenceRule | null;
 
+  @Expose()
   @Column({ name: 'recurrence_until', type: 'date', nullable: true })
   recurrenceUntil: Date | null;
 
+  @Expose()
   @Column({ type: 'text', nullable: true })
   note: string;
 
+  @Expose()
   @Column({ default: Status.PENDING })
   status: string;
 
+  @Expose()
   @Column({ name: 'completed_by', nullable: true })
   completedBy: number;
 
+  @Expose()
   @Column({ name: 'completed_at', nullable: true })
   completedAt: Date;
 

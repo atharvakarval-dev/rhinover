@@ -1,21 +1,21 @@
-import { IsBoolean, IsOptional, IsString, IsUrl } from 'class-validator';
+import { IsBoolean, IsOptional, IsString, IsUrl, Matches } from 'class-validator';
 
 export class UpdateErpnextSettingsDto {
   @IsOptional()
   @IsBoolean()
   enabled?: boolean;
 
-  @IsOptional()
   @IsString()
-  erpnextSiteUrl?: string;
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
+  erpnextSiteUrl: string;
 
-  @IsOptional()
   @IsString()
-  apiKey?: string;
+  @Matches(/\S/)
+  apiKey: string;
 
-  @IsOptional()
   @IsString()
-  apiSecret?: string;
+  @Matches(/\S/)
+  apiSecret: string;
 
   @IsOptional()
   @IsString()

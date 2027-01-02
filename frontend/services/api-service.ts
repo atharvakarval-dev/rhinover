@@ -28,7 +28,7 @@ const handleRequest = async <TResponse, TRequest = object>(
     }
 
     const response = await api(apiConfig);
-    if(response.data.message) {
+    if (typeof response.data?.message === 'string' && response.data.success !== false) {
       toastMessage.success(response.data.message);
     }
 
@@ -48,7 +48,9 @@ const handleRequest = async <TResponse, TRequest = object>(
           : "Server encountered an error. Please try again shortly.";
         exception.message = userMsg;
       } else if (dataObject?.message && status !== 401) {
-        userMsg = dataObject.message;
+        userMsg = Array.isArray(dataObject.message)
+          ? dataObject.message.join(' ')
+          : String(dataObject.message);
       }
 
       if (status === 401) {

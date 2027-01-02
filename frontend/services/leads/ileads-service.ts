@@ -82,6 +82,7 @@ export interface LeadsListResponseType {
 }
 
 export interface CreateLeadRequestType {
+  customValues?: Record<string, unknown>;
   firstName?: string;
   lastName?: string;
   leadName?: string;

@@ -100,7 +100,7 @@ const StageDeals: FC<StageDealsProps> = (props) => {
                     >
                       <Link href={`${ROUTES.DEALS.url}/${deal.id}`} className="block">
                         <span className="text-sm font-[475] text-spruce-900 hover:text-spruce-700 line-clamp-2">
-                          {deal.name}
+                          {deal.name}{deal.closedLostReason && <span className="ml-2 text-red-700">Closed lost</span>}
                         </span>
                       </Link>
 

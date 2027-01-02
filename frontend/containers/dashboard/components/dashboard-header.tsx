@@ -1,3 +1,4 @@
+import { csvCell } from "@/lib/crm-csv";
 import React from 'react';
 import { SearchablePipelineSelect } from '@/components/common/searchable-pipeline-select';
 import { SearchableUsereSelect } from '@/components/common/searchable-user-select';
@@ -62,14 +63,15 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
         ['Sales Cycle (Days)', kpiData?.averageSalesCycleDays?.value || 0, `${kpiData?.averageSalesCycleDays?.delta || 0}%`],
       ];
 
-      const csvContent = 'data:text/csv;charset=utf-8,' + rows.map(e => e.join(',')).join('\n');
-      const encodedUri = encodeURI(csvContent);
+      const csvContent = rows.map(row => row.map(csvCell).join(',')).join('\r\n');
       const link = document.createElement('a');
-      link.setAttribute('href', encodedUri);
+      const url = URL.createObjectURL(new Blob([csvContent], { type: 'text/csv;charset=utf-8' }));
+      link.href = url;
       link.setAttribute('download', `rhinover_analytics_${new Date().toISOString().slice(0, 10)}.csv`);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast.success('Analytics report downloaded successfully');
     } catch {
       toast.error('Failed to export CSV report');

@@ -1,3 +1,4 @@
+import { useCurrencySettingsQuery } from "@/hooks/http-api/currency/useCurrencySettingsApi";
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/common/text';
@@ -13,6 +14,7 @@ interface DashboardInsightsRowProps {
 }
 
 export const DashboardInsightsRow: React.FC<DashboardInsightsRowProps> = ({ data, isLoading, isError }) => {
+  const reportingCurrency = useCurrencySettingsQuery().data?.reportingCurrency ?? "USD";
   return (
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 mb-8">
       {/* Team Leaderboard */}
@@ -80,11 +82,11 @@ export const DashboardInsightsRow: React.FC<DashboardInsightsRowProps> = ({ data
 
                   <div className="text-right shrink-0">
                     <span className="block text-sm font-[500] text-spruce-900">
-                      {formatAmount(user.wonRevenue, 'USD')}
+                      {formatAmount(user.wonRevenue, reportingCurrency)}
                     </span>
                     {user.openPipelineValue > 0 && (
                       <span className="text-[11px] text-spruce-mist font-[475]">
-                        {formatAmount(user.openPipelineValue, 'USD')} pipe
+                        {formatAmount(user.openPipelineValue, reportingCurrency)} pipe
                       </span>
                     )}
                   </div>
@@ -134,7 +136,7 @@ export const DashboardInsightsRow: React.FC<DashboardInsightsRowProps> = ({ data
                     </span>
                   </div>
                   <span className="text-sm font-[500] text-spruce-900">
-                    {formatAmount(company.openPipelineValue, 'USD')}
+                    {formatAmount(company.openPipelineValue, reportingCurrency)}
                   </span>
                 </div>
               ))}

@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { In, Repository } from 'typeorm';
 import { CalendarEvent } from './entities/calendar-event.entity';
@@ -248,7 +248,9 @@ export class CalendarService {
       .leftJoinAndSelect('event.deal', 'deal')
       .where('event.organization_id = :organizationId', { organizationId });
 
-    if (query.recordType === 'contact' && query.recordId) {
+    if (query.recordType === 'lead') {
+      qb.andWhere('event.lead_id = :leadId', { leadId: query.recordId });
+    } else if (query.recordType === 'contact' && query.recordId) {
       qb.andWhere('event.contact_id = :contactId', { contactId: query.recordId });
     } else if (query.recordType === 'company' && query.recordId) {
       qb.andWhere('event.company_id = :companyId', { companyId: query.recordId });
@@ -272,6 +274,12 @@ export class CalendarService {
     userId: number,
     dto: CreateCalendarEventDto,
   ): Promise<CalendarEvent> {
+    if (dto.leadId != null && !await this.leadRepo.existsBy({ id: dto.leadId, organizationId })) {
+      throw new NotFoundException('Lead not found.');
+    }
+    if (!(Date.parse(dto.endsAt) > Date.parse(dto.startsAt))) {
+      throw new BadRequestException('The meeting must end after it starts.');
+    }
     const startsAt = new Date(dto.startsAt);
     const endsAt = new Date(dto.endsAt);
     const iCalUid = `manual-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
@@ -293,6 +301,7 @@ export class CalendarService {
       contactId: dto.contactId || null,
       companyId: dto.companyId || null,
       dealId: dto.dealId || null,
+      leadId: dto.leadId ?? null,
     });
 
     const saved = await this.eventRepo.save(event);

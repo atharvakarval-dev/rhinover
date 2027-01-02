@@ -291,8 +291,8 @@ export class DealService {
       where: {
         id,
         organizationId: currentUser.organizationId,
-        deletedAt: IsNull(),
       },
+      withDeleted: true,
       relations: {
         owner: true,
         pipeline: true,
@@ -463,10 +463,18 @@ export class DealService {
       }
 
       Object.assign(deal, dealParams);
+      if (dealParams.closedLostReason) {
+        deal.probability = 0;
+        deal.stageDwellStatus = 'NOT_APPLICABLE' as typeof deal.stageDwellStatus;
+        deal.stageDwellDueAt = null;
+      } else if (dealParams.stageId && changes.new.stageId) {
+        deal.closedLostReason = "";
+        deal.closedLostNotes = "";
+      }
 
       const amt = Number(deal.amount || 0);
       const prob = Number(deal.probability ?? 100);
-      if (dealParams.expectedDealValue === undefined) {
+      if (dealParams.expectedDealValue === undefined || dealParams.closedLostReason || changes.new.stageId) {
         deal.expectedDealValue =
           Math.round(((amt * prob) / 100) * 100) / 100;
       }

@@ -261,7 +261,7 @@ export const HowItWorksStepsSection = () => {
             {/* CTA Button */}
             <div className="pt-8 sm:pt-9 flex justify-start">
               <Link
-                href="/#pricing"
+                href="/affordable-customizable-crm#pricing"
                 className="inline-flex items-center justify-center rounded-full bg-[#1b4d47] hover:bg-[#143c37] px-7 sm:px-8 py-3.5 text-sm sm:text-[15px] font-semibold text-white transition-all shadow-sm hover:shadow"
               >
                 See plans &amp; pricing
@@ -398,7 +398,7 @@ export const TwoWaysSection = () => {
             </div>
             <div className="mt-7 sm:mt-8 pt-5 sm:pt-6 border-t border-[#f0f3f2]">
               <Link
-                href="/#pricing"
+                href="/affordable-customizable-crm#pricing"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#1b4d47] hover:bg-[#143c37] px-7 py-3.5 text-sm font-semibold text-white transition-all shadow-xs hover:shadow-md active:scale-[0.99] group text-center"
               >
                 <span>Explore pricing plans</span>

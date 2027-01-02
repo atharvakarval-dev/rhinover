@@ -93,7 +93,13 @@ export default function CustomPropertiesPage() {
     setError("");
     try {
       const response = await api.get<PropertyResponse>("custom-properties");
-      setData(response.data);
+      const { groups, properties } = response.data;
+      if (!Array.isArray(groups) || !Array.isArray(properties) ||
+          groups.some(group => !group?.name) ||
+          properties.some(property => !property?.key || !property.fieldType || !property.objectType)) {
+        throw new Error("Incomplete property response");
+      }
+      setData({ groups, properties });
     } catch {
       setError("Could not load custom properties. Try again.");
     } finally {
@@ -403,7 +409,7 @@ export default function CustomPropertiesPage() {
                       </td>
                       <td className="px-5 py-3.5">{labelForObject(property.objectType)}</td>
                       <td className="px-5 py-3.5 capitalize">
-                        {property.fieldType.replace("_", " ")}
+                        {property.fieldType?.replace("_", " ")}
                       </td>
                       <td className="px-5 py-3.5">
                         {rules.length ? (

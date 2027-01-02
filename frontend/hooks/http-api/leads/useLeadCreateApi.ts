@@ -1,3 +1,4 @@
+import { refreshCrm } from "../refresh-crm";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { createLeadService } from "@/services/leads/leads-service";
 import {
@@ -9,9 +10,8 @@ export const useLeadCreateApi = (onSuccess?: (data: LeadType) => void) => {
   const queryClient = useQueryClient();
   return useMutation<LeadType, Error, CreateLeadRequestType>({
     mutationFn: createLeadService,
-    onSuccess: (data) => {
-      queryClient.invalidateQueries({ queryKey: ['leads-list'] });
-      queryClient.invalidateQueries({ queryKey: ['leads-kanban'] });
+    onSuccess: async (data) => {
+      await refreshCrm(queryClient, "leads-list", "leads-kanban");
       onSuccess?.(data);
     },
   });

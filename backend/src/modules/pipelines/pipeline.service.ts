@@ -30,14 +30,24 @@ export class PipelineService {
 
   async create(createPipelineParams: CreatePipelineDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
-    const pipeline = this.pipelineRepository.create({
-      name: createPipelineParams.name,
-      organizationId: currentUser.organizationId,
+    await this.dataSource.transaction(async manager => {
+      await manager.query('SELECT pg_advisory_xact_lock($1, 927514)', [currentUser.organizationId]);
+      const [subscription] = await manager.query(
+        "SELECT max_pipelines FROM crm_subscriptions WHERE organization_id = $1 AND status IN ('ACTIVE', 'TRIAL')",
+        [currentUser.organizationId],
+      );
+      const limit = Number(subscription?.max_pipelines ?? 1);
+      const repository = manager.getRepository(Pipeline);
+      if (await repository.countBy({ organizationId: currentUser.organizationId }) >= limit) {
+        throw new BadRequestException('Your plan pipeline limit has been reached.');
+      }
+      const pipeline = repository.create({
+        name: createPipelineParams.name,
+        organizationId: currentUser.organizationId,
+      });
+      pipeline.stages = createPipelineParams.stages.map(stage => manager.getRepository(Stage).create(stage));
+      await repository.save(pipeline);
     });
-    pipeline.stages = createPipelineParams.stages.map((stageDto) =>
-      this.stageRepository.create(stageDto),
-    );
-    await this.pipelineRepository.save(pipeline);
     return { message: 'Pipeline has been created successfully.' };
   }
 

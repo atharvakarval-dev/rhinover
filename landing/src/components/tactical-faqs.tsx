@@ -20,7 +20,7 @@ const landingFaqs = [
   },
   {
     q: "Why does Rhinover have zero per-seat tax compared to HubSpot and Salesforce?",
-    a: "Legacy CRMs charge $90 to $150 per user every month, penalizing high-velocity teams as they add reps. Rhinover uses a flat-rate infrastructure model with unlimited deal records, contacts, and custom pipelines so your entire team can collaborate without software seat taxes.",
+    a: "Legacy CRMs charge $90 to $150 per user every month, penalizing high-velocity teams as they add reps. Rhinover uses a flat-rate infrastructure model with plan limits for seats, deals, contacts and pipelines.",
   },
 ];
 

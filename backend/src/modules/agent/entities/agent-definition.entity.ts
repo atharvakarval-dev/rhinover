@@ -1,3 +1,4 @@
+import { Expose } from 'class-transformer';
 import {
   Entity,
   Column,
@@ -26,18 +27,23 @@ export enum AgentDefinitionStatus {
 @Index('idx_agent_definitions_org_status', ['organizationId', 'status'])
 @Index('idx_agent_definitions_created_by', ['createdById'])
 export class AgentDefinition extends BaseEntity {
+  @Expose()
   @DeleteDateColumn({ name: 'deleted_at', nullable: true })
   deletedAt: Date | null;
 
+  @Expose()
   @Column({ name: 'organization_id' })
   organizationId: number;
 
+  @Expose()
   @Column()
   name: string;
 
+  @Expose()
   @Column({ type: 'text', nullable: true })
   description: string | null;
 
+  @Expose()
   @Column({
     type: 'enum',
     enum: AgentDefinitionStatus,
@@ -45,12 +51,15 @@ export class AgentDefinition extends BaseEntity {
   })
   status: AgentDefinitionStatus;
 
+  @Expose()
   @Column({ name: 'created_by_id' })
   createdById: number;
 
+  @Expose()
   @Column({ name: 'current_version_id', type: 'integer', nullable: true })
   currentVersionId: number | null;
 
+  @Expose()
   @Column({ name: 'archived_at', type: 'timestamptz', nullable: true })
   archivedAt: Date | null;
 

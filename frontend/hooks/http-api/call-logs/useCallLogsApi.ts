@@ -1,3 +1,4 @@
+import { refreshCrm } from "../refresh-crm";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   fetchCallLogsService,
@@ -34,11 +35,8 @@ export const useCallLogCreateApi = () => {
 
   return useMutation<ICallLog, Error, CreateCallLogPayload>({
     mutationFn: (payload: CreateCallLogPayload) => createCallLogService(payload),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["call-logs-list"] });
-      queryClient.invalidateQueries({ queryKey: ["timeline"] });
-      queryClient.invalidateQueries({ queryKey: ["deal-detail"] });
-      queryClient.invalidateQueries({ queryKey: ["lead-detail"] });
+    onSuccess: async () => {
+      await refreshCrm(queryClient, "call-logs-list", "timeline", "deal-detail", "lead-detail");
     },
   });
 };
@@ -48,10 +46,8 @@ export const useCallLogUpdateApi = () => {
 
   return useMutation<ICallLog, Error, UpdateCallLogPayload>({
     mutationFn: (payload: UpdateCallLogPayload) => updateCallLogService(payload),
-    onSuccess: (_data, variables) => {
-      queryClient.invalidateQueries({ queryKey: ["call-logs-list"] });
-      queryClient.invalidateQueries({ queryKey: ["call-log-detail", variables.id] });
-      queryClient.invalidateQueries({ queryKey: ["timeline"] });
+    onSuccess: async () => {
+      await refreshCrm(queryClient, "call-logs-list", "call-log-detail", "timeline");
     },
   });
 };
@@ -61,9 +57,8 @@ export const useCallLogDeleteApi = () => {
 
   return useMutation<{ success: boolean }, Error, number | string>({
     mutationFn: (id: number | string) => deleteCallLogService(id),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["call-logs-list"] });
-      queryClient.invalidateQueries({ queryKey: ["timeline"] });
+    onSuccess: async () => {
+      await refreshCrm(queryClient, "call-logs-list", "timeline");
     },
   });
 };

@@ -1,3 +1,4 @@
+import { refreshCrm } from "../refresh-crm";
 import { useMutation, useQueryClient, QueryKey } from "@tanstack/react-query";
 import { updateDealService } from "@/services/deals/deals-service";
 import {
@@ -40,14 +41,8 @@ export const useDealUpdateApi = (options: DealUpdateApiType = {}) => {
       }
       return snapshots;
     },
-    onSuccess: (response, request) => {
-      void client.invalidateQueries({ queryKey: ["deal-detail", request.id] });
-      void client.invalidateQueries({ queryKey: ["deals-list"] });
-      void client.invalidateQueries({
-        predicate: (query) => query.queryKey[0] === "kanban-stage-deals" &&
-          (query.queryKey[1] === request.stageId || query.queryKey[1] === request.fromStageId ||
-            (query.state.data as StageDealsResponseType | undefined)?.deals?.some((deal) => deal.id === request.id) === true),
-      });
+    onSuccess: async (response, request) => {
+      await refreshCrm(client, "deal-detail", "deals-list", "kanban-stage-deals");
       options.onSuccess?.(response, request);
     },
     onError: (error, request, snapshots) => {

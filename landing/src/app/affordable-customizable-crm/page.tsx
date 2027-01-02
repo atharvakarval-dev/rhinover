@@ -202,8 +202,25 @@ export default function AffordableCustomizableCRMPage() {
           </div>
 
           <h1 className="font-newsreader text-[38px] sm:text-[54px] lg:text-[64px] font-normal leading-[1.05] tracking-[-0.02em] text-[#111827] mb-6 [text-wrap:balance]">
-            The Affordable, Fully Customizable CRM for Growing Teams.
+            CRM plans and pricing
           </h1>
+          <section id="pricing" aria-label="Workspace pricing" className="my-10 grid gap-4 text-left md:grid-cols-3">
+            {[
+              ["Free Starter", "₹0", "Free with no expiry", "1 seat", "200 contacts", "50 deals", "1 pipeline"],
+              ["Pro Sales Team", "₹999", "₹9,999 per year", "5 seats", "25,000 contacts", "10,000 deals", "3 pipelines"],
+              ["Growth & Business OS", "₹2,499", "₹24,999 per year", "15 seats", "100,000 contacts", "50,000 deals", "Unlimited pipelines"],
+            ].map(([name, price, annual, ...limits]) => (
+              <article key={name} className="flex flex-col rounded-xl border border-[#cbd9d6] bg-white p-7 text-[#103d34]">
+                <h2 className="text-xl font-semibold">{name}</h2>
+                <p className="mt-6"><strong className="text-4xl">{price}</strong> / month</p>
+                <p className="mt-2 text-sm">{annual}</p>
+                <ul className="my-7 flex-1 space-y-3 border-t border-[#cbd9d6] pt-6">
+                  {limits.map(limit => <li key={limit}>{limit}</li>)}
+                </ul>
+                <a href="/register" className="rounded-md bg-[#103d34] px-4 py-3 text-center font-medium text-white hover:bg-[#15525a]">Create a workspace</a>
+              </article>
+            ))}
+          </section>
           <p className="text-[17px] sm:text-[20px] leading-[1.6] text-[#4b5563] max-w-[820px] mx-auto mb-10 [text-wrap:balance]">
             Stop paying $150/user/month for bloated software that ignores response times. Rhinover gives you instant RhinoSDK visitor capture, connection-verified countdown SLAs, native Exotel &amp; Twilio click-to-call, and automated WhatsApp outreach—at a fraction of the cost.
           </p>

@@ -35,6 +35,11 @@ class ContactDto {
 
 class DealDto {
   @Expose()
+  closedLostReason?: string;
+
+  @Expose()
+  probability?: number;
+  @Expose()
   id: number;
 
   @Expose()

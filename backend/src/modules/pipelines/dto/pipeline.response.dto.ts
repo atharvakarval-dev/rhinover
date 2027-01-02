@@ -12,6 +12,9 @@ class StageDto {
 
   @Expose()
   probability: number;
+
+  @Expose()
+  maxDwellHours: number | null;
 }
 
 export class PipelineResponseDto {

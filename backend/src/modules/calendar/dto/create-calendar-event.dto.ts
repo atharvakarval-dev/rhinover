@@ -50,6 +50,10 @@ export class CreateCalendarEventDto {
   dealId?: number;
 
   @IsOptional()
+  @IsNumber()
+  leadId?: number;
+
+  @IsOptional()
   @IsArray()
   attendeeEmails?: string[];
 }

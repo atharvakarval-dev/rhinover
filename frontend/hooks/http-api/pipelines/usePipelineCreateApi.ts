@@ -1,3 +1,4 @@
+import { refreshCrm } from "../refresh-crm";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 
 import { CreatePipelineRequestType, CreatePipelineResponseType } from "@/services/pipelines/ipipelines-service";
@@ -8,9 +9,8 @@ export const usePipelineCreateApi = (onSuccess?: (data: CreatePipelineResponseTy
 
     return useMutation<CreatePipelineResponseType, Error, CreatePipelineRequestType>({
         mutationFn: createPipelineService,
-        onSuccess: (data) => {
-            queryClient.invalidateQueries({ queryKey: ['pipelines-list'] });
-            queryClient.invalidateQueries({ queryKey: ['pipelines-search-list'] });
+        onSuccess: async (data) => {
+            await refreshCrm(queryClient, "pipelines-list", "pipelines-search-list");
             onSuccess?.(data);
         },
     });

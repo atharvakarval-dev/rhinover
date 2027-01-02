@@ -29,25 +29,25 @@ export interface NurtureListResponse {
 }
 
 export const fetchNurtureDueService = (params?: any): Promise<NurtureListResponse> =>
-  handleRequest('get', `${apiEndpoints.nurture}/due`, { params });
+  handleRequest('get', `${apiEndpoints.nurture}/due`, params);
 
 export const fetchNurtureUpcomingService = (params?: any): Promise<NurtureListResponse> =>
-  handleRequest('get', `${apiEndpoints.nurture}/upcoming`, { params });
+  handleRequest('get', `${apiEndpoints.nurture}/upcoming`, params);
 
 export const fetchNurtureSnoozedService = (params?: any): Promise<NurtureListResponse> =>
-  handleRequest('get', `${apiEndpoints.nurture}/snoozed`, { params });
+  handleRequest('get', `${apiEndpoints.nurture}/snoozed`, params);
 
 export const fetchAllNurtureService = (params?: any): Promise<NurtureListResponse> =>
-  handleRequest('get', apiEndpoints.nurture, { params });
+  handleRequest('get', apiEndpoints.nurture, params);
 
 export const completeNurtureService = (id: number): Promise<any> =>
   handleRequest('post', `${apiEndpoints.nurture}/${id}/complete`);
 
 export const snoozeNurtureService = (id: number, until: string): Promise<any> =>
-  handleRequest('post', `${apiEndpoints.nurture}/${id}/snooze`, { data: { until } });
+  handleRequest('post', `${apiEndpoints.nurture}/${id}/snooze`, { until });
 
 export const exitNurtureService = (id: number, reason: string): Promise<any> =>
-  handleRequest('post', `${apiEndpoints.nurture}/${id}/exit`, { data: { reason } });
+  handleRequest('post', `${apiEndpoints.nurture}/${id}/exit`, { reason });
 
 export const createNurtureService = (data: any): Promise<any> =>
-  handleRequest('post', apiEndpoints.nurture, { data });
+  handleRequest('post', apiEndpoints.nurture, data);

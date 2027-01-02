@@ -93,7 +93,7 @@ export default function TermsOfServicePage() {
           <section className="space-y-3">
             <h2 className="text-xl font-semibold text-[#032125]">7. Fees and Subscriptions</h2>
             <p>
-              Certain features of the Service are offered under subscription plans (Free, Starter, Pro, and Enterprise). Fees are billed in advance on a recurring monthly or annual basis. You may cancel your subscription at any time through the Billing Settings in your workspace.
+              Certain features of the Service are offered under subscription plans (Free Starter, Pro Sales Team, and Growth &amp; Business OS). Fees are billed in advance on a recurring monthly or annual basis. You may cancel your subscription at any time through the Billing Settings in your workspace.
             </p>
           </section>
 

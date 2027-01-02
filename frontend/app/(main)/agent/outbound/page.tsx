@@ -270,7 +270,7 @@ export default function OutboundAgentPage() {
             onClick={() => setActiveTab("outbox")}
             className={`flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               activeTab === "outbox"
-                ? "bg-spruce-800 text-white shadow-xs"
+                ? "bg-[#103d34] text-white shadow-xs"
                 : "text-spruce-600 hover:text-spruce-900 hover:bg-spruce-50"
             }`}
           >
@@ -288,7 +288,7 @@ export default function OutboundAgentPage() {
             onClick={() => setActiveTab("campaigns")}
             className={`flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               activeTab === "campaigns"
-                ? "bg-spruce-800 text-white shadow-xs"
+                ? "bg-[#103d34] text-white shadow-xs"
                 : "text-spruce-600 hover:text-spruce-900 hover:bg-spruce-50"
             }`}
           >
@@ -301,7 +301,7 @@ export default function OutboundAgentPage() {
             onClick={() => setActiveTab("add_prospects")}
             className={`flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
               activeTab === "add_prospects"
-                ? "bg-spruce-800 text-white shadow-xs"
+                ? "bg-[#103d34] text-white shadow-xs"
                 : "text-spruce-600 hover:text-spruce-900 hover:bg-spruce-50"
             }`}
           >
@@ -658,7 +658,7 @@ export default function OutboundAgentPage() {
             <div>
               <div className="flex items-center gap-2 text-spruce-900 font-bold text-xs">
                 <Zap className="size-4 text-emerald-600" />
-                How Harvey Autonomous Engine Works
+                How Barney works
               </div>
               <ul className="mt-3 space-y-2.5 text-xs text-spruce-800 leading-relaxed">
                 <li className="flex items-start gap-2">

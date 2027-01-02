@@ -127,6 +127,10 @@ export default function ErpnextSettingsPage() {
   }, [fetchSettingsAndLogs]);
 
   const handleSaveSettings = async () => {
+    if (!/^https?:\/\/[^\s/]+\.[^\s/]+/i.test(siteUrl.trim()) || !apiKey.trim() || !apiSecret.trim()) {
+      toast.error("Enter a valid ERPNext site URL, API key and API secret.");
+      return;
+    }
     setSaving(true);
     try {
       const res = await api.patch<ErpnextSettings>("erpnext/settings", {

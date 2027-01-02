@@ -1,3 +1,4 @@
+import { useCurrencySettingsQuery } from "@/hooks/http-api/currency/useCurrencySettingsApi";
 import React from 'react';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/common/text';
@@ -46,6 +47,7 @@ const piePalette = [
 ];
 
 const CustomPieTooltip = ({ active, payload }: any) => {
+  const reportingCurrency = useCurrencySettingsQuery().data?.reportingCurrency ?? "USD";
   if (active && payload && payload.length) {
     const data = payload[0].payload;
     return (
@@ -56,7 +58,7 @@ const CustomPieTooltip = ({ active, payload }: any) => {
         </p>
         {data.totalValue > 0 && (
           <p className="text-spruce-mist">
-            Value: <span className="font-[500] text-spruce-900">{formatAmount(data.totalValue, 'USD')}</span>
+            Value: <span className="font-[500] text-spruce-900">{formatAmount(data.totalValue, reportingCurrency)}</span>
           </p>
         )}
         <p className="text-spruce-mist">
@@ -79,6 +81,7 @@ export const DashboardWinLossCard: React.FC<DashboardWinLossCardProps> = ({
   territoriesLoading,
   territoriesError,
 }) => {
+  const reportingCurrency = useCurrencySettingsQuery().data?.reportingCurrency ?? "USD";
   const lostPieData = (lostReasonsData?.reasons || []).map(r => ({
     name: r.reason,
     value: r.dealCount,
@@ -258,7 +261,7 @@ export const DashboardWinLossCard: React.FC<DashboardWinLossCardProps> = ({
                   <div className="flex justify-between items-center text-xs">
                     <span className="font-[475] text-spruce-900">{t.territory}</span>
                     <span className="font-[500] text-spruce-900">
-                      {t.dealCount} deals • {formatAmount(t.totalValue, 'USD')}
+                      {t.dealCount} deals • {formatAmount(t.totalValue, reportingCurrency)}
                     </span>
                   </div>
                   <div className="w-full h-2.5 bg-charcoal-mist rounded-full overflow-hidden">

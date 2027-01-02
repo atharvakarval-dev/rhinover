@@ -1,5 +1,6 @@
 'use client';
 
+import { useCurrencySettingsQuery } from "@/hooks/http-api/currency/useCurrencySettingsApi";
 import React, { useCallback, useState } from 'react';
 import { Container } from '@/components/common/container';
 import { DashboardAnalyticsQuery } from '@/services/dashboard/idashboard-service';
@@ -129,8 +130,10 @@ const Dashboard = () => {
     refetchInsights,
   ]);
 
+  const { data: currencySettings } = useCurrencySettingsQuery();
   return (
     <Container className="w-full min-h-full h-fit pb-12">
+      {Boolean(currencySettings?.unconverted.count) && <div role="alert" className="rounded border border-amber-300 bg-amber-50 p-3 text-sm">Some deals have no conversion rate. Monetary totals exclude unconverted amounts. <a href="/settings/currencies" className="underline">Configure rates</a>.</div>}
       <DashboardHeader
         filters={filters}
         onFilterChange={handleFilterChange}

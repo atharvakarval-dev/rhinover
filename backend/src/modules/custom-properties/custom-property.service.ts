@@ -170,6 +170,7 @@ export class CustomPropertyService {
       [ObjectType.CONTACT]: 'history.contactId',
       [ObjectType.COMPANY]: 'history.companyId',
       [ObjectType.DEAL]: 'history.dealId',
+      [ObjectType.LEAD]: 'history.leadId',
     }[objectType];
     const limit = Math.min(Math.max(Math.trunc(take) || 50, 1), 100);
     const query = this.dataSource
@@ -204,6 +205,7 @@ export class CustomPropertyService {
       [ObjectType.CONTACT]: Contact,
       [ObjectType.COMPANY]: Company,
       [ObjectType.DEAL]: Deal,
+      [ObjectType.LEAD]: Lead,
     }[objectType];
     if (!recordEntity)
       throw new BadRequestException('Unsupported custom property object.');

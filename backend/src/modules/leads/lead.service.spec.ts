@@ -31,6 +31,12 @@ describe('LeadService', () => {
   const currentOrgId = 42;
   const currentUserId = 10;
 
+  it('rejects both empty and whitespace-only leads before persistence', async () => {
+    await expect(service.create({})).rejects.toThrow(BadRequestException);
+    await expect(service.create({ firstName: '  ', email: '' })).rejects.toThrow(BadRequestException);
+    expect(dataSourceMock.transaction).not.toHaveBeenCalled();
+  });
+
   beforeEach(() => {
     clsMock = {
       get: jest.fn().mockReturnValue({

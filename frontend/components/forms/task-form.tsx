@@ -96,6 +96,7 @@ export const TaskForm = (props: TaskFormProps) => {
               form={form}
               name="dueOnTime"
               label="Activity Time"
+              required
               placeholder="Select time"
               mode="single"
               panelClassName="max-h-60"

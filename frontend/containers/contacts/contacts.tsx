@@ -1,5 +1,6 @@
 "use client";
 
+import { CrmCsv } from "@/components/common/crm-csv";
 import React from "react";
 
 import { useRouter } from "next/navigation";
@@ -41,7 +42,7 @@ const Contacts = () => {
         return true;
       }
       if (action === ROW_ACTIONS.DELETE) {
-        archiveContact(data.id);
+        if (window.confirm("Archive this contact?")) archiveContact(data.id);
         return true;
       }
     },
@@ -52,9 +53,9 @@ const Contacts = () => {
       <PageHeader
         icon={Users}
         title="Client & Partner Contacts"
-        badge={data?.total ?? 0}
+        badge={data?.total}
         description="People intelligence, communication history, and nurture touchpoints across your network."
-        actions={<ContactForm id={editItemId} onClose={handleUpdateSuccess} />}
+        actions={<><CrmCsv resource="contacts" /><ContactForm id={editItemId} onClose={handleUpdateSuccess} /></>}
       />
 
       <DataTable
