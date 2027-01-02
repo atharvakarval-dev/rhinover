@@ -88,7 +88,14 @@ add('associations', 'DELETE', [':id'], ['records', 'manage'], ['activities', 'ma
 add('files', 'GET', [':id/signed-url'], ['activities', 'view']);
 add('files', 'POST', ['', 'upload-url'], ['activities', 'work']);
 add('files', 'DELETE', [':id'], ['activities', 'manage']);
-add('dashboard', 'GET', ['stats','nurture-contacts','stale-deals','analytics/kpis','analytics/funnel','analytics/forecast','analytics/trends','analytics/velocity','analytics/lost-reasons','analytics/sources','analytics/territories','analytics/insights'], ['reports', 'view']);
+add('dashboard', 'GET', ['stats','nurture-contacts','stale-deals','analytics/kpis','analytics/funnel','analytics/forecast','analytics/trends','analytics/velocity','analytics/lost-reasons','analytics/sources','analytics/territories','analytics/insights','goals','goals/summary','goals/:id'], ['reports', 'view']);
+add('dashboard', 'POST', ['goals'], ['records', 'manage'], ['reports', 'view']);
+add('dashboard', 'PATCH', ['goals/:id'], ['records', 'manage'], ['reports', 'view']);
+add('dashboard', 'DELETE', ['goals/:id'], ['records', 'manage'], ['reports', 'view']);
+add('forms', 'GET', ['', ':id', ':id/submissions'], ['records', 'view']);
+add('forms', 'POST', [''], ['records', 'work']);
+add('forms', 'PATCH', [':id'], ['records', 'work']);
+add('forms', 'DELETE', [':id'], ['records', 'manage']);
 add('custom-properties', 'GET', ['', 'records/:objectType/:recordId', 'records/:objectType/:recordId/history'], ['records', 'view']);
 add('custom-properties', 'PATCH', ['records/:objectType/:recordId'], ['records', 'work']);
 add('sla', 'GET', ['leads/:leadId'], ['records', 'view']);

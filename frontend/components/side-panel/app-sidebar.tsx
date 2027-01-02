@@ -152,16 +152,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const baseSections = canAccessAdmin
     ? navSections
     : navSections
-        .map((section) => ({
-          ...section,
-          items: section.items.filter((item) => item.url !== ROUTES.ADMIN.url),
-        }))
-        .filter((section) => section.items.length > 0)
+      .map((section) => ({
+        ...section,
+        items: section.items.filter((item) => item.url !== ROUTES.ADMIN.url),
+      }))
+      .filter((section) => section.items.length > 0)
 
-  const visibleSections = baseSections.map(section=>({
+  const visibleSections = baseSections.map(section => ({
     ...section,
-    items: access.data?.isCustom ? section.items.filter(item=>customCanOpen(item.url, access.data?.access ?? null)) : section.items,
-  })).filter(section=>section.items.length > 0);
+    items: access.data?.isCustom ? section.items.filter(item => customCanOpen(item.url, access.data?.access ?? null)) : section.items,
+  })).filter(section => section.items.length > 0);
   if (access.data?.canManageRoles || access.data?.isCustom) visibleSections.push({
     label: "Workspace", items: [{ title: access.data.isCustom ? "My access" : "Roles & access", url: "/settings/roles", icon: ShieldCheck }],
   });

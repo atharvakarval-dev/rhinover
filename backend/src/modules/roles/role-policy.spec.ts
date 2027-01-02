@@ -12,10 +12,18 @@ describe('Custom role policy', () => {
     expect(customRoleAllows(rep, 'products', 'PATCH', ':id')).toBe(false);
     expect(customRoleAllows(rep, 'pipelines', 'POST', '')).toBe(false);
     expect(customRoleAllows(rep, 'dashboard', 'GET', 'analytics/kpis')).toBe(false);
+    expect(customRoleAllows(rep, 'forms', 'POST', '')).toBe(true);
+    expect(customRoleAllows(rep, 'forms', 'DELETE', ':id')).toBe(false);
+    expect(customRoleAllows(rep, 'dashboard', 'GET', 'goals')).toBe(false);
+    expect(customRoleAllows(rep, 'dashboard', 'POST', 'goals')).toBe(false);
   });
   it('enforces read-only across direct HTTP requests, not just navigation', () => {
     expect(customRoleAllows(analyst, 'deals', 'GET', ':id')).toBe(true);
     expect(customRoleAllows(analyst, 'dashboard', 'GET', 'analytics/kpis')).toBe(true);
+    expect(customRoleAllows(analyst, 'dashboard', 'GET', 'goals')).toBe(true);
+    expect(customRoleAllows(analyst, 'dashboard', 'POST', 'goals')).toBe(false);
+    expect(customRoleAllows(analyst, 'forms', 'GET', '')).toBe(true);
+    expect(customRoleAllows(analyst, 'forms', 'POST', '')).toBe(false);
     expect(customRoleAllows(analyst, 'deals', 'PATCH', ':id')).toBe(false);
     expect(customRoleAllows(analyst, 'tasks', 'POST', '')).toBe(false);
     expect(customRoleAllows(analyst, 'search', 'POST', 'bulk/:objectType')).toBe(false);
@@ -24,6 +32,8 @@ describe('Custom role policy', () => {
     expect(customRoleAllows(manager, 'leads', 'DELETE', ':id')).toBe(true);
     expect(customRoleAllows(manager, 'leads', 'POST', ':id/restore')).toBe(true);
     expect(customRoleAllows(manager, 'pipelines', 'PUT', ':id')).toBe(true);
+    expect(customRoleAllows(manager, 'dashboard', 'POST', 'goals')).toBe(true);
+    expect(customRoleAllows(manager, 'forms', 'DELETE', ':id')).toBe(true);
     for (const [controller, method, path] of [
       ['roles','POST',''], ['users','PUT',':id'], ['agent-builder','POST','agents/:id/run'],
       ['billing','POST','create-order'], ['search','POST','bulk/:objectType'], ['telephony','POST','settings'],

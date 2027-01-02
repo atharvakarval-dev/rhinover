@@ -182,6 +182,15 @@ const settingsItems: SettingItem[] = [
     icon: Target,
     badge: "Live Tracking",
   },
+  {
+    title: "Roles & Access Control",
+    category: "Schema & Pipeline",
+    subcategoryTag: "Permissions & Security",
+    description: "Start from role templates (Sales Rep, Sales Manager, Read-Only Analyst), tailor module access, and manage member assignments.",
+    href: "/settings/roles",
+    icon: ShieldCheck,
+    badge: "RBAC Templates",
+  },
 ];
 
 const categories: SettingCategory[] = [

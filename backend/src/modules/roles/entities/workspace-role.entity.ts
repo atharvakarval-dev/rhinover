@@ -1,5 +1,5 @@
 import { Column, Entity, Index, PrimaryGeneratedColumn, CreateDateColumn, UpdateDateColumn } from 'typeorm';
-import { RoleAccess } from '../role-policy';
+import type { RoleAccess } from '../role-policy';
 
 @Entity('workspace_roles')
 @Index('uq_workspace_role_org_id', ['organizationId', 'id'], { unique: true })
