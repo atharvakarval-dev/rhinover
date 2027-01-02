@@ -23,6 +23,7 @@ export function TacticalNavbar() {
 
   React.useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 15);
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -34,10 +35,10 @@ export function TacticalNavbar() {
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow] duration-200 font-sans ${
-        scrolled
+      className={`fixed inset-x-0 top-0 z-50 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-200 font-sans ${
+        scrolled || mobileOpen
           ? "bg-[#fffcf6]/95 backdrop-blur-md border-b border-[#e5ebe4] shadow-[0_4px_20px_-4px_rgba(3,33,37,0.06)]"
-          : "bg-[#fffcf6]/90 backdrop-blur-md border-b border-[#e9eee8]/80"
+          : "bg-transparent border-b border-transparent"
       }`}
     >
       <div className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between px-5 sm:px-8 lg:px-12">
