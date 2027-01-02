@@ -196,6 +196,7 @@ export function CommandPalette() {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [searchFailed, setSearchFailed] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const [isLogCallOpen, setIsLogCallOpen] = useState(false);
@@ -229,21 +230,37 @@ export function CommandPalette() {
   useEffect(() => {
     setSearchFailed(false);
     if (!open || query.trim().length < 2) {
-      setResults({ contacts: [], companies: [], deals: [], leads: [], callLogs: [] });
+      setIsSearching(false);
+      setResults({ contacts: [], companies: [], deals: [], leads: [], callLogs: [], products: [] });
       return;
     }
     const controller = new AbortController();
+    setIsSearching(true);
     const timer = window.setTimeout(() => {
       api
         .get<SearchResponse>("search", {
           params: { q: query.trim() },
           signal: controller.signal,
         })
-        .then(({ data }) => setResults(data))
+        .then(({ data }) => {
+          setResults({
+            contacts: data?.contacts ?? [],
+            companies: data?.companies ?? [],
+            deals: data?.deals ?? [],
+            leads: data?.leads ?? [],
+            callLogs: data?.callLogs ?? [],
+            products: data?.products ?? [],
+          });
+        })
         .catch(() => {
           if (!controller.signal.aborted) {
-            setResults({ contacts: [], companies: [], deals: [], leads: [], callLogs: [] });
+            setResults({ contacts: [], companies: [], deals: [], leads: [], callLogs: [], products: [] });
             setSearchFailed(true);
+          }
+        })
+        .finally(() => {
+          if (!controller.signal.aborted) {
+            setIsSearching(false);
           }
         });
     }, 180);
@@ -315,7 +332,7 @@ export function CommandPalette() {
 
   const records = useMemo(
     () => [
-      ...results.contacts.map((record) => ({
+      ...(results.contacts ?? []).map((record) => ({
         label: `${record.firstName ?? ""} ${record.lastName ?? ""}`.trim() || "Unnamed Contact",
         detail: record.email ?? "Contact Record",
         href: `/contacts/${record.id}`,
@@ -323,7 +340,7 @@ export function CommandPalette() {
         category: "Records" as const,
         badge: "Contact",
       })),
-      ...results.companies.map((record) => ({
+      ...(results.companies ?? []).map((record) => ({
         label: record.name ?? "Unnamed Company",
         detail: record.domain ?? "Company Record",
         href: `/companies/${record.id}`,
@@ -331,7 +348,7 @@ export function CommandPalette() {
         category: "Records" as const,
         badge: "Company",
       })),
-      ...results.deals.map((record) => ({
+      ...(results.deals ?? []).map((record) => ({
         label: record.name ?? "Unnamed Deal",
         detail: "Opportunity Deal Record",
         href: `/deals/${record.id}`,
@@ -527,7 +544,11 @@ export function CommandPalette() {
 
           {/* Results List */}
           <div className="max-h-[62vh] overflow-y-auto p-2 divide-y divide-charcoal-100/40">
-            {activeItems.length === 0 ? (
+            {isSearching && records.length === 0 ? (
+              <div className="py-10 px-4 text-center">
+                <p className="text-xs font-medium text-spruce-600">Searching CRM records…</p>
+              </div>
+            ) : activeItems.length === 0 ? (
               <div className="py-12 px-4 text-center">
                 <div className="size-10 rounded-[4px] bg-spruce-900/5 border border-charcoal-100 flex items-center justify-center mx-auto mb-2 text-spruce-400">
                   <Search className="size-5" />

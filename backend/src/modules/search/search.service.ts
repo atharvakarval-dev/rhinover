@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   Injectable,
+  Logger,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -34,6 +35,8 @@ interface ViewFilterGroup {
 
 @Injectable()
 export class SearchService {
+  private readonly logger = new Logger(SearchService.name);
+
   constructor(
     @InjectRepository(Contact) private readonly contacts: Repository<Contact>,
     @InjectRepository(Company) private readonly companies: Repository<Company>,
@@ -57,7 +60,8 @@ export class SearchService {
     if (query.length < 2)
       return { contacts: [], companies: [], deals: [], leads: [], callLogs: [], products: [] };
     const pattern = `%${query.replace(/[\\%_]/g, '\\$&')}%`;
-    const [contacts, companies, deals, leads, callLogs, products] = await Promise.all([
+
+    const settled = await Promise.allSettled([
       this.contacts
         .createQueryBuilder('c')
         .where('c.organizationId = :organizationId', {
@@ -65,12 +69,12 @@ export class SearchService {
         })
         .andWhere('c.deletedAt IS NULL')
         .andWhere(
-          `(c.firstName ILIKE :query OR c.lastName ILIKE :query OR c.email ILIKE :query OR CONCAT(c.firstName, ' ', c.lastName) ILIKE :query)`,
+          `(c.firstName ILIKE :query OR c.lastName ILIKE :query OR c.email ILIKE :query OR c.contactNumber ILIKE :query OR CONCAT(COALESCE(c.firstName, ''), ' ', COALESCE(c.lastName, '')) ILIKE :query)`,
           { query: pattern },
         )
         .select(['c.id', 'c.firstName', 'c.lastName', 'c.email'])
         .orderBy('c.firstName', 'ASC')
-        .take(8)
+        .limit(8)
         .getMany(),
       this.companies
         .createQueryBuilder('c')
@@ -83,7 +87,7 @@ export class SearchService {
         })
         .select(['c.id', 'c.name', 'c.domain'])
         .orderBy('c.name', 'ASC')
-        .take(8)
+        .limit(8)
         .getMany(),
       this.deals
         .createQueryBuilder('d')
@@ -92,9 +96,9 @@ export class SearchService {
         })
         .andWhere('d.deletedAt IS NULL')
         .andWhere('d.name ILIKE :query', { query: pattern })
-        .select(['d.id', 'd.name', 'd.amount', 'd.currency'])
+        .select(['d.id', 'd.name', 'd.amount', 'd.currency', 'd.updatedAt'])
         .orderBy('d.updatedAt', 'DESC')
-        .take(8)
+        .limit(8)
         .getMany(),
       this.leads
         .createQueryBuilder('l')
@@ -103,12 +107,12 @@ export class SearchService {
         })
         .andWhere('l.deletedAt IS NULL')
         .andWhere(
-          '(l.leadName ILIKE :query OR l.email ILIKE :query OR l.companyName ILIKE :query OR l.phone ILIKE :query)',
+          '(l.leadName ILIKE :query OR l.firstName ILIKE :query OR l.lastName ILIKE :query OR l.email ILIKE :query OR l.companyName ILIKE :query OR l.phone ILIKE :query)',
           { query: pattern },
         )
-        .select(['l.id', 'l.leadName', 'l.email', 'l.companyName', 'l.status', 'l.leadTemperature'])
+        .select(['l.id', 'l.leadName', 'l.email', 'l.companyName', 'l.status', 'l.leadTemperature', 'l.updatedAt'])
         .orderBy('l.updatedAt', 'DESC')
-        .take(8)
+        .limit(8)
         .getMany(),
       this.callLogs
         .createQueryBuilder('cl')
@@ -120,9 +124,9 @@ export class SearchService {
           '(cl.callerName ILIKE :query OR cl.receiverName ILIKE :query OR cl.fromNumber ILIKE :query OR cl.toNumber ILIKE :query OR cl.notes ILIKE :query)',
           { query: pattern },
         )
-        .select(['cl.id', 'cl.callerName', 'cl.receiverName', 'cl.fromNumber', 'cl.toNumber', 'cl.status', 'cl.type', 'cl.duration'])
+        .select(['cl.id', 'cl.callerName', 'cl.receiverName', 'cl.fromNumber', 'cl.toNumber', 'cl.status', 'cl.type', 'cl.duration', 'cl.startTime'])
         .orderBy('cl.startTime', 'DESC')
-        .take(8)
+        .limit(8)
         .getMany(),
       this.products
         .createQueryBuilder('p')
@@ -135,16 +139,70 @@ export class SearchService {
         )
         .select(['p.id', 'p.name', 'p.sku', 'p.unitPrice', 'p.currency', 'p.isActive', 'p.category'])
         .orderBy('p.name', 'ASC')
-        .take(8)
+        .limit(8)
         .getMany(),
     ]);
-    // Return just the selected search fields. Entity serialization otherwise
-    // drops fields that are normally projected through the detail DTOs.
+
+    const unwrap = <T>(index: number, label: string): T[] => {
+      const result = settled[index];
+      if (result.status === 'fulfilled') return result.value as T[];
+      this.logger.warn(`Search query failed for ${label}: ${result.reason?.message || result.reason}`);
+      return [];
+    };
+
+    const contacts = unwrap<Contact>(0, 'contacts');
+    const companies = unwrap<Company>(1, 'companies');
+    const deals = unwrap<Deal>(2, 'deals');
+    const leads = unwrap<Lead>(3, 'leads');
+    const callLogs = unwrap<CallLog>(4, 'callLogs');
+    const products = unwrap<Product>(5, 'products');
+
+    // Return plain objects so the global ClassSerializerInterceptor never strips fields.
     return {
-      contacts: contacts.map(({ id, firstName, lastName, email }) => ({ id, firstName, lastName, email })),
-      companies: companies.map(({ id, name, domain }) => ({ id, name, domain })),
-      deals: deals.map(({ id, name, amount, currency }) => ({ id, name, amount, currency })),
-      leads, callLogs, products,
+      contacts: contacts.map(({ id, firstName, lastName, email }) => ({
+        id,
+        firstName,
+        lastName,
+        email,
+      })),
+      companies: companies.map(({ id, name, domain }) => ({
+        id,
+        name,
+        domain,
+      })),
+      deals: deals.map(({ id, name, amount, currency }) => ({
+        id,
+        name,
+        amount,
+        currency,
+      })),
+      leads: leads.map(({ id, leadName, email, companyName, status, leadTemperature }) => ({
+        id,
+        leadName,
+        email,
+        companyName,
+        status,
+        leadTemperature,
+      })),
+      callLogs: callLogs.map(({ id, callerName, receiverName, fromNumber, toNumber, status, type, duration }) => ({
+        id,
+        callerName,
+        receiverName,
+        fromNumber,
+        toNumber,
+        status,
+        type,
+        duration,
+      })),
+      products: products.map(({ id, name, sku, unitPrice, currency, isActive, category }) => ({
+        id,
+        name,
+        sku,
+        unitPrice,
+        currency,
+        isActive,
+        category,
+      })),
     };
   }
 

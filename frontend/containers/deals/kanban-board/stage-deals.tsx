@@ -42,7 +42,7 @@ const StageDeals: FC<StageDealsProps> = (props) => {
             {props.stage.name}
           </span>
           <span className="text-[11px] font-[475] text-spruce-mist bg-charcoal-mist px-1.5 py-0.2 rounded-[2px] border border-charcoal-100">
-            {dealCount}
+            {isLoading && data === undefined ? "…" : dealCount}
           </span>
         </div>
         <DealCreateForm

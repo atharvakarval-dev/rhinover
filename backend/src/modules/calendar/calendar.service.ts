@@ -246,23 +246,23 @@ export class CalendarService {
       .leftJoinAndSelect('event.contact', 'contact')
       .leftJoinAndSelect('event.company', 'company')
       .leftJoinAndSelect('event.deal', 'deal')
-      .where('event.organization_id = :organizationId', { organizationId });
+      .where('event.organizationId = :organizationId', { organizationId });
 
-    if (query.recordType === 'lead') {
-      qb.andWhere('event.lead_id = :leadId', { leadId: query.recordId });
+    if (query.recordType === 'lead' && query.recordId) {
+      qb.andWhere('event.leadId = :leadId', { leadId: query.recordId });
     } else if (query.recordType === 'contact' && query.recordId) {
-      qb.andWhere('event.contact_id = :contactId', { contactId: query.recordId });
+      qb.andWhere('event.contactId = :contactId', { contactId: query.recordId });
     } else if (query.recordType === 'company' && query.recordId) {
-      qb.andWhere('event.company_id = :companyId', { companyId: query.recordId });
+      qb.andWhere('event.companyId = :companyId', { companyId: query.recordId });
     } else if (query.recordType === 'deal' && query.recordId) {
-      qb.andWhere('event.deal_id = :dealId', { dealId: query.recordId });
+      qb.andWhere('event.dealId = :dealId', { dealId: query.recordId });
     }
 
     if (query.upcoming) {
-      qb.andWhere('event.ends_at >= :now', { now: new Date() });
-      qb.orderBy('event.starts_at', 'ASC');
+      qb.andWhere('event.endsAt >= :now', { now: new Date() });
+      qb.orderBy('event.startsAt', 'ASC');
     } else {
-      qb.orderBy('event.starts_at', 'DESC');
+      qb.orderBy('event.startsAt', 'DESC');
     }
 
     qb.take(query.limit || 50);
@@ -318,16 +318,18 @@ export class CalendarService {
       }
     }
 
-    if (saved.contactId || saved.companyId || saved.dealId) {
+    if (saved.contactId || saved.companyId || saved.dealId || saved.leadId) {
       try {
         await this.activityService.create({
           organizationId,
-          trackableId: (saved.contactId || saved.companyId || saved.dealId)!,
+          trackableId: (saved.contactId || saved.companyId || saved.dealId || saved.leadId)!,
           trackableType: saved.contactId
             ? TrackableType.CONTACT
             : saved.companyId
               ? TrackableType.COMPANY
-              : TrackableType.DEAL,
+              : saved.dealId
+                ? TrackableType.DEAL
+                : TrackableType.LEAD,
           action: ActionType.MEETING,
           parameters: {
             title: saved.title,

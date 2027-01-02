@@ -66,7 +66,7 @@ export const CallLogsContainer: React.FC = () => {
       <PageHeader
         icon={PhoneCall}
         title="Call Logs"
-        badge={callLogsResponse?.totalCount}
+        badge={isLoading && !callLogsResponse ? "…" : (callLogsResponse?.totalCount ?? 0)}
         description="Track telephony history, inbound/outbound calls & recordings"
         actions={
           <Button

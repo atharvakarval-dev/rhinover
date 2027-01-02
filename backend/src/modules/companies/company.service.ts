@@ -1,10 +1,11 @@
 ﻿import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { ILike, In, IsNull, Repository } from 'typeorm';
+import { ILike, In, IsNull, Not, Repository } from 'typeorm';
 import { DataSource } from 'typeorm';
 import { ClsService } from 'nestjs-cls';
 import { Company } from './entities/company.entity';
@@ -41,15 +42,24 @@ export class CompanyService {
     if (!companyParams.name) throw new BadRequestException('Enter a company name.');
     await this.validateOwner(companyParams.ownerId, currentUser.organizationId);
     const company = await this.dataSource.transaction(async (manager) => {
-      // Serialize simultaneous creates for the same workspace and domain.
+      // Serialize simultaneous creates for the same workspace and domain/name.
       await manager.query('SELECT pg_advisory_xact_lock($1, hashtext($2))',
         [currentUser.organizationId, companyParams.domain]);
+      await manager.query('SELECT pg_advisory_xact_lock($1, hashtext($2))',
+        [currentUser.organizationId, `name:${companyParams.name.toLowerCase()}`]);
       if (await manager.getRepository(Company).existsBy({
         organizationId: currentUser.organizationId,
         domain: ILike(companyParams.domain),
         deletedAt: IsNull(),
       })) {
-        throw new BadRequestException('A company with this domain already exists.');
+        throw new ConflictException('A company with this domain already exists.');
+      }
+      if (await manager.getRepository(Company).existsBy({
+        organizationId: currentUser.organizationId,
+        name: ILike(companyParams.name),
+        deletedAt: IsNull(),
+      })) {
+        throw new ConflictException('A company with this name already exists.');
       }
       const savedCompany = await manager.getRepository(Company).save({
         ...companyParams,
@@ -135,17 +145,49 @@ export class CompanyService {
 
   async update(id: number, updateCompanyParams: UpdateCompanyDto) {
     const company = await this.findById(id);
+    const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const { customValues = {}, ...companyParams } = updateCompanyParams;
     if (companyParams.ownerId !== undefined) {
-      const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
       await this.validateOwner(
         companyParams.ownerId,
         currentUser.organizationId,
       );
     }
+    if (companyParams.name !== undefined) {
+      companyParams.name = companyParams.name.trim();
+      if (!companyParams.name) throw new BadRequestException('Enter a company name.');
+    }
+    if (companyParams.domain !== undefined) {
+      companyParams.domain = companyParams.domain.toLowerCase();
+    }
     await this.dataSource.transaction(async (manager) => {
+      const repo = manager.getRepository(Company);
+      if (companyParams.domain) {
+        await manager.query('SELECT pg_advisory_xact_lock($1, hashtext($2))',
+          [currentUser.organizationId, companyParams.domain]);
+        if (await repo.existsBy({
+          organizationId: currentUser.organizationId,
+          id: Not(company.id),
+          domain: ILike(companyParams.domain),
+          deletedAt: IsNull(),
+        })) {
+          throw new ConflictException('A company with this domain already exists.');
+        }
+      }
+      if (companyParams.name) {
+        await manager.query('SELECT pg_advisory_xact_lock($1, hashtext($2))',
+          [currentUser.organizationId, `name:${companyParams.name.toLowerCase()}`]);
+        if (await repo.existsBy({
+          organizationId: currentUser.organizationId,
+          id: Not(company.id),
+          name: ILike(companyParams.name),
+          deletedAt: IsNull(),
+        })) {
+          throw new ConflictException('A company with this name already exists.');
+        }
+      }
       Object.assign(company, companyParams);
-      await manager.getRepository(Company).save(company);
+      await repo.save(company);
       await this.customPropertyService.saveRecordValuesInTransaction(
         manager,
         CustomPropertyObjectType.COMPANY,

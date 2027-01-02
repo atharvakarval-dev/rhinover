@@ -147,6 +147,11 @@ export function DataTable<TData, TValue>({
 
       <div className="flex flex-col sm:flex-row items-center justify-between gap-2 pt-1 text-xs text-spruce-mist font-[475]">
         {pagination ? (
+          loading && data.length === 0 ? (
+            <div className="flex items-center gap-2 text-spruce-mist">
+              <span>Loading records…</span>
+            </div>
+          ) : (
           <>
             <div className="flex items-center gap-2">
               <span>
@@ -183,6 +188,7 @@ export function DataTable<TData, TValue>({
               </Button>
             </div>
           </>
+          )
         ) : null}
       </div>
     </div>

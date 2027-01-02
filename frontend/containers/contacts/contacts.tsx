@@ -53,7 +53,7 @@ const Contacts = () => {
       <PageHeader
         icon={Users}
         title="Client & Partner Contacts"
-        badge={data?.total}
+        badge={isLoading && !data ? "…" : (data?.total ?? 0)}
         description="People intelligence, communication history, and nurture touchpoints across your network."
         actions={<><CrmCsv resource="contacts" /><ContactForm id={editItemId} onClose={handleUpdateSuccess} /></>}
       />

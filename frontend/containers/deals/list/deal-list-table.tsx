@@ -111,6 +111,13 @@ export const DealListTable: React.FC<DealListTableProps> = ({
             </tr>
           </thead>
           <tbody className="divide-y divide-charcoal-100">
+            {isLoading && deals.length === 0 && (
+              <tr>
+                <td colSpan={9} className="py-12 px-3 text-center text-xs text-spruce-mist">
+                  Loading deals…
+                </td>
+              </tr>
+            )}
             {deals.map((deal) => {
               const primaryCompany = deal.companies?.[0]?.name;
               const primaryContact = deal.contacts?.[0]

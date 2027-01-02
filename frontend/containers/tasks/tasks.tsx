@@ -41,7 +41,7 @@ const Tasks = () => {
       <PageHeader
         icon={CheckSquare}
         title="Action Items & Tasks"
-        badge={data?.total}
+        badge={isLoading && !data ? "…" : (data?.total ?? 0)}
         description="Track follow-ups, calls, reminders, and cross-team execution items."
         actions={
           <div className="flex items-center gap-2">

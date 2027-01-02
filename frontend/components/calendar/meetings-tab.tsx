@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
+  AlertCircle,
   CalendarDays,
   Clock,
   Video,
@@ -30,16 +31,42 @@ interface MeetingsTabProps {
   recipientName?: string;
 }
 
+const getShortTzLabel = (timeZone: string, date: Date = new Date()): string => {
+  try {
+    const parts = new Intl.DateTimeFormat("en-IN", {
+      timeZone,
+      timeZoneName: "short",
+    }).formatToParts(date);
+    return parts.find((p) => p.type === "timeZoneName")?.value || timeZone;
+  } catch {
+    return timeZone;
+  }
+};
+
 export const MeetingsTab: React.FC<MeetingsTabProps> = ({
   recordType,
   recordId,
   recipientEmail,
   recipientName,
 }) => {
-  const { data: meetings, isLoading } = useRecordMeetingsQuery(recordType, recordId);
+  const {
+    data: meetings,
+    isLoading,
+    isError,
+    refetch,
+  } = useRecordMeetingsQuery(recordType, recordId);
   const syncMutation = useSyncCalendarMutation();
   const createMutation = useCreateMeetingMutation();
   const deleteMutation = useDeleteMeetingMutation();
+
+  const timeZone = useMemo(() => {
+    try {
+      return Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Kolkata";
+    } catch {
+      return "Asia/Kolkata";
+    }
+  }, []);
+  const tzShort = useMemo(() => getShortTzLabel(timeZone), [timeZone]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [title, setTitle] = useState(
@@ -139,6 +166,28 @@ export const MeetingsTab: React.FC<MeetingsTabProps> = ({
         <div className="py-12 flex justify-center">
           <Spinner variant="center" />
         </div>
+      ) : isError ? (
+        <div
+          role="alert"
+          className="py-10 px-6 rounded-[2px] border border-rose-200 bg-rose-50/70 text-center space-y-2.5"
+        >
+          <AlertCircle className="size-7 text-rose-600 mx-auto" />
+          <p className="text-xs font-semibold text-rose-900">
+            Could not load meetings.
+          </p>
+          <p className="text-xs text-rose-700 max-w-sm mx-auto">
+            The server returned an error while fetching calendar events for this record.
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => void refetch()}
+            className="h-8 text-xs border-rose-300 text-rose-900 hover:bg-rose-100 cursor-pointer"
+          >
+            Retry
+          </Button>
+        </div>
       ) : !meetings || meetings.length === 0 ? (
         <div className="py-12 px-6 rounded-[2px] border border-dashed border-charcoal-200 text-center bg-charcoal-mist/20">
           <CalendarCheck className="size-8 text-spruce-400 mx-auto mb-2 opacity-60" />
@@ -222,7 +271,10 @@ export const MeetingsTab: React.FC<MeetingsTabProps> = ({
                     </span>
                     <span>•</span>
                     <span>
-                      {format(startDate, "h:mm a")} – {format(endDate, "h:mm a")}
+                      {format(startDate, "h:mm a")} – {format(endDate, "h:mm a")}{" "}
+                      <span className="font-mono text-[10.5px] text-spruce-500">
+                        {getShortTzLabel(timeZone, startDate)}
+                      </span>
                     </span>
                     <span className="text-[11px] text-spruce-400">
                       ({formatDistanceToNow(startDate, { addSuffix: true })})
@@ -286,30 +338,38 @@ export const MeetingsTab: React.FC<MeetingsTabProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-medium text-spruce-700 mb-1">
-                    Start Time
-                  </label>
-                  <input
-                    type="datetime-local"
-                    required
-                    value={startsAt}
-                    onChange={(e) => setStartsAt(e.target.value)}
-                    className="w-full bg-pure-white border border-charcoal-200 rounded-[2px] px-2.5 py-1.5 text-spruce-900 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                  />
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between text-[11px]">
+                  <span className="font-medium text-spruce-700">Date &amp; Time</span>
+                  <span className="font-mono text-[10.5px] text-spruce-500 bg-charcoal-mist border border-charcoal-100 px-1.5 py-0.5 rounded-[2px]">
+                    Timezone: {timeZone} ({tzShort})
+                  </span>
                 </div>
-                <div>
-                  <label className="block text-[11px] font-medium text-spruce-700 mb-1">
-                    End Time
-                  </label>
-                  <input
-                    type="datetime-local"
-                    required
-                    value={endsAt}
-                    onChange={(e) => setEndsAt(e.target.value)}
-                    className="w-full bg-pure-white border border-charcoal-200 rounded-[2px] px-2.5 py-1.5 text-spruce-900 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                  />
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-medium text-spruce-700 mb-1">
+                      Start Time
+                    </label>
+                    <input
+                      type="datetime-local"
+                      required
+                      value={startsAt}
+                      onChange={(e) => setStartsAt(e.target.value)}
+                      className="w-full bg-pure-white border border-charcoal-200 rounded-[2px] px-2.5 py-1.5 text-spruce-900 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-medium text-spruce-700 mb-1">
+                      End Time
+                    </label>
+                    <input
+                      type="datetime-local"
+                      required
+                      value={endsAt}
+                      onChange={(e) => setEndsAt(e.target.value)}
+                      className="w-full bg-pure-white border border-charcoal-200 rounded-[2px] px-2.5 py-1.5 text-spruce-900 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    />
+                  </div>
                 </div>
               </div>
 

@@ -109,7 +109,15 @@ export const LeadsContainer: React.FC = () => {
       <PageHeader
         icon={UserPlus}
         title="Prospect & Lead Funnel"
-        badge={viewMode === "kanban" ? (kanbanData ? visibleColumnsData.reduce((sum, col) => sum + col.count, 0) : undefined) : listData?.total}
+        badge={
+          viewMode === "kanban"
+            ? isLoadingKanban && !kanbanData
+              ? "…"
+              : visibleColumnsData.reduce((sum, col) => sum + col.count, 0)
+            : isLoadingList && !listData
+              ? "…"
+              : (listData?.total ?? 0)
+        }
         description="Capture, qualify, and graduate sales prospects into high-velocity revenue deals."
         actions={
           <div className="flex items-center gap-2">

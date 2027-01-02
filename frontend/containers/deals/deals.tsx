@@ -2,6 +2,7 @@
 
 import { CrmCsv } from "@/components/common/crm-csv";
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { LayoutGrid, List, Briefcase } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -82,7 +83,7 @@ const Deals: React.FC = () => {
       <PageHeader
         icon={Briefcase}
         title="Pipeline Stages & Deal Velocity"
-        badge={dealsListData?.total}
+        badge={isDealsListLoading && dealsListData === undefined ? '…' : (dealsListData?.total ?? 0)}
         description="Drag cards across stages to advance deals through your revenue lifecycle."
         actions={
           <div className="flex items-center bg-pure-white border border-charcoal-200 p-0.5 rounded-[4px] shadow-xs h-8.5">
@@ -167,6 +168,19 @@ const Deals: React.FC = () => {
         {pipelineLoading ? (
           <div className="w-full h-96 flex justify-center items-center bg-pure-white border border-charcoal-100 rounded-[2px]">
             <Spinner />
+          </div>
+        ) : !filters.pipeline[0] ? (
+          <div className="w-full h-72 flex flex-col justify-center items-center gap-3 bg-pure-white border border-charcoal-100 rounded-[2px] p-6 text-center">
+            <p className="text-sm font-semibold text-spruce-900">No pipeline selected</p>
+            <p className="text-xs text-spruce-mist max-w-sm">
+              Create or select a pipeline to start tracking deals on your Kanban board.
+            </p>
+            <Link
+              href="/pipelines"
+              className="inline-flex h-8.5 items-center px-3.5 rounded-[4px] bg-spruce-900 text-pure-white text-xs font-medium hover:bg-spruce-800 transition-colors"
+            >
+              Manage Pipelines
+            </Link>
           </div>
         ) : (
           <div className="h-[calc(100vh-250px)] min-h-[500px] overflow-hidden flex flex-1 flex-grow">
