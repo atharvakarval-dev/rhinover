@@ -194,15 +194,13 @@ export function RhinoverTicketFooter() {
             {/* MIDDLE: Refined Platform Trust Highlights Strip */}
             <div className="my-6 sm:my-8 py-3.5 sm:py-4 px-4 sm:px-6 rounded-2xl bg-[#f9faf7] border border-[#e8ece3] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3.5 sm:gap-4">
               <div className="flex items-center gap-3">
-                <div className="size-8 rounded-lg bg-[#eaf3ea] flex items-center justify-center shrink-0">
-                  <Image
-                    src="/68002cb2338df4458e19e599_trophy.svg"
-                    alt="Trophy Benchmark"
-                    width={18}
-                    height={18}
-                    className="shrink-0"
-                  />
-                </div>
+                <Image
+                  src="/68002cb2338df4458e19e599_trophy.svg"
+                  alt="Trophy Benchmark"
+                  width={28}
+                  height={28}
+                  className="size-7 shrink-0 object-contain"
+                />
                 <div>
                   <p className="text-xs font-bold text-[#111827]">#1 Speed-to-Lead Benchmark</p>
                   <p className="text-[11px] text-[#6b7280]">Sub-2-min automated dialer bridge</p>
@@ -212,15 +210,13 @@ export function RhinoverTicketFooter() {
               <div className="hidden sm:block h-7 w-px bg-[#e5e9df]" />
 
               <div className="flex items-center gap-3">
-                <div className="size-8 rounded-lg bg-[#edf5fd] flex items-center justify-center shrink-0">
-                  <Image
-                    src="/68116893a6520b2eb77fa2c9_p verify-em.svg"
-                    alt="Verified Telephony"
-                    width={18}
-                    height={18}
-                    className="shrink-0"
-                  />
-                </div>
+                <Image
+                  src="/68116893a6520b2eb77fa2c9_p verify-em.svg"
+                  alt="Verified Telephony"
+                  width={28}
+                  height={28}
+                  className="size-7 shrink-0 object-contain"
+                />
                 <div>
                   <p className="text-xs font-bold text-[#111827]">Verified Telephony Engine</p>
                   <p className="text-[11px] text-[#6b7280]">Direct Exotel &amp; Twilio integration</p>
@@ -230,15 +226,13 @@ export function RhinoverTicketFooter() {
               <div className="hidden sm:block h-7 w-px bg-[#e5e9df]" />
 
               <div className="flex items-center gap-3">
-                <div className="size-8 rounded-lg bg-[#fef7ee] flex items-center justify-center shrink-0">
-                  <Image
-                    src="/682e1791a330abb9e039ae4f_lock-em.svg"
-                    alt="Zero Per-Seat Lock"
-                    width={18}
-                    height={18}
-                    className="shrink-0"
-                  />
-                </div>
+                <Image
+                  src="/682e1791a330abb9e039ae4f_lock-em.svg"
+                  alt="Zero Per-Seat Lock"
+                  width={28}
+                  height={28}
+                  className="size-7 shrink-0 object-contain"
+                />
                 <div>
                   <p className="text-xs font-bold text-[#111827]">Zero Per-Seat Fee Trap</p>
                   <p className="text-[11px] text-[#6b7280]">Up to 15 seats on Growth</p>
@@ -254,15 +248,13 @@ export function RhinoverTicketFooter() {
                   Weekly Revenue Tactics
                 </span>
                 <div className="flex items-center gap-3 mt-1.5">
-                  <div className="relative size-11 sm:size-12 shrink-0 hidden sm:flex items-center justify-center rounded-xl bg-[#eaf3ea] p-1 border border-[#cfe2cf]">
-                    <Image
-                      src="/689e1b2b77488696c497062f_explore pricing 1.svg"
-                      alt="Speed-to-lead playbook"
-                      width={44}
-                      height={44}
-                      className="object-contain"
-                    />
-                  </div>
+                  <Image
+                    src="/689e1b2b77488696c497062f_explore pricing 1.svg"
+                    alt="Speed-to-lead playbook"
+                    width={52}
+                    height={52}
+                    className="hidden sm:block size-12 sm:size-[52px] shrink-0 object-contain"
+                  />
                   <h4 className="font-newsreader text-xl sm:text-2xl font-normal text-[#111827] leading-tight">
                     Get the Speed-to-Lead Playbook
                   </h4>

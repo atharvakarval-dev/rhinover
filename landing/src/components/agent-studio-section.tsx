@@ -91,15 +91,13 @@ export function AgentStudioSection() {
           {/* Top Bar: Title, Model, Version & Status */}
           <div className="flex flex-col gap-4 pb-5 border-b border-white/10 md:flex-row md:items-center md:justify-between">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="flex size-10 sm:size-11 items-center justify-center rounded-xl bg-white/5 border border-white/10 shrink-0">
-                <Image
-                  src="/68116894c370ea3e44d835fa_ai-em.svg"
-                  alt="AI Agent Emblem"
-                  width={28}
-                  height={28}
-                  className="size-6 sm:size-7 object-contain"
-                />
-              </div>
+              <Image
+                src="/68116894c370ea3e44d835fa_ai-em.svg"
+                alt="AI Agent Emblem"
+                width={40}
+                height={40}
+                className="size-9 sm:size-10 shrink-0 object-contain"
+              />
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="font-sans text-base sm:text-lg font-bold text-white truncate">
