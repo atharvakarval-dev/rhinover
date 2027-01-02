@@ -16,6 +16,9 @@ export class UserOtp extends BaseEntity {
   @Column({ name: 'is_used', default: false })
   isUsed: boolean;
 
+  @Column({ name: 'failed_attempts', type: 'int', default: 0 })
+  failedAttempts: number;
+
   @ManyToOne(() => User, (user) => user.otps, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'user_id' })
   user: User;

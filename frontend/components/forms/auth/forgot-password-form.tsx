@@ -29,6 +29,8 @@ export const ForgotPasswordForm = () => {
         <FormTextInput
           form={form}
           name="email"
+          type="email"
+          autoComplete="email"
           label="Account Email"
           placeholder="name@company.com"
           required

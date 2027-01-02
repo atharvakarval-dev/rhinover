@@ -36,6 +36,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
       this.cls.set(Auth.CURRENT_USER, {
         id: user.id,
         organizationId: user.organizationId,
+        authVersion: user.authVersion,
       });
     }
     return super.handleRequest(err, user, info, context);

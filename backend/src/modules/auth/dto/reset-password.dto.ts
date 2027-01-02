@@ -1,15 +1,15 @@
-import { IsEmail, IsString, MinLength, MaxLength } from 'class-validator';
+import { IsEmail, IsString, MinLength, Matches, IsByteLength } from 'class-validator';
 
 export class ResetPasswordDto {
   @IsEmail()
   email: string;
 
   @IsString()
-  @MinLength(6)
-  @MaxLength(6)
+  @Matches(/^\d{6}$/, { message: "Enter the six-digit code." })
   otpCode: string;
 
   @IsString()
   @MinLength(8)
+  @IsByteLength(8, 72)
   newPassword: string;
 }

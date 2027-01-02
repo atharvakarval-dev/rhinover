@@ -7,7 +7,7 @@ import { ROUTES } from '@/constants/routes';
 const ResetPassword = () => (
   <AuthLayout
     title='Reset Password'
-    subtitle="Fill up the form to reset the password"
+    subtitle="Enter the six-digit code from your email, then choose a new password."
     footerLink={ROUTES.LOGIN.url}
     footerLinkLabel='Go back to login'
     >

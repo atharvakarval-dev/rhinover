@@ -29,6 +29,10 @@ export class User extends BaseEntity {
   @Column()
   password: string;
 
+  @Exclude()
+  @Column({ name: 'auth_version', type: 'int', default: 0 })
+  authVersion: number;
+
   @Column({ name: 'is_verified', default: false })
   isVerified: boolean;
 

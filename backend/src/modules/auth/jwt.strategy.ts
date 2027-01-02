@@ -4,6 +4,7 @@ import { ExtractJwt, Strategy } from 'passport-jwt';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { User } from '../users/entities/user.entity';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 
 @Injectable()
@@ -12,6 +13,7 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     private configService: ConfigService,
     @InjectRepository(OrganizationUser)
     private readonly organizationUserRepository: Repository<OrganizationUser>,
+    @InjectRepository(User) private readonly userRepository: Repository<User>,
   ) {
     super({
       jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
@@ -20,9 +22,17 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
     });
   }
 
-  async validate(payload: { id: number; organizationId?: number }) {
+  async validate(payload: { id: number; organizationId?: number; authVersion?: number }) {
     if (!Number.isInteger(payload.id)) {
       throw new UnauthorizedException('Invalid authentication token.');
+    }
+
+    const user = await this.userRepository.findOne({
+      where: { id: payload.id },
+      select: ['id', 'isActive', 'authVersion'],
+    });
+    if (!user?.isActive || (payload.authVersion ?? 0) !== user.authVersion) {
+      throw new UnauthorizedException('Your session has expired. Please sign in again.');
     }
 
     if (payload.organizationId) {
@@ -35,6 +45,6 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
           'Organization membership is no longer active.',
         );
     }
-    return { id: payload.id, organizationId: payload.organizationId || -1 };
+    return { id: payload.id, organizationId: payload.organizationId || -1, authVersion: user.authVersion };
   }
 }
