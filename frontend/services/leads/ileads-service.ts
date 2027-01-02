@@ -70,6 +70,7 @@ export interface LeadsListRequestType {
   source?: string;
   ownerId?: number;
   converted?: boolean | string;
+  archived?: boolean;
   skip?: number;
   take?: number;
 }

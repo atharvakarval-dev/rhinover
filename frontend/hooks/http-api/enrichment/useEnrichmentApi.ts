@@ -11,9 +11,11 @@ export const useEnrichmentQueueQuery = (limit: number = 20) => {
   return useQuery<EnrichmentQueue>({
     queryKey: [...ENRICHMENT_QUERY_KEY, limit],
     queryFn: () => enrichmentService.getQueue(limit),
+    staleTime: 30_000,
+    refetchOnWindowFocus: false,
     refetchInterval: (query) => {
       const data = query.state.data;
-      return (data?.total ?? 0) > 0 ? 3000 : 15000;
+      return (data?.total ?? 0) > 0 ? 15_000 : 120_000;
     },
   });
 };

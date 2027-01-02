@@ -9,6 +9,7 @@ export interface FilterType {
   query?: string;
   ownerId?: number;
   status?: CompanyStatus;
+  archived?: boolean;
 }
 
 export interface CompaniesSearchRequestType {
@@ -92,6 +93,7 @@ export interface CreateCompanyRequestType {
   primaryPain?: string;
   strategicLogo?: boolean;
   ownerId: number;
+  customValues?: Record<string, unknown>;
 }
 
 export type CreateCompanyResponseType = Response<{
@@ -116,6 +118,7 @@ export interface UpdateCompanyRequestType {
   primaryPain?: string;
   strategicLogo?: boolean;
   ownerId?: number;
+  customValues?: Record<string, unknown>;
 }
 
 export type UpdateCompanyResponseType = Response<Record<string, unknown>>;

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   ChevronDown,
@@ -63,6 +63,7 @@ export function ViewControls({
   const queryClient = useQueryClient();
   const config = ENTITY_VIEW_CONFIGS[objectType];
   const [isSaveModalOpen, setIsSaveModalOpen] = useState(false);
+  const hasAutoSelectedRef = useRef<string | null>(null);
 
   // Fetch all saved views for this object type
   const { data: views = [], isLoading } = useQuery({
@@ -70,9 +71,11 @@ export function ViewControls({
     queryFn: () => fetchSavedViews(objectType),
   });
 
-  // Automatically select the default view on initial mount if none selected
+  // Automatically select the default view once per objectType mount
   useEffect(() => {
+    if (hasAutoSelectedRef.current === objectType) return;
     if (!activeView && views.length > 0) {
+      hasAutoSelectedRef.current = objectType;
       const defaultView = views.find((v) => v.isDefault) || views[0];
       onChangeView(defaultView);
       if (defaultView.columns?.length) {
@@ -82,7 +85,7 @@ export function ViewControls({
         onChangeFilters(defaultView.filters);
       }
     }
-  }, [views, activeView]);
+  }, [views, activeView, objectType]);
 
   const standardViews = views.filter((v) => v.isStandard);
   const customViews = views.filter((v) => !v.isStandard);
@@ -115,7 +118,11 @@ export function ViewControls({
   };
 
   const activeRules = (currentFilters.rules || []).filter(
-    (r): r is FilterRule => "field" in r
+    (r): r is FilterRule => {
+      if (!("field" in r)) return false;
+      if (r.operator === "is_empty" || r.operator === "is_not_empty") return true;
+      return r.value !== undefined && r.value !== null && String(r.value).trim() !== "";
+    }
   );
 
   const removeFilterRule = (ruleId: string) => {

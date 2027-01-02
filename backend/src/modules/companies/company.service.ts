@@ -96,23 +96,37 @@ export class CompanyService {
 
   async findAll(params: ListCompanyDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
-    const { query, ownerId } = params.filter || {};
-    const filter = {
-      organizationId: currentUser.organizationId,
-      deletedAt: IsNull(),
-      ...(ownerId && { ownerId }),
-    };
+    const { query, ownerId, archived } = params.filter || {};
+    const showArchived =
+      archived === true || archived === 'true' || archived === '1';
+    const qb = this.companyRepository
+      .createQueryBuilder('company')
+      .leftJoinAndSelect('company.owner', 'owner')
+      .where('company.organizationId = :organizationId', {
+        organizationId: currentUser.organizationId,
+      });
+
+    if (showArchived) {
+      qb.withDeleted().andWhere('company.deletedAt IS NOT NULL');
+    } else {
+      qb.andWhere('company.deletedAt IS NULL');
+    }
+
+    if (ownerId) {
+      qb.andWhere('company.ownerId = :ownerId', { ownerId });
+    }
     const term = query?.trim();
-    const [companies, total] = await this.companyRepository.findAndCount({
-      where: term ? [
-        { ...filter, name: ILike('%' + term + '%') },
-        { ...filter, domain: ILike('%' + term + '%') },
-      ] : filter,
-      take: params.take,
-      skip: params.skip,
-      order: { createdAt: 'DESC' },
-      relations: ['owner'],
-    });
+    if (term) {
+      qb.andWhere('(company.name ILIKE :term OR company.domain ILIKE :term)', {
+        term: `%${term}%`,
+      });
+    }
+
+    qb.orderBy('company.createdAt', 'DESC')
+      .take(params.take)
+      .skip(params.skip);
+
+    const [companies, total] = await qb.getManyAndCount();
     return { companies, total };
   }
 

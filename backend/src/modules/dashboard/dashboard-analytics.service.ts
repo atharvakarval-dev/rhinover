@@ -17,6 +17,9 @@ import { DashboardAnalyticsQueryDto, DateRange } from './dto/dashboard-analytics
 
 @Injectable()
 export class DashboardAnalyticsService {
+  private readonly cache = new Map<string, { expiresAt: number; data: unknown }>();
+  private readonly inflight = new Map<string, Promise<unknown>>();
+
   constructor(
     private readonly cls: ClsService,
     @InjectRepository(Deal)
@@ -118,19 +121,78 @@ export class DashboardAnalyticsService {
     return { start, end };
   }
 
+  private async withCache<T>(key: string, ttlMs: number, loader: () => Promise<T>): Promise<T> {
+    const now = Date.now();
+    const cached = this.cache.get(key);
+    if (cached && cached.expiresAt > now) {
+      return cached.data as T;
+    }
+
+    const pending = this.inflight.get(key);
+    if (pending) {
+      return pending as Promise<T>;
+    }
+
+    const promise = loader()
+      .then((data) => {
+        if (this.cache.size > 200) {
+          for (const [k, entry] of this.cache.entries()) {
+            if (entry.expiresAt <= Date.now()) {
+              this.cache.delete(k);
+            }
+          }
+        }
+        this.cache.set(key, { expiresAt: Date.now() + ttlMs, data });
+        return data;
+      })
+      .finally(() => {
+        this.inflight.delete(key);
+      });
+
+    this.inflight.set(key, promise);
+    return promise;
+  }
+
+  private async getClosedStageIdsMap(orgId: number): Promise<{
+    wonStageIds: number[];
+    lostStageIds: number[];
+    closedStageIds: number[];
+  }> {
+    return this.withCache(`closed-stages:${orgId}`, 60_000, async () => {
+      const stages = await this.stageRepository
+        .createQueryBuilder('stage')
+        .innerJoin(
+          'stage.pipeline',
+          'pipeline',
+          'pipeline.organizationId = :organizationId',
+          { organizationId: orgId },
+        )
+        .select(['stage.id AS id', 'stage.name AS name'])
+        .getRawMany<{ id: number; name: string }>();
+
+      const wonRegex = /(^|[^a-z])won([^a-z]|$)/i;
+      const lostRegex = /(^|[^a-z])lost([^a-z]|$)/i;
+      const wonStageIds: number[] = [];
+      const lostStageIds: number[] = [];
+
+      for (const s of stages) {
+        const name = s.name || '';
+        const id = Number(s.id);
+        if (wonRegex.test(name)) wonStageIds.push(id);
+        if (lostRegex.test(name)) lostStageIds.push(id);
+      }
+
+      return {
+        wonStageIds,
+        lostStageIds,
+        closedStageIds: Array.from(new Set([...wonStageIds, ...lostStageIds])),
+      };
+    });
+  }
+
   private async getClosedStageIds(orgId: number, name: string): Promise<number[]> {
-    const stages = await this.stageRepository
-      .createQueryBuilder('stage')
-      .innerJoin(
-        'stage.pipeline',
-        'pipeline',
-        'pipeline.organizationId = :organizationId',
-        { organizationId: orgId },
-      )
-      .where('LOWER(stage.name) ~ :pattern', { pattern: name === 'Closed Won' ? '(^|[^a-z])won([^a-z]|$)' : '(^|[^a-z])lost([^a-z]|$)' })
-      .select('stage.id', 'id')
-      .getRawMany<{ id: number }>();
-    return stages.map((stage) => Number(stage.id));
+    const map = await this.getClosedStageIdsMap(orgId);
+    return name === 'Closed Won' ? map.wonStageIds : map.lostStageIds;
   }
 
   private computeDelta(current: number, previous: number) {
@@ -142,156 +204,226 @@ export class DashboardAnalyticsService {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const orgId = currentUser.organizationId;
 
-    const wonStageIds = await this.getClosedStageIds(orgId, 'Closed Won');
-    const lostStageIds = await this.getClosedStageIds(orgId, 'Closed Lost');
-    const closedStageIds = [...wonStageIds, ...lostStageIds];
+    return this.withCache(`kpis:${orgId}:${JSON.stringify(query)}`, 30_000, async () => {
+      const { wonStageIds, lostStageIds, closedStageIds } =
+        await this.getClosedStageIdsMap(orgId);
 
-    const getMetricsForPeriod = async (isPrevious = false) => {
-      const { start, end } = this.getDateRangeBounds(query, isPrevious);
+      const getMetricsForPeriod = async (isPrevious = false) => {
+        const { start, end } = this.getDateRangeBounds(query, isPrevious);
 
-      // 1. Total Leads
-      const leadsQb = this.leadRepository.createQueryBuilder('lead')
-        .where('lead.organizationId = :orgId', { orgId })
-        .andWhere('lead.deleted_at IS NULL')
-        .andWhere('lead.createdAt BETWEEN :start AND :end', { start, end });
-      if (query.ownerId) leadsQb.andWhere('lead.ownerId = :ownerId', { ownerId: query.ownerId });
-      const totalLeads = await leadsQb.getCount();
+        // 1. Total Leads
+        const leadsQb = this.leadRepository
+          .createQueryBuilder('lead')
+          .where('lead.organizationId = :orgId', { orgId })
+          .andWhere('lead.deleted_at IS NULL')
+          .andWhere('lead.createdAt BETWEEN :start AND :end', { start, end });
+        if (query.ownerId) leadsQb.andWhere('lead.ownerId = :ownerId', { ownerId: query.ownerId });
 
-      // 2. Open Deals Count & Pipeline Value
-      const openDealsQb = this.dealRepository.createQueryBuilder('deal')
-        .where('deal.organizationId = :orgId', { orgId })
-        .andWhere('deal.deleted_at IS NULL');
-      openDealsQb.andWhere("NULLIF(deal.closedLostReason, '') IS NULL");
-      if (closedStageIds.length > 0) openDealsQb.andWhere('deal.stageId NOT IN (:...closedStageIds)', { closedStageIds });
-      if (query.pipelineId) openDealsQb.andWhere('deal.pipelineId = :pipelineId', { pipelineId: query.pipelineId });
-      if (query.ownerId) openDealsQb.andWhere('deal.ownerId = :ownerId', { ownerId: query.ownerId });
-      openDealsQb.andWhere('deal.createdAt BETWEEN :start AND :end', { start, end });
+        // 2. Open Deals Count & Pipeline Value (single query)
+        const openDealsQb = this.dealRepository
+          .createQueryBuilder('deal')
+          .where('deal.organizationId = :orgId', { orgId })
+          .andWhere('deal.deleted_at IS NULL')
+          .andWhere("NULLIF(deal.closedLostReason, '') IS NULL")
+          .andWhere('deal.createdAt BETWEEN :start AND :end', { start, end });
+        if (closedStageIds.length > 0) {
+          openDealsQb.andWhere('deal.stageId NOT IN (:...closedStageIds)', { closedStageIds });
+        }
+        if (query.pipelineId) {
+          openDealsQb.andWhere('deal.pipelineId = :pipelineId', { pipelineId: query.pipelineId });
+        }
+        if (query.ownerId) {
+          openDealsQb.andWhere('deal.ownerId = :ownerId', { ownerId: query.ownerId });
+        }
 
-      const openDealsCount = await openDealsQb.getCount();
-      const pipelineValueResult = await openDealsQb.select('SUM(deal.baseAmount)', 'total').getRawOne();
-      const pipelineValue = Number(pipelineValueResult?.total || 0);
+        // 3. Won Deals Count, Won Revenue & Avg Sales Cycle (single query)
+        const wonDealsQb = this.dealRepository
+          .createQueryBuilder('deal')
+          .where('deal.organizationId = :orgId', { orgId })
+          .andWhere('deal.deleted_at IS NULL')
+          .andWhere("NULLIF(deal.closedLostReason, '') IS NULL")
+          .andWhere('deal.closeDate BETWEEN :start AND :end', { start, end });
+        if (wonStageIds.length > 0) {
+          wonDealsQb.andWhere('deal.stageId IN (:...wonStageIds)', { wonStageIds });
+        } else {
+          wonDealsQb.andWhere('1 = 0');
+        }
+        if (query.pipelineId) {
+          wonDealsQb.andWhere('deal.pipelineId = :pipelineId', { pipelineId: query.pipelineId });
+        }
+        if (query.ownerId) {
+          wonDealsQb.andWhere('deal.ownerId = :ownerId', { ownerId: query.ownerId });
+        }
 
-      // 3. Won Deals and Won Revenue
-      const wonDealsQb = this.dealRepository.createQueryBuilder('deal')
-        .where('deal.organizationId = :orgId', { orgId })
-        .andWhere('deal.deleted_at IS NULL');
-      wonDealsQb.andWhere("NULLIF(deal.closedLostReason, '') IS NULL");
-      if (wonStageIds.length > 0) wonDealsQb.andWhere('deal.stageId IN (:...wonStageIds)', { wonStageIds });
-      else wonDealsQb.andWhere('1 = 0');
-      if (query.pipelineId) wonDealsQb.andWhere('deal.pipelineId = :pipelineId', { pipelineId: query.pipelineId });
-      if (query.ownerId) wonDealsQb.andWhere('deal.ownerId = :ownerId', { ownerId: query.ownerId });
-      wonDealsQb.andWhere('deal.closeDate BETWEEN :start AND :end', { start, end });
+        // 4. Lost Deals for Win Rate
+        const lostDealsQb = this.dealRepository
+          .createQueryBuilder('deal')
+          .where('deal.organizationId = :orgId', { orgId })
+          .andWhere('deal.deleted_at IS NULL')
+          .andWhere(
+            lostStageIds.length
+              ? "(deal.stageId IN (:...lostStageIds) OR NULLIF(deal.closedLostReason, '') IS NOT NULL)"
+              : "NULLIF(deal.closedLostReason, '') IS NOT NULL",
+            { lostStageIds },
+          )
+          .andWhere('deal.closeDate BETWEEN :start AND :end', { start, end });
+        if (query.pipelineId) {
+          lostDealsQb.andWhere('deal.pipelineId = :pipelineId', { pipelineId: query.pipelineId });
+        }
+        if (query.ownerId) {
+          lostDealsQb.andWhere('deal.ownerId = :ownerId', { ownerId: query.ownerId });
+        }
 
-      const wonDealsCount = await wonDealsQb.getCount();
-      const wonRevenueResult = await wonDealsQb.select('SUM(deal.baseAmount)', 'total').getRawOne();
-      const wonRevenue = Number(wonRevenueResult?.total || 0);
+        // 5. Avg Time to Close a Lead
+        const avgLeadCycleQb = this.dealRepository
+          .createQueryBuilder('deal')
+          .leftJoin('leads', 'lead', 'lead.converted_deal_id = deal.id')
+          .where('deal.organizationId = :orgId', { orgId })
+          .andWhere('deal.deleted_at IS NULL')
+          .andWhere(wonStageIds.length > 0 ? 'deal.stageId IN (:...wonStageIds)' : '1 = 0', {
+            wonStageIds,
+          })
+          .andWhere('deal.closeDate BETWEEN :start AND :end', { start, end });
+        if (query.pipelineId) {
+          avgLeadCycleQb.andWhere('deal.pipelineId = :pipelineId', {
+            pipelineId: query.pipelineId,
+          });
+        }
+        if (query.ownerId) {
+          avgLeadCycleQb.andWhere('deal.ownerId = :ownerId', { ownerId: query.ownerId });
+        }
 
-      // 4. Lost Deals for Win Rate
-      const lostDealsQb = this.dealRepository.createQueryBuilder('deal')
-        .where('deal.organizationId = :orgId', { orgId })
-        .andWhere('deal.deleted_at IS NULL');
-      lostDealsQb.andWhere(lostStageIds.length ? "(deal.stageId IN (:...lostStageIds) OR NULLIF(deal.closedLostReason, '') IS NOT NULL)" : "NULLIF(deal.closedLostReason, '') IS NOT NULL", { lostStageIds });
-      if (query.pipelineId) lostDealsQb.andWhere('deal.pipelineId = :pipelineId', { pipelineId: query.pipelineId });
-      if (query.ownerId) lostDealsQb.andWhere('deal.ownerId = :ownerId', { ownerId: query.ownerId });
-      lostDealsQb.andWhere('deal.closeDate BETWEEN :start AND :end', { start, end });
-      const lostDealsCount = await lostDealsQb.getCount();
+        const [totalLeads, openRes, wonRes, lostDealsCount, avgLeadCycleRes] =
+          await Promise.all([
+            leadsQb.getCount(),
+            openDealsQb
+              .select('COUNT(deal.id)', 'count')
+              .addSelect('COALESCE(SUM(deal.baseAmount), 0)', 'total')
+              .getRawOne(),
+            wonDealsQb
+              .select('COUNT(deal.id)', 'count')
+              .addSelect('COALESCE(SUM(deal.baseAmount), 0)', 'total')
+              .addSelect(
+                'AVG(GREATEST(1, EXTRACT(EPOCH FROM (deal.closeDate - deal.createdAt)) / 86400))',
+                'avgDays',
+              )
+              .getRawOne(),
+            lostDealsQb.getCount(),
+            avgLeadCycleQb
+              .select(
+                'AVG(GREATEST(1, EXTRACT(EPOCH FROM (deal.closeDate - COALESCE(lead.createdAt, deal.createdAt))) / 86400))',
+                'avgDays',
+              )
+              .getRawOne(),
+          ]);
 
-      const totalClosed = wonDealsCount + lostDealsCount;
-      const winRate = totalClosed > 0 ? (wonDealsCount / totalClosed) * 100 : 0;
-      const averageDealSize = wonDealsCount > 0 ? wonRevenue / wonDealsCount : 0;
-      const averageOngoingDealValue = openDealsCount > 0 ? pipelineValue / openDealsCount : 0;
+        const openDealsCount = Number(openRes?.count || 0);
+        const pipelineValue = Number(openRes?.total || 0);
+        const wonDealsCount = Number(wonRes?.count || 0);
+        const wonRevenue = Number(wonRes?.total || 0);
+        const averageSalesCycleDays = Number(wonRes?.avgDays || 0);
+        const averageTimeToCloseLeadDays = Number(
+          avgLeadCycleRes?.avgDays || averageSalesCycleDays || 0,
+        );
 
-      // 5. Avg Sales Cycle Days (deal creation to deal close)
-      const avgDealCycleRes = await wonDealsQb
-        .select('AVG(GREATEST(1, EXTRACT(EPOCH FROM (deal.closeDate - deal.createdAt)) / 86400))', 'avgDays')
-        .getRawOne();
-      const averageSalesCycleDays = Number(avgDealCycleRes?.avgDays || 0);
+        const totalClosed = wonDealsCount + lostDealsCount;
+        const winRate = totalClosed > 0 ? (wonDealsCount / totalClosed) * 100 : 0;
+        const averageDealSize = wonDealsCount > 0 ? wonRevenue / wonDealsCount : 0;
+        const averageOngoingDealValue =
+          openDealsCount > 0 ? pipelineValue / openDealsCount : 0;
 
-      // 6. Avg Time to Close a Lead (lead creation or deal creation to close)
-      const avgLeadCycleRes = await this.dealRepository.createQueryBuilder('deal')
-        .leftJoin('leads', 'lead', 'lead.converted_deal_id = deal.id')
-        .where('deal.organizationId = :orgId', { orgId })
-        .andWhere('deal.deleted_at IS NULL')
-        .andWhere(wonStageIds.length > 0 ? 'deal.stageId IN (:...wonStageIds)' : '1 = 0', { wonStageIds })
-        .andWhere('deal.closeDate BETWEEN :start AND :end', { start, end })
-        .select('AVG(GREATEST(1, EXTRACT(EPOCH FROM (deal.closeDate - COALESCE(lead.createdAt, deal.createdAt))) / 86400))', 'avgDays')
-        .getRawOne();
-      const averageTimeToCloseLeadDays = Number(avgLeadCycleRes?.avgDays || averageSalesCycleDays || 0);
+        return {
+          totalLeads,
+          openDealsCount,
+          wonDealsCount,
+          pipelineValue,
+          wonRevenue,
+          winRate,
+          averageDealSize,
+          averageOngoingDealValue,
+          averageTimeToCloseLeadDays,
+          averageSalesCycleDays,
+        };
+      };
+
+      const [current, previous] = await Promise.all([
+        getMetricsForPeriod(false),
+        getMetricsForPeriod(true),
+      ]);
 
       return {
-        totalLeads,
-        openDealsCount,
-        wonDealsCount,
-        pipelineValue,
-        wonRevenue,
-        winRate,
-        averageDealSize,
-        averageOngoingDealValue,
-        averageTimeToCloseLeadDays,
-        averageSalesCycleDays,
+        totalLeads: {
+          value: current.totalLeads,
+          previousValue: previous.totalLeads,
+          delta: this.computeDelta(current.totalLeads, previous.totalLeads),
+        },
+        openDeals: {
+          value: current.openDealsCount,
+          previousValue: previous.openDealsCount,
+          delta: this.computeDelta(current.openDealsCount, previous.openDealsCount),
+        },
+        wonDeals: {
+          value: current.wonDealsCount,
+          previousValue: previous.wonDealsCount,
+          delta: this.computeDelta(current.wonDealsCount, previous.wonDealsCount),
+        },
+        pipelineValue: {
+          value: current.pipelineValue,
+          previousValue: previous.pipelineValue,
+          delta: this.computeDelta(current.pipelineValue, previous.pipelineValue),
+        },
+        wonRevenue: {
+          value: current.wonRevenue,
+          previousValue: previous.wonRevenue,
+          delta: this.computeDelta(current.wonRevenue, previous.wonRevenue),
+        },
+        winRate: {
+          value: Number(current.winRate.toFixed(1)),
+          previousValue: Number(previous.winRate.toFixed(1)),
+          delta: this.computeDelta(current.winRate, previous.winRate),
+        },
+        averageDealSize: {
+          value: Number(current.averageDealSize.toFixed(2)),
+          previousValue: Number(previous.averageDealSize.toFixed(2)),
+          delta: this.computeDelta(current.averageDealSize, previous.averageDealSize),
+        },
+        averageOngoingDealValue: {
+          value: Number(current.averageOngoingDealValue.toFixed(2)),
+          previousValue: Number(previous.averageOngoingDealValue.toFixed(2)),
+          delta: this.computeDelta(
+            current.averageOngoingDealValue,
+            previous.averageOngoingDealValue,
+          ),
+        },
+        averageTimeToCloseLeadDays: {
+          value: Number(current.averageTimeToCloseLeadDays.toFixed(1)),
+          previousValue: Number(previous.averageTimeToCloseLeadDays.toFixed(1)),
+          delta: this.computeDelta(
+            current.averageTimeToCloseLeadDays,
+            previous.averageTimeToCloseLeadDays,
+          ),
+        },
+        averageSalesCycleDays: {
+          value: Number(current.averageSalesCycleDays.toFixed(1)),
+          previousValue: Number(previous.averageSalesCycleDays.toFixed(1)),
+          delta: this.computeDelta(
+            current.averageSalesCycleDays,
+            previous.averageSalesCycleDays,
+          ),
+        },
       };
-    };
-
-    const current = await getMetricsForPeriod(false);
-    const previous = await getMetricsForPeriod(true);
-
-    return {
-      totalLeads: {
-        value: current.totalLeads,
-        previousValue: previous.totalLeads,
-        delta: this.computeDelta(current.totalLeads, previous.totalLeads),
-      },
-      openDeals: {
-        value: current.openDealsCount,
-        previousValue: previous.openDealsCount,
-        delta: this.computeDelta(current.openDealsCount, previous.openDealsCount),
-      },
-      wonDeals: {
-        value: current.wonDealsCount,
-        previousValue: previous.wonDealsCount,
-        delta: this.computeDelta(current.wonDealsCount, previous.wonDealsCount),
-      },
-      pipelineValue: {
-        value: current.pipelineValue,
-        previousValue: previous.pipelineValue,
-        delta: this.computeDelta(current.pipelineValue, previous.pipelineValue),
-      },
-      wonRevenue: {
-        value: current.wonRevenue,
-        previousValue: previous.wonRevenue,
-        delta: this.computeDelta(current.wonRevenue, previous.wonRevenue),
-      },
-      winRate: {
-        value: Number(current.winRate.toFixed(1)),
-        previousValue: Number(previous.winRate.toFixed(1)),
-        delta: this.computeDelta(current.winRate, previous.winRate),
-      },
-      averageDealSize: {
-        value: Number(current.averageDealSize.toFixed(2)),
-        previousValue: Number(previous.averageDealSize.toFixed(2)),
-        delta: this.computeDelta(current.averageDealSize, previous.averageDealSize),
-      },
-      averageOngoingDealValue: {
-        value: Number(current.averageOngoingDealValue.toFixed(2)),
-        previousValue: Number(previous.averageOngoingDealValue.toFixed(2)),
-        delta: this.computeDelta(current.averageOngoingDealValue, previous.averageOngoingDealValue),
-      },
-      averageTimeToCloseLeadDays: {
-        value: Number(current.averageTimeToCloseLeadDays.toFixed(1)),
-        previousValue: Number(previous.averageTimeToCloseLeadDays.toFixed(1)),
-        delta: this.computeDelta(current.averageTimeToCloseLeadDays, previous.averageTimeToCloseLeadDays),
-      },
-      averageSalesCycleDays: {
-        value: Number(current.averageSalesCycleDays.toFixed(1)),
-        previousValue: Number(previous.averageSalesCycleDays.toFixed(1)),
-        delta: this.computeDelta(current.averageSalesCycleDays, previous.averageSalesCycleDays),
-      },
-    };
+    });
   }
 
   async getFunnel(query: DashboardAnalyticsQueryDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const orgId = currentUser.organizationId;
+    return this.withCache(`funnel:${orgId}:${JSON.stringify(query)}`, 30_000, async () =>
+      this.computeFunnel(orgId, query),
+    );
+  }
+
+  private async computeFunnel(orgId: number, query: DashboardAnalyticsQueryDto) {
     const { start, end } = this.getDateRangeBounds(query);
 
     // 1. Leads Count
@@ -429,6 +561,12 @@ export class DashboardAnalyticsService {
   async getForecast(query: DashboardAnalyticsQueryDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const orgId = currentUser.organizationId;
+    return this.withCache(`forecast:${orgId}:${JSON.stringify(query)}`, 30_000, async () =>
+      this.computeForecast(orgId, query),
+    );
+  }
+
+  private async computeForecast(orgId: number, query: DashboardAnalyticsQueryDto) {
     const wonStageIds = await this.getClosedStageIds(orgId, 'Closed Won');
     const lostStageIds = await this.getClosedStageIds(orgId, 'Closed Lost');
     const closedStageIds = [...wonStageIds, ...lostStageIds];
@@ -515,6 +653,12 @@ export class DashboardAnalyticsService {
   async getTrends(query: DashboardAnalyticsQueryDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const orgId = currentUser.organizationId;
+    return this.withCache(`trends:${orgId}:${JSON.stringify(query)}`, 30_000, async () =>
+      this.computeTrends(orgId, query),
+    );
+  }
+
+  private async computeTrends(orgId: number, query: DashboardAnalyticsQueryDto) {
     const { start, end } = this.getDateRangeBounds(query);
 
     const wonStageIds = await this.getClosedStageIds(orgId, 'Closed Won');
@@ -615,6 +759,12 @@ export class DashboardAnalyticsService {
   async getVelocity(query: DashboardAnalyticsQueryDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const orgId = currentUser.organizationId;
+    return this.withCache(`velocity:${orgId}:${JSON.stringify(query)}`, 30_000, async () =>
+      this.computeVelocity(orgId, query),
+    );
+  }
+
+  private async computeVelocity(orgId: number, query: DashboardAnalyticsQueryDto) {
     const { start, end } = this.getDateRangeBounds(query);
 
     const stagesQb = this.stageRepository.createQueryBuilder('stage')
@@ -690,6 +840,12 @@ export class DashboardAnalyticsService {
   async getLostReasons(query: DashboardAnalyticsQueryDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const orgId = currentUser.organizationId;
+    return this.withCache(`lost-reasons:${orgId}:${JSON.stringify(query)}`, 30_000, async () =>
+      this.computeLostReasons(orgId, query),
+    );
+  }
+
+  private async computeLostReasons(orgId: number, query: DashboardAnalyticsQueryDto) {
     const { start, end } = this.getDateRangeBounds(query);
 
     const lostStageIds = await this.getClosedStageIds(orgId, 'Closed Lost');
@@ -736,6 +892,12 @@ export class DashboardAnalyticsService {
   async getSources(query: DashboardAnalyticsQueryDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const orgId = currentUser.organizationId;
+    return this.withCache(`sources:${orgId}:${JSON.stringify(query)}`, 30_000, async () =>
+      this.computeSources(orgId, query),
+    );
+  }
+
+  private async computeSources(orgId: number, query: DashboardAnalyticsQueryDto) {
     const { start, end } = this.getDateRangeBounds(query);
 
     // 1. Leads by Source
@@ -794,6 +956,12 @@ export class DashboardAnalyticsService {
   async getTerritories(query: DashboardAnalyticsQueryDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const orgId = currentUser.organizationId;
+    return this.withCache(`territories:${orgId}:${JSON.stringify(query)}`, 30_000, async () =>
+      this.computeTerritories(orgId, query),
+    );
+  }
+
+  private async computeTerritories(orgId: number, query: DashboardAnalyticsQueryDto) {
     const { start, end } = this.getDateRangeBounds(query);
 
     // Group leads and deals by territory
@@ -857,6 +1025,12 @@ export class DashboardAnalyticsService {
   async getInsights(query: DashboardAnalyticsQueryDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const orgId = currentUser.organizationId;
+    return this.withCache(`insights:${orgId}:${JSON.stringify(query)}`, 30_000, async () =>
+      this.computeInsights(orgId, query),
+    );
+  }
+
+  private async computeInsights(orgId: number, query: DashboardAnalyticsQueryDto) {
     const { start, end } = this.getDateRangeBounds(query);
 
     const wonStageIds = await this.getClosedStageIds(orgId, 'Closed Won');

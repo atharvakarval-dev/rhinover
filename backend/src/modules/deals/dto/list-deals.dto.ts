@@ -29,6 +29,9 @@ export class ListDealsDto {
   @IsOptional()
   type?: string;
 
+  @IsOptional()
+  archived?: boolean | string;
+
   @Type(() => Number)
   @IsInt()
   @Min(0)

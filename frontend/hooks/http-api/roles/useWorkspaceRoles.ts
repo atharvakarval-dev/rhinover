@@ -38,8 +38,10 @@ export function useRoleAccess() {
   return useQuery({
     queryKey: ROLE_ACCESS_KEY,
     queryFn: async () => (await api.get<MyAccess>("roles/access")).data,
-    staleTime: 15_000,
-    refetchInterval: 30_000,
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
+    refetchInterval: false,
+    refetchOnWindowFocus: false,
     retry: false,
   });
 }

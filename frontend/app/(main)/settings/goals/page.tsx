@@ -25,6 +25,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { GoalDrawer } from '@/components/goals/goal-drawer';
+import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import {
   GOAL_CADENCE_LABELS,
   GOAL_OBJECT_LABELS,
@@ -75,6 +76,7 @@ export default function GoalsSettingsPage() {
   const [search, setSearch] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingGoal, setEditingGoal] = useState<GoalItem | null>(null);
+  const [pendingDeleteGoal, setPendingDeleteGoal] = useState<GoalItem | null>(null);
 
   const { data: currencySettings } = useCurrencySettingsQuery();
   const reportingCurrency = currencySettings?.reportingCurrency || 'USD';
@@ -117,13 +119,19 @@ export default function GoalsSettingsPage() {
     }
   };
 
-  const handleDelete = async (goal: GoalItem) => {
-    if (!window.confirm(`Delete goal "${goal.name}"?`)) return;
+  const handleDelete = (goal: GoalItem) => {
+    setPendingDeleteGoal(goal);
+  };
+
+  const confirmDeleteGoal = async () => {
+    if (!pendingDeleteGoal) return;
     try {
-      await deleteMutation.mutateAsync(goal.id);
+      await deleteMutation.mutateAsync(pendingDeleteGoal.id);
       toast.success('Goal deleted');
     } catch {
       toast.error('Failed to delete goal');
+    } finally {
+      setPendingDeleteGoal(null);
     }
   };
 
@@ -363,6 +371,19 @@ export default function GoalsSettingsPage() {
         open={drawerOpen}
         onOpenChange={setDrawerOpen}
         editingGoal={editingGoal}
+      />
+
+      <ConfirmDialog
+        open={!!pendingDeleteGoal}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteGoal(null);
+        }}
+        title="Delete goal?"
+        description={`"${pendingDeleteGoal?.name ?? ''}" will be permanently deleted. This action cannot be undone.`}
+        confirmLabel="Delete"
+        variant="destructive"
+        isPending={deleteMutation.isPending}
+        onConfirm={confirmDeleteGoal}
       />
     </div>
   );

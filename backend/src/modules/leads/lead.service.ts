@@ -181,14 +181,23 @@ export class LeadService {
 
   async findAll(query: SearchLeadDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const showArchived =
+      query.archived === true ||
+      query.archived === 'true' ||
+      query.archived === '1';
     const qb = this.leadRepository
       .createQueryBuilder('lead')
       .leftJoinAndSelect('lead.owner', 'owner')
       .leftJoinAndSelect('lead.convertedDeal', 'convertedDeal')
       .where('lead.organizationId = :organizationId', {
         organizationId: currentUser.organizationId,
-      })
-      .andWhere('lead.deletedAt IS NULL');
+      });
+
+    if (showArchived) {
+      qb.withDeleted().andWhere('lead.deletedAt IS NOT NULL');
+    } else {
+      qb.andWhere('lead.deletedAt IS NULL');
+    }
 
     if (query.converted !== undefined && query.converted !== '') {
       const isConverted =
@@ -391,6 +400,19 @@ export class LeadService {
     const { organizationId } = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
     const result = await this.leadRepository.restore({ id, organizationId });
     if (!result.affected) throw new NotFoundException('Lead not found.');
+    return { success: true };
+  }
+
+  async permanentDelete(id: number): Promise<{ success: boolean }> {
+    const { organizationId } = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const lead = await this.leadRepository.findOne({
+      where: { id, organizationId },
+      withDeleted: true,
+    });
+    if (!lead) {
+      throw new NotFoundException(`Lead with id ${id} not found`);
+    }
+    await this.leadRepository.delete({ id, organizationId });
     return { success: true };
   }
 

@@ -110,13 +110,22 @@ export class ContactService {
 
   async findAll(params: ListContactDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
-    const { query, ownerId, companyId } = params.filter || {};
+    const { query, ownerId, companyId, archived } = params.filter || {};
+    const showArchived =
+      archived === true || archived === 'true' || archived === '1';
     const queryBuilder = this.contactRepository
       .createQueryBuilder('contacts')
       .where('contacts.organizationId = :organizationId', {
         organizationId: currentUser.organizationId,
-      })
-      .andWhere('contacts.deletedAt IS NULL')
+      });
+
+    if (showArchived) {
+      queryBuilder.withDeleted().andWhere('contacts.deletedAt IS NOT NULL');
+    } else {
+      queryBuilder.andWhere('contacts.deletedAt IS NULL');
+    }
+
+    queryBuilder
       .leftJoinAndSelect('contacts.owner', 'owner')
       .leftJoinAndSelect('contacts.company', 'company')
       .orderBy('contacts.createdAt', 'DESC')

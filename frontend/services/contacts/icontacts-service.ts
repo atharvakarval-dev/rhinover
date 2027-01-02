@@ -9,6 +9,7 @@ export interface FilterType {
   query?: string;
   ownerId?: number;
   companyId?: number;
+  archived?: boolean;
 }
 
 export interface ContactsSearchRequestType {
@@ -106,6 +107,7 @@ export interface CreateContactRequestType {
   originalSource?: string;
   originalSourceDetail?: string;
   ownerId: number;
+  customValues?: Record<string, unknown>;
 }
 
 export type CreateContactResponseType = Response<{
@@ -138,6 +140,7 @@ export interface UpdateContactRequestType {
   latestSourceDetail?: string;
   nextActivityDate?: string;
   ownerId?: number;
+  customValues?: Record<string, unknown>;
 }
 
 export type UpdateContactResponseType = Response<Record<string, unknown>>;

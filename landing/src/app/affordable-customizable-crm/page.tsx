@@ -19,7 +19,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/
 export const metadata = pageMetadata({
   title: "Affordable Customizable CRM Software for High-Velocity Teams",
   description:
-    "Rhinover is the affordable, customizable CRM with built-in speed-to-lead SLAs, Exotel/Twilio click-to-call, automated WhatsApp greetings, and custom pipelines—without per-seat taxes.",
+    "Rhinover is the affordable, customizable CRM with built-in speed-to-lead SLAs, Exotel/Twilio click-to-call, automated WhatsApp greetings, and custom pipelines on flat workspace tiers.",
   path: "/affordable-customizable-crm",
 });
 
@@ -112,7 +112,7 @@ const comparisonTable = [
 
 const pillars = [
   {
-    title: "Zero Per-Seat Software Tax",
+    title: "Predictable Flat Team Pricing",
     description:
       "Legacy CRMs penalize you for growing. Hiring 5 new sales development reps shouldn't multiply your software bill by $500/month. Rhinover offers transparent, affordable flat-rate plans.",
     icon: DollarSign,
@@ -196,7 +196,7 @@ export default function AffordableCustomizableCRMPage() {
           <div className="relative inline-flex items-center mb-6">
             <span className="font-mono text-xs sm:text-[13px] font-bold tracking-[0.16em] uppercase text-[#111827] relative z-10 flex items-center gap-2">
               <Sparkles className="size-3.5 text-[#103d34]" />
-              THE HIGH-VELOCITY SALES CRM &bull; ZERO PER-SEAT TAX
+              THE HIGH-VELOCITY SALES CRM &bull; FLAT TEAM PRICING
             </span>
             <span className="absolute inset-x-0 h-[6px] sm:h-[7px] bg-[#e5e5dc] top-1/2 -translate-y-1/2 -z-0" />
           </div>

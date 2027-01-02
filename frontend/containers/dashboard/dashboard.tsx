@@ -45,81 +45,102 @@ const Dashboard = () => {
     });
   }, []);
 
+  const isOverview = activeTab === 'overview';
+  const showForecast = isOverview || activeTab === 'forecast';
+  const showFunnel = isOverview || activeTab === 'funnel';
+  const showWinLoss = activeTab === 'winloss';
+  const showTeam = activeTab === 'team';
+
   const {
     data: kpiData,
     isLoading: kpiLoading,
     isError: kpiError,
     refetch: refetchKpis,
     isFetching: isKpiFetching,
-  } = useDashboardKpisApi(filters);
+  } = useDashboardKpisApi(filters, true);
+
+  const allowSecondaryOverview = isOverview && !kpiLoading;
 
   const {
     data: funnelData,
     isLoading: funnelLoading,
     isError: funnelError,
     refetch: refetchFunnel,
-  } = useDashboardFunnelApi(filters);
+  } = useDashboardFunnelApi(filters, showFunnel);
 
   const {
     data: forecastData,
     isLoading: forecastLoading,
     isError: forecastError,
     refetch: refetchForecast,
-  } = useDashboardForecastApi(filters);
+  } = useDashboardForecastApi(filters, showForecast);
 
   const {
     data: trendsData,
     isLoading: trendsLoading,
     isError: trendsError,
     refetch: refetchTrends,
-  } = useDashboardTrendsApi(filters);
+  } = useDashboardTrendsApi(filters, showForecast);
 
   const {
     data: velocityData,
     isLoading: velocityLoading,
     isError: velocityError,
     refetch: refetchVelocity,
-  } = useDashboardVelocityApi(filters);
+  } = useDashboardVelocityApi(filters, showFunnel);
 
   const {
     data: lostReasonsData,
     isLoading: lostReasonsLoading,
     isError: lostReasonsError,
     refetch: refetchLostReasons,
-  } = useDashboardLostReasonsApi(filters);
+  } = useDashboardLostReasonsApi(filters, allowSecondaryOverview || showWinLoss);
 
   const {
     data: sourcesData,
     isLoading: sourcesLoading,
     isError: sourcesError,
     refetch: refetchSources,
-  } = useDashboardSourcesApi(filters);
+  } = useDashboardSourcesApi(filters, allowSecondaryOverview || showWinLoss);
 
   const {
     data: territoriesData,
     isLoading: territoriesLoading,
     isError: territoriesError,
     refetch: refetchTerritories,
-  } = useDashboardTerritoriesApi(filters);
+  } = useDashboardTerritoriesApi(filters, allowSecondaryOverview || showWinLoss);
 
   const {
     data: insightsData,
     isLoading: insightsLoading,
     isError: insightsError,
     refetch: refetchInsights,
-  } = useDashboardInsightsApi(filters);
+  } = useDashboardInsightsApi(filters, allowSecondaryOverview || showTeam);
 
   const handleRefresh = useCallback(() => {
     refetchKpis();
-    refetchFunnel();
-    refetchForecast();
-    refetchTrends();
-    refetchVelocity();
-    refetchLostReasons();
-    refetchSources();
-    refetchTerritories();
-    refetchInsights();
+    if (showForecast) {
+      refetchForecast();
+      refetchTrends();
+    }
+    if (showFunnel) {
+      refetchFunnel();
+      refetchVelocity();
+    }
+    if (isOverview || showWinLoss) {
+      refetchLostReasons();
+      refetchSources();
+      refetchTerritories();
+    }
+    if (isOverview || showTeam) {
+      refetchInsights();
+    }
   }, [
+    isOverview,
+    showForecast,
+    showFunnel,
+    showWinLoss,
+    showTeam,
     refetchKpis,
     refetchFunnel,
     refetchForecast,

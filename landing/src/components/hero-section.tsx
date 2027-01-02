@@ -251,7 +251,7 @@ export const Hero = () => {
             closed deals
           </h1>
           <p className="para-new _24 center">
-            Respond to new leads in under 2 minutes, automate follow-ups, and close more deals with zero per-seat fees.
+            Respond to new leads in under 2 minutes, automate follow-ups, and close more deals on flat team plans.
           </p>
           <Link href="/register" className="primary-button w-button">
             Sign up free
@@ -400,7 +400,7 @@ export const PipelineSection = () => {
                   </li>
                   <li className="flex items-start gap-2.5">
                     <span className="mt-0.5 font-bold text-[#15803d] text-base leading-none">✓</span>
-                    <span>2-Way Google &amp; Microsoft Calendar sync with zero per-seat taxes</span>
+                    <span>2-Way Google &amp; Microsoft Calendar sync on flat workspace plans</span>
                   </li>
                 </ul>
               </div>

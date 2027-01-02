@@ -8,7 +8,7 @@ import { faqJsonLd, pageMetadata, breadcrumbJsonLd } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Knowledge Ledger & FAQs | Rhinover Speed-to-Lead CRM",
   description:
-    "Comprehensive technical and architectural FAQs about Rhinover's speed-to-lead SLA engine, Exotel cellular phone bridging, RhinoSDK visitor capture, and zero per-seat flat pricing.",
+    "Comprehensive technical and architectural FAQs about Rhinover's speed-to-lead SLA engine, Exotel cellular phone bridging, RhinoSDK visitor capture, and flat team workspace pricing.",
   path: "/faqs",
 });
 

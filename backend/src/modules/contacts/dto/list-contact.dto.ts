@@ -22,6 +22,9 @@ class FilterDto {
   @IsNumber()
   @Type(() => Number)
   companyId?: number;
+
+  @IsOptional()
+  archived?: boolean | string;
 }
 
 export class ListContactDto {

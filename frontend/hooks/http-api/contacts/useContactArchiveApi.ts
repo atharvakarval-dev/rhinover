@@ -5,6 +5,22 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { archiveContactService } from '@/services/contacts/contacts-service';
 
+export const useContactRestoreApi = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: number) => {
+      await api.post("contacts/" + id + "/restore");
+    },
+    onSuccess: async () => {
+      toast.success("Contact restored");
+      await refreshCrm(queryClient, "contacts-list");
+    },
+    onError: () => {
+      toast.error("Could not restore the contact.");
+    },
+  });
+};
+
 export const useContactArchiveApi = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -19,7 +35,9 @@ export const useContactArchiveApi = () => {
               await api.post("contacts/" + id + "/restore");
               await refreshCrm(queryClient, "contacts-list");
               toast.success("Restored");
-            } catch { toast.error("Could not restore the record."); }
+            } catch {
+              toast.error("Could not restore the record.");
+            }
           },
         },
       });

@@ -6,7 +6,7 @@
 export const faqItems = [
   {
     q: "What is Rhinover?",
-    a: "Rhinover is an affordable, customizable speed-to-lead CRM and sales operating system. It helps growing teams capture website visitors instantly with RhinoSDK, respond within minutes using countdown SLAs, make 1-click Exotel or Twilio phone calls, and dispatch automated WhatsApp messages without paying per-seat software taxes.",
+    a: "Rhinover is an affordable, customizable speed-to-lead CRM and sales operating system. It helps growing teams capture website visitors instantly with RhinoSDK, respond within minutes using countdown SLAs, make 1-click Exotel or Twilio phone calls, and dispatch automated WhatsApp messages on predictable flat workspace tiers.",
   },
   {
     q: "What makes Rhinover the best affordable and customizable CRM?",

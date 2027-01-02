@@ -14,7 +14,7 @@ import { faqJsonLd, pageMetadata } from "@/lib/seo";
 export const metadata = pageMetadata({
   title: "Rhinover | The System Behind Your Growth",
   description:
-    "Rhinover is the speed-to-lead CRM with autonomous AI Agent Studio, 2-way Google/Microsoft Calendar sync, Slack integration, automated WhatsApp, and 1-click cellular phone dialing with zero per-seat fees.",
+    "Rhinover is the speed-to-lead CRM with autonomous AI Agent Studio, 2-way Google/Microsoft Calendar sync, Slack integration, automated WhatsApp, and 1-click cellular phone dialing on flat team plans.",
   path: "/",
   absoluteTitle: true,
 });

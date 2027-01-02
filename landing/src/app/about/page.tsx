@@ -15,7 +15,7 @@ export const metadata = pageMetadata({
 
 const proofMetrics = [
   { value: "< 2 min", label: "Target First-Response SLA" },
-  { value: "₹0 / seat", label: "Zero Per-Seat Pricing Trap" },
+  { value: "Flat tiers", label: "5 Seats on Pro • 15 on Growth" },
   { value: "100%", label: "Customizable TypeScript Core" },
   { value: "Native", label: "Exotel, Twilio, WhatsApp & Mail" },
 ];
@@ -51,7 +51,7 @@ const corePillars = [
     desc: "Engineered to stay fast, predictable, and secure for everyday revenue operations across growing sales floors.",
     bullets: [
       "Role-based workspace access & audit visibility",
-      "Encrypted credentials with zero per-seat markup",
+      "Encrypted credentials with predictable flat team pricing",
     ],
   },
 ];
@@ -97,7 +97,7 @@ export default function AboutPage() {
           </h1>
 
           <p className="text-[17px] sm:text-[20px] leading-[1.6] text-[#4b5563] max-w-[700px] mx-auto mb-9 [text-wrap:balance]">
-            Rhinover is a customizable speed-to-lead CRM and sales operating system helping growing teams respond faster, stay aligned, and close more deals without per-seat software taxes.
+            Rhinover is a customizable speed-to-lead CRM and sales operating system helping growing teams respond faster, stay aligned, and close more deals on predictable flat team plans.
           </p>
 
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
@@ -324,7 +324,7 @@ export default function AboutPage() {
                 Why Rhinover Exists
               </h2>
               <p className="text-[16px] leading-[1.7] text-[#a1c2c6] mb-5">
-                Growing businesses outgrow spreadsheets quickly, yet traditional CRMs stay too rigid or expensive to customize. When teams try to squeeze unique operations into generic software, adoption stalls and per-seat bills spiral.
+                Growing businesses outgrow spreadsheets quickly, yet traditional CRMs stay too rigid or expensive to customize. When teams try to squeeze unique operations into generic software, adoption stalls and per-user bills spiral.
               </p>
               <p className="text-[16px] leading-[1.7] text-[#a1c2c6] mb-8">
                 Rhinover closes that gap with a fast, customizable core — simple enough for self-serve setup, and flexible enough for our engineers to mirror your exact handoffs.
@@ -356,11 +356,56 @@ export default function AboutPage() {
                   <ArrowRight size={14} className="transition-transform group-hover:translate-x-0.5" />
                 </Link>
                 <Link
-                  href="/onboarding"
+                  href="/contact"
                   className="flex h-11 items-center justify-center rounded-full border border-white/20 px-6 text-sm font-medium text-white transition hover:bg-white/10 w-full"
                 >
-                  Book Custom Scoping
+                  Contact the Founder
                 </Link>
+              </div>
+            </div>
+          </div>
+
+          {/* Founder, Team & Location */}
+          <div className="mt-10 rounded-[24px] border border-[#dce3da] bg-white p-8 sm:p-10 grid md:grid-cols-[1.2fr_0.8fr] gap-8 items-center">
+            <div>
+              <p className="font-mono text-xs font-bold uppercase tracking-[0.14em] text-[#155e4d] mb-2">
+                FOUNDER &amp; HEADQUARTERS
+              </p>
+              <h2 className="font-newsreader text-[28px] sm:text-[36px] font-normal text-[#0b363b] leading-tight mb-3">
+                Built independently in Pune, India.
+              </h2>
+              <p className="text-[15px] leading-[1.7] text-[#4b5563] mb-4">
+                Rhinover is founded and engineered by <strong className="text-[#0b363b]">Atharva Karval</strong> in Pune, Maharashtra. We are currently onboarding early design-partner sales teams directly — meaning when you reach out, you talk to the engineer building the product.
+              </p>
+              <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#0b363b]">
+                <a href="mailto:support@rhinover.com" className="font-semibold underline underline-offset-4">
+                  support@rhinover.com
+                </a>
+                <a
+                  href="https://github.com/atharvakarval-dev/rhinover"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold underline underline-offset-4"
+                >
+                  GitHub Repository
+                </a>
+                <Link href="/contact" className="font-semibold underline underline-offset-4">
+                  Contact Page
+                </Link>
+              </div>
+            </div>
+            <div className="rounded-2xl border border-[#e3e9e1] bg-[#f7f9f5] p-6 space-y-3 text-sm text-[#374151]">
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#54645e]">Founder</p>
+                <p className="font-semibold text-[#0b363b]">Atharva Karval</p>
+              </div>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#54645e]">Location</p>
+                <p className="font-semibold text-[#0b363b]">Pune, Maharashtra, India (IST)</p>
+              </div>
+              <div>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#54645e]">Stage</p>
+                <p className="font-semibold text-[#0b363b]">Early Access &amp; Design Partners</p>
               </div>
             </div>
           </div>

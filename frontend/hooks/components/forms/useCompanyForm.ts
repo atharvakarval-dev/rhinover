@@ -34,6 +34,7 @@ const formDefaultValues = {
 
 export const useCompanyForm = (props: CompanyFormProps) => {
   const [createOpen, setCreateOpen] = useState(false);
+  const [customValues, setCustomValues] = useState<Record<string, unknown>>({});
   const open = Boolean(props.id) || createOpen;
   const setOpen = (value: boolean) => setCreateOpen(value);
 
@@ -66,6 +67,7 @@ export const useCompanyForm = (props: CompanyFormProps) => {
   const { mutate: createCompany, isPending } = useCompanyCreateApi((data) => {
     setOpen(false);
     form.reset(formDefaultValues);
+    setCustomValues({});
     if (props.onClose) {
       props.onClose(data);
     }
@@ -75,6 +77,7 @@ export const useCompanyForm = (props: CompanyFormProps) => {
     useCompanyUpdateApi(() => {
       setOpen(false);
       form.reset(formDefaultValues);
+      setCustomValues({});
       if (props.onClose) {
         props.onClose();
       }
@@ -91,6 +94,7 @@ export const useCompanyForm = (props: CompanyFormProps) => {
       state: values.state,
       country: values.country,
       ownerId: value,
+      ...(Object.keys(customValues).length > 0 ? { customValues } : {}),
     };
     if (props.id) {
       updateCompany({ ...payload, id: Number(props.id) });
@@ -105,6 +109,7 @@ export const useCompanyForm = (props: CompanyFormProps) => {
     }
     setOpen(false);
     form.reset(formDefaultValues);
+    setCustomValues({});
     if (props.onClose) {
       props.onClose();
     }
@@ -118,5 +123,6 @@ export const useCompanyForm = (props: CompanyFormProps) => {
     isPending,
     isCompanyUpdating,
     handleClose,
+    setCustomValues,
   };
 };

@@ -33,6 +33,9 @@ export class SearchLeadDto {
   @IsOptional()
   converted?: boolean | string;
 
+  @IsOptional()
+  archived?: boolean | string;
+
   @Type(() => Number)
   @IsInt()
   @Min(0)

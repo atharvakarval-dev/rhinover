@@ -44,6 +44,7 @@ const formDefaultValues = {
 
 export const useContactForm = (props: ContactFormProps) => {
   const [createOpen, setCreateOpen] = useState(false);
+  const [customValues, setCustomValues] = useState<Record<string, unknown>>({});
   const open = Boolean(props.id) || createOpen;
   const setOpen = (value: boolean) => setCreateOpen(value);
 
@@ -57,6 +58,7 @@ export const useContactForm = (props: ContactFormProps) => {
   const { mutate: createContact, isPending } = useContactCreateApi((data) => {
     setOpen(false);
     form.reset(formDefaultValues);
+    setCustomValues({});
     if (props.onClose) {
       props.onClose(data);
     }
@@ -66,6 +68,7 @@ export const useContactForm = (props: ContactFormProps) => {
     useContactUpdateApi(() => {
       setOpen(false);
       form.reset(formDefaultValues);
+      setCustomValues({});
       if (props.onClose) {
         props.onClose();
       }
@@ -118,6 +121,7 @@ export const useContactForm = (props: ContactFormProps) => {
       state: values.state,
       country: values.country,
       ownerId: value,
+      ...(Object.keys(customValues).length > 0 ? { customValues } : {}),
     };
     if (contactDetail?.id) {
       updateContact({
@@ -140,6 +144,7 @@ export const useContactForm = (props: ContactFormProps) => {
       return;
     }
     form.reset(formDefaultValues);
+    setCustomValues({});
     setOpen(false);
     if (props.onClose) {
       props.onClose();
@@ -155,5 +160,6 @@ export const useContactForm = (props: ContactFormProps) => {
     isPending,
     isContactUpdating,
     handleClose,
+    setCustomValues,
   };
 };

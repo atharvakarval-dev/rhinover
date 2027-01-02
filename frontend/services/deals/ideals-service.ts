@@ -88,6 +88,7 @@ export interface ListDealsRequestType {
   ownerId?: number;
   priority?: string;
   type?: string;
+  archived?: boolean;
   skip?: number;
   take?: number;
 }

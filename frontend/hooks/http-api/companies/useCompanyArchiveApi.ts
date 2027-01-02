@@ -5,6 +5,22 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { archiveCompanyService } from '@/services/companies/companies-service';
 
+export const useCompanyRestoreApi = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: number) => {
+      await api.post("companies/" + id + "/restore");
+    },
+    onSuccess: async () => {
+      toast.success("Company restored");
+      await refreshCrm(queryClient, "companies-list");
+    },
+    onError: () => {
+      toast.error("Could not restore the company.");
+    },
+  });
+};
+
 export const useCompanyArchiveApi = () => {
   const queryClient = useQueryClient();
   return useMutation({
@@ -19,7 +35,9 @@ export const useCompanyArchiveApi = () => {
               await api.post("companies/" + id + "/restore");
               await refreshCrm(queryClient, "companies-list");
               toast.success("Restored");
-            } catch { toast.error("Could not restore the record."); }
+            } catch {
+              toast.error("Could not restore the record.");
+            }
           },
         },
       });

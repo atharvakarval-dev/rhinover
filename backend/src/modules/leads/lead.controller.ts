@@ -65,6 +65,11 @@ export class LeadController {
     return this.leadService.restore(id);
   }
 
+  @Delete(':id/permanent')
+  async permanentDelete(@Param('id', ParseIntPipe) id: number) {
+    return this.leadService.permanentDelete(id);
+  }
+
   @Delete(':id')
   async archive(@Param('id', ParseIntPipe) id: number) {
     return this.leadService.archive(id);

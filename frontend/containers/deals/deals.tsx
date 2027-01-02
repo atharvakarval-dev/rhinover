@@ -3,7 +3,7 @@
 import { CrmCsv } from "@/components/common/crm-csv";
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { LayoutGrid, List, Briefcase } from 'lucide-react';
+import { LayoutGrid, List, Archive, Briefcase } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
 
 import { Container } from '@/components/common/container';
@@ -36,6 +36,7 @@ const filterConfig: any = [
 const Deals: React.FC = () => {
   const queryClient = useQueryClient();
   const [viewMode, setViewMode] = useState<'kanban' | 'list'>('kanban');
+  const [showArchived, setShowArchived] = useState(false);
   const [activeView, setActiveView] = useState<SavedView | null>(null);
   const [currentFilters, setCurrentFilters] = useState<FilterGroup>({
     id: 'default',
@@ -67,6 +68,8 @@ const Deals: React.FC = () => {
     }
   };
 
+  const effectiveViewMode = showArchived ? 'list' : viewMode;
+
   const {
     data: dealsListData,
     isLoading: isDealsListLoading,
@@ -75,7 +78,8 @@ const Deals: React.FC = () => {
   } = useDealsListApi({
     pipelineId: filters.pipeline[0]?.value,
     search: filters.search || undefined,
-    take: viewMode === 'list' ? 50 : 1,
+    archived: showArchived || undefined,
+    take: effectiveViewMode === 'list' ? 50 : 1,
   });
 
   return (
@@ -86,34 +90,68 @@ const Deals: React.FC = () => {
         badge={isDealsListLoading && dealsListData === undefined ? '…' : (dealsListData?.total ?? 0)}
         description="Drag cards across stages to advance deals through your revenue lifecycle."
         actions={
-          <div className="flex items-center bg-pure-white border border-charcoal-200 p-0.5 rounded-[4px] shadow-xs h-8.5">
-            <CrmCsv resource="deals" />
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setViewMode('kanban')}
-              className={`h-7.5 px-2.5 text-xs rounded-[3px] font-medium transition-colors cursor-pointer gap-1.5 ${
-                viewMode === 'kanban'
-                  ? 'bg-charcoal-100 text-spruce-950 font-semibold shadow-2xs'
-                  : 'text-spruce-600 hover:text-spruce-900 hover:bg-transparent'
-              }`}
-            >
-              <LayoutGrid className="size-3.5" />
-              Kanban Board
-            </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setViewMode('list')}
-              className={`h-7.5 px-2.5 text-xs rounded-[3px] font-medium transition-colors cursor-pointer gap-1.5 ${
-                viewMode === 'list'
-                  ? 'bg-charcoal-100 text-spruce-950 font-semibold shadow-2xs'
-                  : 'text-spruce-600 hover:text-spruce-900 hover:bg-transparent'
-              }`}
-            >
-              <List className="size-3.5" />
-              List Table
-            </Button>
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex items-center bg-pure-white border border-charcoal-200 p-0.5 rounded-[4px] shadow-xs h-8.5">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => setShowArchived(false)}
+                className={`h-7.5 px-2.5 text-xs rounded-[3px] font-medium transition-colors cursor-pointer ${
+                  !showArchived
+                    ? 'bg-charcoal-100 text-spruce-950 font-semibold shadow-2xs'
+                    : 'text-spruce-600 hover:text-spruce-900 hover:bg-transparent'
+                }`}
+              >
+                Active
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setShowArchived(true);
+                  setViewMode('list');
+                }}
+                className={`h-7.5 px-2.5 text-xs rounded-[3px] font-medium transition-colors cursor-pointer gap-1.5 ${
+                  showArchived
+                    ? 'bg-charcoal-100 text-spruce-950 font-semibold shadow-2xs'
+                    : 'text-spruce-600 hover:text-spruce-900 hover:bg-transparent'
+                }`}
+              >
+                <Archive className="size-3" />
+                Archived
+              </Button>
+            </div>
+            {!showArchived && (
+              <div className="flex items-center bg-pure-white border border-charcoal-200 p-0.5 rounded-[4px] shadow-xs h-8.5">
+                <CrmCsv resource="deals" />
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setViewMode('kanban')}
+                  className={`h-7.5 px-2.5 text-xs rounded-[3px] font-medium transition-colors cursor-pointer gap-1.5 ${
+                    viewMode === 'kanban'
+                      ? 'bg-charcoal-100 text-spruce-950 font-semibold shadow-2xs'
+                      : 'text-spruce-600 hover:text-spruce-900 hover:bg-transparent'
+                  }`}
+                >
+                  <LayoutGrid className="size-3.5" />
+                  Kanban Board
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setViewMode('list')}
+                  className={`h-7.5 px-2.5 text-xs rounded-[3px] font-medium transition-colors cursor-pointer gap-1.5 ${
+                    viewMode === 'list'
+                      ? 'bg-charcoal-100 text-spruce-950 font-semibold shadow-2xs'
+                      : 'text-spruce-600 hover:text-spruce-900 hover:bg-transparent'
+                  }`}
+                >
+                  <List className="size-3.5" />
+                  List Table
+                </Button>
+              </div>
+            )}
           </div>
         }
       />
@@ -164,7 +202,7 @@ const Deals: React.FC = () => {
       </div>
 
       {/* Content Area */}
-      {viewMode === 'kanban' && <div>
+      {effectiveViewMode === 'kanban' && <div>
         {pipelineLoading ? (
           <div className="w-full h-96 flex justify-center items-center bg-pure-white border border-charcoal-100 rounded-[2px]">
             <Spinner />
@@ -191,11 +229,12 @@ const Deals: React.FC = () => {
         )}
       </div>}
 
-      {viewMode === 'list' && <div>
+      {effectiveViewMode === 'list' && <div>
         <DealListTable
           deals={dealsListData?.data || []}
           isLoading={isDealsListLoading}
           visibleColumns={visibleColumns}
+          isArchivedView={showArchived}
         />
       </div>}
     </Container>

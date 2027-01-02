@@ -26,7 +26,7 @@ export function RhinoverTicketFooter() {
         { label: "RhinoSDK Lead Capture", href: "/#capabilities" },
         { label: "1-Click Cellular Bridge", href: "/solutions/speed-to-lead" },
         { label: "Automated WhatsApp", href: "/#capabilities" },
-        { label: "Zero Per-Seat CRM", href: "/affordable-customizable-crm" },
+        { label: "Flat Team Pricing", href: "/pricing" },
       ],
     },
     {
@@ -45,6 +45,7 @@ export function RhinoverTicketFooter() {
         { label: "Platform Overview", href: "/#product" },
         { label: "Qualification Matrix", href: "/#capabilities" },
         { label: "How It Works (3 Steps)", href: "/#how-it-works" },
+        { label: "Playbooks & Guides", href: "/blog" },
         { label: "FAQs & Tech Specs", href: "/faqs" },
         { label: "AI Documentation", href: "/llms.txt" },
       ],
@@ -53,6 +54,8 @@ export function RhinoverTicketFooter() {
       title: "Company",
       links: [
         { label: "About Rhinover", href: "/about" },
+        { label: "Contact Us", href: "/contact" },
+        { label: "Pricing", href: "/pricing" },
         { label: "Explore Custom Setup", href: "/onboarding" },
         { label: "Start Free Workspace", href: "/register" },
         { label: "Privacy Policy", href: "/privacy" },
@@ -228,14 +231,14 @@ export function RhinoverTicketFooter() {
               <div className="flex items-center gap-3">
                 <Image
                   src="/682e1791a330abb9e039ae4f_lock-em.svg"
-                  alt="Zero Per-Seat Lock"
+                  alt="Flat Team Pricing Lock"
                   width={28}
                   height={28}
                   className="size-7 shrink-0 object-contain"
                 />
                 <div>
-                  <p className="text-xs font-bold text-[#111827]">Zero Per-Seat Fee Trap</p>
-                  <p className="text-[11px] text-[#6b7280]">Up to 15 seats on Growth</p>
+                  <p className="text-xs font-bold text-[#111827]">Flat Team Pricing</p>
+                  <p className="text-[11px] text-[#6b7280]">5 seats Pro &bull; 15 seats Growth</p>
                 </div>
               </div>
             </div>

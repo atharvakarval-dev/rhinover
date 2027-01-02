@@ -2,6 +2,7 @@ import React from "react";
 import { X, Plus } from "lucide-react";
 
 import { FormContainer } from "@/components/common/form";
+import { CustomPropertyEditor } from "@/components/common/custom-property-editor";
 import { FormSearchableSelect } from "@/components/common/form/input-fields/form-searchable-select";
 import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
 import { SearchableCompanySelect } from "@/components/common/searchable-company-select";
@@ -27,6 +28,7 @@ export const ContactForm = (props: ContactFormProps) => {
     isPending,
     handleClose,
     isContactUpdating,
+    setCustomValues,
   } = useContactForm({ ...props, onClose });
 
   return (
@@ -163,6 +165,13 @@ export const ContactForm = (props: ContactFormProps) => {
               component={SearchableUsereSelect}
               required
             />
+            {open && (
+              <CustomPropertyEditor
+                objectType="contact"
+                recordId={contactDetail?.id ? Number(contactDetail.id) : undefined}
+                onDraft={setCustomValues}
+              />
+            )}
           </FormContainer>
         </div>
       </DrawerContent>

@@ -12,6 +12,7 @@ import {
   Edit,
   CheckCircle2,
   Building2,
+  RotateCcw,
 } from "lucide-react";
 
 import {
@@ -29,7 +30,12 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useLeadArchiveApi } from "@/hooks/http-api/leads/useLeadArchiveApi";
+import {
+  useLeadArchiveApi,
+  useLeadPermanentDeleteApi,
+  useLeadRestoreApi,
+} from "@/hooks/http-api/leads/useLeadArchiveApi";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 
 
 class LeadRowBoundary extends React.Component<
@@ -56,6 +62,7 @@ export interface LeadListTableProps {
   leads: LeadType[];
   isLoading?: boolean;
   visibleColumns?: string[];
+  isArchivedView?: boolean;
 }
 
 const statusColors: Record<LeadStatus, string> = {
@@ -71,28 +78,36 @@ export const LeadListTable: React.FC<LeadListTableProps> = ({
   leads,
   isLoading,
   visibleColumns,
+  isArchivedView = false,
 }) => {
   const [activeConvertLead, setActiveConvertLead] = useState<LeadType | null>(
     null,
   );
   const [activeEditLeadId, setActiveEditLeadId] = useState<number | null>(null);
+  const [pendingArchive, setPendingArchive] = useState<LeadType | null>(null);
+  const [pendingDelete, setPendingDelete] = useState<LeadType | null>(null);
 
   const shouldShow = (col: string) => !visibleColumns || visibleColumns.includes(col);
 
-  const { mutate } = useLeadArchiveApi();
+  const { mutate: archiveMutate, isPending: isArchiving } = useLeadArchiveApi();
+  const { mutate: restoreMutate, isPending: isRestoring } = useLeadRestoreApi();
+  const { mutate: deleteMutate, isPending: isDeleting } = useLeadPermanentDeleteApi();
+
   const archiveLead = (id: number) => {
-    if (window.confirm("Archive this lead?")) mutate(id);
+    const match = leads.find((l) => l.id === id);
+    setPendingArchive(match ?? ({ id, leadName: `Lead #${id}` } as LeadType));
   };
 
   if (leads.length === 0 && !isLoading) {
     return (
       <div className="bg-pure-white border border-charcoal-100 rounded-[2px] p-12 text-center">
         <h3 className="text-sm font-semibold text-spruce-900 mb-1">
-          No Leads Found
+          {isArchivedView ? "No Archived Leads" : "No Leads Found"}
         </h3>
         <p className="text-xs text-spruce-mist max-w-sm mx-auto mb-4">
-          Add your first prospective sales lead or sync inbound web inquiries to
-          start your sales funnel.
+          {isArchivedView
+            ? "Archived leads will appear here so you can restore or permanently delete them."
+            : "Add your first prospective sales lead or sync inbound web inquiries to start your sales funnel."}
         </p>
       </div>
     );
@@ -251,53 +266,87 @@ export const LeadListTable: React.FC<LeadListTableProps> = ({
                 {/* Action CTA */}
                 <td className="py-3 px-3 text-right">
                   <div className="flex items-center justify-end gap-1">
-                    {lead.converted ? (
-                      <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-[2px] border border-emerald-200">
-                        <CheckCircle2 className="w-3 h-3 text-emerald-600" />
-                        Converted
-                      </span>
-                    ) : (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={() => setActiveConvertLead(lead)}
-                        className="h-7 text-[11px] font-semibold text-emerald-700 border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 rounded-[2px] gap-1 cursor-pointer"
-                      >
-                        Convert
-                        <ArrowRight className="w-3 h-3" />
-                      </Button>
-                    )}
-
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
+                    {isArchivedView ? (
+                      <>
                         <Button
-                          variant="ghost"
                           size="sm"
-                          className="size-7 p-0 rounded-[2px] hover:bg-charcoal-mist text-spruce-600 cursor-pointer"
+                          variant="outline"
+                          disabled={isRestoring}
+                          onClick={() => restoreMutate(lead.id)}
+                          className="h-7 text-[11px] font-semibold text-emerald-700 border-emerald-300 hover:bg-emerald-50 rounded-[2px] gap-1 cursor-pointer"
                         >
-                          <MoreHorizontal className="w-3.5 h-3.5" />
+                          <RotateCcw className="w-3 h-3" />
+                          Restore
                         </Button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent
-                        align="end"
-                        className="bg-pure-white border border-charcoal-100 rounded-[2px] text-xs shadow-md p-1 min-w-[130px]"
-                      >
-                        <DropdownMenuItem
-                          onClick={() => setActiveEditLeadId(lead.id)}
-                          className="flex items-center gap-2 px-2 py-1.5 cursor-pointer text-spruce-900 hover:bg-charcoal-mist"
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          disabled={isDeleting}
+                          onClick={() => setPendingDelete(lead)}
+                          className="h-7 text-[11px] font-semibold text-red-600 border-red-200 hover:bg-red-50 rounded-[2px] gap-1 cursor-pointer"
                         >
-                          <Edit className="w-3.5 h-3.5 text-spruce-mist" />
-                          Edit Lead
-                        </DropdownMenuItem>
-                        <DropdownMenuItem
-                          onClick={() => archiveLead(lead.id)}
-                          className="flex items-center gap-2 px-2 py-1.5 cursor-pointer text-red-600 hover:bg-red-50"
-                        >
-                          <Trash2 className="w-3.5 h-3.5 text-red-500" />
-                          Archive
-                        </DropdownMenuItem>
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                          <Trash2 className="w-3 h-3" />
+                          Delete
+                        </Button>
+                      </>
+                    ) : (
+                      <>
+                        {lead.converted ? (
+                          <span className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-[2px] border border-emerald-200">
+                            <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                            Converted
+                          </span>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            onClick={() => setActiveConvertLead(lead)}
+                            className="h-7 text-[11px] font-semibold text-emerald-700 border-emerald-300 hover:bg-emerald-50 hover:text-emerald-800 rounded-[2px] gap-1 cursor-pointer"
+                          >
+                            Convert
+                            <ArrowRight className="w-3 h-3" />
+                          </Button>
+                        )}
+
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="size-7 p-0 rounded-[2px] hover:bg-charcoal-mist text-spruce-600 cursor-pointer"
+                            >
+                              <MoreHorizontal className="w-3.5 h-3.5" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            align="end"
+                            className="bg-pure-white border border-charcoal-100 rounded-[2px] text-xs shadow-md p-1 min-w-[155px]"
+                          >
+                            <DropdownMenuItem
+                              onClick={() => setActiveEditLeadId(lead.id)}
+                              className="flex items-center gap-2 px-2 py-1.5 cursor-pointer text-spruce-900 hover:bg-charcoal-mist"
+                            >
+                              <Edit className="w-3.5 h-3.5 text-spruce-mist" />
+                              Edit Lead
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => setPendingArchive(lead)}
+                              className="flex items-center gap-2 px-2 py-1.5 cursor-pointer text-amber-700 hover:bg-amber-50"
+                            >
+                              <Trash2 className="w-3.5 h-3.5 text-amber-600" />
+                              Archive
+                            </DropdownMenuItem>
+                            <DropdownMenuItem
+                              onClick={() => setPendingDelete(lead)}
+                              className="flex items-center gap-2 px-2 py-1.5 cursor-pointer text-red-600 hover:bg-red-50"
+                            >
+                              <Trash2 className="w-3.5 h-3.5 text-red-500" />
+                              Delete Permanently
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </>
+                    )}
                   </div>
                 </td>
               </tr>
@@ -324,6 +373,42 @@ export const LeadListTable: React.FC<LeadListTableProps> = ({
           triggerButton={false}
         />
       )}
+
+      <ConfirmDialog
+        open={!!pendingArchive}
+        onOpenChange={(open) => {
+          if (!open) setPendingArchive(null);
+        }}
+        title="Archive lead?"
+        description={`${pendingArchive?.leadName?.trim() || "This lead"} will be moved to Archived. You can restore it anytime from the Archived view.`}
+        confirmLabel="Archive"
+        variant="default"
+        isPending={isArchiving}
+        onConfirm={() => {
+          if (!pendingArchive) return;
+          archiveMutate(pendingArchive.id, {
+            onSettled: () => setPendingArchive(null),
+          });
+        }}
+      />
+
+      <ConfirmDialog
+        open={!!pendingDelete}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null);
+        }}
+        title="Delete lead permanently?"
+        description={`${pendingDelete?.leadName?.trim() || "This lead"} will be permanently deleted. This action cannot be undone.`}
+        confirmLabel="Delete Permanently"
+        variant="destructive"
+        isPending={isDeleting}
+        onConfirm={() => {
+          if (!pendingDelete) return;
+          deleteMutate(pendingDelete.id, {
+            onSettled: () => setPendingDelete(null),
+          });
+        }}
+      />
     </div>
   );
 };

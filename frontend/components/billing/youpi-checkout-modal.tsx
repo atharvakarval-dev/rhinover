@@ -136,7 +136,7 @@ export function YoupiCheckoutModal({
   const minutes = Math.floor(timeLeft / 60);
   const seconds = timeLeft % 60;
   const formattedTime = `${minutes}:${seconds < 10 ? '0' : ''}${seconds}`;
-  const targetVpa = order.merchantVpa || 'atharva.shashikant.karval@okicici';
+  const targetVpa = order.merchantVpa || 'Merchant UPI configured at checkout';
 
   const copyToClipboard = (text: string) => {
     navigator.clipboard.writeText(text);

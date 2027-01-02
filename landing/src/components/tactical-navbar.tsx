@@ -13,7 +13,7 @@ const navItems = [
   { label: "Integrations", href: "/#integrations" },
   { label: "Speed-to-Lead", href: "/solutions/speed-to-lead" },
   { label: "Custom CRM", href: "/custom-crm" },
-  { label: "Pricing", href: "/affordable-customizable-crm" },
+  { label: "Pricing", href: "/pricing" },
 ];
 
 export function TacticalNavbar() {

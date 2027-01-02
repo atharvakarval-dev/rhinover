@@ -19,8 +19,8 @@ const landingFaqs = [
     a: "RhinoSDK is a lightweight, 1-line JavaScript snippet you paste onto your website or landing page. It tracks visitor intent, captures form inquiries, computes lead temperature, creates the deal record in Rhinover instantly, assigns it via round-robin, and kicks off the first-response SLA clock in milliseconds.",
   },
   {
-    q: "Why does Rhinover have zero per-seat tax compared to HubSpot and Salesforce?",
-    a: "Legacy CRMs charge $90 to $150 per user every month, penalizing high-velocity teams as they add reps. Rhinover uses a flat-rate infrastructure model with plan limits for seats, deals, contacts and pipelines.",
+    q: "How does Rhinover's flat team pricing compare to HubSpot and Salesforce?",
+    a: "Legacy CRMs charge $90 to $150 per user every month, multiplying your bill with every new hire. Rhinover uses flat workspace tiers: Free (1 seat), Pro (5 seats, ₹999/mo), and Growth (15 seats, ₹2,499/mo).",
   },
 ];
 
@@ -61,7 +61,7 @@ export function TacticalFaqs() {
               Good questions. Concrete answers.
             </h2>
             <p className="mt-4 text-sm sm:text-base text-[#4b5563] leading-relaxed max-w-md">
-              The foundational principles behind our speed-to-lead countdown SLAs, cellular bridging, and zero per-seat economics.
+              The foundational principles behind our speed-to-lead countdown SLAs, cellular bridging, and flat team workspace pricing.
             </p>
 
             {/* Link to Full 12-Question Knowledge Hub with search emblem */}

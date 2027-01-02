@@ -92,12 +92,11 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 variant="outline"
                 size="sm"
                 onClick={onRefresh}
-                disabled={isRefreshing}
                 className="h-8.5 px-3 text-xs rounded-[4px] border-charcoal-200 text-spruce-700 hover:bg-charcoal-mist hover:text-spruce-900 shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-                title="Refresh telemetry"
+                title={isRefreshing ? 'Refreshing telemetry… (click to refresh again)' : 'Refresh telemetry'}
               >
                 <RefreshCw className={`size-3.5 ${isRefreshing ? 'animate-spin text-spruce-900' : 'text-spruce-500'}`} />
-                <span>Refresh</span>
+                <span>{isRefreshing ? 'Syncing…' : 'Refresh'}</span>
               </Button>
             )}
 

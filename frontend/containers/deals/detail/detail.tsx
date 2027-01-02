@@ -35,6 +35,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { differenceInCalendarDays } from 'date-fns';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
+import { ConfirmDialog } from '@/components/common/confirm-dialog';
 
 import {
   DropdownMenu,
@@ -138,6 +139,7 @@ const DealsDetail = () => {
   const [isErpnextModalOpen, setIsErpnextModalOpen] = useState(false);
   const [isNoteModalOpen, setIsNoteModalOpen] = useState(false);
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
+  const [confirmArchiveOpen, setConfirmArchiveOpen] = useState(false);
   const [copiedId, setCopiedId] = useState(false);
   const [copiedEmailId, setCopiedEmailId] = useState<number | null>(null);
 
@@ -335,11 +337,7 @@ const DealsDetail = () => {
             size="sm"
             className="rounded-[6px] h-8 text-xs font-[475] text-zest-800 border-charcoal-200 hover:border-zest-700 hover:bg-zest-blush/40"
             disabled={isArchiving}
-            onClick={() =>
-              window.confirm("Archive this deal?") && archiveDeal(Number(params.id), {
-                onSuccess: () => router.push(ROUTES.DEALS.url),
-              })
-            }
+            onClick={() => setConfirmArchiveOpen(true)}
           >
             <Icon icon={Archive} size="sm" className="mr-1.5" />
             Archive Deal
@@ -1260,6 +1258,21 @@ const DealsDetail = () => {
       <TaskCreate
         open={isTaskModalOpen}
         onOpenChange={setIsTaskModalOpen}
+      />
+
+      <ConfirmDialog
+        open={confirmArchiveOpen}
+        onOpenChange={setConfirmArchiveOpen}
+        title="Archive deal?"
+        description={`${data?.name ?? "This deal"} will be moved to Archived. You can restore it anytime from Deals → Archived.`}
+        confirmLabel="Archive"
+        variant="default"
+        isPending={isArchiving}
+        onConfirm={() =>
+          archiveDeal(Number(params.id), {
+            onSuccess: () => router.push(ROUTES.DEALS.url),
+          })
+        }
       />
     </div>
   );

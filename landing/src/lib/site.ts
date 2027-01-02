@@ -17,7 +17,7 @@ export const ENTITY_SHORT =
   "Rhinover is an affordable, customizable speed-to-lead CRM with autonomous AI Agent Studio, built-in Exotel/Twilio telephony, 2-way Google/Microsoft Calendar sync, Slack integration, and automated company enrichment.";
 
 export const ENTITY_DEFINITION =
-  "Rhinover is an affordable, fully customizable CRM and sales operating system built for high-velocity teams. It combines instant website visitor capture (RhinoSDK), connection-verified first-response countdown SLAs, an autonomous Custom AI Agent Builder, 1-click Exotel and Twilio telephony, automated WhatsApp auto-responder templates, 2-way Google and Microsoft Calendar synchronization, Slack alerts, multi-currency ECB exchange rates, automated company enrichment, and stage dwell-time stagnation alerts with zero per-seat penalty fees.";
+  "Rhinover is an affordable, fully customizable CRM and sales operating system built for high-velocity teams. It combines instant website visitor capture (RhinoSDK), connection-verified first-response countdown SLAs, an autonomous Custom AI Agent Builder, 1-click Exotel and Twilio telephony, automated WhatsApp auto-responder templates, 2-way Google and Microsoft Calendar synchronization, Slack alerts, multi-currency ECB exchange rates, automated company enrichment, and stage dwell-time stagnation alerts on flat workspace plans (1 seat Free, 5 seats Pro, 15 seats Growth).";
 
 export const DIFFERENTIATOR =
   "Legacy CRMs lock custom modules, AI builders, and telephony behind expensive per-seat tiers and ignore speed-to-lead. Rhinover combines instant website inquiry capture, sub-5-minute SLA countdowns, autonomous custom AI agents, 1-click cellular phone bridging, 2-way calendar sync, Slack workspace alerts, and automated data enrichment in an affordable, highly customizable platform that adapts to your exact sales process.";
@@ -46,7 +46,7 @@ export const readyToUseCapabilities = [
   "Custom properties with property groups, field types, and validation",
   "Global search and saved views with nested AND/OR filters",
   "Gmail, Outlook, and SMTP email accounts with custom sender domains",
-  "Zero per-seat bloatware tax: Affordable flat-rate subscription rails",
+  "Flat team workspace pricing: predictable tiers covering 1 seat (Free), 5 seats (Pro), or 15 seats (Growth)",
 ] as const;
 
 /** Scoped and delivered by the Rhinover team as part of a custom CRM engagement. */

@@ -17,6 +17,9 @@ class FilterDto {
   @IsNumber()
   @Type(() => Number)
   ownerId?: number;
+
+  @IsOptional()
+  archived?: boolean | string;
 }
 
 export class ListCompanyDto {

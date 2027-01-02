@@ -226,6 +226,10 @@ export class DealService {
 
   async findAll(params: ListDealsDto) {
     const currentUser = this.cls.get<CurrentUserContext>(Auth.CURRENT_USER);
+    const showArchived =
+      params.archived === true ||
+      params.archived === 'true' ||
+      params.archived === '1';
     const qb = this.dealRepository
       .createQueryBuilder('deal')
       .leftJoinAndSelect('deal.owner', 'owner')
@@ -238,8 +242,13 @@ export class DealService {
       .leftJoinAndSelect('deal.dealItems', 'dealItems')
       .where('deal.organizationId = :organizationId', {
         organizationId: currentUser.organizationId,
-      })
-      .andWhere('deal.deletedAt IS NULL');
+      });
+
+    if (showArchived) {
+      qb.withDeleted().andWhere('deal.deletedAt IS NOT NULL');
+    } else {
+      qb.andWhere('deal.deletedAt IS NULL');
+    }
 
     if (params.pipelineId) {
       qb.andWhere('deal.pipelineId = :pipelineId', {

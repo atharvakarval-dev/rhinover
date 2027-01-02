@@ -239,7 +239,7 @@ export default function SelectPlanPage() {
             description="High-velocity closing team with Twilio softphone dialing & WhatsApp messaging."
             features={[
               'Up to 5 User Seats included',
-              '5 Sales Pipelines',
+              '3 Sales Pipelines',
               'Twilio 1-Click Dialing & Call Logs',
               'WhatsApp 1-Click Messaging',
               'Nurture Queue auto-cadences',
@@ -260,7 +260,7 @@ export default function SelectPlanPage() {
             priceUnit={billingCycle === 'YEARLY' ? 'Year (2 Mo Free)' : 'Month'}
             description="Multi-department operations with ERPNext accounting & website lead capture."
             features={[
-              'Up to 25 User Seats included',
+              'Up to 15 User Seats included',
               'Unlimited Sales Pipelines',
               'ERPNext Invoicing & Quotations Sync',
               'Rhinover RhinoSDK Lead Capture',
@@ -295,7 +295,7 @@ export default function SelectPlanPage() {
 
       {/* Footer with Exit Button */}
       <footer className="border-t border-charcoal-100 bg-white py-4 px-6 text-center text-xs text-spruce-500 flex flex-col sm:flex-row items-center justify-between max-w-7xl mx-auto w-full gap-2">
-        <span>Rhinover CRM • Powered by Sovereign Indian Payment Gateway • VPA: atharva.shashikant.karval@okicici</span>
+        <span>Rhinover CRM • Instant UPI &amp; GST-Compliant Billing</span>
         <button
           type="button"
           onClick={handleExitToCrm}

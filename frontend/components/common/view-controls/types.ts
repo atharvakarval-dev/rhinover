@@ -51,6 +51,15 @@ export const ENTITY_VIEW_CONFIGS: Record<SavedView["objectType"], EntityViewConf
       { id: "industry", label: "Industry", type: "text" },
       { id: "source", label: "Source", type: "text" },
       { id: "territory", label: "Territory", type: "text" },
+      {
+        id: "converted",
+        label: "Converted",
+        type: "select",
+        options: [
+          { label: "Yes", value: "true" },
+          { label: "No", value: "false" },
+        ],
+      },
       { id: "createdAt", label: "Created Date", type: "date" },
       { id: "updatedAt", label: "Last Updated", type: "date" },
     ],

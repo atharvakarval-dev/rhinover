@@ -25,6 +25,7 @@ import {
   SheetTitle,
 } from '@/components/ui/sheet';
 import { FormDrawer } from '@/components/forms/form-drawer';
+import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import {
   FORM_STATUS_LABELS,
   FormItem,
@@ -48,6 +49,7 @@ export default function FormsPage() {
   const [search, setSearch] = useState('');
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [editingForm, setEditingForm] = useState<FormItem | null>(null);
+  const [pendingDeleteForm, setPendingDeleteForm] = useState<FormItem | null>(null);
   const [submissionsForm, setSubmissionsForm] = useState<FormItem | null>(null);
 
   const { data, isLoading, isError } = useFormsListApi({
@@ -99,13 +101,19 @@ export default function FormsPage() {
     );
   };
 
-  const handleDelete = async (form: FormItem) => {
-    if (!window.confirm(`Delete form "${form.title}"?`)) return;
+  const handleDelete = (form: FormItem) => {
+    setPendingDeleteForm(form);
+  };
+
+  const confirmDeleteForm = async () => {
+    if (!pendingDeleteForm) return;
     try {
-      await deleteMutation.mutateAsync(form.id);
+      await deleteMutation.mutateAsync(pendingDeleteForm.id);
       toast.success('Form deleted');
     } catch {
       toast.error('Failed to delete form');
+    } finally {
+      setPendingDeleteForm(null);
     }
   };
 
@@ -396,6 +404,19 @@ export default function FormsPage() {
           </div>
         </SheetContent>
       </Sheet>
+
+      <ConfirmDialog
+        open={!!pendingDeleteForm}
+        onOpenChange={(open) => {
+          if (!open) setPendingDeleteForm(null);
+        }}
+        title="Delete form?"
+        description={`"${pendingDeleteForm?.title ?? ''}" and its fields will be deleted. This action cannot be undone.`}
+        confirmLabel="Delete"
+        variant="destructive"
+        isPending={deleteMutation.isPending}
+        onConfirm={confirmDeleteForm}
+      />
     </div>
   );
 }

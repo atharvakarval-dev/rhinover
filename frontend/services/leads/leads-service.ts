@@ -39,6 +39,16 @@ export const archiveLeadService = async (
 ): Promise<{ success: boolean }> =>
   handleRequest("delete", `${apiEndpoints.leads}/${id}`);
 
+export const restoreLeadService = async (
+  id: number,
+): Promise<{ success: boolean }> =>
+  handleRequest("post", `${apiEndpoints.leads}/${id}/restore`);
+
+export const permanentDeleteLeadService = async (
+  id: number,
+): Promise<{ success: boolean }> =>
+  handleRequest("delete", `${apiEndpoints.leads}/${id}/permanent`);
+
 export const convertLeadToDealService = async ({
   leadId,
   ...payload

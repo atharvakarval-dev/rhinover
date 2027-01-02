@@ -32,6 +32,7 @@ import { WebJourneyCard } from "@/components/leads/web-journey-card";
 import { useLeadDetailApi } from "@/hooks/http-api/leads/useLeadDetailApi";
 import { useLeadUpdateApi } from "@/hooks/http-api/leads/useLeadUpdateApi";
 import { useLeadArchiveApi } from "@/hooks/http-api/leads/useLeadArchiveApi";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { useRecordVisit } from "@/hooks/components/common/useRecordVisit";
 import { ConvertToDealModal } from "@/components/modals/convert-to-deal-modal";
 import { LogCallModal } from "@/components/modals/log-call-modal";
@@ -56,6 +57,7 @@ export const LeadDetail: React.FC = () => {
   const [convertModalOpen, setConvertModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
   const [logCallOpen, setLogCallOpen] = useState(false);
+  const [confirmArchiveOpen, setConfirmArchiveOpen] = useState(false);
   const [activeTab, setActiveTab] = useState<"journey" | "agent" | "activity" | "whatsapp" | "notes" | "tasks">(
     "journey",
   );
@@ -67,7 +69,7 @@ export const LeadDetail: React.FC = () => {
     toast.success("Lead status updated");
   });
 
-  const { mutate: archiveLead } = useLeadArchiveApi(() => {
+  const { mutate: archiveLead, isPending: isArchivingLead } = useLeadArchiveApi(() => {
     router.push("/leads");
   });
 
@@ -209,7 +211,7 @@ export const LeadDetail: React.FC = () => {
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => { if (window.confirm("Archive this lead?")) archiveLead(lead.id); }}
+            onClick={() => setConfirmArchiveOpen(true)}
             className="rounded-[2px] h-9 text-xs text-red-600 hover:bg-red-50 hover:text-red-700 gap-1.5 cursor-pointer"
           >
             <Trash2 className="w-3.5 h-3.5" />
@@ -588,6 +590,17 @@ export const LeadDetail: React.FC = () => {
           leadName: lead.leadName,
           phoneNumber: lead.phone || undefined,
         }}
+      />
+
+      <ConfirmDialog
+        open={confirmArchiveOpen}
+        onOpenChange={setConfirmArchiveOpen}
+        title="Archive lead?"
+        description={`${lead.leadName?.trim() || "This lead"} will be moved to Archived. You can restore it anytime from Leads → Archived.`}
+        confirmLabel="Archive"
+        variant="default"
+        isPending={isArchivingLead}
+        onConfirm={() => archiveLead(lead.id)}
       />
     </Container>
   );

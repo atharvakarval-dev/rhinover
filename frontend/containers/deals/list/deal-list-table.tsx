@@ -11,11 +11,13 @@ import {
   AlertTriangle,
   TrendingUp,
   Percent,
+  RotateCcw,
 } from "lucide-react";
 import { toast } from "sonner";
 
 import { DealType } from "@/services/deals/ideals-service";
 import { ClosedLostModal } from "@/components/modals/closed-lost-modal";
+import { ConfirmDialog } from "@/components/common/confirm-dialog";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -23,7 +25,10 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useDealArchiveApi } from "@/hooks/http-api/deals/useDealArchiveApi";
+import {
+  useDealArchiveApi,
+  useRestoreDealApi,
+} from "@/hooks/http-api/deals/useDealArchiveApi";
 import { useDealUpdateApi } from "@/hooks/http-api/deals/useDealUpdateApi";
 import { formatAmount } from "@/utils/currency";
 import { ROUTES } from "@/constants/routes";
@@ -33,27 +38,32 @@ export interface DealListTableProps {
   deals: DealType[];
   isLoading?: boolean;
   visibleColumns?: string[];
+  isArchivedView?: boolean;
 }
 
 export const DealListTable: React.FC<DealListTableProps> = ({
   deals,
   isLoading,
   visibleColumns,
+  isArchivedView = false,
 }) => {
   const queryClient = useQueryClient();
   const [lostDeal, setLostDeal] = useState<DealType | null>(null);
+  const [pendingArchive, setPendingArchive] = useState<DealType | null>(null);
 
   const shouldShow = (colId: string) =>
     !visibleColumns || visibleColumns.length === 0 || visibleColumns.includes(colId);
 
-  const { mutate: archiveDeal } = useDealArchiveApi();
+  const { mutate: archiveDeal, isPending: isArchiving } = useDealArchiveApi();
+  const { mutate: restoreDeal, isPending: isRestoring } = useRestoreDealApi();
 
   const { mutate: updateDeal, isPending: isUpdating } = useDealUpdateApi({
     enableStageDealsReload: true,
   });
 
   const handleArchive = (id: number) => {
-    if (window.confirm("Archive this deal? You can restore it from its detail page.")) archiveDeal(id);
+    const match = deals.find((d) => d.id === id);
+    setPendingArchive(match ?? ({ id, name: `Deal #${id}` } as DealType));
   };
 
   const handleConfirmLost = ({
@@ -270,50 +280,63 @@ export const DealListTable: React.FC<DealListTableProps> = ({
 
                   {/* Actions */}
                   <td className="py-3 px-3 text-right">
-                    <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                      <Link href={`${ROUTES.DEALS.url}/${deal.id}`}>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          className="h-7 w-7 p-0 rounded-[2px] text-spruce-600 hover:text-spruce-900"
-                        >
-                          <Eye className="size-3.5" />
-                        </Button>
-                      </Link>
-
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
+                    {isArchivedView ? (
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={isRestoring}
+                        onClick={() => restoreDeal(deal.id)}
+                        className="h-7 text-[11px] font-semibold text-emerald-700 border-emerald-300 hover:bg-emerald-50 rounded-[2px] gap-1 cursor-pointer"
+                      >
+                        <RotateCcw className="w-3 h-3" />
+                        Restore
+                      </Button>
+                    ) : (
+                      <div className="flex items-center justify-end gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Link href={`${ROUTES.DEALS.url}/${deal.id}`}>
                           <Button
                             variant="ghost"
                             size="sm"
                             className="h-7 w-7 p-0 rounded-[2px] text-spruce-600 hover:text-spruce-900"
                           >
-                            <MoreHorizontal className="size-3.5" />
+                            <Eye className="size-3.5" />
                           </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent
-                          align="end"
-                          className="bg-pure-white border-charcoal-100 rounded-[2px] text-xs shadow-md"
-                        >
-                          {!deal.closedLostReason && (
+                        </Link>
+
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="h-7 w-7 p-0 rounded-[2px] text-spruce-600 hover:text-spruce-900"
+                            >
+                              <MoreHorizontal className="size-3.5" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent
+                            align="end"
+                            className="bg-pure-white border-charcoal-100 rounded-[2px] text-xs shadow-md"
+                          >
+                            {!deal.closedLostReason && (
+                              <DropdownMenuItem
+                                onClick={() => setLostDeal(deal)}
+                                className="text-rose-600 focus:text-rose-700 focus:bg-rose-50 cursor-pointer"
+                              >
+                                <AlertTriangle className="size-3.5 mr-2" />
+                                Mark as Lost
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuItem
-                              onClick={() => setLostDeal(deal)}
+                              onClick={() => handleArchive(deal.id)}
                               className="text-rose-600 focus:text-rose-700 focus:bg-rose-50 cursor-pointer"
                             >
-                              <AlertTriangle className="size-3.5 mr-2" />
-                              Mark as Lost
+                              <Archive className="size-3.5 mr-2" />
+                              Archive Deal
                             </DropdownMenuItem>
-                          )}
-                          <DropdownMenuItem
-                            onClick={() => handleArchive(deal.id)}
-                            className="text-rose-600 focus:text-rose-700 focus:bg-rose-50 cursor-pointer"
-                          >
-                            <Archive className="size-3.5 mr-2" />
-                            Archive Deal
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </div>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
+                      </div>
+                    )}
                   </td>
                 </tr>
               );
@@ -328,6 +351,24 @@ export const DealListTable: React.FC<DealListTableProps> = ({
         isSubmitting={isUpdating}
         onClose={() => setLostDeal(null)}
         onConfirm={handleConfirmLost}
+      />
+
+      <ConfirmDialog
+        open={!!pendingArchive}
+        onOpenChange={(open) => {
+          if (!open) setPendingArchive(null);
+        }}
+        title="Archive deal?"
+        description={`${pendingArchive?.name ?? "This deal"} will be moved to Archived. You can restore it anytime from Deals → Archived.`}
+        confirmLabel="Archive"
+        variant="default"
+        isPending={isArchiving}
+        onConfirm={() => {
+          if (!pendingArchive) return;
+          archiveDeal(pendingArchive.id, {
+            onSettled: () => setPendingArchive(null),
+          });
+        }}
       />
     </div>
   );

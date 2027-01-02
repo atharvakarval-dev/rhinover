@@ -69,7 +69,7 @@ export const HowItWorksStepsSection = () => {
                 <span className="pipe-sep">|</span>{" "}
                 <span className="bold-big">WHATSAPP</span> automated outreach{" "}
                 <span className="pipe-sep">|</span>{" "}
-                <span className="bold-big">₹0</span> per-seat penalty fees
+                <span className="bold-big">FLAT</span> team workspace plans
               </p>
               <p className="stat-bar-txt mobile-only">
                 <span className="bold-big">&lt; 2 MINUTES</span> to first contact
@@ -82,7 +82,7 @@ export const HowItWorksStepsSection = () => {
                 <br />
                 <span className="bold-big">WHATSAPP</span> automated outreach
                 <br />
-                <span className="bold-big">₹0</span> per-seat penalty fees
+                <span className="bold-big">FLAT</span> team workspace plans
               </p>
             </div>
 
@@ -385,7 +385,7 @@ export const TwoWaysSection = () => {
                 {[
                   "One place for open opportunities and SLA countdowns",
                   "Automated Exotel & Twilio 1-click calls and WhatsApp",
-                  "Zero per-seat software taxes or user penalties",
+                  "Flat team workspace pricing (5 seats Pro, 15 Growth)",
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-2.5">
                     <span className="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-[#edf7ed] border border-[#bbf7d0] text-[#15803d]">

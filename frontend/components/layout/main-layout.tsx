@@ -1,6 +1,7 @@
 'use client';
-import { ReactNode, useState, useEffect, useCallback } from 'react';
+import { ReactNode, useState, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { useRoleAccess, customCanOpen } from "@/hooks/http-api/roles/useWorkspaceRoles";
 import Link from "next/link";
@@ -42,31 +43,38 @@ export default function Page({ children }: IProps) {
   const { isLoading } = useMainLayout();
   const router = useRouter();
   const pathname = usePathname();
+  const queryClient = useQueryClient();
   const role = useRoleAccess();
   const restricted = role.data?.isCustom === true;
   const routeAllowed = !restricted || customCanOpen(pathname, role.data?.access ?? null);
   const showSearch = !restricted || (role.data?.access && role.data.access.records !== "none" && role.data.access.activities !== "none" && role.data.access.catalog !== "none");
   const { data: userData } = useCurrentUserDetailsApi();
 
-  const [subData, setSubData] = useState<CurrentSubscriptionResponse | null>(null);
   const [activeRenewOrder, setActiveRenewOrder] = useState<CreatePaymentOrderResponse | null>(null);
   const [isRenewModalOpen, setIsRenewModalOpen] = useState(false);
 
   const activeOrg = userData?.organizations?.[0];
   const activeOrgId = activeOrg?.id;
 
-  const fetchSubscription = useCallback(async () => {
-    try {
-      const data = await getCurrentSubscriptionService();
-      setSubData(data);
-    } catch {
-      // ignore
-    }
-  }, []);
+  const { data: subData = null } = useQuery<CurrentSubscriptionResponse | null>({
+    queryKey: ['billing-subscription', activeOrgId],
+    queryFn: async () => {
+      try {
+        return await getCurrentSubscriptionService();
+      } catch {
+        return null;
+      }
+    },
+    enabled: !isLoading,
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
+    refetchOnWindowFocus: false,
+    retry: false,
+  });
 
-  useEffect(() => {
-    fetchSubscription();
-  }, [fetchSubscription, activeOrgId]);
+  const refreshSubscription = () => {
+    void queryClient.invalidateQueries({ queryKey: ['billing-subscription', activeOrgId] });
+  };
 
   // Post-registration enforcement: if user has registered an org but has not chosen a plan yet, redirect to /select-plan
   useEffect(() => {
@@ -109,10 +117,10 @@ export default function Page({ children }: IProps) {
   const handleRenewSuccess = () => {
     setIsRenewModalOpen(false);
     toast.success('Subscription renewed! Workspace limits restored.');
-    fetchSubscription();
+    refreshSubscription();
   };
 
-  if (isLoading || role.isPending) {
+  if (isLoading) {
     return (
       <div className="min-h-screen w-full bg-[#fffcf6] flex items-center justify-center">
         <div className="size-6 border-2 border-[#0b363b] border-t-transparent rounded-full animate-spin" />
@@ -152,7 +160,7 @@ export default function Page({ children }: IProps) {
             {subData?.isHardLocked ? (
               <SubscriptionHardLockwall
                 subData={subData}
-                onRenewSuccess={fetchSubscription}
+                onRenewSuccess={refreshSubscription}
               />
             ) : (
               routeAllowed ? children : (

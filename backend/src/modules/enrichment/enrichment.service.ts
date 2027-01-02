@@ -49,6 +49,11 @@ export type EnrichmentQueue = {
 @Injectable()
 export class EnrichmentService {
   private readonly logger = new Logger(EnrichmentService.name);
+  private readonly queueCache = new Map<number, { expiresAt: number; data: EnrichmentQueue }>();
+
+  private clearQueueCache(organizationId: number) {
+    this.queueCache.delete(organizationId);
+  }
 
   constructor(
     @InjectRepository(Company)
@@ -139,6 +144,7 @@ export class EnrichmentService {
       );
 
       this.logger.log(`Enriched company #${companyId} (${cleanDomain}) successfully`);
+      this.clearQueueCache(organizationId);
       return savedCompany;
     } catch (err: any) {
       this.logger.error(`Failed to enrich company #${companyId}: ${err.message}`, err.stack);
@@ -154,6 +160,7 @@ export class EnrichmentService {
         },
       );
 
+      this.clearQueueCache(organizationId);
       return company;
     }
   }
@@ -215,6 +222,7 @@ export class EnrichmentService {
       );
 
       this.logger.log(`Enriched contact #${contactId} (${contact.email}) successfully`);
+      this.clearQueueCache(organizationId);
       return savedContact;
     } catch (err: any) {
       this.logger.error(`Failed to enrich contact #${contactId}: ${err.message}`, err.stack);
@@ -230,6 +238,7 @@ export class EnrichmentService {
         },
       );
 
+      this.clearQueueCache(organizationId);
       return contact;
     }
   }
@@ -238,32 +247,82 @@ export class EnrichmentService {
    * Retrieve the live enrichment queue, formatting active and scheduled tasks
    */
   async getQueue(organizationId: number, limit = 20): Promise<EnrichmentQueue> {
-    const now = new Date();
+    const cached = this.queueCache.get(organizationId);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data;
+    }
 
-    // Auto-seed pending records if task queue is empty
+    const now = new Date();
+    const staleThreshold = new Date(now.getTime() - 10 * 60 * 1000);
+
+    // Auto-seed genuinely pending records only
     await this.ensurePendingTasksSeeded(organizationId);
 
-    const [dueTasks, total] = await this.taskRepo.findAndCount({
-      where: {
-        organizationId,
-        finishedAt: IsNull(),
-        dueAt: LessThanOrEqual(now),
-      },
-      order: { priority: 'DESC', dueAt: 'ASC' },
-      take: limit,
-      relations: ['company', 'contact'],
-    });
+    const [dueTasksRaw, scheduledTasksRaw] = await Promise.all([
+      this.taskRepo.find({
+        where: {
+          organizationId,
+          finishedAt: IsNull(),
+          dueAt: LessThanOrEqual(now),
+        },
+        order: { priority: 'DESC', dueAt: 'ASC' },
+        take: limit * 2,
+        relations: ['company', 'contact'],
+      }),
+      this.taskRepo.find({
+        where: {
+          organizationId,
+          finishedAt: IsNull(),
+          dueAt: MoreThan(now),
+        },
+        order: { dueAt: 'ASC' },
+        take: limit * 2,
+        relations: ['company', 'contact'],
+      }),
+    ]);
 
-    const [scheduledTasks, scheduledTotal] = await this.taskRepo.findAndCount({
-      where: {
-        organizationId,
-        finishedAt: IsNull(),
-        dueAt: MoreThan(now),
-      },
-      order: { dueAt: 'ASC' },
-      take: limit,
-      relations: ['company', 'contact'],
-    });
+    const orphanIds: number[] = [];
+    const failedStaleIds: number[] = [];
+
+    const partitionTask = (t: EnrichmentTask) => {
+      const hasLiveTarget =
+        (t.companyId != null && Boolean(t.company)) ||
+        (t.contactId != null && Boolean(t.contact));
+      if (!hasLiveTarget) {
+        orphanIds.push(t.id);
+        return false;
+      }
+      if (
+        t.status === EnrichmentStatus.FAILED ||
+        t.attempts >= 3 ||
+        (t.startedAt && t.startedAt.getTime() < staleThreshold.getTime())
+      ) {
+        failedStaleIds.push(t.id);
+        return false;
+      }
+      return true;
+    };
+
+    const dueTasks = dueTasksRaw.filter(partitionTask).slice(0, limit);
+    const scheduledTasks = scheduledTasksRaw.filter(partitionTask).slice(0, limit);
+
+    if (orphanIds.length > 0) {
+      await this.taskRepo
+        .createQueryBuilder()
+        .update(EnrichmentTask)
+        .set({ finishedAt: now, status: EnrichmentStatus.COMPLETE })
+        .where('id IN (:...ids)', { ids: orphanIds })
+        .execute();
+    }
+
+    if (failedStaleIds.length > 0) {
+      await this.taskRepo
+        .createQueryBuilder()
+        .update(EnrichmentTask)
+        .set({ finishedAt: now, status: EnrichmentStatus.FAILED })
+        .where('id IN (:...ids)', { ids: failedStaleIds })
+        .execute();
+    }
 
     const rows: EnrichmentQueueRow[] = dueTasks.map((t) => {
       const subject = this.formatSubject(t);
@@ -298,33 +357,43 @@ export class EnrichmentService {
       subject: this.formatSubject(t),
     }));
 
-    return {
+    const result: EnrichmentQueue = {
       rows,
-      total,
+      total: rows.length,
       scheduled,
-      scheduledTotal,
+      scheduledTotal: scheduled.length,
     };
+
+    this.queueCache.set(organizationId, {
+      expiresAt: Date.now() + 20_000,
+      data: result,
+    });
+
+    return result;
   }
 
   /**
    * Run all pending enrichments in the organization
    */
   async runPending(organizationId: number): Promise<{ processedCompanies: number; processedContacts: number }> {
-    const pendingCompanies = await this.companyRepo.find({
-      where: [
-        { organizationId, enrichmentStatus: EnrichmentStatus.PENDING },
-        { organizationId, iconUrl: IsNull() },
-      ],
-      take: 25,
-    });
-
-    const pendingContacts = await this.contactRepo.find({
-      where: [
-        { organizationId, enrichmentStatus: EnrichmentStatus.PENDING },
-        { organizationId, imageUrl: IsNull() },
-      ],
-      take: 25,
-    });
+    const [pendingCompanies, pendingContacts] = await Promise.all([
+      this.companyRepo.find({
+        where: {
+          organizationId,
+          enrichmentStatus: EnrichmentStatus.PENDING,
+          deletedAt: IsNull(),
+        },
+        take: 25,
+      }),
+      this.contactRepo.find({
+        where: {
+          organizationId,
+          enrichmentStatus: EnrichmentStatus.PENDING,
+          deletedAt: IsNull(),
+        },
+        take: 25,
+      }),
+    ]);
 
     let processedCompanies = 0;
     for (const c of pendingCompanies) {
@@ -338,6 +407,7 @@ export class EnrichmentService {
       processedContacts++;
     }
 
+    this.clearQueueCache(organizationId);
     return { processedCompanies, processedContacts };
   }
 
@@ -348,46 +418,55 @@ export class EnrichmentService {
 
     if (existingCount > 0) return;
 
-    // Check for pending companies
-    const pendingCompanies = await this.companyRepo.find({
-      where: [
-        { organizationId, enrichmentStatus: EnrichmentStatus.PENDING },
-        { organizationId, iconUrl: IsNull() },
-      ],
-      take: 10,
-    });
+    // Seed only genuinely PENDING, non-deleted records
+    const [pendingCompanies, pendingContacts] = await Promise.all([
+      this.companyRepo.find({
+        where: {
+          organizationId,
+          enrichmentStatus: EnrichmentStatus.PENDING,
+          deletedAt: IsNull(),
+        },
+        take: 10,
+      }),
+      this.contactRepo.find({
+        where: {
+          organizationId,
+          enrichmentStatus: EnrichmentStatus.PENDING,
+          deletedAt: IsNull(),
+        },
+        take: 10,
+      }),
+    ]);
 
+    const newTasks: EnrichmentTask[] = [];
     for (const c of pendingCompanies) {
-      const task = this.taskRepo.create({
-        organizationId,
-        companyId: c.id,
-        kind: 'brand',
-        status: EnrichmentStatus.PENDING,
-        dueAt: new Date(),
-        priority: 1,
-      });
-      await this.taskRepo.save(task);
+      newTasks.push(
+        this.taskRepo.create({
+          organizationId,
+          companyId: c.id,
+          kind: 'brand',
+          status: EnrichmentStatus.PENDING,
+          dueAt: new Date(),
+          priority: 1,
+        }),
+      );
     }
 
-    // Check for pending contacts
-    const pendingContacts = await this.contactRepo.find({
-      where: [
-        { organizationId, enrichmentStatus: EnrichmentStatus.PENDING },
-        { organizationId, imageUrl: IsNull() },
-      ],
-      take: 10,
-    });
-
     for (const con of pendingContacts) {
-      const task = this.taskRepo.create({
-        organizationId,
-        contactId: con.id,
-        kind: 'portrait',
-        status: EnrichmentStatus.PENDING,
-        dueAt: new Date(),
-        priority: 1,
-      });
-      await this.taskRepo.save(task);
+      newTasks.push(
+        this.taskRepo.create({
+          organizationId,
+          contactId: con.id,
+          kind: 'portrait',
+          status: EnrichmentStatus.PENDING,
+          dueAt: new Date(),
+          priority: 1,
+        }),
+      );
+    }
+
+    if (newTasks.length > 0) {
+      await this.taskRepo.save(newTasks);
     }
   }
 
