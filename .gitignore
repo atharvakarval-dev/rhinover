@@ -50,3 +50,6 @@ live_site*.html
 /crm-release/
 /harvey-main/
 .neon
+
+# Private black-box QA evidence (never commit)
+/Rhinover_QA_Evidence/
