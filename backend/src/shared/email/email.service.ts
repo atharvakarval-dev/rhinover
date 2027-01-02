@@ -79,6 +79,9 @@ export class EmailService {
         host,
         port,
         secure,
+        connectionTimeout: 10_000,
+        greetingTimeout: 10_000,
+        socketTimeout: 15_000,
         auth: user && pass ? { user, pass } : undefined,
       });
     }
@@ -129,6 +132,9 @@ export class EmailService {
           subject,
           html: body,
         });
+        if (Array.isArray(result.accepted) && result.accepted.length === 0) {
+          return { error: 'SMTP server did not accept the recipient' };
+        }
         this.logger.log(`Email sent successfully via SMTP to ${to}`);
         return result;
       }

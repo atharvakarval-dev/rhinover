@@ -92,6 +92,9 @@ describe('EmailService', () => {
       host: 'smtp.example.com',
       port: 587,
       secure: false,
+      connectionTimeout: 10_000,
+      greetingTimeout: 10_000,
+      socketTimeout: 15_000,
       auth: { user: 'user', pass: 'pass' },
     });
     expect(sendMail).toHaveBeenCalledWith({
@@ -100,6 +103,27 @@ describe('EmailService', () => {
       subject: 'Hi',
       html: '<p>Hello</p>',
     });
+  });
+
+  it('uses TLS port 465 for the explicitly selected SMTP provider', async () => {
+    const sendMail = jest.fn().mockResolvedValue({ accepted: ['user@example.com'] });
+    (nodemailer.createTransport as jest.Mock).mockReturnValue({ sendMail });
+    const service = new EmailService(makeConfig({
+      EMAIL_PROVIDER: 'smtp',
+      SMTP_HOST: 'smtpout.secureserver.net',
+      SMTP_PORT: '465',
+      SMTP_SECURE: 'true',
+      SMTP_USER: 'support@example.test',
+      SMTP_PASS: 'test-only',
+      EMAIL_FROM_EMAIL: 'support@example.test',
+      EMAIL_FROM_NAME: 'Rhinover',
+      RESEND_API_KEY: 'unused',
+    }));
+    await service.sendEmail('user@example.com', 'Reset code', '<p>Test</p>');
+    expect(nodemailer.createTransport).toHaveBeenCalledWith(expect.objectContaining({
+      host: 'smtpout.secureserver.net', port: 465, secure: true,
+      auth: { user: 'support@example.test', pass: 'test-only' },
+    }));
   });
 
   it('returns error object without throwing when SMTP throws', async () => {

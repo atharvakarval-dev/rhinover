@@ -4,9 +4,11 @@ import {
   UnauthorizedException,
   NotFoundException,
   ForbiddenException,
+  Logger,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
+import { randomInt } from 'node:crypto';
 import { DataSource, MoreThan, Repository } from 'typeorm';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from '../users/entities/user.entity';
@@ -28,6 +30,8 @@ import { ClsService } from 'nestjs-cls';
 
 @Injectable()
 export class AuthService {
+  private readonly logger = new Logger(AuthService.name);
+  private static readonly RESET_MESSAGE = 'If an account exists for that email, a reset code will be sent. Check your inbox and spam folder.';
   constructor(
     private readonly dataSource: DataSource,
     private jwtService: JwtService,
@@ -73,6 +77,7 @@ export class AuthService {
     const defaultOrg = orgUsers.find((ou) => ou.isDefault) || orgUsers[0];
     const token = this.jwtService.sign({
       id: user.id,
+      authVersion: user.authVersion ?? 0,
       organizationId: defaultOrg?.organizationId,
     });
 
@@ -145,7 +150,7 @@ export class AuthService {
       );
     }
 
-    const payload = { id: user.id, organizationId: orgUser?.organizationId };
+    const payload = { id: user.id, organizationId: orgUser?.organizationId, authVersion: user.authVersion ?? 0 };
     const token = this.jwtService.sign(payload);
     return { token };
   }
@@ -169,59 +174,99 @@ export class AuthService {
   }
 
   async forgotPassword(params: ForgotPasswordDto) {
-    const user = await this.userRepository.findOne({
-      where: { email: params.email },
+    // Respond consistently for existing and nonexistent accounts, including resend requests.
+    const response = { message: AuthService.RESET_MESSAGE };
+    const issued = await this.dataSource.transaction(async (manager) => {
+      const users = manager.getRepository(User);
+      const otps = manager.getRepository(UserOtp);
+      const user = await users.findOne({
+        where: { email: params.email.trim(), isActive: true },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!user) return null;
+
+      const recent = await otps.find({
+        where: {
+          user: { id: user.id },
+          type: OtpType.FORGOT_PASSWORD,
+          createdAt: MoreThan(new Date(Date.now() - 60 * 60 * 1000)),
+        },
+        order: { createdAt: 'DESC', id: 'DESC' },
+        take: 5,
+      });
+      if (recent.length >= 5 || (recent[0] && Date.now() - recent[0].createdAt.getTime() < 60_000)) {
+        return null;
+      }
+
+      // A resend invalidates every older code for this account, even across instances.
+      await otps.update({ user: { id: user.id }, type: OtpType.FORGOT_PASSWORD, isUsed: false }, { isUsed: true });
+      const code = String(this.generateOtp());
+      const otp = await otps.save(otps.create({
+        user,
+        type: OtpType.FORGOT_PASSWORD,
+        otpCode: await bcrypt.hash(code, 10),
+        expiresAt: new Date(Date.now() + 5 * 60 * 1000),
+        isUsed: false,
+        failedAttempts: 0,
+      }));
+      return { id: otp.id, email: user.email, code };
     });
-    if (!user)
-      throw new NotFoundException("Couldn't find your Rhinover Account.");
 
-    const otp = await this.createOtp(user, OtpType.FORGOT_PASSWORD);
+    if (!issued) return response;
     const body = `
-            Hi ${user.firstName},
-            <br/><br/>
-            We received a request to reset your account password.
-            <br/><br/>
-            ${otp.otpCode} is the OTP to reset your account password.
-            <br/><br/>
-            Thanks & Regards,
-            <br/>
-            Rhinover Team
-        `;
-    void this.emailService.sendEmail(
-      user.email,
-      'Rhinover - OTP for Resetting Your Password',
-      body,
-    );
-
-    return {
-      message:
-        'We just sent you an OTP. Check your email to reset your account password.',
-    };
+      <div style="font-family:Arial,sans-serif;max-width:480px;margin:auto;color:#173c32">
+        <h2>Reset your Rhinover password</h2>
+        <p>Enter this verification code on the password reset screen.</p>
+        <div style="font-size:32px;font-weight:bold;letter-spacing:8px;padding:20px;background:#edf5f1;text-align:center">${issued.code}</div>
+        <p>This code expires in 5 minutes and can only be used once. Do not share it with anyone.</p>
+        <p>If you did not request a password reset, you can safely ignore this email.</p>
+        <p>Rhinover Support</p>
+      </div>`;
+    try {
+      const result = await this.emailService.sendEmail(
+        issued.email, 'Your Rhinover password reset code', body,
+      );
+      if (!result || 'error' in result) throw new Error('Delivery failed');
+    } catch {
+      // Don't leave an undelivered code usable or expose SMTP errors/account existence.
+      await this.userOtpRepository.update({ id: issued.id }, { isUsed: true });
+      this.logger.warn('Password reset email could not be delivered.');
+    }
+    return response;
   }
 
   async resetPassword(params: ResetPasswordDto) {
-    const userOtp = await this.userOtpRepository.findOne({
-      where: {
-        user: { email: params.email },
-        type: OtpType.FORGOT_PASSWORD,
-        otpCode: params.otpCode,
-        expiresAt: MoreThan(new Date()),
-        isUsed: false,
-      },
-      relations: ['user'],
-    });
-    if (!userOtp) throw new BadRequestException('Invalid Email or OTP.');
+    const success = await this.dataSource.transaction(async (manager) => {
+      const users = manager.getRepository(User);
+      const otps = manager.getRepository(UserOtp);
+      const user = await users.findOne({
+        where: { email: params.email.trim(), isActive: true },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!user) return false;
 
-    const user = userOtp.user;
-    const hashedPassword = await bcrypt.hash(params.newPassword, 10);
-    user.password = hashedPassword;
-    userOtp.isUsed = true;
-    await this.dataSource.transaction(async (manager) => {
-      await manager.save(user);
-      await manager.save(userOtp);
-    });
+      const otp = await otps.findOne({
+        where: { user: { id: user.id }, type: OtpType.FORGOT_PASSWORD, isUsed: false },
+        order: { createdAt: 'DESC', id: 'DESC' },
+      });
+      if (!otp || otp.expiresAt <= new Date() || otp.failedAttempts >= 5) return false;
+      // Legacy plaintext reset codes are deliberately no longer accepted.
+      if (!otp.otpCode.startsWith('$2') || !(await bcrypt.compare(params.otpCode, otp.otpCode))) {
+        otp.failedAttempts += 1;
+        if (otp.failedAttempts >= 5) otp.isUsed = true;
+        await otps.save(otp);
+        return false;
+      }
 
-    return { message: 'Password has been reset successfully.' };
+      user.password = await bcrypt.hash(params.newPassword, 10);
+      user.authVersion = (user.authVersion ?? 0) + 1;
+      await users.save(user);
+      await otps.update({ user: { id: user.id }, type: OtpType.FORGOT_PASSWORD, isUsed: false }, { isUsed: true });
+      return true;
+    });
+    // Throw after committing failed attempts, otherwise the counter would roll back.
+    if (!success) throw new BadRequestException('Invalid or expired code. Request a new code if needed.');
+    return { message: 'Password reset successfully. Sign in with your new password.' };
   }
 
   async createOtp(user: User, type: OtpType) {
@@ -234,6 +279,7 @@ export class AuthService {
   }
 
   async resendOtp(params: ResendOtpDto) {
+    if (params.type === OtpType.FORGOT_PASSWORD) return this.forgotPassword(params);
     const user = await this.userRepository.findOne({
       where: { email: params.email },
     });
@@ -245,44 +291,10 @@ export class AuthService {
       throw new BadRequestException('Invalid OTP type provided.');
     }
 
-    if (params.type === OtpType.ACCOUNT_VERIFICATION && user.isVerified) {
-      throw new BadRequestException('Email is already verified.');
-    }
-
-    const otp = await this.createOtp(user, params.type);
-
-    let subject: string;
-    let body: string;
-
-    if (params.type === OtpType.ACCOUNT_VERIFICATION) {
-      subject = 'Rhinover - Verify your account';
-      body = `
-                Hi ${user.firstName},
-                <br/><br/>
-                Thank you for registering with us. 
-                <br/><br/>
-                ${otp.otpCode} is the OTP to verify your account.
-                <br/><br/>
-                Thanks & Regards,
-                <br/>
-                Rhinover Team
-            `;
-    } else {
-      subject = 'Rhinover - OTP for Resetting Your Password';
-      body = `
-                Hi ${user.firstName},
-                <br/><br/>
-                We received a request to reset your account password.
-                <br/><br/>
-                ${otp.otpCode} is the OTP to reset your account password.
-                <br/><br/>
-                Thanks & Regards,
-                <br/>
-                Rhinover Team
-            `;
-    }
-
-    void this.emailService.sendEmail(user.email, subject, body);
+    if (user.isVerified) throw new BadRequestException('Email is already verified.');
+    const otp = await this.createOtp(user, OtpType.ACCOUNT_VERIFICATION);
+    const body = `<p>Verify your Rhinover account with code <strong>${otp.otpCode}</strong>. It expires in 5 minutes.</p>`;
+    await this.emailService.sendEmail(user.email, 'Rhinover - Verify your account', body);
 
     return {
       message: 'OTP has been resent successfully. Please check your email.',
@@ -304,12 +316,12 @@ export class AuthService {
         'You are not a member of this organization.',
       );
 
-    const payload = { id: currentUser.id, organizationId };
+    const payload = { id: currentUser.id, organizationId, authVersion: currentUser.authVersion ?? 0 };
     const token = this.jwtService.sign(payload);
     return { token };
   }
 
   generateOtp(): number {
-    return Math.floor(100000 + Math.random() * 900000);
+    return randomInt(100000, 1000000);
   }
 }
