@@ -153,6 +153,13 @@ export const ROUTES = {
             public: true,
         },
     },
+    FORMS: {
+        url: '/forms',
+        breadcrumbLabel: 'Forms',
+        access: {
+            public: true,
+        },
+    },
     SETTINGS: {
         url: '/settings',
         breadcrumbLabel: 'Settings',

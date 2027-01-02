@@ -6,6 +6,7 @@ import { ClsModule } from 'nestjs-cls';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { SubscriptionActiveGuard } from './modules/billing/guards/subscription-active.guard';
+import { RolesModule } from './modules/roles/roles.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { OrganizationModule } from './modules/organizations/organization.module';
 import { PipelineModule } from './modules/pipelines/pipeline.module';
@@ -48,6 +49,7 @@ import { CalendarModule } from './modules/calendar/calendar.module';
 import { EnrichmentModule } from './modules/enrichment/enrichment.module';
 import { SlackModule } from './modules/slack/slack.module';
 import { CronModule } from './modules/cron/cron.module';
+import { FormModule } from './modules/forms/form.module';
 
 @Module({
   imports: [
@@ -60,6 +62,7 @@ import { CronModule } from './modules/cron/cron.module';
         getTypeOrmConfig(configService),
     }),
     AuthModule,
+    RolesModule,
     OrganizationModule,
     PipelineModule,
     UserModule,
@@ -99,6 +102,7 @@ import { CronModule } from './modules/cron/cron.module';
     EnrichmentModule,
     SlackModule,
     CronModule,
+    FormModule,
   ],
   controllers: [AppController],
   providers: [

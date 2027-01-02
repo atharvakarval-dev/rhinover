@@ -1,6 +1,19 @@
-import { Controller, Get, Query, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Patch,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import { DashboardService } from './dashboard.service';
 import { DashboardAnalyticsService } from './dashboard-analytics.service';
+import { GoalsService } from './goals.service';
+import { CreateGoalDto, ListGoalsQueryDto, UpdateGoalDto } from './dto/goal.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { plainToInstance } from 'class-transformer';
 import { DashboardStatsResponseDto } from './dto/dashboard-stats.response.dto';
@@ -23,6 +36,7 @@ export class DashboardController {
   constructor(
     private readonly dashboardService: DashboardService,
     private readonly analyticsService: DashboardAnalyticsService,
+    private readonly goalsService: GoalsService,
   ) {}
 
   @Get('stats')
@@ -95,5 +109,41 @@ export class DashboardController {
   async getInsights(@Query() query: DashboardAnalyticsQueryDto) {
     const data = await this.analyticsService.getInsights(query);
     return plainToInstance(DashboardInsightsResponseDto, data);
+  }
+
+  @Get('goals')
+  async listGoals(@Query() query: ListGoalsQueryDto) {
+    return this.goalsService.list(query);
+  }
+
+  @Get('goals/summary')
+  async getGoalsSummary(@Query() query: DashboardAnalyticsQueryDto) {
+    return this.goalsService.getSummary({
+      ownerId: query.ownerId,
+      pipelineId: query.pipelineId,
+    });
+  }
+
+  @Get('goals/:id')
+  async getGoal(@Param('id', ParseIntPipe) id: number) {
+    return this.goalsService.getOne(id);
+  }
+
+  @Post('goals')
+  async createGoal(@Body() dto: CreateGoalDto) {
+    return this.goalsService.create(dto);
+  }
+
+  @Patch('goals/:id')
+  async updateGoal(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() dto: UpdateGoalDto,
+  ) {
+    return this.goalsService.update(id, dto);
+  }
+
+  @Delete('goals/:id')
+  async deleteGoal(@Param('id', ParseIntPipe) id: number) {
+    return this.goalsService.remove(id);
   }
 }

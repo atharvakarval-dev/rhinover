@@ -10,6 +10,7 @@ export const useUserUpdateApi = (onSuccess?: (data: UpdateUserResponseType) => v
         mutationFn: updateUserService,
         onSuccess: (data, params) => {
             queryClient.invalidateQueries({ queryKey: ['users-list'] });
+            queryClient.invalidateQueries({ queryKey: ['workspace-roles'] });
             queryClient.invalidateQueries({ queryKey: ['user-detail', params.id] });
             queryClient.invalidateQueries({ queryKey: ['current-user-details'] });
             onSuccess?.(data);

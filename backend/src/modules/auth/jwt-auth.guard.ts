@@ -1,4 +1,6 @@
-import { Injectable, ExecutionContext } from '@nestjs/common';
+import { Injectable, ExecutionContext, ForbiddenException, RequestMethod } from '@nestjs/common';
+import { PATH_METADATA, METHOD_METADATA } from '@nestjs/common/constants';
+import { customRoleAllows } from '../roles/role-policy';
 import { Reflector } from '@nestjs/core';
 import { AuthGuard } from '@nestjs/passport';
 import { ClsService } from 'nestjs-cls';
@@ -15,7 +17,7 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     super();
   }
 
-  canActivate(context: ExecutionContext) {
+  async canActivate(context: ExecutionContext) {
     const isPublic = this.reflector.getAllAndOverride<boolean>(IS_PUBLIC_KEY, [
       context.getHandler(),
       context.getClass(),
@@ -23,7 +25,18 @@ export class JwtAuthGuard extends AuthGuard('jwt') {
     if (isPublic) {
       return true;
     }
-    return super.canActivate(context);
+    const allowed = await super.canActivate(context);
+    const user = context.switchToHttp().getRequest().user;
+    if (user?.isCustom) {
+      const controller = this.reflector.get<string>(PATH_METADATA, context.getClass());
+      const path = this.reflector.get<string>(PATH_METADATA, context.getHandler());
+      const method = this.reflector.get<RequestMethod>(METHOD_METADATA, context.getHandler());
+      if (typeof controller !== 'string' || typeof path !== 'string' || method === undefined ||
+        !customRoleAllows(user.roleAccess, controller.replace(/^\/|\/$/g, ''), RequestMethod[method], path.replace(/^\/|\/$/g, ''))) {
+        throw new ForbiddenException('Your workspace role does not allow this action.');
+      }
+    }
+    return allowed === true;
   }
 
   handleRequest<TUser = CurrentUserContext>(

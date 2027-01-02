@@ -1,0 +1,23 @@
+export enum FormStatus {
+  DRAFT = 'DRAFT',
+  PUBLISHED = 'PUBLISHED',
+  ARCHIVED = 'ARCHIVED',
+}
+
+export enum FormFieldType {
+  SHORT_TEXT = 'SHORT_TEXT',
+  LONG_TEXT = 'LONG_TEXT',
+  EMAIL = 'EMAIL',
+  PHONE = 'PHONE',
+  NUMBER = 'NUMBER',
+  DATE = 'DATE',
+  DROPDOWN = 'DROPDOWN',
+}
+
+export enum FormLogoPlacement {
+  AUTO = 'AUTO',
+  INLINE_LEFT = 'INLINE_LEFT',
+  CENTERED_TOP = 'CENTERED_TOP',
+  STACKED_LEFT = 'STACKED_LEFT',
+  SPLIT_HEADER = 'SPLIT_HEADER',
+}

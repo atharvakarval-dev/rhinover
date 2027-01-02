@@ -1,5 +1,5 @@
 ﻿import { Response } from '@/config/http-api/http-api.d';
-import { UserStatuses, UserRoles } from '@/constants/users';
+import { UserStatuses } from '@/constants/users';
 
 export interface OrganisationType {
   id: number;
@@ -37,7 +37,8 @@ export interface UserDetailType {
     email: string;
     mobileNumber: string;
     countryCode: string;
-    role: UserRoles;
+    role: string;
+    roleName?: string;
     createdAt: string;
     isActive: boolean;
 }
@@ -66,7 +67,7 @@ export interface CreateUserRequestType {
     firstName: string;
     lastName?: string;
     email: string;
-    role: UserRoles;
+    role: string;
     mobileNumber?: string;
 }
 
@@ -74,7 +75,7 @@ export type CreateUserResponseType = Response<{
     firstName: string;
     lastName?: string;
     email: string;
-    role: UserRoles;
+    role: string;
     mobileNumber?: string;
 }>;
 
@@ -82,7 +83,7 @@ export interface UpdateUserRequestType {
     id: number;
     firstName?: string;
     lastName?: string;
-    role?: UserRoles;
+    role?: string;
     mobileNumber?: string;
     isActive?: boolean;
     calendlyPat?: string;

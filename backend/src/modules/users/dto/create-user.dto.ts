@@ -1,5 +1,4 @@
-import { IsString, IsOptional, IsEnum, IsEmail } from 'class-validator';
-import { OrganizationRole } from '../../organizations/enums/organization-role.enum';
+import { IsString, IsOptional, Matches, IsEmail } from 'class-validator';
 
 export class CreateUserDto {
   @IsEmail()
@@ -16,6 +15,6 @@ export class CreateUserDto {
   @IsOptional()
   mobileNumber?: string;
 
-  @IsEnum(OrganizationRole)
-  role: OrganizationRole;
+  @Matches(/^(Admin|Member|custom:[1-9]\d{0,9})$/, { message: "Choose a valid workspace role." })
+  role: string;
 }

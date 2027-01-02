@@ -47,7 +47,7 @@ export const columns: ColumnDef<UserDetailType>[] = [
     cell: ({ row }) => {
       return (
         <span className="inline-flex items-center px-2 py-0.5 rounded-[2px] text-xs font-semibold bg-spruce-900/5 text-spruce-800 border border-charcoal-100">
-          {row.original.role}
+          {row.original.roleName ?? row.original.role}
         </span>
       );
     },

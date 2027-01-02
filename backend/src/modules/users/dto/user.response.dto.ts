@@ -23,6 +23,9 @@ export class UserResponseDto {
   role: string;
 
   @Expose()
+  roleName: string;
+
+  @Expose()
   isActive: boolean;
 
   @Expose()

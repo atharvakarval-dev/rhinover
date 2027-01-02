@@ -1,4 +1,5 @@
 import { Entity, Column, ManyToOne, JoinColumn, Unique, Index } from 'typeorm';
+import { WorkspaceRole } from '../../roles/entities/workspace-role.entity';
 import { User } from '../../users/entities/user.entity';
 import { Organization } from './organization.entity';
 import { OrganizationRole } from '../enums/organization-role.enum';
@@ -23,6 +24,13 @@ export class OrganizationUser extends BaseEntity {
 
   @Column({ default: OrganizationRole.MEMBER })
   role: string;
+
+  @Column({ name: 'custom_role_id', nullable: true, type: 'integer' })
+  customRoleId: number | null;
+
+  @ManyToOne(() => WorkspaceRole, { nullable: true, onDelete: 'RESTRICT' })
+  @JoinColumn({ name: 'custom_role_id' })
+  customRole: WorkspaceRole | null;
 
   @Column({ name: 'is_default', default: false })
   isDefault: boolean;

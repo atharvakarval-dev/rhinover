@@ -24,6 +24,7 @@ import { DashboardWinLossCard } from './components/dashboard-win-loss-card';
 import { DashboardChartsRow } from './components/dashboard-charts-row';
 import { DashboardActionRow } from './components/dashboard-action-row';
 import { DashboardInsightsRow } from './components/dashboard-insights-row';
+import { DashboardGoalsCard } from './components/dashboard-goals-card';
 
 const Dashboard = () => {
   const [activeTab, setActiveTab] = useState<DashboardTab>('overview');
@@ -150,6 +151,7 @@ const Dashboard = () => {
       {/* 2. Dynamic Tabbed Sections */}
       {activeTab === 'overview' && (
         <>
+          <DashboardGoalsCard filters={filters} />
           <DashboardForecastCard
             data={forecastData}
             isLoading={forecastLoading}

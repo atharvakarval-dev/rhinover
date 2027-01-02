@@ -5,6 +5,7 @@ import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from '../users/entities/user.entity';
+import { validateAccess } from '../roles/role-policy';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 
 @Injectable()
@@ -35,16 +36,22 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       throw new UnauthorizedException('Your session has expired. Please sign in again.');
     }
 
+    let membership: OrganizationUser | null = null;
     if (payload.organizationId) {
-      const membership = await this.organizationUserRepository.findOne({
+      membership = await this.organizationUserRepository.findOne({
         where: { userId: payload.id, organizationId: payload.organizationId },
-        select: ['userId'],
+        relations: ['customRole'],
       });
       if (!membership)
         throw new UnauthorizedException(
           'Organization membership is no longer active.',
         );
     }
-    return { id: payload.id, organizationId: payload.organizationId || -1, authVersion: user.authVersion };
+    const isCustom = !!membership && (membership.customRoleId != null || !['Admin','Member'].includes(membership.role));
+    const role = membership?.customRole;
+    const roleAccess = isCustom && role && role.organizationId === membership?.organizationId
+      && membership.role === 'custom:' + role.id ? validateAccess(role.access) : null;
+    return { id: payload.id, organizationId: payload.organizationId || -1, authVersion: user.authVersion, isCustom, roleAccess };
+
   }
 }

@@ -9,6 +9,7 @@ export const useUserCreateApi = (onSuccess: (data: CreateUserResponseType) => vo
         mutationFn: createUserService,
         onSuccess: (data) => {
             queryClient.invalidateQueries({ queryKey: ['users-list'] });
+            queryClient.invalidateQueries({ queryKey: ['workspace-roles'] });
             onSuccess(data);
         },
     });

@@ -3,6 +3,7 @@ import {
   Injectable,
   NotFoundException,
   ConflictException,
+  BadRequestException,
 } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository, DataSource, In } from 'typeorm';
@@ -10,6 +11,7 @@ import { ClsService } from 'nestjs-cls';
 import * as bcrypt from 'bcrypt';
 import { ConfigService } from '@nestjs/config';
 
+import { WorkspaceRole } from '../roles/entities/workspace-role.entity';
 import { User } from './entities/user.entity';
 import { OrganizationUser } from '../organizations/entities/organization-user.entity';
 import { Auth } from '../../common/enums/auth.enum';
@@ -58,6 +60,7 @@ export class UserService {
       currentUser.id,
       currentUser.organizationId,
     );
+    const customRoleId = await this.validateRole(createUserParams.role, currentUser.organizationId);
     const existingUser = await this.usersRepository.findOne({
       where: { email: createUserParams.email },
     });
@@ -76,6 +79,7 @@ export class UserService {
         userId: existingUser.id,
         organizationId: currentUser.organizationId,
         role: createUserParams.role,
+        customRoleId,
       });
       await this.organizationUserRepository.save(organizationUser);
 
@@ -97,6 +101,7 @@ export class UserService {
     const organizationUser = this.organizationUserRepository.create({
       organizationId: currentUser.organizationId,
       role: createUserParams.role,
+      customRoleId,
       isDefault: true,
     });
     user.organizationUsers = [organizationUser];
@@ -191,6 +196,8 @@ export class UserService {
         'users.createdAt',
         'users.updatedAt',
         'ou.role',
+        'ou.id',
+        'ou.customRoleId',
       ])
       .orderBy('users.updatedAt', 'DESC')
       .take(params.take)
@@ -211,8 +218,11 @@ export class UserService {
     }
 
     const [usersList, total] = await queryBuilder.getManyAndCount();
+    const roles = await this.dataSource.getRepository(WorkspaceRole).find({ where: { organizationId: currentUser.organizationId } });
+    const roleNames = new Map(roles.map(role => ['custom:' + role.id, role.name]));
     const users = usersList.map((user) => {
-      return Object.assign(user, { role: user.organizationUsers[0].role });
+      const role = user.organizationUsers[0].role;
+      return Object.assign(user, { role, roleName: roleNames.get(role) ?? role });
     });
     return { users, total };
   }
@@ -227,10 +237,11 @@ export class UserService {
         'organizationUser.organizationId = :organizationId',
         { organizationId: currentUser.organizationId },
       )
+      .leftJoinAndSelect('organizationUser.customRole', 'customRole')
       .where('user.id = :id', { id })
       .getOne();
     if (!user) throw new NotFoundException('User not found.');
-    return { ...user, role: user.organizationUsers[0].role };
+    return { ...user, role: user.organizationUsers[0].role, roleName: user.organizationUsers[0].customRole?.name ?? user.organizationUsers[0].role };
   }
 
   async update(id: number, updateUserParams: UpdateUserDto) {
@@ -252,12 +263,38 @@ export class UserService {
 
     const { role, ...userParams } = updateUserParams;
     Object.assign(user, userParams);
-    Object.assign(orgUser, { role });
+    const customRoleId = role === undefined ? undefined : await this.validateRole(role, currentUser.organizationId);
     await this.dataSource.transaction(async (manager) => {
+      await manager.query('SELECT pg_advisory_xact_lock($1, 912017)', [currentUser.organizationId]);
+      const memberships = manager.getRepository(OrganizationUser);
+      const fresh = await memberships.findOneBy({ userId: id, organizationId: currentUser.organizationId });
+      if (!fresh) throw new NotFoundException('User not found.');
+      if (id !== currentUser.id || role !== undefined) {
+        const actor = await memberships.findOneBy({ userId: currentUser.id, organizationId: currentUser.organizationId });
+        if (actor?.role !== OrganizationRole.ADMIN || actor.customRoleId != null) throw new ForbiddenException('Workspace admin permission is required.');
+      }
+      if (fresh.role === OrganizationRole.ADMIN && ((role !== undefined && role !== OrganizationRole.ADMIN) || updateUserParams.isActive === false)) {
+        const adminCount = await memberships.createQueryBuilder('membership')
+          .innerJoin('membership.user', 'user')
+          .where('membership.organizationId = :org AND membership.role = :admin AND user.isActive = true', { org: currentUser.organizationId, admin: OrganizationRole.ADMIN })
+          .getCount();
+        if (adminCount <= 1) throw new ConflictException('Keep at least one active workspace admin.');
+      }
+      if (role !== undefined) Object.assign(fresh, { role, customRoleId });
       await manager.save(user);
-      await manager.save(orgUser);
+      await manager.save(fresh);
     });
     return { message: 'User has been updated successfully.' };
+  }
+
+  private async validateRole(role: string, organizationId: number): Promise<number | null> {
+    if (role === OrganizationRole.ADMIN || role === OrganizationRole.MEMBER) return null;
+    if (!/^custom:[1-9]\d{0,9}$/.test(role)) throw new BadRequestException('Choose a valid workspace role.');
+    const id = Number(role.slice(7));
+    if (!Number.isSafeInteger(id) || id > 2147483647) throw new BadRequestException('Invalid workspace role.');
+    const found = await this.dataSource.getRepository(WorkspaceRole).findOneBy({ id, organizationId });
+    if (!found) throw new BadRequestException('Custom role does not belong to this workspace.');
+    return id;
   }
 
   private async assertOrganizationAdmin(

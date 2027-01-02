@@ -5,6 +5,7 @@ import { FormContainer } from "@/components/common/form";
 import { FormTextInput } from "@/components/common/form/input-fields/form-text-input";
 import { Button } from "@/components/ui/button";
 import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
+import { useRoleAccess, useWorkspaceRoles } from "@/hooks/http-api/roles/useWorkspaceRoles";
 import { USER_ROLE_OPTIONS, UserStatusList } from "@/constants/users";
 import { useUserForm } from "@/hooks/components/forms/useUserForm";
 import { CreateUserResponseType } from "@/services/users/iusers-service";
@@ -18,6 +19,9 @@ export interface UserFormProps {
 
 export const UserForm = (props: UserFormProps) => {
   const { onClose } = props;
+  const access = useRoleAccess();
+  const roles = useWorkspaceRoles(access.data?.canManageRoles === true);
+  const roleOptions = roles.data?.map(r=>({label:r.name,value:r.value})) ?? USER_ROLE_OPTIONS;
   const {
     form,
     onSubmit,
@@ -110,11 +114,11 @@ export const UserForm = (props: UserFormProps) => {
               placeholder="+1 555 019 2831"
             />
             <FormSearchableSelect
-              options={USER_ROLE_OPTIONS}
+              options={roleOptions}
               form={form}
               name="role"
-              label="Security Role (RBAC)"
-              placeholder="Select organizational role"
+              label="Workspace role"
+              placeholder="Choose a role"
               mode="single"
               required
             />

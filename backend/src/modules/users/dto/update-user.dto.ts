@@ -1,5 +1,4 @@
-import { IsString, IsOptional, IsEnum, IsBoolean } from 'class-validator';
-import { OrganizationRole } from 'src/modules/organizations/enums/organization-role.enum';
+import { IsString, IsOptional, Matches, IsBoolean } from 'class-validator';
 
 export class UpdateUserDto {
   @IsString()
@@ -9,8 +8,9 @@ export class UpdateUserDto {
   @IsOptional()
   lastName: string;
 
-  @IsEnum(OrganizationRole)
-  role: OrganizationRole;
+  @IsOptional()
+  @Matches(/^(Admin|Member|custom:[1-9]\d{0,9})$/, { message: "Choose a valid workspace role." })
+  role?: string;
 
   @IsString()
   @IsOptional()

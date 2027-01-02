@@ -1,5 +1,6 @@
 "use client"
 
+import { useRoleAccess, customCanOpen } from "@/hooks/http-api/roles/useWorkspaceRoles";
 import { NotificationCentre } from "@/components/common/notification-centre";
 import * as React from "react"
 
@@ -18,6 +19,7 @@ import {
   Bot,
   Cpu,
   ShieldCheck,
+  FileText,
 } from "lucide-react"
 
 import { NavMain, type NavSection } from "@/components/side-panel/nav-main"
@@ -102,6 +104,11 @@ const navSections: NavSection[] = [
         icon: ListTodo,
       },
       {
+        title: "Forms",
+        url: ROUTES.FORMS.url,
+        icon: FileText,
+      },
+      {
         title: "Nurture Queue",
         url: ROUTES.NURTURE_QUEUE.url,
         icon: Sparkles,
@@ -121,6 +128,7 @@ const navSections: NavSection[] = [
 ]
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  const access = useRoleAccess();
   const [canAccessAdmin, setCanAccessAdmin] = React.useState(false)
 
   React.useEffect(() => {
@@ -141,7 +149,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
     }
   }, [])
 
-  const visibleSections = canAccessAdmin
+  const baseSections = canAccessAdmin
     ? navSections
     : navSections
         .map((section) => ({
@@ -149,6 +157,14 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
           items: section.items.filter((item) => item.url !== ROUTES.ADMIN.url),
         }))
         .filter((section) => section.items.length > 0)
+
+  const visibleSections = baseSections.map(section=>({
+    ...section,
+    items: access.data?.isCustom ? section.items.filter(item=>customCanOpen(item.url, access.data?.access ?? null)) : section.items,
+  })).filter(section=>section.items.length > 0);
+  if (access.data?.canManageRoles || access.data?.isCustom) visibleSections.push({
+    label: "Workspace", items: [{ title: access.data.isCustom ? "My access" : "Roles & access", url: "/settings/roles", icon: ShieldCheck }],
+  });
 
   return (
     <Sidebar collapsible="icon" variant="sidebar" {...props}>
@@ -159,7 +175,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
         <NavMain sections={visibleSections} />
       </SidebarContent>
       <SidebarFooter className="border-t border-white/[0.08] p-2 group-data-[collapsible=icon]:border-white/[0.06]">
-        <NotificationCentre />
+        {!access.data?.isCustom || (access.data.access && access.data.access.activities !== "none") ? <NotificationCentre /> : null}
         <NavUser />
       </SidebarFooter>
       <SidebarRail />

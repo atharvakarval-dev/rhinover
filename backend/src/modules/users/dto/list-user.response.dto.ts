@@ -23,6 +23,9 @@ class UserDto {
   role: string;
 
   @Expose()
+  roleName: string;
+
+  @Expose()
   isActive: boolean;
 
   @Expose()

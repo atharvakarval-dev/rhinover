@@ -30,6 +30,7 @@ import {
   FileText,
   ShieldAlert,
   Coins,
+  Target,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
@@ -46,6 +47,15 @@ interface SettingItem {
 }
 
 const settingsItems: SettingItem[] = [
+  {
+    title: "Roles & access",
+    category: "Schema & Pipeline",
+    subcategoryTag: "Team access",
+    description: "Create custom roles from sales templates, choose access levels, and assign them to team members.",
+    href: "/settings/roles",
+    icon: ShieldCheck,
+    badge: "Permissions",
+  },
   {
     title: "Email Inboxes & Senders",
     category: "Channels & Mail",
@@ -162,6 +172,15 @@ const settingsItems: SettingItem[] = [
     href: "/settings/currencies",
     icon: Coins,
     badge: "FX Engine",
+  },
+  {
+    title: "Goals & Revenue Targets",
+    category: "Schema & Pipeline",
+    subcategoryTag: "Targets & Quotas",
+    description: "Create weekly, monthly, quarterly, or yearly targets for Deal Revenue, Leads, Contacts, Companies, and Calls — tracked live on your Dashboard.",
+    href: "/settings/goals",
+    icon: Target,
+    badge: "Live Tracking",
   },
 ];
 

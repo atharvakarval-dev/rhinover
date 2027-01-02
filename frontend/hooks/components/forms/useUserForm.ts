@@ -6,7 +6,6 @@ import z from "zod";
 
 import { UserFormProps } from "@/components/forms/user-form";
 import {
-  UserRoles,
   USER_DEFAULT_ROLE_OPTION,
   UserStatusList,
 } from "@/constants/users";
@@ -20,7 +19,7 @@ const userCreateSchema = z.object({
   email: z.string().min(1, "Email is required"),
   phoneNumber: z.string().optional(),
   role: z
-    .array(z.object({ value: z.enum(UserRoles), label: z.string() }))
+    .array(z.object({ value: z.string().regex(/^(Admin|Member|custom:[1-9]\d{0,9})$/), label: z.string() }))
     .min(1, "Role is required"),
   isActive: z
     .array(z.object({ value: z.boolean(), label: z.string() }))
@@ -74,8 +73,8 @@ export const useUserForm = (props: UserFormProps) => {
         lastName: userDetail.lastName,
         email: userDetail.email,
         phoneNumber: userDetail.mobileNumber,
-        role: [{ label: userDetail.role, value: userDetail.role }],
-        isActive: [activeStatus],
+        role: [{ label: userDetail.roleName ?? userDetail.role, value: userDetail.role }],
+        isActive: [activeStatus ?? UserStatusList[0]],
       });
     }
   }, [form, userDetail]);

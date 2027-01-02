@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import Link from "next/link";
+import { useRoleAccess } from "@/hooks/http-api/roles/useWorkspaceRoles";
 import { Users as UsersIcon, ShieldCheck, UserCheck, Key } from "lucide-react";
 
 import { Container } from "@/components/common/container";
@@ -14,6 +16,7 @@ import { useUsersListApi } from "@/hooks/http-api/users/useUserListApi";
 import { columns } from "./columns";
 
 const Users = () => {
+  const access = useRoleAccess();
   const {
     data,
     listParams,
@@ -41,7 +44,7 @@ const Users = () => {
         title="Team Directory & Access Controls"
         badge={totalUsers}
         description="Manage organization members, seat allocations, granular role assignments, and authentication security."
-        actions={<UserForm id={editItemId} onClose={handleUpdateSuccess} />}
+        actions={access.data?.canManageRoles ? <div className="flex items-center gap-2"><Link href="/settings/roles" className="inline-flex items-center gap-1.5 px-3 py-2 border rounded text-xs font-medium"><ShieldCheck className="size-4"/> Roles &amp; access</Link><UserForm id={editItemId} onClose={handleUpdateSuccess} /></div> : undefined}
       />
 
       {/* Snapshot Metric Cards */}
@@ -72,8 +75,8 @@ const Users = () => {
             <span className="text-[11px] uppercase tracking-wider font-semibold text-spruce-500">Access Tier</span>
             <Key className="size-4 text-spruce-400" />
           </div>
-          <div className="text-2xl font-semibold text-spruce-900 mt-1.5">Enterprise</div>
-          <div className="text-[11.5px] text-spruce-mist mt-1">Role-based permissioning</div>
+          <div className="text-2xl font-semibold text-spruce-900 mt-1.5">{access.data?.roleName ?? "—"}</div>
+          <div className="text-[11.5px] text-spruce-mist mt-1">Your workspace role</div>
         </div>
 
         <div className="bg-pure-white p-4 rounded-[6px] border border-charcoal-200/90 shadow-xs hover:border-spruce-700/40 transition-all">

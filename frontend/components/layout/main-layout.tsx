@@ -2,6 +2,8 @@
 import { ReactNode, useState, useEffect, useCallback } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 
+import { useRoleAccess, customCanOpen } from "@/hooks/http-api/roles/useWorkspaceRoles";
+import Link from "next/link";
 import { AppSidebar } from "@/components/side-panel/app-sidebar";
 import { Separator } from "@/components/ui/separator";
 import {
@@ -40,6 +42,10 @@ export default function Page({ children }: IProps) {
   const { isLoading } = useMainLayout();
   const router = useRouter();
   const pathname = usePathname();
+  const role = useRoleAccess();
+  const restricted = role.data?.isCustom === true;
+  const routeAllowed = !restricted || customCanOpen(pathname, role.data?.access ?? null);
+  const showSearch = !restricted || (role.data?.access && role.data.access.records !== "none" && role.data.access.activities !== "none" && role.data.access.catalog !== "none");
   const { data: userData } = useCurrentUserDetailsApi();
 
   const [subData, setSubData] = useState<CurrentSubscriptionResponse | null>(null);
@@ -106,7 +112,7 @@ export default function Page({ children }: IProps) {
     fetchSubscription();
   };
 
-  if (isLoading) {
+  if (isLoading || role.isPending) {
     return (
       <div className="min-h-screen w-full bg-[#fffcf6] flex items-center justify-center">
         <div className="size-6 border-2 border-[#0b363b] border-t-transparent rounded-full animate-spin" />
@@ -135,9 +141,9 @@ export default function Page({ children }: IProps) {
               <BreadcrumbUrl />
             </div>
             <div className="flex items-center gap-2.5">
-              <EnrichmentQueuePopover />
+              {!restricted && <EnrichmentQueuePopover />}
               <OrganizationSwitcher />
-              <CommandPalette />
+              {showSearch && <CommandPalette />}
             </div>
           </header>
 
@@ -149,13 +155,19 @@ export default function Page({ children }: IProps) {
                 onRenewSuccess={fetchSubscription}
               />
             ) : (
-              children
+              routeAllowed ? children : (
+                <div className="mx-auto max-w-xl rounded-xl border bg-white p-8 text-center">
+                  <h1 className="text-lg font-semibold">This area is not included in your role</h1>
+                  <p className="text-sm text-spruce-600 mt-2">Ask a workspace admin if you need additional access.</p>
+                  <Link className="inline-block mt-4 text-sm text-spruce-900 underline" href={["/leads","/tasks","/products","/dashboard"].find(path=>customCanOpen(path,role.data?.access??null))??"/settings/roles"}>Go to your workspace</Link>
+                </div>
+              )
             )}
-            <CurrentUserSetupForm />
-            <PostRegistrationPlanModal />
+            {!restricted && <CurrentUserSetupForm />}
+            {!restricted && <PostRegistrationPlanModal />}
           </main>
         </SidebarInset>
-        <GlobalDialer />
+        {!restricted && <GlobalDialer />}
 
         {/* Modal for renewal triggered from banner */}
         <YoupiCheckoutModal
