@@ -25,7 +25,7 @@ export class FormField extends BaseEntity {
   @Column({ length: 180 })
   label: string;
 
-  @Column({ length: 240, nullable: true })
+  @Column({ type: 'varchar', length: 240, nullable: true })
   placeholder: string | null;
 
   @Column({ type: 'boolean', default: false })
