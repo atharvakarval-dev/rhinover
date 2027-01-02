@@ -11,7 +11,6 @@ import {
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -172,9 +171,9 @@ export const GoalDrawer: React.FC<GoalDrawerProps> = ({
           className="flex-1 overflow-y-auto px-6 py-5 space-y-5"
         >
           <div className="space-y-1.5">
-            <Label htmlFor="goal-name" className="text-xs font-semibold text-spruce-900">
+            <label htmlFor="goal-name" className="block text-xs font-semibold text-spruce-900">
               Goal Name <span className="text-rose-600">*</span>
-            </Label>
+            </label>
             <Input
               id="goal-name"
               placeholder="e.g. Monthly Closed Revenue"
@@ -187,9 +186,9 @@ export const GoalDrawer: React.FC<GoalDrawerProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-spruce-900">
+            <label className="block text-xs font-semibold text-spruce-900">
               Goal Object <span className="text-rose-600">*</span>
-            </Label>
+            </label>
             <Select
               value={goalObject}
               onValueChange={(v) => setGoalObject(v as GoalObject)}
@@ -208,11 +207,11 @@ export const GoalDrawer: React.FC<GoalDrawerProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="goal-amount" className="text-xs font-semibold text-spruce-900">
+            <label htmlFor="goal-amount" className="block text-xs font-semibold text-spruce-900">
               Goal Amount{' '}
               {isCurrencyGoal(goalObject) ? `(${reportingCurrency})` : '(Count)'}{' '}
               <span className="text-rose-600">*</span>
-            </Label>
+            </label>
             <Input
               id="goal-amount"
               type="number"
@@ -231,9 +230,9 @@ export const GoalDrawer: React.FC<GoalDrawerProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-spruce-900">
+            <label className="block text-xs font-semibold text-spruce-900">
               Cadence <span className="text-rose-600">*</span>
-            </Label>
+            </label>
             <Select
               value={cadence}
               onValueChange={(v) => setCadence(v as GoalCadence)}
@@ -253,9 +252,9 @@ export const GoalDrawer: React.FC<GoalDrawerProps> = ({
 
           {editingGoal && (
             <div className="space-y-1.5">
-              <Label className="text-xs font-semibold text-spruce-900">
+              <label className="block text-xs font-semibold text-spruce-900">
                 Status
-              </Label>
+              </label>
               <Select
                 value={status}
                 onValueChange={(v) => setStatus(v as GoalStatus)}
@@ -281,14 +280,19 @@ export const GoalDrawer: React.FC<GoalDrawerProps> = ({
 
             {supportsPipelineScope && (
               <div className="space-y-1.5">
-                <Label className="text-xs font-medium text-spruce-700">
+                <label className="block text-xs font-medium text-spruce-700">
                   Pipeline (leave blank for all pipelines)
-                </Label>
+                </label>
                 <SearchablePipelineSelect
-                  multiple={false}
+                  enabled={open}
+                  mode="single"
                   placeholder="All pipelines"
-                  value={pipelineId ? String(pipelineId) : undefined}
-                  onChange={(selected: any[]) => {
+                  selected={
+                    pipelineId
+                      ? [{ value: pipelineId, label: editingGoal?.pipelineName || `Pipeline #${pipelineId}` }]
+                      : []
+                  }
+                  onSelectionChange={(selected) => {
                     const raw = selected?.[0]?.value;
                     setPipelineId(raw ? Number(raw) : null);
                   }}
@@ -297,14 +301,19 @@ export const GoalDrawer: React.FC<GoalDrawerProps> = ({
             )}
 
             <div className="space-y-1.5">
-              <Label className="text-xs font-medium text-spruce-700">
+              <label className="block text-xs font-medium text-spruce-700">
                 Owner (leave blank for whole organization)
-              </Label>
+              </label>
               <SearchableUsereSelect
-                multiple={false}
+                enabled={open}
+                mode="single"
                 placeholder="Whole organization"
-                value={ownerId ? String(ownerId) : undefined}
-                onChange={(selected: any[]) => {
+                selected={
+                  ownerId
+                    ? [{ value: ownerId, label: editingGoal?.ownerName || `User #${ownerId}` }]
+                    : []
+                }
+                onSelectionChange={(selected) => {
                   const raw = selected?.[0]?.value;
                   setOwnerId(raw ? Number(raw) : null);
                 }}

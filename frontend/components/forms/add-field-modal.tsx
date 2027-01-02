@@ -22,7 +22,6 @@ import {
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -130,9 +129,9 @@ export const AddFieldModal: React.FC<AddFieldModalProps> = ({
 
         <div className="space-y-4 py-2">
           <div className="space-y-1.5">
-            <Label className="text-xs font-semibold text-spruce-900">
+            <label className="text-xs font-semibold text-spruce-900">
               Field Type
-            </Label>
+            </label>
             <Select
               value={type}
               onValueChange={(v) => setType(v as FormFieldType)}
@@ -160,9 +159,9 @@ export const AddFieldModal: React.FC<AddFieldModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="form-field-label" className="text-xs font-semibold text-spruce-900">
+            <label htmlFor="form-field-label" className="text-xs font-semibold text-spruce-900">
               Field Label <span className="text-rose-600">*</span>
-            </Label>
+            </label>
             <Input
               id="form-field-label"
               placeholder="Enter field label"
@@ -174,9 +173,9 @@ export const AddFieldModal: React.FC<AddFieldModalProps> = ({
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="form-field-placeholder" className="text-xs font-semibold text-spruce-900">
+            <label htmlFor="form-field-placeholder" className="text-xs font-semibold text-spruce-900">
               Placeholder Text
-            </Label>
+            </label>
             <Input
               id="form-field-placeholder"
               placeholder="Enter text"
@@ -190,9 +189,9 @@ export const AddFieldModal: React.FC<AddFieldModalProps> = ({
           {type === 'DROPDOWN' && (
             <div className="space-y-2 pt-1">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-semibold text-spruce-900">
+                <label className="text-xs font-semibold text-spruce-900">
                   Dropdown Options
-                </Label>
+                </label>
                 <Button
                   type="button"
                   variant="ghost"

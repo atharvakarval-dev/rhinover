@@ -23,7 +23,6 @@ import {
 } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Select,
   SelectContent,
@@ -252,9 +251,9 @@ export const FormDrawer: React.FC<FormDrawerProps> = ({
           >
             {/* Title */}
             <div className="space-y-1.5">
-              <Label htmlFor="form-title" className="text-xs font-semibold text-spruce-900">
+              <label htmlFor="form-title" className="text-xs font-semibold text-spruce-900">
                 Title <span className="text-rose-600">*</span>
-              </Label>
+              </label>
               <Input
                 id="form-title"
                 placeholder="Enter form title"
@@ -268,9 +267,9 @@ export const FormDrawer: React.FC<FormDrawerProps> = ({
 
             {/* Description */}
             <div className="space-y-1.5">
-              <Label htmlFor="form-desc" className="text-xs font-semibold text-spruce-900">
+              <label htmlFor="form-desc" className="text-xs font-semibold text-spruce-900">
                 Description
-              </Label>
+              </label>
               <Input
                 id="form-desc"
                 placeholder="Enter form description"
@@ -283,9 +282,9 @@ export const FormDrawer: React.FC<FormDrawerProps> = ({
             {/* Form Fields */}
             <div className="space-y-2.5">
               <div className="flex items-center justify-between">
-                <Label className="text-xs font-semibold text-spruce-900">
+                <label className="text-xs font-semibold text-spruce-900">
                   Form Fields
-                </Label>
+                </label>
                 <Button
                   type="button"
                   variant="outline"
@@ -430,9 +429,9 @@ export const FormDrawer: React.FC<FormDrawerProps> = ({
 
                   {/* Brand Logo Upload + Smart Placement */}
                   <div className="space-y-2">
-                    <Label className="text-xs font-semibold text-spruce-900">
+                    <label className="text-xs font-semibold text-spruce-900">
                       Brand Logo
-                    </Label>
+                    </label>
                     <input
                       ref={fileInputRef}
                       type="file"
@@ -482,9 +481,9 @@ export const FormDrawer: React.FC<FormDrawerProps> = ({
                     {logoUrl && (
                       <div className="space-y-2 pt-1">
                         <div className="space-y-1">
-                          <Label className="text-[11px] font-medium text-spruce-700">
+                          <label className="text-[11px] font-medium text-spruce-700">
                             Logo Placement
-                          </Label>
+                          </label>
                           <Select
                             value={logoPlacement}
                             onValueChange={(v) =>
@@ -518,9 +517,9 @@ export const FormDrawer: React.FC<FormDrawerProps> = ({
 
                   {/* Brand Color */}
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-spruce-900">
+                    <label className="text-xs font-semibold text-spruce-900">
                       Brand Color
-                    </Label>
+                    </label>
                     <div className="flex items-center gap-2">
                       <input
                         type="color"
@@ -547,9 +546,9 @@ export const FormDrawer: React.FC<FormDrawerProps> = ({
 
                   {/* Brand Foreground Color */}
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-spruce-900">
+                    <label className="text-xs font-semibold text-spruce-900">
                       Brand Foreground Color
-                    </Label>
+                    </label>
                     <div className="flex items-center gap-2">
                       <input
                         type="color"
@@ -570,9 +569,9 @@ export const FormDrawer: React.FC<FormDrawerProps> = ({
 
                   {/* Form Background Color */}
                   <div className="space-y-1.5">
-                    <Label className="text-xs font-semibold text-spruce-900">
+                    <label className="text-xs font-semibold text-spruce-900">
                       Form Background Color
-                    </Label>
+                    </label>
                     <div className="flex items-center gap-2">
                       <input
                         type="color"
